@@ -1,0 +1,386 @@
+import type { CharacterId, Choice, Line, Save, SceneId, Slot } from "./types";
+import { DOORS, GRID_SCALE, WARDS } from "./city";
+import { DISTRICT_COPY, HOOD_COPY, type HoodKind } from "./hood-design";
+import { clampAffinity, freeGain } from "./affinity";
+
+export type DistrictId =
+  | "south"
+  | "far-north"
+  | "northwest"
+  | "central"
+  | "north"
+  | "west"
+  | "near-west"
+  | "southwest"
+  | "far-southeast";
+
+export type Hood = {
+  id: string;
+  name: string;
+  district: DistrictId;
+  blurb: string;
+  x: number;
+  z: number;
+  who?: CharacterId;
+  /** Parents' block. Walking it returns to the Bronzeville street. */
+  home?: boolean;
+  event?: boolean;
+  job?: boolean;
+  quest?: boolean;
+  /** unique: its own place. notable: a landmark. block: this side's hours. */
+  kind: HoodKind;
+};
+
+export type DistrictInfo = {
+  id: DistrictId;
+  name: string;
+  area: string;
+  img: string;
+  blurb: string;
+  hours: string;
+  ground: string;
+};
+
+export const NINE: DistrictInfo[] = [
+  { id: "south", name: "South", area: "Bronzeville", img: "/art/districts/south.jpg", ...DISTRICT_COPY.south },
+  { id: "far-north", name: "Far North", area: "Uptown", img: "/art/districts/far-north.jpg", ...DISTRICT_COPY["far-north"] },
+  { id: "northwest", name: "Northwest", area: "Avondale", img: "/art/districts/northwest.jpg", ...DISTRICT_COPY.northwest },
+  { id: "central", name: "Central", area: "The Loop", img: "/art/districts/central.jpg", ...DISTRICT_COPY.central },
+  { id: "north", name: "North", area: "Wrigleyville", img: "/art/districts/north.jpg", ...DISTRICT_COPY.north },
+  { id: "west", name: "West", area: "Wicker Park", img: "/art/districts/west.jpg", ...DISTRICT_COPY.west },
+  { id: "near-west", name: "Near West", area: "Medical District", img: "/art/districts/near-west.jpg", ...DISTRICT_COPY["near-west"] },
+  { id: "southwest", name: "Southwest", area: "Industrial", img: "/art/districts/southwest.jpg", ...DISTRICT_COPY.southwest },
+  { id: "far-southeast", name: "Far Southeast", area: "Beverly", img: "/art/districts/far-southeast.jpg", ...DISTRICT_COPY["far-southeast"] },
+];
+
+const NAMES: Record<DistrictId, string[]> = {
+  south: ["Bronzeville", "Grand Boulevard", "Douglas", "Oakland", "Kenwood", "Hyde Park", "East Hyde Park", "Woodlawn", "Washington Park", "Fuller Park", "Armour Square", "Bridgeport", "Prairie Shores", "Lake Meadows", "Ida B. Wells", "South Commons", "Park Boulevard", "Drexel Boulevard", "Ellis Park", "The Gap"],
+  "far-north": ["Uptown", "Argyle", "Edgewater", "Andersonville", "Rogers Park", "West Ridge", "Buena Park", "Sheridan Park", "Magnolia Glen", "Little Vietnam", "Margate Park", "Glenwood", "Loyola", "Jarvis Square", "Howard", "Morse", "Pratt", "Devon", "Arcadia Terrace", "Broadway"],
+  northwest: ["Avondale", "Logan Square", "Palmer Square", "Irving Park", "Old Irving", "Independence Park", "Portage Park", "Jefferson Park", "Albany Park", "Mayfair", "Belmont Cragin", "Hermosa", "Kelvyn Park", "Six Corners", "Gladstone Park", "Edgebrook", "Sauganash", "Hollywood Park", "Villa District", "Kosciuszko Park"],
+  central: ["The Loop", "Wells", "River North", "South Loop", "Printer's Row", "Fulton Market", "West Loop Gate", "Greek Town", "Lakeshore East", "Grant Park", "Theater District", "Jewelers Row", "LaSalle Street", "Dearborn Park", "Museum Campus", "Central Station", "Prairie District", "Motor Row", "Wolf Point", "New Eastside"],
+  north: ["Wrigleyville", "Boystown", "Lakeview", "Lakeview East", "Lincoln Park", "Old Town", "Ranch Triangle", "Park West", "Wrightwood Neighbors", "Southport Corridor", "Roscoe Village", "Hamlin Park", "North Center", "St. Ben's", "Horner Park", "West Lakeview", "Belmont Harbor", "Diversey Harbor", "Oz Park", "Sheffield"],
+  west: ["Wicker Park", "Bucktown", "Humboldt Park", "Ukrainian Village", "East Village", "West Town", "Noble Square", "East Garfield Park", "West Garfield Park", "Austin", "Galewood", "Fifth City", "North Lawndale", "K-Town", "Columbus Park", "South Austin", "Laramie", "Bloomingdale", "The Island", "Menard"],
+  "near-west": ["Taylor Street", "Illinois Medical District", "Tri-Taylor", "Little Italy", "University Village", "Pilsen", "Heart of Chicago", "Douglas Park", "Roosevelt Square", "Jackson Boulevard", "UIC", "Throop", "Loomis", "Ashland", "Ogden", "Polk", "Damen", "Western", "California", "Homan"],
+  southwest: ["Back of the Yards", "Brighton Park", "Gage Park", "Chicago Lawn", "Marquette Park", "West Elsdon", "West Lawn", "Archer Heights", "Garfield Ridge", "Clearing", "Vittum Park", "Ashburn", "Scottsdale", "Ford City", "Midway", "Leclaire", "Sleepy Hollow", "Sherman Park", "Wrightwood", "Heart of Italy"],
+  "far-southeast": ["Beverly", "North Beverly", "East Beverly", "Morgan Park", "Longwood Manor", "Roseland", "Pullman", "West Pullman", "Riverdale", "East Side", "Hegewisch", "South Deering", "Pill Hill", "Marynook", "Fernwood", "Brainerd", "Altgeld Gardens", "Golden Gate", "Jeffrey Manor", "Stony Island"],
+};
+
+export const DISTRICT_WARD: Record<DistrictId, string> = {
+  south: "south",
+  "far-north": "farnorth",
+  northwest: "northwest",
+  central: "central",
+  north: "north",
+  west: "west",
+  "near-west": "nearwest",
+  southwest: "southwest",
+  "far-southeast": "beverly",
+};
+
+const LINE: Record<DistrictId, { axis: "x" | "z"; at: number }> = {
+  south: { axis: "z", at: 33 * GRID_SCALE },
+  southwest: { axis: "z", at: 55 * GRID_SCALE },
+  "far-southeast": { axis: "z", at: 77 * GRID_SCALE },
+  north: { axis: "z", at: -33 * GRID_SCALE },
+  "far-north": { axis: "z", at: -55 * GRID_SCALE },
+  central: { axis: "z", at: 0 * GRID_SCALE },
+  west: { axis: "x", at: -33 * GRID_SCALE },
+  "near-west": { axis: "x", at: -55 * GRID_SCALE },
+  northwest: { axis: "x", at: -77 * GRID_SCALE },
+};
+
+function nudge(n: number): number {
+  if (Math.abs(Math.abs(n) - 5) < 3) return n + (n >= 0 ? 4 : -4);
+  return n;
+}
+
+function clearReserved(hoods: Hood[]) {
+  const reserved: { x: number; z: number }[] = [
+    ...WARDS.map((w) => ({ x: w.x / GRID_SCALE, z: w.z / GRID_SCALE })),
+    ...DOORS.flatMap((d) => [
+      { x: d.x / GRID_SCALE, z: d.z / GRID_SCALE },
+      { x: d.x / GRID_SCALE, z: d.z / GRID_SCALE + 1.5 },
+      { x: d.x / GRID_SCALE + 2.2, z: d.z / GRID_SCALE },
+    ]),
+    { x: 0, z: 100 },
+    { x: 8, z: 8 },
+    { x: -8, z: 8 },
+    { x: 0, z: 12 },
+    { x: -8, z: -14 },
+    { x: 8, z: -14 },
+    { x: 12, z: 44 },
+    { x: 44, z: 44 },
+  ];
+  for (const h of hoods) {
+    for (let n = 0; n < 6; n += 1) {
+      const hit = reserved.find((r) => Math.hypot(r.x - h.x, r.z - h.z) < 2.4);
+      if (!hit) break;
+      const line = LINE[h.district];
+      if (line.axis === "z") h.x += h.x >= hit.x ? 3 : -3;
+      else h.z += h.z >= hit.z ? 3 : -3;
+    }
+  }
+}
+
+function buildHoods(): Hood[] {
+  const out: Hood[] = [];
+  for (const d of NINE) {
+    const line = LINE[d.id];
+    NAMES[d.id].forEach((name, i) => {
+      const along = nudge(-90 + i * 10);
+      const x = line.axis === "x" ? line.at : along;
+      const z = line.axis === "z" ? line.at : along;
+      const id = `${d.id}-${i}`;
+      const copy = HOOD_COPY[id];
+      if (!copy) throw new Error(`Missing neighborhood design for ${id}`);
+      out.push({
+        id,
+        name,
+        district: d.id,
+        blurb: copy.blurb,
+        kind: copy.kind,
+        x,
+        z,
+        event: i === 4 || i === 9 || i === 14,
+        job: i === 1,
+        quest: i === 6,
+      });
+    });
+  }
+  const pin = (id: string, x: number, z: number, extra: Partial<Hood>) => {
+    const hood = out.find((h) => h.id === id);
+    if (!hood) return;
+    Object.assign(hood, extra, { x, z });
+  };
+  pin("south-0", 0, 97, { home: true });
+  pin("far-north-0", 14, -68.7, { who: "riley" });
+  pin("far-north-1", 14, -46.7, { who: "anya" });
+  pin("far-north-2", 63.3, 14, { who: "olivia" });
+  pin("northwest-0", -14, -68.7, { who: "lily" });
+  pin("central-0", 14, 19.3, { who: "amber" });
+  pin("central-1", 33.3, 14, { who: "sarah" });
+  pin("west-0", -68.7, -14, { who: "amber" });
+  pin("near-west-0", -68.7, 14, { who: "jess" });
+  pin("far-southeast-0", 63.3, -14, { who: "olivia" });
+  clearReserved(out);
+  // rc6 grid rework: hoods are laid out in the old 1x grid, then moved with the scaled grid.
+  for (const h of out) {
+    h.x *= GRID_SCALE;
+    h.z *= GRID_SCALE;
+  }
+  return out;
+}
+
+export const HOODS: Hood[] = buildHoods();
+
+const DESIGN_COUNTS = HOODS.reduce(
+  (acc, hood) => {
+    acc[hood.kind] += 1;
+    return acc;
+  },
+  { unique: 0, notable: 0, block: 0 },
+);
+if (HOODS.length !== 180 || DESIGN_COUNTS.unique !== 45 || DESIGN_COUNTS.notable !== 35 || DESIGN_COUNTS.block !== 100) {
+  throw new Error(`Neighborhood design is ${HOODS.length} hoods, ${JSON.stringify(DESIGN_COUNTS)}`);
+}
+for (const district of NINE) {
+  const unique = HOODS.filter((h) => h.district === district.id && h.kind === "unique").length;
+  if (unique !== 5) throw new Error(`${district.id} has ${unique} unique neighborhoods`);
+}
+
+export const DISTRICT_COLOR: Record<DistrictId, string> = {
+  south: "#7a5346",
+  "far-north": "#4a5960",
+  northwest: "#4e584c",
+  central: "#6a645c",
+  north: "#6a4542",
+  west: "#4a4e56",
+  "near-west": "#5c5954",
+  southwest: "#6a5648",
+  "far-southeast": "#4a5848",
+};
+
+/** Worn side streets. The Loop is already the avenue, so Central is not painted over it. */
+export const DISTRICT_STREETS: { id: DistrictId; axis: "x" | "z"; at: number; color: string }[] = [
+  { id: "south", axis: "z", at: 33 * GRID_SCALE, color: DISTRICT_COLOR.south },
+  { id: "southwest", axis: "z", at: 55 * GRID_SCALE, color: DISTRICT_COLOR.southwest },
+  { id: "far-southeast", axis: "z", at: 77 * GRID_SCALE, color: DISTRICT_COLOR["far-southeast"] },
+  { id: "north", axis: "z", at: -33 * GRID_SCALE, color: DISTRICT_COLOR.north },
+  { id: "far-north", axis: "z", at: -55 * GRID_SCALE, color: DISTRICT_COLOR["far-north"] },
+  { id: "west", axis: "x", at: -33 * GRID_SCALE, color: DISTRICT_COLOR.west },
+  { id: "near-west", axis: "x", at: -55 * GRID_SCALE, color: DISTRICT_COLOR["near-west"] },
+  { id: "northwest", axis: "x", at: -77 * GRID_SCALE, color: DISTRICT_COLOR.northwest },
+];
+
+export function uniqueMarks(): { id: string; x: number; z: number; color: string }[] {
+  return HOODS.filter((h) => h.kind === "unique").map((h) => ({
+    id: h.id,
+    x: h.x,
+    z: h.z,
+    color: DISTRICT_COLOR[h.district],
+  }));
+}
+
+const BY_ID = new Map(HOODS.map((h) => [h.id, h]));
+
+export function hoodById(id: string): Hood | undefined {
+  return BY_ID.get(id);
+}
+
+export function hoodsIn(district: DistrictId): Hood[] {
+  return HOODS.filter((h) => h.district === district);
+}
+
+/** Thirty dollars, then five more for every short stretch of the compressed city. */
+export function taxiFare(x: number, z: number, hood: Hood): number {
+  const dist = Math.hypot(hood.x - x, hood.z - z);
+  return 30 + Math.floor(dist / 5) * 5;
+}
+
+export function busOk(hood: Hood): boolean {
+  return Boolean(hood.who || hood.event);
+}
+
+export type DistrictJob = {
+  district: DistrictId;
+  title: string;
+  slots: Slot[];
+  pay: number;
+  energy: number;
+  needFlag?: string;
+  body: string;
+};
+
+export const DISTRICT_JOBS: DistrictJob[] = [
+  { district: "south", title: "Paper route", slots: ["early", "morning"], pay: 22, energy: 12, body: "Headlines and stairs. The South Side paid cash and kept the wind." },
+  { district: "central", title: "Dish pit", slots: ["afternoon", "evening"], pay: 28, energy: 14, body: "Hot water and someone else's lipstick on a cup. Loop rent money." },
+  { district: "near-west", title: "Night desk", slots: ["night", "late"], pay: 36, energy: 16, needFlag: "sarah_met", body: "A chair, a log, no speeches. Sarah would call that a noun." },
+  { district: "northwest", title: "Fold shift", slots: ["morning", "afternoon"], pay: 24, energy: 12, body: "Warm cotton, a timer, no advice. The machines do not want a speech." },
+  { district: "north", title: "Bar back", slots: ["evening", "night"], pay: 32, energy: 14, body: "Ice, glass, and a crowd that thinks the neighborhood is a logo." },
+  { district: "west", title: "Loft stock", slots: ["afternoon", "evening"], pay: 30, energy: 14, body: "Boxes, not a fitting. Don't wrinkle anything and don't linger." },
+  { district: "far-north", title: "Record bins", slots: ["afternoon", "evening"], pay: 26, energy: 12, body: "Alphabetical, not inspirational. The owner does not want the vibe narrated." },
+  { district: "southwest", title: "Warehouse count", slots: ["early", "morning"], pay: 34, energy: 16, body: "A clipboard and a dock that starts before the block does." },
+  { district: "far-southeast", title: "Gate list", slots: ["evening", "night"], pay: 40, energy: 14, needFlag: "olivia_met", body: "Names, not conversation. You check them off and you do not get comfortable." },
+];
+
+export type DistrictQuest = {
+  id: string;
+  district: DistrictId;
+  title: string;
+  offer: string;
+  done: string;
+  yes: string;
+};
+
+export const DISTRICT_QUESTS: DistrictQuest[] = [
+  { id: "q_south", district: "south", title: "Porch light", offer: "The porch light on Drexel has been out three nights. Check it. Don't make it a metaphor.", done: "It's on. The block looks like itself again. That's the whole errand.", yes: "I'll check it." },
+  { id: "q_farnorth", district: "far-north", title: "Marquee bulb", offer: "One bulb on a Broadway marquee. Replace it. Don't film yourself doing it.", done: "The letter works. You left the camera out of it. Good.", yes: "The bulb, not the shot." },
+  { id: "q_nw", district: "northwest", title: "Lost card", offer: "Someone's Ventra card is in the ice by the Belmont machines. Return it. No speech.", done: "You gave it back. They said thanks like it cost them. That's enough.", yes: "I'll look." },
+  { id: "q_central", district: "central", title: "Late invoice", offer: "An invoice walked away from a Fulton loading dock. It is not romantic. Bring it back unopened.", done: "Unopened. You would be surprised how many people peek.", yes: "Unopened." },
+  { id: "q_north", district: "north", title: "Lost scarf", offer: "A scarf on the Southport bleeder gate. It's not a meet-cute. Just bring it to the bar.", done: "The bar has it. You didn't turn it into a story. Rare.", yes: "I'll walk it over." },
+  { id: "q_west", district: "west", title: "Mural tape", offer: "The Humboldt mural is peeling at the corner. Tape it down before the wind finishes the job. Don't sign it.", done: "It's holding. Your name isn't on it. That's the correct signature.", yes: "Tape, not a signature." },
+  { id: "q_nearwest", district: "near-west", title: "Extra cone", offer: "A cone walked off the Taylor curb. Put it back. Don't time anyone while you're there.", done: "The cone is where the curb asked it to be. You didn't make it a race.", yes: "I'll set it back." },
+  { id: "q_sw", district: "southwest", title: "Dock count", offer: "The Archer dock is short one pallet in the book. Count it. The number is the point.", done: "The book matches the dock. Nobody needed a speech about labor.", yes: "I'll count." },
+  { id: "q_se", district: "far-southeast", title: "Sealed flyer", offer: "A flyer under a Beverly wiper. Don't read it out loud on the sidewalk. Drop it at the church board.", done: "It's on the board. The sidewalk did not get a performance.", yes: "I'll drop it off." },
+];
+
+const JOB_BY_DISTRICT = new Map(DISTRICT_JOBS.map((j) => [j.district, j]));
+const QUEST_BY_DISTRICT = new Map(DISTRICT_QUESTS.map((q) => [q.district, q]));
+
+
+export function jobEffects(job: DistrictJob, day: number): Choice["effects"] {
+  return [
+    { op: "money", n: job.pay },
+    { op: "energy", n: -job.energy },
+    { op: "xp", n: 6 },
+    { op: "flag", id: `job_${job.district}_${day}` },
+    { op: "journal", id: `job_${job.district}_${day}`, title: job.title, body: job.body },
+  ];
+}
+
+export function questOfferEffects(quest: DistrictQuest): Choice["effects"] {
+  return [
+    { op: "flag", id: quest.id },
+    { op: "journal", id: `${quest.id}_note`, title: quest.title, body: quest.offer },
+  ];
+}
+
+export function questTurnEffects(quest: DistrictQuest): Choice["effects"] {
+  return [
+    { op: "flag", id: `${quest.id}_done` },
+    { op: "flag", id: quest.id, on: false },
+    { op: "money", n: 20 },
+    { op: "xp", n: 8 },
+    { op: "journal", id: `${quest.id}_done_note`, title: quest.title, body: quest.done },
+  ];
+}
+
+export function hoodLine(id: string, save: Save): Line {
+  const hood = hoodById(id);
+  if (!hood) return { speaker: "Alex", text: "Just a block." };
+  const job = hood.job ? JOB_BY_DISTRICT.get(hood.district) : undefined;
+  const quest = hood.quest ? QUEST_BY_DISTRICT.get(hood.district) : undefined;
+  const choices: Choice[] = [];
+  let text = hood.blurb;
+  if (hood.event) text = `${text} Something is already happening. The five-dollar bus stops here.`;
+  if (job && job.slots.includes(save.slot) && !save.flags[`job_${job.district}_${save.day}`] && (!job.needFlag || save.flags[job.needFlag])) {
+    text = `${job.title}. ${job.body}`;
+    choices.push({ label: `Take the ${job.title.toLowerCase()}`, effects: jobEffects(job, save.day) });
+  }
+  if (quest && save.flags[quest.id] && !save.flags[`${quest.id}_done`]) {
+    text = quest.done;
+    choices.push({ label: "Done", effects: questTurnEffects(quest) });
+  } else if (quest && !save.flags[quest.id] && !save.flags[`${quest.id}_done`]) {
+    text = quest.offer;
+    choices.push({ label: quest.yes, effects: questOfferEffects(quest) });
+  }
+  choices.push({ label: "Keep walking" });
+  return { speaker: "The block", text, choices };
+}
+
+export function openJobs(save: Save): DistrictJob[] {
+  return DISTRICT_JOBS.filter((job) => {
+    if (!job.slots.includes(save.slot)) return false;
+    if (save.flags[`job_${job.district}_${save.day}`]) return false;
+    if (job.needFlag && !save.flags[job.needFlag]) return false;
+    return true;
+  });
+}
+
+export function openDistrictQuests(save: Save): DistrictQuest[] {
+  return DISTRICT_QUESTS.filter((quest) => !save.flags[quest.id] && !save.flags[`${quest.id}_done`]);
+}
+
+/** Kept so a taxi receipt can move Amber and Olivia without importing the store. */
+export function taxiBump(
+  save: Save,
+  who?: CharacterId,
+): { affinity: Save["affinity"]; flags: Save["flags"]; freeAffinity: Save["freeAffinity"]; note: string | null } {
+  const flags = { ...save.flags };
+  const affinity = { ...save.affinity };
+  let free = save.freeAffinity;
+  // The taxi gains count as a repeatable free source: capped per woman per day together with tone talk
+  // (Proposal (Bug Triage), pending user; affinity.ts freeGain).
+  const bump = (w: CharacterId, n: number) => {
+    const g = freeGain({ day: save.day, freeAffinity: free }, w, n);
+    free = g.freeAffinity;
+    affinity[w] = clampAffinity(affinity[w] + g.n);
+  };
+  let note: string | null = null;
+  if (!flags[`taxi_${save.day}`]) {
+    flags[`taxi_${save.day}`] = true;
+    bump("amber", 2);
+    bump("olivia", 2);
+    note = "The receipt is loud. Amber and Olivia both hear money when it moves.";
+  }
+  if ((who === "amber" || who === "olivia") && !flags[`taxi_${who}_${save.day}`]) {
+    flags[`taxi_${who}_${save.day}`] = true;
+    bump(who, 2);
+    note = who === "amber" ? "Amber clocks the taxi before she clocks you. The fare did some of the talking." : "Olivia notices you did not arrive cheap. She files it. She does not thank you.";
+  }
+  return { affinity, flags, freeAffinity: free, note };
+}
+
+export function isDreamScene(scene: SceneId): boolean {
+  return scene === "crossroads" || scene === "factory" || scene === "dungeon";
+}

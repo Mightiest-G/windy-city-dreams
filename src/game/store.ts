@@ -1,0 +1,820 @@
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { THREADS, freshSave, resolveLine } from "./content";
+import { dreamDefeat, exitBlocked, gridAct as runGrid, onDreamWin, syncSim, type GridAct } from "./dungeon";
+import { DOORS, wardById } from "./city";
+import { sim } from "./input";
+import { bagQty, emptyGear, gearById, levelFromXp } from "./dream";
+import {
+  DISTRICT_WARD,
+  HOODS,
+  hoodById,
+  isDreamScene,
+  taxiBump,
+  taxiFare,
+  busOk,
+} from "./neighborhoods";
+import {
+  actCombat,
+  applyEffects,
+  checkStat,
+  gridStats,
+  normalizeSave,
+  sheet,
+  sleep,
+  spawnPose,
+  startCombat,
+  waitHour,
+  winRewards,
+  type Act,
+  chocolateNote,
+} from "./logic";
+import type { CharacterId, Choice, DreamRun, Effect, Mode, Save, SceneId, StatId } from "./types";
+import {
+  POPUP_DELTA,
+  WHEEL,
+  applyAffinity,
+  specScene,
+  toastFor,
+  wheelChoice,
+  type FlavorId,
+  type PopupOption,
+  type Toast,
+} from "./dialogue";
+import { REFUSE_LEDGER_KEY, SAVE_BACKUP_KEY, SAVE_VERSION } from "./endings.data";
+import { attendScene, countLeave, reconcileManualLoad, refuseAlexa, sacrificeAlexa } from "./endings";
+import { grokScene } from "./scenes";
+
+let liveSession = false;
+
+/** Refuse ledger (endings.data.ts REFUSE_LEDGER_KEY): a Refuse stays locked across manual loads (L316, open). */
+function readLedger(): { trueLocked: boolean } | null {
+  try {
+    const raw = typeof localStorage === "undefined" ? null : localStorage.getItem(REFUSE_LEDGER_KEY);
+    return raw ? (JSON.parse(raw) as { trueLocked: boolean }) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLedger(v: { trueLocked: boolean } | null) {
+  if (typeof localStorage === "undefined") return;
+  if (v) localStorage.setItem(REFUSE_LEDGER_KEY, JSON.stringify(v));
+  else localStorage.removeItem(REFUSE_LEDGER_KEY);
+}
+
+/**
+ * Ending inputs: a Grok node that is a numbered story scene (scenes.ts GROK_SCENES) counts as attended (skippable
+ * ones feed LOSER), and the woman Alex is talking to in person joins tally.firstMet in meeting order (GDD §7.1 L267).
+ * Phone threads and invite flags are not a meeting.
+ */
+function noteAttendance(save: Save, node: string, who: CharacterId | null): Save {
+  return attendScene(save, grokScene(node), who ? [who] : []);
+}
+let snap: Pick<State, "save" | "mode" | "node" | "banner" | "entryFrom" | "hop"> | null = null;
+
+/**
+ * Before a pre-v2 save is migrated, keep the untouched persisted blob under SAVE_BACKUP_KEY so a rollback to a build
+ * without migrate can restore it. Written once: an existing backup is never overwritten.
+ */
+function backupLegacySave(name: string, persisted: unknown, version: number) {
+  if (typeof localStorage === "undefined" || localStorage.getItem(SAVE_BACKUP_KEY) !== null) return;
+  const raw = localStorage.getItem(name) ?? JSON.stringify({ state: persisted, version });
+  localStorage.setItem(SAVE_BACKUP_KEY, raw);
+}
+
+const guard = {
+  getItem: (name: string) => {
+    if (typeof window === "undefined" || liveSession) return null;
+    return localStorage.getItem(name);
+  },
+  setItem: (name: string, value: string) => localStorage.setItem(name, value),
+  removeItem: (name: string) => localStorage.removeItem(name),
+};
+
+function aliasNode(node: string, save: Save) {
+  if (node === "computer" && save.flags.saw_computer) return "computer_back";
+  if (node === "clerk" && save.flags.worked_today) return "clerk_done";
+  if (node === "lily_date" && save.flags.lily_date_done) return "lily_after";
+  if (node === "amber_date" && save.flags.amber_date_done) return "amber_after";
+  return node;
+}
+
+function place(
+  scene: SceneId,
+  from: SceneId | null,
+  ward?: string,
+  run?: DreamRun | null,
+  mark?: { x: number; z: number } | null,
+) {
+  const dream = run !== undefined ? run : useGame.getState().save.dreamRun;
+  if (scene === "dungeon" && dream) {
+    syncSim(dream, sim);
+    sim.orbit = 0;
+    sim.pitch = 0;
+    return;
+  }
+  const saved = useGame.getState().save;
+  const spot = mark !== undefined ? mark : scene === "city" ? saved.mark : null;
+  const p = spawnPose(scene, from, ward ?? saved.ward, spot);
+  sim.x = p.x;
+  sim.z = p.z;
+  sim.yaw = p.yaw;
+  sim.speed = 0;
+  sim.orbit = 0;
+  sim.pitch = 0;
+}
+
+function levelNote(prevXp: number, save: Save, banner: string | null) {
+  const prev = levelFromXp(prevXp).level;
+  const now = levelFromXp(save.xp).level;
+  if (now > prev) return `Level ${now}. Spend the point in the journal.`;
+  return banner;
+}
+
+const CAST_IDS = ["riley", "amber", "lily", "anya", "jess", "sarah", "olivia"] as const;
+
+const GREET_CLIP: Record<(typeof CAST_IDS)[number], string> = {
+  riley: "Wave",
+  amber: "Hands_On_Hips",
+  lily: "Shrug",
+  anya: "Look_Around",
+  jess: "Stretch",
+  sarah: "Cross_Arms",
+  olivia: "Lean",
+};
+
+function talker(node: string): (typeof CAST_IDS)[number] | null {
+  const greet = node.startsWith("greet_") ? node.slice(6) : "";
+  const tone = node.startsWith("tone_") ? (node.split("_")[1] ?? "") : "";
+  const head = greet || tone || node.split("_")[0] || "";
+  return CAST_IDS.find((id) => id === head) ?? null;
+}
+
+function dreamClip(save: Save, act: GridAct): string | null {
+  if (act === "guard" || act === "reject") return "Weapon_Guard";
+  if (act === "weave" || act === "focus" || act === "soul") return "Weapon_Cast";
+  if (act !== "strike") return null;
+  const worn = save.gear?.weapon;
+  const byWeapon: Record<string, string> = {
+    sword: "Weapon_Sword",
+    axe: "Weapon_Axe",
+    spear: "Weapon_Spear",
+    staff: "Weapon_Staff",
+    bow: "Weapon_Bow",
+    gun: "Weapon_Gun",
+    gloves: "Weapon_Gloves",
+    claws: "Weapon_Claws",
+  };
+  return (worn && byWeapon[worn]) || "Weapon_Unarmed";
+}
+
+type Emote = { id: string; clip: string; token: number };
+
+/** Optional affinity pop-up (Dialogue spec §6). `ready` once the outcome toast is gone; `next` = dialogue node after. */
+export type Popup = { scene: number; target: CharacterId; options: PopupOption[]; armed: boolean; ready: boolean; next: string | null };
+
+type Scored = { save: Save; toast: Toast | null; popup: Popup | null };
+
+type State = {
+  save: Save;
+  mode: Mode;
+  node: string | null;
+  banner: string | null;
+  entryFrom: SceneId | null;
+  hop: number;
+  emote: Emote | null;
+  toast: Toast | null;
+  popup: Popup | null;
+  newGame: () => void;
+  continueGame: () => void;
+  toTitle: () => void;
+  setMode: (mode: Mode) => void;
+  clearBanner: () => void;
+  openTalk: (node: string) => void;
+  pickChoice: (label: string) => void;
+  /** Dialogue v2: commit a wheel flavor on a `line.wheel` line (dialogue.ts). */
+  pickFlavor: (flavor: FlavorId) => void;
+  /** Leave needs a second call (arms first). Stay/Help apply at once. */
+  popupChoose: (option: PopupOption) => void;
+  /** "Not now": no affinity change. */
+  popupDismiss: () => void;
+  clearToast: () => void;
+  advanceLine: () => void;
+  closePanels: () => void;
+  phoneReply: (beatId: string, choiceId: string) => void;
+  travel: (scene: SceneId) => void;
+  arrive: (ward: string, ride: boolean) => void;
+  goHood: (id: string, how: "walk" | "ride" | "bus" | "taxi") => void;
+  rest: () => void;
+  passHour: () => void;
+  spend: (id: StatId) => void;
+  fight: (act: Act) => void;
+  finishFight: () => void;
+  gridAct: (act: GridAct) => void;
+  equip: (id: string) => void;
+  leaveHall: () => void;
+  /** The Alexa choice at scenes 253-255 (GDD §7.1(e), (h)). No Grok scene calls it yet: that content is missing. */
+  chooseAlexa: (choice: "sacrifice" | "refuse") => void;
+};
+
+type Get = () => State;
+type Set = (p: Partial<State>) => void;
+
+function wheelOpen(s: State): boolean {
+  return s.mode === "dialogue" && !!s.node && !!resolveLine(s.node, s.save)?.wheel;
+}
+
+/** Grok's choice handling (was the body of pickChoice); `score` adds the v2 wheel scoring before the outcome lands. */
+function runChoice(get: Get, set: Set, node: string, choice: Choice, score?: (s: Save) => Scored) {
+  const save = get().save;
+  const applied = applyEffects(save, choice.effects ?? [], node);
+  let toast: Toast | null = null;
+  let popup: Popup | null = null;
+  if (score && !applied.burned) {
+    const r = score(applied.save);
+    applied.save = r.save;
+    toast = r.toast;
+    popup = r.popup;
+  }
+  if (applied.rest) {
+    const slept = sleep(applied.save);
+    place("basement", save.scene, slept.ward);
+    const banner = levelNote(save.xp, slept, "Early morning. The block is still blue.");
+    const next = { save: slept, mode: "play" as const, node: null, banner, entryFrom: null as SceneId | null, hop: get().hop + 1 };
+    snap = next;
+    set({ ...next, toast: toast ?? get().toast, popup: null });
+    return;
+  }
+  if (!applied.burned) applied.save = noteAttendance(applied.save, node, talker(node));
+  let combat = applied.save.combat;
+  let mode: Mode = "play";
+  let nextNode: string | null = null;
+  let banner: string | null = applied.burned ? "Burnout. The block wins this hour." : null;
+  if (applied.combat) {
+    combat = startCombat(applied.save, applied.combat);
+    mode = "combat";
+    popup = null;
+  } else if (choice.next) {
+    nextNode = choice.next;
+    mode = "dialogue";
+  }
+  // rc5-bal7: taking the chocolate says what it did to dream energy (it never touched the day Energy bar).
+  if (choice.effects?.some((e) => e.op === "chocolate" && e.accept) && !applied.burned) banner = chocolateNote(save, applied.save);
+  banner = levelNote(save.xp, applied.save, banner);
+  const sceneChanged = applied.save.scene !== save.scene;
+  const shifted = applied.save.scene === "city" && applied.save.mark !== save.mark;
+  if (sceneChanged || shifted) place(applied.save.scene, save.scene, applied.save.ward, applied.save.dreamRun, applied.save.mark);
+  set({
+    save: { ...applied.save, combat },
+    mode: popup ? "popup" : nextNode ? "dialogue" : mode,
+    node: popup ? null : nextNode,
+    popup: popup ? { ...popup, next: nextNode } : null,
+    toast: toast ?? get().toast,
+    banner,
+    entryFrom: sceneChanged ? save.scene : get().entryFrom,
+    hop: sceneChanged || shifted ? get().hop + 1 : get().hop,
+  });
+}
+
+export const useGame = create<State>()(
+  persist(
+    (set, get) => ({
+      save: freshSave(),
+      mode: "title",
+      node: null,
+      banner: null,
+      entryFrom: null,
+      hop: 0,
+      emote: null,
+      toast: null,
+      popup: null,
+      newGame: () => {
+        liveSession = true;
+        writeLedger(null);
+        const save: Save = { ...freshSave(), started: true, scene: "bronzeville" };
+        place("bronzeville", null);
+        const next = { save, mode: "play" as const, node: null, banner: null, entryFrom: null, hop: 1 };
+        snap = next;
+        set({ ...next, toast: null, popup: null });
+      },
+      continueGame: () => {
+        liveSession = true;
+        const raw = get().save.started ? get().save : { ...freshSave(), started: true };
+        const save = normalizeSave(raw);
+        place(save.scene, null, save.ward, save.dreamRun);
+        const mode: Mode = save.combat ? "combat" : "play";
+        const next = { save, mode, node: null, banner: null, entryFrom: null, hop: get().hop + 1 };
+        snap = next;
+        set({ ...next, toast: null, popup: null });
+      },
+      toTitle: () => set({ mode: "title", node: null, popup: null }),
+      setMode: (mode) => {
+        // The wheel has no cancel and the pop-up resolves through its own buttons (Dialogue spec §6, §7).
+        if (wheelOpen(get()) || get().mode === "popup") return;
+        set({ mode, node: null });
+      },
+      clearBanner: () => set({ banner: null }),
+      openTalk: (node) => {
+        const id = aliasNode(node, get().save);
+        if (!resolveLine(id, get().save)) return;
+        const who = talker(id);
+        const token = (get().emote?.token ?? 0) + 1;
+        // Talking to her in person is meeting her (tally.firstMet order).
+        const met = who ? attendScene(get().save, null, [who]) : get().save;
+        set({
+          save: met,
+          mode: "dialogue",
+          node: id,
+          emote: who ? { id: who, clip: GREET_CLIP[who], token } : get().emote,
+        });
+      },
+      advanceLine: () => {
+        const { node, save } = get();
+        if (!node) return;
+        const line = resolveLine(node, save);
+        if (!line?.next) {
+          set({ mode: "play", node: null });
+          return;
+        }
+        const next = aliasNode(line.next, save);
+        const who = talker(next) ?? talker(node);
+        const token = (get().emote?.token ?? 0) + 1;
+        set({
+          node: next,
+          emote: who ? { id: who, clip: token % 2 === 0 ? "Nod" : "Talk", token } : get().emote,
+        });
+      },
+      pickChoice: (label) => {
+        const { node, save } = get();
+        if (!node) return;
+        const line = resolveLine(node, save);
+        // A wheel line is answered with a flavor (pickFlavor); its labels are only the outcomes the flavors play.
+        if (line?.wheel) return;
+        const choice = line?.choices?.find((c) => c.label === label);
+        if (!choice) return;
+        if (choice.need && checkStat(save, choice.need.stat) < choice.need.min) return;
+        runChoice(get, set, node, choice);
+      },
+      pickFlavor: (flavor) => {
+        const { node, save, mode } = get();
+        if (!node || mode !== "dialogue" || !WHEEL.some((w) => w.id === flavor)) return;
+        const line = resolveLine(node, save);
+        const spec = line?.wheel ? specScene(line.wheel.scene) : undefined;
+        if (!line?.wheel || !spec) return;
+        const focus = spec.focus.map((f) => f.who).filter((w): w is CharacterId => w in save.affinity);
+        const choice = wheelChoice(line, flavor, focus);
+        if (!choice) return;
+        const score = (s: Save): Scored => {
+          let out = s;
+          let toast: Toast | null = null;
+          for (const f of spec.focus) {
+            const who = f.who as CharacterId;
+            if (!(who in out.affinity)) continue;
+            const r = applyAffinity(out, who, "flavor", f.scores[flavor] ?? 0, { scene: spec.scene, flavor });
+            out = r.save;
+            toast = toastFor(who, r.score, r.value, WHEEL.find((w) => w.id === flavor)!.label);
+          }
+          const target = spec.popup?.target as CharacterId | null | undefined;
+          const options = (spec.popup?.options ?? []).filter((o): o is PopupOption => o in POPUP_DELTA);
+          const popup = target && target in out.affinity && options.length
+            ? { scene: spec.scene, target, options, armed: false, ready: !toast, next: null }
+            : null;
+          return { save: out, toast, popup };
+        };
+        runChoice(get, set, node, choice, score);
+      },
+      popupChoose: (option) => {
+        const { popup, save } = get();
+        if (!popup?.ready || !popup.options.includes(option)) return;
+        if (option === "leave" && !popup.armed) {
+          set({ popup: { ...popup, armed: true } });
+          return;
+        }
+        const r = applyAffinity(save, popup.target, option, POPUP_DELTA[option]);
+        const label = { stay: "Stay", help: "Help", leave: "Leave" }[option];
+        // A Leave counts for LONER and makes today a dream day (endings.ts countLeave).
+        const next = option === "leave" ? { ...r.save, tally: countLeave(r.save.tally, r.save.day) } : r.save;
+        set({
+          save: next,
+          popup: null,
+          toast: toastFor(popup.target, r.score, r.value, label),
+          mode: popup.next ? "dialogue" : "play",
+          node: popup.next,
+        });
+      },
+      popupDismiss: () => {
+        const { popup } = get();
+        if (!popup?.ready) return;
+        set({ popup: null, mode: popup.next ? "dialogue" : "play", node: popup.next });
+      },
+      clearToast: () => {
+        const { popup } = get();
+        set({ toast: null, popup: popup && !popup.ready ? { ...popup, ready: true } : popup });
+      },
+      closePanels: () => {
+        if (wheelOpen(get()) || get().mode === "popup") return;
+        set({ mode: "play", node: null });
+      },
+      phoneReply: (beatId, choiceId) => {
+        const save = get().save;
+        if (save.phoneChoices[beatId]) return;
+        let effects: Effect[] | undefined;
+        for (const thread of THREADS) {
+          const beat = thread.beats.find((b) => b.id === beatId);
+          const choice = beat?.choices.find((c) => c.id === choiceId);
+          if (choice) {
+            if (choice.need && checkStat(save, choice.need.stat) < choice.need.min) return;
+            effects = choice.effects;
+          }
+        }
+        const withChoice: Save = {
+          ...save,
+          phoneChoices: { ...save.phoneChoices, [beatId]: choiceId },
+        };
+        const applied = applyEffects(withChoice, effects ?? []);
+        const banner = levelNote(
+          save.xp,
+          applied.save,
+          applied.burned ? "Burnout. Somebody felt the miss." : null,
+        );
+        const sceneChanged = applied.save.scene !== save.scene;
+        const shifted = applied.save.scene === "city" && applied.save.mark !== save.mark;
+        if (sceneChanged || shifted) place(applied.save.scene, save.scene, applied.save.ward, applied.save.dreamRun, applied.save.mark);
+        set({
+          save: applied.save,
+          banner,
+          mode: applied.burned ? "play" : "phone",
+          entryFrom: sceneChanged ? save.scene : get().entryFrom,
+          hop: sceneChanged || shifted ? get().hop + 1 : get().hop,
+        });
+      },
+      travel: (scene) => {
+        const from = get().save.scene;
+        if (from === scene) {
+          set({ mode: "play" });
+          return;
+        }
+        if (from === "dungeon") return;
+        if (
+          (from === "crossroads" || from === "factory") &&
+          scene !== "crossroads" &&
+          scene !== "factory" &&
+          scene !== "basement" &&
+          scene !== "dungeon"
+        ) {
+          return;
+        }
+        const door = DOORS.find((d) => d.scene === from);
+        let ward = get().save.ward;
+        if (scene === "city" && from === "bronzeville") ward = "south";
+        else if (scene === "city" && door) ward = get().save.ward === "beverly" && door.who === "olivia" ? get().save.ward : door.ward;
+        const clearMark = scene === "city" && from !== "train";
+        place(scene, from, ward, undefined, clearMark ? null : undefined);
+        set((s) => {
+          const flags = { ...s.save.flags };
+          if (scene === "theater") flags.outfit_riley = true;
+          if (scene === "laundry") flags.outfit_lily = true;
+          if (scene === "cafe") flags.outfit_amber = true;
+          if (scene === "argyle") flags.outfit_anya = true;
+          if (scene === "track") flags.outfit_jess = true;
+          if (scene === "wells") flags.outfit_sarah = true;
+          if (scene === "edgewater") flags.outfit_olivia = true;
+          if (scene === "basement") flags.been_basement = true;
+          const landed = clearMark ? null : s.save.mark;
+          const near = landed
+            ? HOODS.find((h) => Math.hypot(h.x - landed.x, h.z - landed.z) < 1)
+            : undefined;
+          return {
+            save: { ...s.save, scene, ward, flags, mark: clearMark ? null : s.save.mark },
+            mode: "play" as const,
+            entryFrom: from,
+            hop: s.hop + 1,
+            node: null,
+            banner: from === "train"
+              ? near
+                ? `${near.name}. The doors open onto the block.`
+                : `${wardById(ward).name}. The doors open onto the avenue.`
+              : s.banner,
+          };
+        });
+      },
+      arrive: (ward, ride) => {
+        if (isDreamScene(get().save.scene)) return;
+        const from = get().save.scene;
+        const scene: SceneId = ride ? "train" : "city";
+        place(scene, from, ward);
+        set((s) => ({
+          save: { ...s.save, scene, ward, drive: ride ? null : s.save.drive },
+          mode: "play" as const,
+          node: null,
+          banner: ride ? "The L takes the next ward. Step off when the doors open." : `${wardById(ward).name}. Walk it, or catch the ring back to the L.`,
+          entryFrom: from,
+          hop: s.hop + 1,
+        }));
+      },
+      goHood: (id, how) => {
+        const hood = hoodById(id);
+        const save = get().save;
+        if (!hood || isDreamScene(save.scene) || save.scene === "dungeon") return;
+        const from = save.scene;
+        const ward = DISTRICT_WARD[hood.district];
+        const mark = { x: hood.x, z: hood.z };
+        if (how === "walk" && hood.home) {
+          place("bronzeville", from);
+          set((s) => ({
+            save: { ...save, scene: "bronzeville", ward: "south", mark: null, drive: null },
+            mode: "play" as const,
+            node: null,
+            banner: "Bronzeville. The block.",
+            entryFrom: from,
+            hop: s.hop + 1,
+          }));
+          return;
+        }
+        if (how === "ride") {
+          place("train", from, ward);
+          set((s) => ({
+            save: { ...save, scene: "train", ward, mark, drive: null },
+            mode: "play" as const,
+            node: null,
+            banner: `The L toward ${hood.name}. Step off when the doors open.`,
+            entryFrom: from,
+            hop: s.hop + 1,
+          }));
+          return;
+        }
+        const origin = save.scene === "city" ? { x: sim.x, z: sim.z } : wardById(save.ward);
+        const fare = how === "bus" ? 5 : how === "taxi" ? taxiFare(origin.x, origin.z, hood) : 0;
+        if (how === "bus" && !busOk(hood)) return;
+        if (fare > 0 && save.money < fare) return;
+        const bump = how === "taxi" ? taxiBump(save, hood.who) : null;
+        const next = {
+          ...save,
+          money: save.money - fare,
+          affinity: bump?.affinity ?? save.affinity,
+          flags: bump?.flags ?? save.flags,
+          freeAffinity: bump ? bump.freeAffinity : save.freeAffinity,
+          scene: "city" as const,
+          ward,
+          mark,
+          drive: null,
+        };
+        place("city", from, ward, undefined, mark);
+        const banner =
+          bump?.note ??
+          (how === "bus"
+            ? `The five-dollar bus. ${hood.name}.`
+            : how === "taxi"
+              ? `Taxi to ${hood.name}. $${fare}.`
+              : `${hood.name}.`);
+        set((s) => ({
+          save: next,
+          mode: "play" as const,
+          node: null,
+          banner,
+          entryFrom: from,
+          hop: s.hop + 1,
+        }));
+      },
+      rest: () => {
+        const save = sleep(get().save);
+        place("basement", null);
+        set((s) => ({
+          save,
+          mode: "play",
+          node: null,
+          banner: "Early morning. The block is still blue.",
+          entryFrom: null,
+          hop: s.hop + 1,
+        }));
+      },
+      passHour: () => {
+        const result = waitHour(get().save);
+        if (result.burned) place("basement", get().save.scene);
+        set((s) => ({
+          save: result.save,
+          banner: result.burned ? "You fold. The day keeps the rest of itself." : null,
+          mode: "play",
+          hop: result.burned ? s.hop + 1 : s.hop,
+          entryFrom: result.burned ? s.save.scene : s.entryFrom,
+        }));
+      },
+      spend: (id) => {
+        const save = get().save;
+        if (sheet(save).points <= 0) return;
+        set({
+          save: { ...save, spent: { ...save.spent, [id]: (save.spent[id] ?? 0) + 1 } },
+        });
+      },
+      fight: (act) => {
+        const save = get().save;
+        if (!save.combat || save.combat.phase !== "player") return;
+        const base = sheet(save);
+        const dreamFight = save.combat.enemyId.startsWith("dng:");
+        const stats =
+          dreamFight && save.dreamRun?.boon === "strike" ? { ...base, atk: base.atk + 4, hit: base.hit + 1 } : base;
+        const turned = actCombat(save.combat, act, stats, save.stones, {
+          floorKills: save.dreamRun?.kills ?? 0,
+        });
+        let nextSave: Save = {
+          ...save,
+          stones: turned.stone ? Math.max(0, save.stones - 1) : save.stones,
+          combat: turned.combat,
+        };
+        if (turned.soul && !nextSave.journal.some((j) => j.id === "soul_gate")) {
+          nextSave = {
+            ...nextSave,
+            journal: [
+              {
+                id: "soul_gate",
+                title: "Soul Gate",
+                body: "The finisher. Three of that floor already down, health low, dream heat still high. If the cut lands, that enemy is finished. Speed can still make it miss. The heat goes either way.",
+              },
+              ...nextSave.journal,
+            ],
+          };
+        }
+        let banner: string | null = null;
+        if (turned.combat.phase === "won" && !turned.combat.settled) {
+          if (dreamFight) {
+            nextSave = { ...onDreamWin(nextSave, turned.combat.enemyId), combat: { ...turned.combat, settled: true } };
+            banner = levelNote(
+              save.xp,
+              nextSave,
+              turned.soul ? "Soul Gate. That one is finished." : "It comes apart. Check the floor for what it dropped.",
+            );
+          } else {
+            const applied = applyEffects(nextSave, winRewards(turned.combat.enemyId));
+            nextSave = { ...applied.save, combat: { ...turned.combat, settled: true } };
+            banner = levelNote(save.xp, nextSave, "The lie loses a tooth.");
+          }
+        } else if (turned.combat.phase === "lost" && !turned.combat.settled) {
+          const id = turned.combat.enemyId;
+          const dreamLoss = id.startsWith("dng:") || id === "moth" || id === "mirror";
+          const lossId = `loss_${nextSave.day}_${id}`;
+          nextSave = {
+            ...nextSave,
+            combat: { ...turned.combat, settled: true },
+            journal: nextSave.journal.some((j) => j.id === lossId)
+              ? nextSave.journal
+              : [
+                  {
+                    id: lossId,
+                    title: "The floor won",
+                    body: dreamLoss
+                      ? "Half of each stack. The crossroads has you, whole. The waking money stayed."
+                      : "The factory kept a piece. You are still here, which is the smaller win.",
+                  },
+                  ...nextSave.journal,
+                ],
+          };
+          if (!dreamLoss) {
+            nextSave = { ...nextSave, energy: Math.max(0, nextSave.energy - 18), scene: "basement" };
+          }
+          banner = dreamLoss
+            ? "Down. Half the stacks. The crossroads is next."
+            : "You wake in the basement. The stone is sulking.";
+        }
+        set({ save: nextSave, banner, mode: "combat" });
+      },
+      finishFight: () => {
+        const save = get().save;
+        const lost = save.combat?.phase === "lost";
+        const id = save.combat?.enemyId ?? "";
+        const dreamLoss = id.startsWith("dng:") || id === "moth" || id === "mirror";
+        if (lost && dreamLoss) {
+          const seeded = save.dreamRun ? save : { ...save, dreamPool: save.combat?.pde ?? save.dreamPool };
+          const next = dreamDefeat(seeded);
+          place("crossroads", save.scene, next.ward, null);
+          set((s) => ({
+            save: next,
+            mode: "play" as const,
+            banner: "You fall through. Half of what you carried is gone. You land whole.",
+            hop: s.hop + 1,
+            entryFrom: save.scene,
+          }));
+          return;
+        }
+        if (lost) {
+          place("basement", save.scene);
+          set((s) => ({
+            save: { ...s.save, combat: null, scene: "basement" as const },
+            mode: "play" as const,
+            hop: s.hop + 1,
+            entryFrom: "factory" as const,
+          }));
+          return;
+        }
+        if (save.dreamRun) syncSim(save.dreamRun, sim);
+        set((s) => ({
+          save: { ...s.save, combat: null },
+          mode: "play" as const,
+          hop: s.hop,
+        }));
+      },
+      gridAct: (act) => {
+        const save = get().save;
+        if (save.scene !== "dungeon" || !save.dreamRun) return;
+        const result = runGrid(save, act, gridStats(save));
+        const banner = levelNote(save.xp, result.save, result.banner);
+        const left = result.save.scene !== save.scene;
+        const clip = dreamClip(save, act);
+        if (left) place(result.save.scene, "dungeon", result.save.ward, null, result.save.scene === "city" ? result.save.mark : null);
+        set((s) => ({
+          save: result.save,
+          banner,
+          mode: "play" as const,
+          hop: left ? s.hop + 1 : s.hop,
+          entryFrom: left ? ("dungeon" as const) : s.entryFrom,
+          emote: clip ? { id: "alex", clip, token: (s.emote?.token ?? 0) + 1 } : s.emote,
+        }));
+      },
+      equip: (id) => {
+        const save = get().save;
+        const def = gearById(id);
+        if (!def) return;
+        const gear = { ...(save.gear ?? emptyGear()) };
+        const bag = (save.bag ?? []).map((row) => ({ ...row }));
+        if (gear[def.slot] === id) {
+          gear[def.slot] = null;
+          const back = bag.find((row) => row.id === id);
+          if (back) back.qty += 1;
+          else bag.push({ id, qty: 1 });
+        } else {
+          if (bagQty({ ...save, bag }, id) <= 0) return;
+          const row = bag.find((b) => b.id === id);
+          if (!row) return;
+          row.qty -= 1;
+          const prev = gear[def.slot];
+          gear[def.slot] = id;
+          if (prev) {
+            const back = bag.find((b) => b.id === prev);
+            if (back) back.qty += 1;
+            else bag.push({ id: prev, qty: 1 });
+          }
+        }
+        set({ save: { ...save, gear, bag: bag.filter((row) => row.qty > 0) } });
+      },
+      chooseAlexa: (choice) => {
+        const save = get().save;
+        const next = choice === "refuse" ? refuseAlexa(save) : sacrificeAlexa(save);
+        if (next === save) return;
+        if (choice === "refuse") writeLedger({ trueLocked: true });
+        set({ save: next });
+      },
+      leaveHall: () => {
+        const save = get().save;
+        if (save.scene !== "dungeon" || (save.dreamStones ?? 0) < 1) return;
+        // Dreamstone exit: refused while an enemy is on Alex unless DREAMSTONE.exitMidFight (open, default off).
+        if (exitBlocked(save)) {
+          set({ banner: "Not while something on this floor is on you. Break off first." });
+          return;
+        }
+        const next = {
+          ...save,
+          dreamStones: save.dreamStones - 1,
+          dreamRun: null,
+          scene: "crossroads" as const,
+          combat: null,
+        };
+        place("crossroads", "dungeon", next.ward, null);
+        set((s) => ({
+          save: next,
+          mode: "play" as const,
+          node: null,
+          banner: "The Dreamstone opens the floor. You drop at the crossroads.",
+          entryFrom: "dungeon" as const,
+          hop: s.hop + 1,
+        }));
+      },
+    }),
+    {
+      name: "wcd-save-v1",
+      // Save v2: affinity -500..+500. Grok's saves were persisted without a version (0); migrate runs them through
+      // normalizeSave, which moves the affinity over once (affinity.ts migrateAffinity) and fills new fields.
+      version: SAVE_VERSION,
+      migrate: (persisted, version) => {
+        backupLegacySave("wcd-save-v1", persisted, version);
+        const p = persisted as { save?: Save } | null;
+        return p?.save ? { ...p, save: normalizeSave(p.save) } : (p ?? {});
+      },
+      skipHydration: true,
+      storage: createJSONStorage(() => guard),
+      partialize: (s) => ({ save: s.save }),
+      onRehydrateStorage: () => (state) => {
+        if (snap) {
+          // Only a load that finishes after New game/Continue needs the snapshot; use it once so a late load can't rewind play.
+          const once = snap;
+          snap = null;
+          if (useGame.getState().hop <= once.hop) useGame.setState(once);
+          return;
+        }
+        if (state?.save) {
+          const save = reconcileManualLoad(normalizeSave(state.save), readLedger());
+          if (save !== state.save) useGame.setState({ save });
+        }
+      },
+    },
+  ),
+);

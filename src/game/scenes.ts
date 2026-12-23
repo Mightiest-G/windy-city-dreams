@@ -1,0 +1,108 @@
+// The 293-scene table (WCD_Scene_List_293.txt, user decision Oct 18, 2026: new scene 192 "Street — Jess's call:
+// cleared", old 192-292 move up by 1) with Story Editor's mandatory / skippable split (GDD §7.2(e)).
+// Data: scenes.gen.ts (scripts/gen-scene-table.mjs). Grok's build has no scene numbers; GROK_SCENES ties the
+// Grok dialogue nodes that are a numbered story scene to their number.
+import { SCENES } from "./scenes.gen";
+
+export { SCENES };
+
+/** Dialogue v2's seven response flavors (WCD_Dialogue_Spec.md; GDD §4.1). */
+export type FlavorId = "flirt" | "sigma" | "direct" | "deflect" | "witty" | "aggressive" | "empathetic";
+
+export type SceneRow = {
+  n: number;
+  /** Act 1-10. */
+  act: number;
+  title: string;
+  /** Mandatory scenes always happen (the time-skip stops before each); skippable ones can be missed. */
+  mandatory: boolean;
+  /** Skip table flag: a date or a promised meeting (no-show rule), or neither. */
+  attend: "date" | "promised" | null;
+  /** Number in the old 292 list; null for the new scene 192. */
+  s292: number | null;
+};
+
+export const SCENE_COUNT = 293;
+
+/** Act ranges (WCD_Scene_List_293.txt header). */
+export const ACT_RANGES: readonly [number, number][] = [
+  [1, 37],
+  [38, 77],
+  [78, 100],
+  [101, 119],
+  [120, 164],
+  [165, 172],
+  [173, 190],
+  [191, 216],
+  [217, 255],
+  [256, 293],
+];
+
+export function sceneRow(n: number): SceneRow | undefined {
+  return SCENES[n - 1]?.n === n ? SCENES[n - 1] : SCENES.find((s) => s.n === n);
+}
+
+export const MANDATORY_SCENES: readonly number[] = SCENES.filter((s) => s.mandatory).map((s) => s.n);
+export const SKIPPABLE_SCENES: readonly number[] = SCENES.filter((s) => !s.mandatory).map((s) => s.n);
+/** Act (1-10) of scene n is SCENE_ACT[n - 1]. */
+export const SCENE_ACT: readonly number[] = SCENES.map((s) => s.act);
+
+export function isMandatory(n: number): boolean {
+  return Boolean(sceneRow(n)?.mandatory);
+}
+
+export function isSkippable(n: number): boolean {
+  const row = sceneRow(n);
+  return Boolean(row && !row.mandatory);
+}
+
+export function actOf(n: number): number {
+  return sceneRow(n)?.act ?? 1;
+}
+
+/** 292-list number -> 293-list number (scenes >= 192 move up by 1). */
+export function from292(n: number): number {
+  return n >= 192 ? n + 1 : n;
+}
+
+/**
+ * Grok dialogue nodes that are a numbered story scene. Story Editor ruling, Oct 18, 2026
+ * (story-health/wcd-grok-port-story-mapping.md §C); confidence per row. The dates (riley_date = 2, lily_date = 3,
+ * amber_date = 7) are the approved local build's mapping. Every other Grok node is unnumbered (no match): drawer, mom,
+ * neighbor, paper, clerk, bed_*, sleep_gate, alexa_again, moth_gate, factory_quiet, mom_after, the *_return / *_later
+ * nodes and olivia_room.
+ */
+export const GROK_SCENES: Readonly<Record<string, number>> = {
+  computer: 1, // high
+  computer_back: 1, // medium: repeat of the basement / app beat
+  riley_date: 2,
+  riley_after: 2, // medium: tail of the date
+  lily_date: 3,
+  lily_after: 3, // medium
+  jess_room: 5, // medium-high: dawn track
+  amber_date: 7,
+  amber_after: 7, // medium
+  sarah_room: 10, // medium: off-duty corner vs the community meeting
+  alexa_intro: 38, // medium-high: Alexa first speaks at the crossroads
+  mirror_gate: 42, // medium-high: mirror chamber, Mirror Self
+  anya_room: 52, // medium: private performance; in Grok it is her first meeting (WCD's first is scene 4)
+};
+
+/**
+ * Grok phone beats that belong to a numbered scene (same ruling). The seven *_1 app intros are scene 1; anya_2 is
+ * the invite to anya_room (scene 52, low-medium confidence). Data only: phone replies are not attendance.
+ */
+export const GROK_PHONE_SCENES: Readonly<Record<string, number>> = {
+  riley_1: 1,
+  amber_1: 1,
+  lily_1: 1,
+  anya_1: 1,
+  jess_1: 1,
+  sarah_1: 1,
+  olivia_1: 1,
+  anya_2: 52, // low-medium: invite to anya_room
+};
+
+export function grokScene(node: string): number | null {
+  return GROK_SCENES[node] ?? null;
+}

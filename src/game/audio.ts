@@ -1,0 +1,33 @@
+let ctx: AudioContext | null = null;
+let timer = 0;
+let kind: "off" | "street" | "dream" = "off";
+
+export function unlockAudio() {
+  if (typeof window === "undefined") return;
+  if (!ctx) ctx = new AudioContext();
+  if (ctx.state === "suspended") void ctx.resume();
+}
+
+export function setMusic(next: "off" | "street" | "dream") {
+  kind = next;
+}
+
+export function tickAudio(dt: number) {
+  if (!ctx || kind === "off" || ctx.state !== "running") return;
+  timer -= dt;
+  if (timer > 0) return;
+  timer = kind === "dream" ? 1.7 : 0.85;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const notes = kind === "dream" ? [98, 123, 146, 174] : [196, 220, 262, 294, 330];
+  const freq = notes[Math.floor(Math.random() * notes.length)] ?? 220;
+  osc.type = kind === "dream" ? "sine" : "triangle";
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(kind === "dream" ? 0.028 : 0.018, ctx.currentTime + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.7);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + 0.75);
+}

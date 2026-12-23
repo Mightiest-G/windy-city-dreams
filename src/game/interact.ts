@@ -1,0 +1,61 @@
+import { CAST } from "./content";
+import { wardById } from "./city";
+import { sim } from "./input";
+import { nearest } from "./logic";
+import { HOODS, NINE } from "./neighborhoods";
+import { unlockAudio } from "./audio";
+import { useGame } from "./store";
+import type { Save } from "./types";
+
+/**
+ * One interact path for the Talk button, the E key and the prompt pill (playtest Oct 12 #1/#2/#9, Oct 18 #2).
+ * The amber prompt used to be a plain <p>: clicking "Dream Factory" / "Step off" did nothing. With nothing in
+ * range, say so instead of failing silently (the street extras are scenery; only named figures talk).
+ */
+export function interactNearest(): boolean {
+  const st = useGame.getState();
+  if (st.mode !== "play") return false;
+  const hit = nearest(st.save.scene, st.save, sim.x, sim.z);
+  if (!hit) {
+    if (st.save.scene !== "dungeon") useGame.setState({ banner: NOBODY_NEAR });
+    return false;
+  }
+  unlockAudio();
+  if (hit.run === "talk" && hit.node) st.openTalk(hit.node);
+  else if (hit.run === "travel" && hit.scene) st.travel(hit.scene);
+  else if (hit.run === "map") st.setMode("map");
+  return true;
+}
+
+export const NOBODY_NEAR = "Nobody close enough. Walk up until a name shows above the buttons.";
+
+/** Art the phone list and the L map open with; fetched once after the title so first opens aren't blank cards. */
+export const PRELOAD_ART: readonly string[] = [
+  "/art/districts/city.jpg",
+  ...NINE.map((d) => d.img),
+  ...CAST.map((c) => `/art/avatars/${c.id}.jpg`),
+];
+
+/** On the L, name the stop the rider picked (the far-north ward is called "Argyle"; the stop was Uptown). */
+export function trainStopName(save: Pick<Save, "ward" | "mark">): string {
+  const m = save.mark;
+  const hood = m ? HOODS.find((h) => Math.hypot(h.x - m.x, h.z - m.z) < 1) : undefined;
+  return hood ? `L to ${hood.name}` : wardById(save.ward).name;
+}
+
+
+/**
+ * Escape (playtest Oct 18 #3): pause from play, close any panel otherwise, never skip the title card.
+ * Grid fights run in mode "play" in the dungeon, so there Escape stays exactly Grok's: closePanels, which
+ * in play only clears the talk node and closes nothing. No pause screen mid-fight (GM, Oct 18).
+ */
+export function escapeKey(): void {
+  const st = useGame.getState();
+  if (st.save.scene === "dungeon" && st.save.dreamRun) {
+    st.closePanels();
+    return;
+  }
+  if (st.mode === "title") return;
+  if (st.mode === "play") st.setMode("pause");
+  else st.closePanels();
+}

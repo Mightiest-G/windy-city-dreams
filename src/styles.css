@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #141820;
+  --color-ink-2: #1c2430;
+  --color-panel: #263140;
+  --color-line: #3c4a5c;
+  --color-paper: #f3eadc;
+  --color-mute: #9c9386;
+  --color-amber: #e2a04a;
+  --color-brick: #c4503c;
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Outfit", "Avenir Next", system-ui, sans-serif;
+  --radius-card: 1rem;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html,
+  body {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+  }
+}
+
+.game-root {
+  touch-action: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-root * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

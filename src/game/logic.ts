@@ -1,0 +1,1997 @@
+import { CITY_LIMIT, DOORS, GRID_SCALE, WARDS, wardById } from "./city";
+import { hoodCover, lotBoxes } from "./city-kits";
+import { dressBoxes } from "./dress";
+import { ENEMIES, STATS, openDateLine, talkNode } from "./content";
+import { dreamEnemy, emptyRun, exitBlocked, floorOf, genFloor, type GridStats } from "./dungeon";
+import {
+  bookFor,
+  elementMod,
+  emptyGear,
+  gearMods,
+  invested,
+  levelFromXp,
+  type ElementId,
+  alexBase,
+  alexHpMax,
+  CHOCOLATE,
+  hallFloors,
+  chocolateDe,
+  authoredCombatInt,
+  chanceRoll,
+  fearLandChance,
+} from "./dream";
+import { ZERO_RANKS, buildingOpen, questTurn, rankHint } from "./links";
+import { HOODS, isDreamScene } from "./neighborhoods";
+import { clampAffinity, freeGain, migrateAffinity } from "./affinity";
+import { countDreamPhase, countNoShow, isDreamDay, normalizeTally } from "./endings";
+import { COUNT_GROK_PROMISE_NOSHOWS, SAVE_VERSION, WOMEN } from "./endings.data";
+import { NO_SHOW_DELTA, applyAffinity, specScene } from "./dialogue";
+import { grokScene } from "./scenes";
+import type {
+  CharacterId,
+  CombatState,
+  DreamRun,
+  DungeonId,
+  Effect,
+  PhoneBeat,
+  Pose,
+  Save,
+  SceneId,
+  Slot,
+  StatId,
+} from "./types";
+
+const ORDER: Slot[] = ["early", "morning", "afternoon", "evening", "night", "late"];
+
+const SLOT_LABEL: Record<Slot, string> = {
+  early: "Early morning",
+  morning: "Morning",
+  afternoon: "Afternoon",
+  evening: "Evening",
+  night: "Night",
+  late: "Late night",
+};
+
+export function slotLabel(slot: Slot): string {
+  return SLOT_LABEL[slot] ?? "Morning";
+}
+
+export function slotRange(slot: Slot): string {
+  if (slot === "early") return "5:00–8:00";
+  if (slot === "morning") return "8:00–12:00";
+  if (slot === "afternoon") return "12:00–17:00";
+  if (slot === "evening") return "17:00–21:00";
+  if (slot === "night") return "21:00–00:00";
+  return "00:00–5:00";
+}
+
+export function sky(slot: Slot): "dawn" | "day" | "dusk" | "night" {
+  if (slot === "early") return "dawn";
+  if (slot === "evening") return "dusk";
+  if (slot === "night" || slot === "late") return "night";
+  return "day";
+}
+
+export function isLate(slot: Slot): boolean {
+  return slot === "late";
+}
+
+export function momAwake(slot: Slot): boolean {
+  return slot === "morning";
+}
+
+const KNOWN_SLOTS = new Set<string>(ORDER);
+
+const HALL_ALIAS: Record<string, DungeonId> = {
+  north: "factory",
+  east: "palace",
+  south: "labyrinth",
+  west: "nightmare",
+  factory: "factory",
+  palace: "palace",
+  labyrinth: "labyrinth",
+  nightmare: "nightmare",
+};
+
+/**
+ * rc5-bal: a run saved before the 200-HP change (no hpBasis) keeps the same share of health: hp x newMax / oldMax,
+ * rounded, kept in 1..newMax. oldMax is the pre-rc5 formula (no flat add). New runs record hpBasis at entry; the
+ * field is only a "this run is on the 200 scale" marker.
+ */
+export function migrateRunHp(run: DreamRun | null, save: Save): DreamRun | null {
+  if (!run) return run;
+  const s = sheet(save);
+  // Already on the rc5 scale (marker only: a mid-run level-up keeps the current HP, as before).
+  if (typeof run.hpBasis === "number") return run;
+  const oldMax = alexHpMax(s.phy, s.level, false);
+  const hp = run.hp > 0 ? Math.min(s.hp, Math.max(1, Math.round((run.hp * s.hp) / Math.max(1, oldMax)))) : run.hp;
+  return relayoutFactory({ ...run, hp, hpBasis: s.hp });
+}
+
+/**
+ * rc5-bal: a pre-rc5 Dream Factory run was saved on the old layout (Mirror Selves on F1-F4, Real Alex on F5, old
+ * mob ids). Its saved ids, positions and wounds no longer match the floor genFloor makes now, so it restarts its
+ * floor from the entry on the same floor number (F1-F3 mobs only, F4 three Mirror Selves, F5 Real Alex alone). HP (already scaled),
+ * DE, heat, the pack, stones and Dreamage are kept; floor progress (kills, cleared, loot, traps) resets. Anything a
+ * thief still held on that floor is DROPPED (stolen resets to {}; it is not returned to the pack).
+ */
+function relayoutFactory(run: DreamRun): DreamRun {
+  if (run.dungeon !== "factory") return run;
+  const floor = Math.min(hallFloors("factory"), Math.max(1, run.floor));
+  const map = genFloor("factory", floor, run.seed);
+  return {
+    ...run,
+    floor,
+    x: map.entry.x,
+    z: map.entry.z,
+    facing: 0,
+    bossDown: false,
+    cleared: [],
+    looted: [],
+    sprung: [],
+    positions: {},
+    kills: 0,
+    wounds: {},
+    scripts: {},
+    charges: {},
+    guards: {},
+    soulUsed: false,
+    foeFx: {},
+    stolen: {},
+    turn: "player",
+    acted: false,
+    turnFrom: undefined,
+  };
+}
+
+function migrateRun(run: DreamRun | null | undefined): DreamRun | null {
+  if (!run) return null;
+  const dungeon = HALL_ALIAS[run.dungeon] ?? "factory";
+  const structural =
+    dungeon === run.dungeon &&
+    Boolean(run.positions) &&
+    typeof run.kills === "number" &&
+    typeof run.hp === "number" &&
+    typeof run.de === "number" &&
+    typeof run.dh === "number" &&
+    typeof run.moves === "number" &&
+    (run.turn === "player" || run.turn === "enemy") &&
+    Boolean(run.scripts) &&
+    Boolean(run.wounds) &&
+    Array.isArray(run.log);
+  // Status effects (GDD §9.4, Oct 25 2026): old saves get empty status maps.
+  if (structural) return run.status && run.foeFx && run.stolen ? run : statusDefaults(run);
+  return statusDefaults({
+    ...run,
+    dungeon,
+    positions: run.positions ?? {},
+    kills: run.kills ?? 0,
+    cleared: run.cleared ?? [],
+    looted: run.looted ?? [],
+    sprung: run.sprung ?? [],
+    hp: run.hp ?? 0,
+    de: run.de ?? 0,
+    dh: run.dh ?? 0,
+    moves: run.moves ?? 0,
+    turn: run.turn === "enemy" ? "enemy" : "player",
+    acted: Boolean(run.acted),
+    fear: run.fear ?? 0,
+    blur: run.blur ?? 0,
+    guard: Boolean(run.guard),
+    soulUsed: Boolean(run.soulUsed),
+    scripts: run.scripts ?? {},
+    charges: run.charges ?? {},
+    guards: run.guards ?? {},
+    wounds: run.wounds ?? {},
+    log: Array.isArray(run.log) ? run.log : [],
+  });
+}
+
+/**
+ * Status effects (GDD §9.4, Oct 25 2026). A run saved before them gets empty status maps, and its old mid-fight
+ * marks that the new effects replaced are cleared: Ego Shield's "shell", the Dream Weaver "revived" one-shot, the
+ * Bolt Gremlin "stolen" one-shot, and the old Ally-Buff double-hit "charges". A pending rc4 "charge" wind-up (a foe
+ * whose own pattern has a charge step, e.g. Cog Titan or Nightmare Rider) keeps its charge, so its doubled hit
+ * still comes.
+ */
+function statusDefaults(run: DreamRun): DreamRun {
+  if (run.status && run.foeFx && run.stolen) return run;
+  const marks = Object.fromEntries(
+    Object.entries(run.marks ?? {}).filter(([k]) => !k.startsWith("shell:") && k !== "revived" && k !== "stolen"),
+  );
+  let windUps: Record<string, boolean> = {};
+  try {
+    const ents = floorOf(run).ents;
+    windUps = Object.fromEntries(
+      Object.entries(run.charges ?? {}).filter(([id, on]) => {
+        const ent = ents.find((e) => e.id === id);
+        return on && ent?.enemyId ? bookFor(ent.enemyId).pattern.includes("charge") : false;
+      }),
+    );
+  } catch {
+    windUps = {};
+  }
+  return { ...run, marks, charges: windUps, status: run.status ?? {}, foeFx: run.foeFx ?? {}, stolen: run.stolen ?? {} };
+}
+
+/** Old saves used night as the sleep hour. Stamp the six-phase clock once. */
+/**
+ * WIL merged into RES as Willpower (Oct 25, 2026 11:00 AM CT). Old saves keyed points under "wil" (and a stray
+ * "res" if any); fold them into "willpower" (missing = 0) and drop the old keys. Idempotent.
+ */
+export function migrateWillpower(points: Save["spent"] | undefined): Save["spent"] {
+  if (points && !("wil" in points) && !("res" in points)) return points;
+  const old = { ...(points ?? {}) } as Record<string, number | undefined>;
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  const total = num(old.willpower) + num(old.wil) + num(old.res);
+  delete old.wil;
+  delete old.res;
+  delete old.willpower;
+  return points ? { ...(old as Save["spent"]), willpower: total } : {};
+}
+
+export function normalizeSave(save: Save): Save {
+  let slot: Slot = KNOWN_SLOTS.has(save.slot) ? save.slot : "morning";
+  const flags = { ...save.flags };
+  if (!flags.clock6) {
+    if (slot === "night") slot = "late";
+    flags.clock6 = true;
+  }
+  const stamped = Boolean(
+    flags.dung_north || flags.dung_east || flags.dung_south || flags.dung_west,
+  );
+  if (flags.dung_north) {
+    flags.dung_factory = true;
+    delete flags.dung_north;
+  }
+  if (flags.dung_east) {
+    flags.dung_palace = true;
+    delete flags.dung_east;
+  }
+  if (flags.dung_south) {
+    flags.dung_labyrinth = true;
+    delete flags.dung_south;
+  }
+  if (flags.dung_west) {
+    flags.dung_nightmare = true;
+    delete flags.dung_west;
+  }
+  // Saves from before per-boss tracking: finishing the Nightmare Realm (floor 5) means all
+  // seven nightmare forms on floors 1-4 are already down, so late-game Alex applies.
+  if (flags.dung_nightmare && !flags.alex_late) flags.alex_late = true;
+  const gear = save.gear ?? emptyGear();
+  const bag = Array.isArray(save.bag) ? save.bag : [];
+  const dreamPool = "dreamPool" in save ? save.dreamPool : null;
+  let dreamRun = migrateRun(save.dreamRun);
+  // Affinity -500..+500 (save v2): a Grok save (v1, -20..100) moves over once (affinity.ts migrateAffinity).
+  const legacy = save.version !== SAVE_VERSION;
+  const affinity = legacy
+    ? (Object.fromEntries(WOMEN.map((w) => [w, migrateAffinity(w, save.affinity?.[w])])) as Save["affinity"])
+    : save.affinity;
+  const tally = normalizeTally(save.tally);
+  const spent = migrateWillpower(save.spent);
+  const bonus = migrateWillpower(save.bonus);
+  const drafted: Save = {
+    ...save,
+    spent,
+    bonus,
+    version: SAVE_VERSION,
+    affinity,
+    tally,
+    slot,
+    flags,
+    ranks: { ...ZERO_RANKS, ...(save.ranks ?? {}) },
+    promises: { ...(save.promises ?? {}) },
+    dreamCoins: save.dreamCoins ?? 0,
+    dreamStones: save.dreamStones ?? 0,
+    mark: save.mark ?? null,
+    dreamRun,
+    soulGate: Boolean(save.soulGate),
+    ward: save.ward || "south",
+    drive: save.drive ?? null,
+    gear,
+    bag,
+    dreamPool,
+  };
+  const hadHp = typeof save.dreamRun?.hp === "number" && save.dreamRun.hp > 0;
+  if (dreamRun && !hadHp) {
+    const s = sheet(drafted);
+    dreamRun = {
+      ...dreamRun,
+      hp: s.hp,
+      de: dreamPool ?? s.de,
+      dh: Math.round(s.dhMax * 0.35),
+      moves: s.mov,
+      turn: "player",
+    };
+    drafted.dreamRun = dreamRun;
+  }
+  dreamRun = migrateRunHp(dreamRun, drafted);
+  drafted.dreamRun = dreamRun;
+  const combat = migrateCombat(drafted.combat, drafted);
+  drafted.combat = combat;
+  const complete =
+    slot === save.slot &&
+    Boolean(save.flags.clock6) &&
+    Boolean(save.ranks) &&
+    Boolean(save.promises) &&
+    typeof save.dreamCoins === "number" &&
+    typeof save.dreamStones === "number" &&
+    "mark" in save &&
+    typeof save.ward === "string" &&
+    typeof save.soulGate === "boolean" &&
+    "drive" in save &&
+    "dreamRun" in save &&
+    dreamRun === (save.dreamRun ?? null) &&
+    gear === save.gear &&
+    bag === save.bag &&
+    "dreamPool" in save &&
+    dreamPool === save.dreamPool &&
+    combat === save.combat &&
+    spent === save.spent &&
+    bonus === save.bonus &&
+    !legacy &&
+    tally === save.tally &&
+    !stamped;
+  if (complete) return save;
+  return drafted;
+}
+
+function migrateCombat(combat: CombatState | null, save: Save): CombatState | null {
+  if (!combat) return null;
+  if (
+    typeof combat.pdh === "number" &&
+    typeof combat.pdhmax === "number" &&
+    typeof combat.script === "number"
+  )
+    return combat;
+  const s = sheet(save);
+  return {
+    ...combat,
+    pdh: typeof combat.pdh === "number" ? combat.pdh : Math.round(s.dhMax * 0.35),
+    pdhmax: combat.pdhmax || s.dhMax,
+    script: combat.script ?? 0,
+    fear: combat.fear ?? 0,
+    blur: combat.blur ?? 0,
+    charge: Boolean(combat.charge),
+  };
+}
+
+export type Sheet = {
+  level: number;
+  points: number;
+  have: number;
+  need: number;
+  cha: number;
+  per: number;
+  dex: number;
+  int: number;
+  phy: number;
+  dream: number;
+  hp: number;
+  atk: number;
+  def: number;
+  intAtk: number;
+  /** Willpower: WIL merged into RES (user rulings Oct 25, 2026 10:31 / 11:00 AM CT); takes RES's values. */
+  willpower: number;
+  spd: number;
+  hit: number;
+  de: number;
+  mov: number;
+  dhMax: number;
+  weaveCost: number;
+  weavePower: number;
+  range: number;
+  element: ElementId;
+  fearTurns: number;
+  blurCut: number;
+};
+
+/**
+ * Preserves pre-merge DE (GM, Oct 25 2026): DE used to add floor(WIL / 2), which is 2 for the base WIL 5. WIL is
+ * merged into Willpower now, so that share is kept as a fixed constant (fresh save DE stays 21).
+ */
+export const PRE_MERGE_DE_WIL = 2;
+
+/**
+ * rc5-bal7 (PF: "chocolate +DE never shows / the Energy bar did not move"): the dream energy Alex carries into the
+ * next run (dreamPool; null = full) or, in a run, the run's DE, against the runtime max. The day Energy bar (0-100)
+ * is a different stat and chocolate never touched it.
+ */
+export function carriedDe(save: Save): { de: number; max: number } {
+  const max = sheet(save).de;
+  const de = save.dreamRun ? save.dreamRun.de : (save.dreamPool ?? max);
+  return { de: Math.min(max, de), max };
+}
+/** rc5-bal7: the banner after Lily's chocolate is taken: what it added, or that DE was already full. */
+export function chocolateNote(before: Save, after: Save): string {
+  const a = carriedDe(before);
+  const b = carriedDe(after);
+  const gain = b.de - a.de;
+  return gain > 0
+    ? `Chocolate. Dream energy +${gain} (${b.de}/${b.max}).`
+    : `Chocolate. Dream energy already full (${b.de}/${b.max}); it would have given +${chocolateDe(b.max)}.`;
+}
+export function sheet(save: Save): Sheet {
+  const lv = levelFromXp(save.xp);
+  const g = (id: StatId, base: number) => base + (save.spent[id] ?? 0) + (save.bonus[id] ?? 0);
+  const cha = g("cha", 5);
+  const wp = g("willpower", 5);
+  const per = g("per", 4);
+  const dex = g("dex", 3);
+  const intel = g("int", 5);
+  const phy = g("phy", 3);
+  const dream = g("dream", 2);
+  const gear = gearMods(save);
+  const spent = STATS.reduce((sum, s) => sum + (save.spent[s.id] ?? 0), 0);
+  return {
+    level: lv.level,
+    points: Math.max(0, lv.level - 1 - spent),
+    have: lv.have,
+    need: lv.need,
+    cha,
+    per,
+    dex,
+    int: intel,
+    phy,
+    dream,
+    hp: alexHpMax(phy, lv.level),
+    atk: alexBase(4 + phy + (invested(save, "phy") ? 4 : 0)) + gear.atk,
+    def: alexBase(2 + Math.floor(phy / 2)) + gear.def,
+    intAtk: alexBase(3 + intel) + gear.int,
+    // Willpower = the old RES value (WIL merged into RES, Oct 25 11:00 AM CT). The separate x1.3 WIL stat and the
+    // DE share from WIL are dropped; Willpower points still feed this the way WIL points fed RES.
+    willpower: alexBase(2 + Math.floor(wp / 2)) + gear.res,
+    spd: alexBase(3 + dex) + gear.spd,
+    hit: alexBase(6 + per) + gear.hit,
+    de: alexBase(10 + dream * 2 + PRE_MERGE_DE_WIL),
+    mov: 3 + (invested(save, "dex") ? 1 : 0) + gear.mov,
+    dhMax: 8 + dream * 2,
+    weaveCost: invested(save, "int") ? 3 : 6,
+    weavePower: invested(save, "dream") ? 2 : 1.6,
+    range: gear.range,
+    element: gear.element,
+    fearTurns: invested(save, "willpower") ? 1 : 2,
+    blurCut: invested(save, "per") ? 0.5 : 1,
+  };
+}
+
+export function gridStats(save: Save): GridStats {
+  const s = sheet(save);
+  return {
+    hp: s.hp,
+    atk: s.atk,
+    def: s.def,
+    intAtk: s.intAtk,
+    willpower: s.willpower,
+    spd: s.spd,
+    hit: s.hit,
+    dream: s.dream,
+    de: s.de,
+    dhMax: s.dhMax,
+    mov: s.mov,
+    weaveCost: s.weaveCost,
+    weavePower: s.weavePower,
+    range: s.range,
+    element: s.element,
+    fearTurns: s.fearTurns,
+    blurCut: s.blurCut,
+  };
+}
+
+/** Date and hill checks. Charisma is always one easier. Physical is one easier once a point is in it. */
+export function checkStat(save: Save, stat: StatId): number {
+  const s = sheet(save);
+  let n = s[stat];
+  if (stat === "cha") n += 1;
+  if (stat === "phy" && invested(save, "phy")) n += 1;
+  return n;
+}
+
+export function objective(save: Save): string {
+  if (!save.flags.saw_computer) return "The computer in the basement is still on.";
+  if (!save.flags.found_stone) return "Something in the desk drawer is warmer than the room.";
+  if (save.flags.riley_date && !save.flags.riley_date_done) {
+    return "Uptown theater. Riley wants you in the shot. Don't tell her to be careful.";
+  }
+  if (save.flags.riley_return && !save.flags.riley_return_done) {
+    return "Riley might leave the camera in the bag. She hasn't yet. Uptown.";
+  }
+  if (save.flags.lily_date && !save.flags.lily_date_done) {
+    return "Lily is at the Avondale machines, still apologizing. Northwest on the L.";
+  }
+  if (save.flags.lily_return && !save.flags.lily_return_done) {
+    return "Lily wants to try asking without the sorry. Northwest.";
+  }
+  if (save.flags.amber_date && !save.flags.amber_date_done) {
+    return "Amber is costing money by the minute. Loop café. Don't waste it.";
+  }
+  if (save.flags.amber_return && !save.flags.amber_return_done) {
+    return "Amber can spare an hour. There is no tape. Don't waste it.";
+  }
+  if (save.flags.anya_room && !save.flags.anya_room_done) {
+    return "Anya's walk-up on Argyle. Don't clap, and don't ask the song to pay.";
+  }
+  if (save.flags.jess_room && !save.flags.jess_room_done) {
+    return "Jess missed a split, so she's running it again. Taylor. No pep talk.";
+  }
+  if (save.flags.sarah_room && !save.flags.sarah_room_done) {
+    return "Sarah is off duty on Wells. A noun, not a speech.";
+  }
+  if (save.flags.olivia_room && !save.flags.olivia_room_done) {
+    return "Olivia's gate at Edgewater. Don't get comfortable.";
+  }
+  if (
+    (save.slot === "night" || save.slot === "late") &&
+    !save.flags.moth_dead &&
+    !save.flags.dreamed_today
+  ) {
+    return "Night. Sleep can open the crossroads, or you can stay in the year.";
+  }
+  if (save.flags.moth_dead && !save.flags.mirror_dead && save.day >= 2) {
+    return "The factory has a worse mirror. Go back late, when the block is quiet.";
+  }
+  if (save.flags.mirror_dead) {
+    return "The small mirror is down. The people you kept are still who they were. Check the phone.";
+  }
+  const dates = openDateLine(save);
+  if (dates) return dates;
+  const ranks = rankHint(save);
+  if (ranks) return ranks;
+  return "Walk the block, or the avenues. Answer somebody the way they are today, not the way they'll be later.";
+}
+
+const OPEN_PROMISES: { who: CharacterId; open: string; done: string }[] = [
+  { who: "riley", open: "riley_date", done: "riley_date_done" },
+  { who: "riley", open: "riley_return", done: "riley_return_done" },
+  { who: "lily", open: "lily_date", done: "lily_date_done" },
+  { who: "lily", open: "lily_return", done: "lily_return_done" },
+  { who: "amber", open: "amber_date", done: "amber_date_done" },
+  { who: "amber", open: "amber_return", done: "amber_return_done" },
+  { who: "anya", open: "anya_room", done: "anya_room_done" },
+  { who: "jess", open: "jess_room", done: "jess_room_done" },
+  { who: "sarah", open: "sarah_room", done: "sarah_room_done" },
+  { who: "olivia", open: "olivia_room", done: "olivia_room_done" },
+];
+
+function pushJournal(save: Save, id: string, title: string, body: string) {
+  if (save.journal.some((j) => j.id === id)) return;
+  save.journal.unshift({ id, title, body });
+}
+
+/**
+ * `attending`: the dialogue node Alex is playing when the burnout hits. That promise was attended, so it is not a
+ * no-show: it keeps Grok's -6 and is not counted (Game Master review, Oct 18, 2026).
+ */
+export function burnout(save: Save, attending: string | null = null): Save {
+  const next: Save = {
+    ...save,
+    energy: 18,
+    slot: "late",
+    scene: "basement",
+    flags: { ...save.flags },
+    affinity: { ...save.affinity },
+    journal: [...save.journal],
+  };
+  const missed: string[] = [];
+  let noShows = 0;
+  for (const promise of OPEN_PROMISES) {
+    if (next.flags[promise.open] && !next.flags[promise.done]) {
+      // Dialogue v2 no-show (spec §6.4): a date whose spec scene carries the no-show rule costs -15 raw (unscaled,
+      // NO_SHOW_SCALED false; no cap) and counts as a no-show. Other Grok promises, and the one being attended, keep
+      // Grok's -6.
+      const scene = grokScene(promise.open);
+      const v2 = promise.open !== attending && Boolean(specScene(scene ?? 0)?.noShow);
+      if (v2) noShows += 1;
+      next.affinity[promise.who] = v2
+        ? applyAffinity(next, promise.who, "noshow", NO_SHOW_DELTA).value
+        : clampAffinity(next.affinity[promise.who] - 6);
+      next.flags[`burned_${promise.who}`] = true;
+      delete next.flags[promise.open];
+      missed.push(promise.who);
+    }
+  }
+  // Ending input (LONER): only the -15 no-shows count; Grok's -6 burned promises count only behind
+  // COUNT_GROK_PROMISE_NOSHOWS (the user's call, default off; GDD L266 counts the -15 rules only).
+  const counted = COUNT_GROK_PROMISE_NOSHOWS ? missed.length : noShows;
+  if (counted) next.tally = countNoShow(normalizeTally(next.tally), save.day, counted);
+  pushJournal(
+    next,
+    `burn_${next.day}`,
+    "Burnout",
+    missed.length
+      ? `Too many promises. You miss ${missed.join(", ")} and the basement takes you back.`
+      : "The day ran out of you. The basement takes the rest.",
+  );
+  return next;
+}
+
+export function sleep(save: Save): Save {
+  const promises = { ...(save.promises ?? {}) };
+  const affinity = { ...save.affinity };
+  const journal = [...save.journal];
+  const missed: string[] = [];
+  for (const id of Object.keys(promises) as CharacterId[]) {
+    const due = promises[id];
+    if (due == null || due >= save.day) continue;
+    affinity[id] = clampAffinity(affinity[id] - 6);
+    delete promises[id];
+    missed.push(id);
+  }
+  const next: Save = {
+    ...save,
+    flags: { ...save.flags },
+    journal,
+    affinity,
+    promises,
+    scene: "basement",
+    day: save.day + 1,
+    slot: "early",
+    energy: 100,
+    avoidCount: save.avoidCount,
+    dreamRun: null,
+    dreamPool: null,
+    drive: null,
+  };
+  // Ending inputs (LONER): Grok's -6 missed promises count as no-shows only behind COUNT_GROK_PROMISE_NOSHOWS (the
+  // user's call, default off). The day just ended is a dream day per isDreamDay (Proposal, pending user): a night trip
+  // through the crack (dreamed_today) alone is not one.
+  let t0 = normalizeTally(save.tally);
+  if (missed.length && COUNT_GROK_PROMISE_NOSHOWS) t0 = countNoShow(t0, save.day, missed.length);
+  if (isDreamDay(t0, save.day)) t0 = { ...t0, dreamDays: t0.dreamDays + 1 };
+  if (t0 !== save.tally) next.tally = t0;
+  if (missed.length) {
+    pushJournal(
+      next,
+      `miss_${save.day}`,
+      "Missed promise",
+      `You said you'd be back for ${missed.join(", ")}. The day closed without you. The bond noticed.`,
+    );
+  }
+  if (!save.flags.dreamed_today && !save.flags.moth_dead) {
+    next.avoidCount += 1;
+    pushJournal(
+      next,
+      `avoid_${save.day}`,
+      "Slept through it",
+      next.avoidCount > 1
+        ? "Avoidance is an answer. The act waits. It does not leave."
+        : "You slept past the crack. The stone clicked colder.",
+    );
+  }
+  delete next.flags.dreamed_today;
+  delete next.flags.dodged_tonight;
+  delete next.flags.worked_today;
+  return next;
+}
+
+export function waitHour(save: Save): { save: Save; burned: boolean } {
+  if (save.slot === "late") return { save, burned: false };
+  if (save.energy < 6) return { save: burnout(save), burned: true };
+  const i = ORDER.indexOf(save.slot);
+  const slot = ORDER[Math.min(ORDER.length - 1, i + 1)] ?? "late";
+  const tally = isDreamScene(save.scene) ? countDreamPhase(normalizeTally(save.tally), save.day) : save.tally;
+  return { save: { ...save, energy: save.energy - 6, slot, tally }, burned: false };
+}
+
+export type Applied = {
+  save: Save;
+  combat: string | null;
+  burned: boolean;
+  leveled: boolean;
+  rest: boolean;
+};
+
+/** `attending`: the dialogue node being played, so a burnout there is not that promise's no-show (burnout). */
+export function applyEffects(save: Save, effects: Effect[], attending: string | null = null): Applied {
+  const cost = effects.reduce((sum, e) => sum + (e.op === "energy" && e.n < 0 ? -e.n : 0), 0);
+  if (cost > 0 && save.energy < cost) {
+    return { save: burnout(save, attending), combat: null, burned: true, leveled: false, rest: false };
+  }
+  const next: Save = {
+    ...save,
+    flags: { ...save.flags },
+    affinity: { ...save.affinity },
+    ranks: { ...ZERO_RANKS, ...(save.ranks ?? {}) },
+    promises: { ...(save.promises ?? {}) },
+    spent: { ...save.spent },
+    bonus: { ...save.bonus },
+    journal: [...save.journal],
+    phoneChoices: { ...save.phoneChoices },
+  };
+  let combat: string | null = null;
+  let rest = false;
+  const before = levelFromXp(save.xp).level;
+  for (const e of effects) {
+    if (e.op === "flag") {
+      if (e.on === false) delete next.flags[e.id];
+      else next.flags[e.id] = true;
+    } else if (e.op === "affinity") {
+      // Grok-authored points keep their value; only the range changed (-500..+500, affinity.ts). Free repeatable
+      // sources are capped per woman per day (Proposal (Bug Triage), pending user; affinity.ts freeGain).
+      let n = e.n;
+      if (e.free) {
+        const g = freeGain(next, e.id, e.n);
+        n = g.n;
+        next.freeAffinity = g.freeAffinity;
+      }
+      next.affinity[e.id] = clampAffinity(next.affinity[e.id] + n);
+    } else if (e.op === "journal") {
+      pushJournal(next, e.id, e.title, e.body);
+    } else if (e.op === "stones") {
+      next.stones = Math.max(0, next.stones + e.n);
+    } else if (e.op === "money") {
+      next.money = Math.max(0, next.money + e.n);
+      // Ending input (LOSER / SIGMA): money earned.
+      if (e.n > 0) next.tally = { ...normalizeTally(next.tally), earned: normalizeTally(next.tally).earned + e.n };
+    } else if (e.op === "energy") {
+      next.energy = Math.max(0, Math.min(100, next.energy + e.n));
+    } else if (e.op === "xp") {
+      next.xp += e.n;
+    } else if (e.op === "bonus" && e.n) {
+      next.bonus[e.id] = (next.bonus[e.id] ?? 0) + e.n;
+    } else if (e.op === "slot") {
+      const i = ORDER.indexOf(next.slot);
+      if (i < ORDER.length - 1) {
+        // A day phase spent in the dream (dream-day input, endings.ts isDreamDay).
+        if (isDreamScene(next.scene)) next.tally = countDreamPhase(normalizeTally(next.tally), next.day);
+        next.slot = ORDER[i + 1] ?? next.slot;
+      }
+    } else if (e.op === "scene") {
+      next.scene = e.id;
+    } else if (e.op === "combat") {
+      combat = e.id;
+    } else if (e.op === "clearDate") {
+      delete next.flags[`${e.id}_date`];
+    } else if (e.op === "rank") {
+      next.ranks[e.id] = e.n;
+    } else if (e.op === "ward") {
+      next.ward = e.id;
+    } else if (e.op === "chocolate") {
+      // rc5-bal: Lily's chocolate. Affinity goes through the normal clamp; DE fills the pool Alex carries into the
+      // next run (null = full) or, inside a run, the run's DE. Both capped at the runtime max DE.
+      next.affinity = { ...next.affinity, lily: clampAffinity((next.affinity.lily ?? 0) + (e.accept ? CHOCOLATE.affinity : -CHOCOLATE.affinity)) };
+      if (e.accept) {
+        const maxDe = sheet(next).de;
+        const gain = chocolateDe(maxDe);
+        if (next.dreamRun) next.dreamRun = { ...next.dreamRun, de: Math.min(maxDe, next.dreamRun.de + gain) };
+        else if (next.dreamPool != null) next.dreamPool = Math.min(maxDe, next.dreamPool + gain);
+      }
+    } else if (e.op === "dreamCoin") {
+      next.dreamCoins = Math.max(0, next.dreamCoins + e.n);
+    } else if (e.op === "promise") {
+      if (e.on === false) delete next.promises[e.id];
+      else next.promises[e.id] = next.day;
+    } else if (e.op === "drive") {
+      next.drive = e.id ? e.id : null;
+    } else if (e.op === "rest") {
+      rest = true;
+    } else if (e.op === "dreamEnter") {
+      const run = emptyRun(e.dungeon, e.boon, next.day);
+      const vitals = sheet(next);
+      run.hp = vitals.hp;
+      run.hpBasis = vitals.hp;
+      run.de = next.dreamPool ?? vitals.de;
+      run.dh = Math.round(vitals.dhMax * 0.35);
+      run.moves = vitals.mov;
+      run.turn = "player";
+      run.guard = e.boon === "guard";
+      run.log = ["Grid. Turning is free. A step spends movement. An action ends the turn."];
+      next.dreamRun = run;
+      if (e.boon === "stone") next.dreamCoins += 2;
+      next.scene = "dungeon";
+      next.flags.dreamed_today = true;
+    } else if (e.op === "dreamExit") {
+      if ((next.dreamStones ?? 0) > 0 && !exitBlocked(next)) {
+        next.dreamStones -= 1;
+        next.dreamRun = null;
+        next.scene = "crossroads";
+      }
+    } else if (e.op === "item") {
+      if (e.id === "stone") next.stones = Math.max(0, next.stones + e.n);
+      else {
+        const bag = (next.bag ?? []).map((row) => ({ ...row }));
+        const row = bag.find((b) => b.id === e.id);
+        if (row) row.qty += e.n;
+        else if (e.n > 0) bag.push({ id: e.id, qty: e.n });
+        next.bag = bag.filter((row) => row.qty > 0);
+      }
+    } else if (e.op === "shift") {
+      next.scene = "city";
+      next.mark = { x: e.x, z: e.z };
+    }
+  }
+  const after = levelFromXp(next.xp).level;
+  return { save: next, combat, burned: false, leveled: after > before, rest };
+}
+
+export function soulGateStatus(
+  combat: CombatState,
+  kills: number,
+): { ready: boolean; label: string } {
+  if (!combat.enemyId.startsWith("dng:")) return { ready: false, label: "" };
+  const dh = combat.pdh ?? 0;
+  const dhMax = combat.pdhmax || 1;
+  if (combat.soulUsed) return { ready: false, label: "Soul Gate spent" };
+  if (kills < 3) return { ready: false, label: `Soul Gate · ${kills}/3 down` };
+  if (combat.php * 100 > combat.pmax * 40)
+    return { ready: false, label: "Soul Gate · health too high" };
+  if (dh * 100 < dhMax * 65) return { ready: false, label: "Soul Gate · dream heat low" };
+  return { ready: true, label: "Soul Gate" };
+}
+
+export function hitChance(hit: number, spd: number): number {
+  return hit / (hit + Math.max(1, spd));
+}
+
+function dmg(atk: number, def: number, guard: boolean): number {
+  const base = Math.max(1, Math.round(atk - def * 0.45));
+  const rolled = base + Math.floor(Math.random() * 3);
+  return guard ? Math.max(1, Math.floor(rolled * 0.4)) : rolled;
+}
+
+function roll(hit: number, spd: number): boolean {
+  return Math.random() < hitChance(hit, spd);
+}
+
+export function enemyById(id: string) {
+  // INT is branded combat-scale (ScaledInt) so fearLandChance/rejectChance can't take a raw sheet INT.
+  const authored = ENEMIES[id] ?? (dreamEnemy(id) ? null : ENEMIES.moth);
+  if (authored) return { ...authored, int: authoredCombatInt(authored.int) };
+  return dreamEnemy(id)!;
+}
+
+export function startCombat(save: Save, enemyId: string): CombatState {
+  const s = sheet(save);
+  const e = enemyById(enemyId);
+  const guardBoon = save.dreamRun?.boon === "guard" && enemyId.startsWith("dng:");
+  const dhMax = s.dhMax;
+  return {
+    enemyId,
+    php: s.hp,
+    pmax: s.hp,
+    pde: s.de,
+    pdemax: s.de,
+    pdh: Math.round(dhMax * 0.35),
+    pdhmax: dhMax,
+    ehp: e.hp,
+    emax: e.hp,
+    pguard: guardBoon,
+    eguard: false,
+    estun: false,
+    soulUsed: false,
+    script: 0,
+    fear: 0,
+    blur: 0,
+    charge: false,
+    log: [
+      e.intro,
+      guardBoon
+        ? "The guard boon is already up."
+        : "Your turn. Speed is evasion, not who goes first.",
+    ],
+    phase: "player",
+    round: 1,
+    settled: false,
+  };
+}
+
+export type Act = "strike" | "focus" | "guard" | "weave" | "stone" | "soul";
+
+function pushLog(c: CombatState, line: string) {
+  c.log = [...c.log, line].slice(-8);
+}
+
+function enemyTurn(c: CombatState, s: Sheet) {
+  const e = enemyById(c.enemyId);
+  const book = bookFor(c.enemyId);
+  if (c.estun) {
+    c.estun = false;
+    c.script += 1;
+    pushLog(c, `${e.name} drops the shape you forced.`);
+    c.pguard = false;
+    c.round += 1;
+    if (c.phase === "player") c.pde = Math.min(c.pdemax, c.pde + 4);
+    return;
+  }
+  const step = book.pattern[c.script % book.pattern.length] ?? "strike";
+  c.script += 1;
+  const finish = () => {
+    c.pguard = false;
+    c.round += 1;
+    if (c.php <= 0) {
+      c.php = 0;
+      c.phase = "lost";
+      pushLog(c, "The floor goes out from under you.");
+      return;
+    }
+    c.pde = Math.min(c.pdemax, c.pde + 4);
+  };
+  if (step === "brace") {
+    c.eguard = true;
+    pushLog(c, `${e.name} braces. The next hit will skate.`);
+    finish();
+    return;
+  }
+  if (step === "charge") {
+    c.charge = true;
+    pushLog(c, `${e.name} winds up.`);
+    finish();
+    return;
+  }
+  if (step === "fear") {
+    if (chanceRoll(fearLandChance(e.int, s.willpower))) {
+      c.fear = Math.max(c.fear, s.fearTurns);
+      pushLog(c, `${e.name} puts fear on you.`);
+    } else pushLog(c, `${e.name} reaches for the fear. Your willpower holds.`);
+    finish();
+    return;
+  }
+  if (step === "blur") {
+    c.blur = 1;
+    pushLog(c, `${e.name} blurs the next swing.`);
+    finish();
+    return;
+  }
+  if (step === "drain") {
+    c.pde = Math.max(0, c.pde - 4);
+    pushLog(c, `${e.name} takes dream energy.`);
+    finish();
+    return;
+  }
+  if (step === "reject") {
+    // Enemy reject step: the old compare, with Willpower in place of the dropped WIL (GM, Oct 25 2026). R3 and
+    // the 15 HP fail apply to Alex's own Reject only.
+    const will = s.willpower + (s.fearTurns === 1 ? 1 : 0);
+    if (will >= e.int) pushLog(c, `You reject ${e.name}.`);
+    else {
+      let n = dmg(e.int, s.willpower, c.pguard);
+      n = Math.max(1, Math.round(n * elementMod(book.element, s.element)));
+      c.php -= n;
+      c.pdh = Math.min(c.pdhmax, c.pdh + 2);
+      pushLog(c, `The reject fails for ${n}.`);
+    }
+    finish();
+    return;
+  }
+  const mental = step === "mind";
+  if (!roll(e.hit, s.spd)) {
+    pushLog(c, `${e.name} misses.`);
+  } else {
+    let n = dmg(mental ? e.int : e.atk, mental ? s.willpower : s.def, c.pguard);
+    if (c.charge && !mental) {
+      n *= 2;
+      c.charge = false;
+    }
+    n = Math.max(1, Math.round(n * elementMod(book.element, s.element)));
+    c.php -= n;
+    c.pdh = Math.min(c.pdhmax, c.pdh + 2);
+    pushLog(c, c.pguard ? `You catch ${n} on the guard.` : `${e.name} hits for ${n}.`);
+  }
+  finish();
+}
+
+function soaked(c: CombatState, n: number) {
+  if (!c.eguard) return n;
+  c.eguard = false;
+  return Math.max(1, Math.floor(n * 0.45));
+}
+
+function swingHit(c: CombatState, s: Sheet, bonus: number) {
+  let hit = s.hit + bonus;
+  if (c.blur > 0) {
+    hit -= Math.round(4 * s.blurCut);
+    c.blur = 0;
+  }
+  return Math.max(1, hit);
+}
+
+export function actCombat(
+  c0: CombatState,
+  act: Act,
+  s: Sheet,
+  stones: number,
+  extra?: { floorKills?: number },
+): { combat: CombatState; stone: boolean; soul: boolean } {
+  const c: CombatState = {
+    ...c0,
+    log: [...c0.log],
+    eguard: Boolean(c0.eguard),
+    soulUsed: Boolean(c0.soulUsed),
+    pdh: c0.pdh ?? 0,
+    pdhmax: c0.pdhmax || s.dhMax,
+    script: c0.script ?? 0,
+    fear: c0.fear ?? 0,
+    blur: c0.blur ?? 0,
+    charge: Boolean(c0.charge),
+  };
+  if (c.phase !== "player") return { combat: c, stone: false, soul: false };
+  const e = enemyById(c.enemyId);
+  const book = bookFor(c.enemyId);
+  let stone = false;
+  let soul = false;
+  if (c.fear > 0) {
+    c.fear -= 1;
+    pushLog(c, "Fear takes the action.");
+    enemyTurn(c, s);
+    return { combat: c, stone: false, soul: false };
+  }
+  if (act === "strike") {
+    if (!roll(swingHit(c, s, 0), e.spd)) pushLog(c, "You miss. The draft leans away.");
+    else {
+      let n = soaked(c, dmg(s.atk, e.def, false));
+      n = Math.max(1, Math.round(n * elementMod(s.element, book.element)));
+      c.ehp -= n;
+      pushLog(c, `Strike lands for ${n}.`);
+    }
+  } else if (act === "focus") {
+    if (c.pde < 4) {
+      pushLog(c, "Not enough dream energy.");
+      return { combat: c, stone: false, soul: false };
+    }
+    c.pde -= 4;
+    c.pdh = Math.min(c.pdhmax, c.pdh + 1);
+    if (!roll(swingHit(c, s, 1), e.spd)) pushLog(c, "Focus scatters.");
+    else {
+      let n = soaked(c, dmg(s.intAtk, e.res, false));
+      n = Math.max(1, Math.round(n * elementMod("mind", book.element)));
+      c.ehp -= n;
+      pushLog(c, `Focus cuts the story for ${n}.`);
+    }
+  } else if (act === "guard") {
+    c.pguard = true;
+    c.pdh = Math.min(c.pdhmax, c.pdh + 2);
+    pushLog(c, "You keep your feet. Heat rises.");
+  } else if (act === "weave") {
+    if (c.pde < s.weaveCost) {
+      pushLog(c, "The weave needs more dream energy.");
+      return { combat: c, stone: false, soul: false };
+    }
+    c.pde -= s.weaveCost;
+    c.pdh = Math.min(c.pdhmax, c.pdh + 1);
+    if (!roll(swingHit(c, s, 0), e.spd)) pushLog(c, "The weave misses.");
+    else {
+      let n = soaked(c, dmg(Math.round(s.intAtk * s.weavePower), e.res, false));
+      n = Math.max(1, Math.round(n * elementMod("dream", book.element)));
+      c.ehp -= n;
+      const chance = Math.min(0.88, 0.34 + s.dream * 0.06);
+      if (Math.random() < chance) {
+        c.estun = true;
+        pushLog(c, `Weave for ${n}. They lose the next breath.`);
+      } else pushLog(c, `Weave for ${n}. The room keeps its shape.`);
+    }
+  } else if (act === "stone") {
+    if (stones <= 0) {
+      pushLog(c, "No waking stone in the pocket.");
+      return { combat: c, stone: false, soul: false };
+    }
+    stone = true;
+    // Waking stone heals 20% of max HP (user ruling Oct 18, 2026; GDD open point 11 / O.4), capped at max.
+    const before = c.php;
+    c.php = Math.min(c.pmax, c.php + Math.round(c.pmax * 0.2));
+    pushLog(c, `The stone spends itself. +${c.php - before}.`);
+  } else if (act === "soul") {
+    const kills = extra?.floorKills ?? 0;
+    const low = c.php * 100 <= c.pmax * 40;
+    const hot = c.pdh * 100 >= c.pdhmax * 65;
+    if (!c.enemyId.startsWith("dng:") || c.soulUsed || kills < 3 || !low || !hot) {
+      pushLog(
+        c,
+        "Soul Gate stays shut. Three down on this floor, health low, dream heat still high.",
+      );
+      return { combat: c, stone: false, soul: false };
+    }
+    soul = true;
+    c.soulUsed = true;
+    c.pdh = 0;
+    if (!roll(s.hit + s.dream, e.spd)) {
+      pushLog(c, "Soul Gate opens. They step out of the cut. The heat is gone.");
+    } else {
+      c.ehp = 0;
+      pushLog(c, "Soul Gate. The floor finishes them.");
+    }
+  }
+  if (c.ehp <= 0) {
+    c.ehp = 0;
+    c.phase = "won";
+    pushLog(c, `${e.name} comes apart.`);
+    return { combat: c, stone, soul };
+  }
+  enemyTurn(c, s);
+  return { combat: c, stone, soul };
+}
+
+export function winRewards(enemyId: string): Effect[] {
+  if (enemyId === "mirror") {
+    return [
+      { op: "xp", n: 40 },
+      { op: "bonus", id: "willpower", n: 1 },
+      { op: "flag", id: "mirror_dead" },
+      { op: "stones", n: 1 },
+      {
+        op: "journal",
+        id: "mirror_win",
+        title: "The stairs",
+        body: "The mirror was a draft. I kept the version that leaves the house. Alexa did not clap. She didn't have to.",
+      },
+    ];
+  }
+  return [
+    { op: "xp", n: 48 },
+    { op: "flag", id: "moth_dead" },
+    { op: "stones", n: 1 },
+    { op: "bonus", id: "dream", n: 1 },
+    {
+      op: "journal",
+      id: "moth_win",
+      title: "Glitch moth",
+      body: "I hit a story about never leaving. It broke like cheap glass. The factory kept the outline.",
+    },
+  ];
+}
+
+export const DEFAULT_SPAWN: Record<SceneId, Pose> = {
+  // Start faces down the block toward the alley beside the bungalow, where the basement door beacon stands.
+  // 0.5 rad: holding W walks straight past the bungalow corner (0.52 m clear) into the alley mouth and the
+  // door prompt (DOOR_APPROACH) without touching a wall. 0.46 brushed the brick block and slid west.
+  bronzeville: { x: -1.2, z: 8, yaw: 0.5 },
+  basement: { x: 1.4, z: -0.5, yaw: -0.7 },
+  store: { x: 0, z: -0.2, yaw: 0 },
+  theater: { x: 0, z: -0.45, yaw: 0 },
+  laundry: { x: -0.3, z: 0.1, yaw: 0 },
+  cafe: { x: 0.15, z: 0, yaw: 0 },
+  argyle: { x: 0.15, z: 0, yaw: 0 },
+  track: { x: 0.15, z: 0, yaw: 0 },
+  wells: { x: 0.15, z: 0, yaw: 0 },
+  edgewater: { x: 0.15, z: 0, yaw: 0 },
+  crossroads: { x: 0, z: 1.9, yaw: 0 },
+  factory: { x: 0, z: 1.35, yaw: 0 },
+  city: { x: 0, z: 88 * GRID_SCALE, yaw: Math.PI },
+  train: { x: 0, z: 0.4, yaw: 0 },
+  dungeon: { x: 0, z: 0, yaw: 0 },
+};
+
+export function spawnPose(
+  scene: SceneId,
+  from: SceneId | null,
+  ward?: string,
+  mark?: { x: number; z: number } | null,
+): Pose {
+  if (scene === "city" && mark) return { x: mark.x, z: mark.z, yaw: 0 };
+  if (scene === "city") {
+    const w = wardById(ward || "south");
+    return { x: w.x + 4, z: w.z, yaw: 0 };
+  }
+  if (scene === "bronzeville" && from === "basement")
+    return { ...BASEMENT_RETURN, yaw: -Math.PI / 2 };
+  if (scene === "bronzeville" && from === "store") return { x: 5.35, z: -21, yaw: Math.PI / 2 };
+  if (
+    scene === "bronzeville" &&
+    (from === "theater" ||
+      from === "laundry" ||
+      from === "cafe" ||
+      from === "argyle" ||
+      from === "track" ||
+      from === "wells" ||
+      from === "edgewater" ||
+      from === "crossroads")
+  ) {
+    // Off the L: face up the block (+z) toward the street and the paper box, not into the dark station.
+    return { x: 0.2, z: -27, yaw: Math.PI };
+  }
+  return DEFAULT_SPAWN[scene];
+}
+
+export type Box = { minX: number; maxX: number; minZ: number; maxZ: number };
+
+/**
+ * Bungalow (world.tsx: parents-house-ext.glb at (-7.2, 0.98, 4), yaw pi/2, so world = (-7.2 + lz, 4 - lx)).
+ * The mesh's front door is not at its origin: it sits in the porch wall at local (1.65, -2.8) and the porch
+ * faces local +X, so world -Z, onto the alley. Deck edge local x 3.08, steps local x 3.3..4.44 / z -3.56..-2.1.
+ * The street has no step-up (Alex stays at y 0), so the closest she can stand is the foot of the steps,
+ * ~3.15 m from the threshold: the door gets its own reach instead of the 1.85 m default.
+ */
+export const BUNGALOW_DOOR = { x: -10, z: 2.35, reach: 3.4 };
+/** Back out of the basement: the foot of the porch steps, facing down the alley to the street. */
+export const BASEMENT_RETURN = { x: -10, z: -0.9 };
+/**
+ * Second prompt spot for the same door: the alley in front of the porch steps. The threshold reach (3.4 m from
+ * BUNGALOW_DOOR) only covers the foot of the steps, behind the corner shrub, so a player walking in from the
+ * street went along the brick block's north wall, 5-6 m off, and slid to the back corner. With this the prompt
+ * shows as soon as Alex is in the alley mouth (x < -6.6 on the alley's centre line), not out on the pavement.
+ */
+export const DOOR_APPROACH = { x: -8.8, z: -2.2, reach: 2.2 };
+
+/**
+ * Inner faces of the Bronzeville perimeter wall. The ground plane runs x -24..24, z -45..33 with nothing on it
+ * past the buildings, so the gaps between them led onto bare ground and sky. West/east: the backs of the brick
+ * blocks (x -16 / 16). South: the back of the L station (z -38). North: 4 m past the City streets gate (z 26).
+ */
+export const BRONZEVILLE_BOUNDS = { minX: -16, maxX: 16, minZ: -38, maxZ: 26 };
+export const BRONZEVILLE_WALL = 0.5;
+
+function perimeter(b: Box, t: number): Box[] {
+  return [
+    { minX: b.minX - t, maxX: b.minX, minZ: b.minZ - t, maxZ: b.maxZ + t },
+    { minX: b.maxX, maxX: b.maxX + t, minZ: b.minZ - t, maxZ: b.maxZ + t },
+    { minX: b.minX - t, maxX: b.maxX + t, minZ: b.minZ - t, maxZ: b.minZ },
+    { minX: b.minX - t, maxX: b.maxX + t, minZ: b.maxZ, maxZ: b.maxZ + t },
+  ];
+}
+
+function roomBoxes(): Box[] {
+  return [
+    { minX: -5.4, maxX: 5.4, minZ: -3.7, maxZ: -3.25 },
+    { minX: -5.4, maxX: -4.95, minZ: -3.6, maxZ: 3.6 },
+    { minX: 4.95, maxX: 5.4, minZ: -3.6, maxZ: 3.6 },
+    { minX: -1.2, maxX: 1.2, minZ: 3.25, maxZ: 3.7 },
+    { minX: -1.2, maxX: 1.3, minZ: -1.3, maxZ: -0.2 },
+    { minX: -3.6, maxX: -2.2, minZ: 0.4, maxZ: 1.5 },
+  ];
+}
+
+const ROOM_SCENES: SceneId[] = ["cafe", "argyle", "track", "wells", "edgewater"];
+
+export function colliders(scene: SceneId): Box[] {
+  if (scene === "bronzeville") {
+    return [
+      { minX: -16, maxX: -6.55, minZ: -18, maxZ: -4 },
+      // Bungalow and porch deck; its steps and the corner shrub stick out onto the alley (see BUNGALOW_DOOR).
+      { minX: -16, maxX: -6.55, minZ: 0.9, maxZ: 9 },
+      { minX: -10.8, maxX: -9.25, minZ: -0.45, maxZ: 0.9 },
+      { minX: -8.1, maxX: -6.55, minZ: -0.45, maxZ: 0.9 },
+      { minX: -16, maxX: -6.55, minZ: 12, maxZ: 24 },
+      { minX: 6.6, maxX: 16, minZ: -14, maxZ: 16 },
+      { minX: 6.6, maxX: 14.5, minZ: -26, maxZ: -16 },
+      { minX: -8, maxX: -2.3, minZ: -38, maxZ: -30.5 },
+      { minX: 2.3, maxX: 8, minZ: -38, maxZ: -30.5 },
+      { minX: 1.3, maxX: 3.2, minZ: 6.2, maxZ: 10.4 },
+      { minX: -14, maxX: -12.6, minZ: 14, maxZ: 15.4 },
+      ...perimeter(BRONZEVILLE_BOUNDS, BRONZEVILLE_WALL),
+    ];
+  }
+  if (scene === "basement") {
+    return [
+      { minX: -5.2, maxX: 5.2, minZ: -3.55, maxZ: -3.15 },
+      // Side walls on the drawn inner faces (x +-4.35); they sat at +-4.7, inside the wall meshes.
+      { minX: -4.85, maxX: -4.35, minZ: -3.5, maxZ: 3.55 },
+      { minX: 4.35, maxX: 4.85, minZ: -3.5, maxZ: 3.55 },
+      // Front wall, full width (world.tsx draws it now; it used to be open sky with only the stair block here).
+      { minX: -5.2, maxX: 5.2, minZ: 3.15, maxZ: 3.55 },
+      { minX: -3.5, maxX: -1.3, minZ: -2.7, maxZ: -1.15 },
+      { minX: 1.3, maxX: 3.6, minZ: -2.6, maxZ: -0.9 },
+    ];
+  }
+  if (scene === "store") {
+    return [
+      { minX: -4.4, maxX: 4.4, minZ: -3.3, maxZ: -2.9 },
+      { minX: -4.4, maxX: -4, minZ: -3.2, maxZ: 3.2 },
+      { minX: 4, maxX: 4.4, minZ: -3.2, maxZ: 3.2 },
+      { minX: -1.6, maxX: 1.6, minZ: 2.9, maxZ: 3.3 },
+      { minX: -2.2, maxX: 2.2, minZ: -1.5, maxZ: -0.7 },
+    ];
+  }
+  if (scene === "theater") {
+    return [
+      { minX: -7.5, maxX: 7.5, minZ: -5.2, maxZ: -4.7 },
+      { minX: -7.5, maxX: -7, minZ: -5, maxZ: 5 },
+      { minX: 7, maxX: 7.5, minZ: -5, maxZ: 5 },
+      { minX: -1.4, maxX: 1.4, minZ: 4.6, maxZ: 5.1 },
+      { minX: -5, maxX: -2.2, minZ: -1, maxZ: 0.6 },
+      { minX: 2.2, maxX: 5, minZ: -1, maxZ: 0.6 },
+    ];
+  }
+  if (scene === "laundry") {
+    return [
+      { minX: -5.2, maxX: 5.2, minZ: -3.6, maxZ: -3.15 },
+      { minX: -5.2, maxX: -4.75, minZ: -3.5, maxZ: 3.4 },
+      { minX: 4.75, maxX: 5.2, minZ: -3.5, maxZ: 3.4 },
+      { minX: -1.2, maxX: 1.2, minZ: 3.1, maxZ: 3.5 },
+      { minX: -4.6, maxX: -2.6, minZ: -2.8, maxZ: -1.2 },
+      { minX: 2.4, maxX: 4.5, minZ: -2.8, maxZ: -1.2 },
+    ];
+  }
+  if (ROOM_SCENES.includes(scene)) return roomBoxes();
+  if (scene === "city") return [...lotBoxes(), ...hoodCover().boxes, ...dressBoxes()];
+  if (scene === "train") {
+    return [
+      { minX: -2.2, maxX: 2.2, minZ: -4.2, maxZ: -3.6 },
+      { minX: -2.2, maxX: -1.8, minZ: -4, maxZ: 3 },
+      { minX: 1.8, maxX: 2.2, minZ: -4, maxZ: 3 },
+    ];
+  }
+  return [];
+}
+
+export function clampScene(scene: SceneId, x: number, z: number): { x: number; z: number } {
+  if (scene === "crossroads" || scene === "factory") {
+    const r = scene === "factory" ? 8.2 : 7.2;
+    const d = Math.hypot(x, z);
+    if (d > r) return { x: (x / d) * r, z: (z / d) * r };
+    return { x, z };
+  }
+  if (scene === "bronzeville") {
+    const b = BRONZEVILLE_BOUNDS;
+    const r = 0.34;
+    return {
+      x: Math.max(b.minX + r, Math.min(b.maxX - r, x)),
+      z: Math.max(b.minZ + r, Math.min(b.maxZ - r, z)),
+    };
+  }
+  if (scene === "basement") {
+    return { x: Math.max(-4.2, Math.min(4.2, x)), z: Math.max(-2.8, Math.min(2.45, z)) };
+  }
+  if (scene === "store") {
+    return { x: Math.max(-3.6, Math.min(3.6, x)), z: Math.max(-2.4, Math.min(2.15, z)) };
+  }
+  if (scene === "theater") {
+    return { x: Math.max(-6.5, Math.min(6.5, x)), z: Math.max(-4.2, Math.min(3.7, z)) };
+  }
+  if (scene === "laundry") {
+    return { x: Math.max(-4.4, Math.min(4.4, x)), z: Math.max(-2.7, Math.min(2.45, z)) };
+  }
+  if (scene === "cafe" || ROOM_SCENES.includes(scene)) {
+    return { x: Math.max(-4.6, Math.min(4.6, x)), z: Math.max(-2.8, Math.min(2.55, z)) };
+  }
+  if (scene === "city") {
+    return {
+      x: Math.max(-CITY_LIMIT, Math.min(CITY_LIMIT, x)),
+      z: Math.max(-CITY_LIMIT, Math.min(CITY_LIMIT, z)),
+    };
+  }
+  if (scene === "train") {
+    return { x: Math.max(-1.6, Math.min(1.6, x)), z: Math.max(-3.2, Math.min(2.2, z)) };
+  }
+  if (scene === "dungeon") return { x, z };
+  return { x, z };
+}
+
+export function moveCircle(
+  x: number,
+  z: number,
+  dx: number,
+  dz: number,
+  radius: number,
+  boxes: Box[],
+) {
+  // Already overlapping a collider (spawned or pushed into one): let any move through so Alex can't stall.
+  if (blocked(x, z, radius, boxes)) return { x: x + dx, z: z + dz };
+  let nx = x + dx;
+  if (blocked(nx, z, radius, boxes)) nx = x;
+  let nz = z + dz;
+  if (blocked(nx, nz, radius, boxes)) nz = z;
+  return { x: nx, z: nz };
+}
+
+function blocked(x: number, z: number, r: number, boxes: Box[]) {
+  for (const b of boxes) {
+    const cx = Math.max(b.minX, Math.min(x, b.maxX));
+    const cz = Math.max(b.minZ, Math.min(z, b.maxZ));
+    const dx = x - cx;
+    const dz = z - cz;
+    if (dx * dx + dz * dz < r * r) return true;
+  }
+  return false;
+}
+
+export type Interact = {
+  id: string;
+  x: number;
+  z: number;
+  label: string;
+  when: (s: Save) => boolean;
+  run: "talk" | "travel" | "map" | "phone";
+  node?: string;
+  scene?: SceneId;
+  /** If set, the line is chosen from the schedule and any story override. */
+  cast?: CharacterId;
+  /** Prompt reach in metres; default 1.85. */
+  reach?: number;
+};
+
+export function interacts(scene: SceneId): Interact[] {
+  if (scene === "bronzeville") {
+    return [
+      {
+        id: "door",
+        ...BUNGALOW_DOOR,
+        label: "Basement door",
+        when: () => true,
+        run: "travel",
+        scene: "basement",
+      },
+      {
+        id: "door",
+        ...DOOR_APPROACH,
+        label: "Basement door",
+        when: () => true,
+        run: "travel",
+        scene: "basement",
+      },
+      {
+        id: "mom-after",
+        x: -5.3,
+        z: 6.1,
+        label: "Mom",
+        when: (s) => momAwake(s.slot) && Boolean(s.flags.mirror_dead) && !s.flags.mom_heard_it,
+        run: "talk",
+        node: "mom_after",
+      },
+      {
+        id: "mom",
+        x: -5.3,
+        z: 6.1,
+        label: "Mom",
+        when: (s) => momAwake(s.slot) && !(s.flags.mirror_dead && !s.flags.mom_heard_it),
+        run: "talk",
+        node: "mom",
+      },
+      {
+        id: "ade-after",
+        x: 5.1,
+        z: -6,
+        label: "Mr. Adeyemi",
+        when: (s) => Boolean(s.flags.mirror_dead) && !s.flags.neighbor_heard,
+        run: "talk",
+        node: "neighbor_after",
+      },
+      {
+        id: "ade",
+        x: 5.1,
+        z: -6,
+        label: "Mr. Adeyemi",
+        when: (s) => !(s.flags.mirror_dead && !s.flags.neighbor_heard),
+        run: "talk",
+        node: "neighbor",
+      },
+      {
+        id: "paper",
+        x: -5.2,
+        z: -8,
+        label: "Paper box",
+        when: () => true,
+        run: "talk",
+        node: "paper",
+      },
+      {
+        id: "store",
+        x: 5.5,
+        z: -21,
+        label: "Corner store",
+        when: () => true,
+        run: "travel",
+        scene: "store",
+      },
+      { id: "l", x: 0.1, z: -33, label: "L map", when: () => true, run: "map" },
+      {
+        id: "city-gate",
+        x: 0.2,
+        z: 22,
+        label: "City streets",
+        when: () => true,
+        run: "travel",
+        scene: "city",
+      },
+    ];
+  }
+  if (scene === "basement") {
+    return [
+      {
+        id: "pc",
+        x: 2.5,
+        z: -1.7,
+        label: "Computer",
+        when: () => true,
+        run: "talk",
+        node: "computer",
+      },
+      {
+        id: "drawer",
+        x: 3.2,
+        z: -0.2,
+        label: "Desk drawer",
+        when: (s) => !s.flags.found_stone,
+        run: "talk",
+        node: "drawer",
+      },
+      {
+        id: "bed-day",
+        x: -2.4,
+        z: -1.8,
+        label: "Bed",
+        when: (s) => s.slot !== "night" && !isLate(s.slot),
+        run: "talk",
+        node: "bed_day",
+      },
+      {
+        id: "bed-night",
+        x: -2.4,
+        z: -1.8,
+        label: "The crack",
+        when: (s) => (s.slot === "night" || isLate(s.slot)) && !s.flags.moth_dead,
+        run: "talk",
+        node: "bed_night",
+      },
+      {
+        id: "bed-back",
+        x: -2.4,
+        z: -1.8,
+        label: "Sleeping crack",
+        when: (s) => (s.slot === "night" || isLate(s.slot)) && Boolean(s.flags.moth_dead),
+        run: "talk",
+        node: "bed_return",
+      },
+      {
+        id: "up",
+        x: 0,
+        z: 2.7,
+        label: "Up to the street",
+        when: () => true,
+        run: "travel",
+        scene: "bronzeville",
+      },
+    ];
+  }
+  if (scene === "store") {
+    return [
+      {
+        id: "clerk",
+        x: 0,
+        z: -1.9,
+        label: "Clerk",
+        when: () => true,
+        run: "talk",
+        node: "clerk",
+      },
+      {
+        id: "out",
+        x: 0,
+        z: 2.5,
+        label: "Street",
+        when: () => true,
+        run: "travel",
+        scene: "bronzeville",
+      },
+    ];
+  }
+  if (scene === "theater") {
+    return [
+      { id: "riley", x: 0, z: -2.2, label: "Riley", when: () => true, run: "talk", cast: "riley" },
+      {
+        id: "out",
+        x: 0,
+        z: 4.2,
+        label: "Back to the street",
+        when: () => true,
+        run: "travel",
+        scene: "city",
+      },
+    ];
+  }
+  if (scene === "laundry") {
+    return [
+      { id: "lily", x: -1.2, z: -1.4, label: "Lily", when: () => true, run: "talk", cast: "lily" },
+      {
+        id: "out",
+        x: 0,
+        z: 2.8,
+        label: "Back to the street",
+        when: () => true,
+        run: "travel",
+        scene: "city",
+      },
+    ];
+  }
+  if (scene === "cafe") {
+    return [
+      {
+        id: "amber",
+        // Matches Amber in world.tsx Interior (moved off Alex's entry line).
+        x: 0.85,
+        z: -1.55,
+        label: "Amber",
+        when: () => true,
+        run: "talk",
+        cast: "amber",
+      },
+      {
+        id: "out",
+        x: 0,
+        z: 3,
+        label: "Back to the L",
+        when: () => true,
+        run: "travel",
+        scene: "city",
+      },
+    ];
+  }
+  if (scene === "argyle" || scene === "track" || scene === "wells" || scene === "edgewater") {
+    const who =
+      scene === "argyle"
+        ? { id: "anya" as const, label: "Anya" }
+        : scene === "track"
+          ? { id: "jess" as const, label: "Jess" }
+          : scene === "wells"
+            ? { id: "sarah" as const, label: "Sarah" }
+            : { id: "olivia" as const, label: "Olivia" };
+    return [
+      {
+        id: who.id,
+        x: 0.2,
+        z: -1.6,
+        label: who.label,
+        when: () => true,
+        run: "talk",
+        cast: who.id,
+      },
+      {
+        id: "out",
+        x: 0,
+        z: 3,
+        label: "Back to the L",
+        when: () => true,
+        run: "travel",
+        scene: "city",
+      },
+    ];
+  }
+  if (scene === "city") {
+    const pads: Interact[] = [
+      {
+        id: "home-gate",
+        x: 0,
+        z: 100 * GRID_SCALE,
+        label: "Home block",
+        when: () => true,
+        run: "travel",
+        scene: "bronzeville",
+      },
+      {
+        id: "board",
+        x: 8,
+        z: 8,
+        label: "Cork board",
+        when: () => true,
+        run: "talk",
+        node: "board",
+      },
+      { id: "jobs", x: -8, z: 8, label: "Shift card", when: () => true, run: "talk", node: "jobs" },
+      {
+        id: "park",
+        x: 0,
+        z: 12,
+        label: "Park the car",
+        when: (s) => Boolean(s.drive),
+        run: "talk",
+        node: "park",
+      },
+      {
+        id: "hill",
+        x: -8,
+        z: -14,
+        label: "The rise",
+        when: () => true,
+        run: "talk",
+        node: "hill",
+      },
+      {
+        id: "plaque",
+        x: 8,
+        z: -14,
+        label: "Scratched brick",
+        when: () => true,
+        run: "talk",
+        node: "plaque",
+      },
+      {
+        id: "alley",
+        x: 12,
+        z: 44,
+        label: "Alley cut",
+        when: (s) => invested(s, "dex"),
+        run: "talk",
+        node: "alley",
+      },
+    ];
+    for (const ward of WARDS) {
+      pads.push({
+        id: `l-${ward.id}`,
+        x: ward.x,
+        z: ward.z,
+        label: `L · ${ward.name}`,
+        when: () => true,
+        run: "map",
+      });
+    }
+    for (const door of DOORS) {
+      const open = (s: Save) => buildingOpen(door.who, s, door.rank ?? 0);
+      pads.push({
+        id: `door-${door.id}`,
+        x: door.x,
+        z: door.z,
+        label: door.label,
+        when: (s) => open(s),
+        run: "travel",
+        scene: door.scene,
+      });
+      pads.push({
+        id: `shut-${door.id}`,
+        x: door.x,
+        z: door.z,
+        label: `${door.label} · shut`,
+        when: (s) => !open(s),
+        run: "talk",
+        node: door.id === "beverly" ? "locked_beverly" : `locked_${door.who}`,
+      });
+      if (
+        door.id === "theater" ||
+        door.id === "laundry" ||
+        door.id === "cafe" ||
+        door.id === "argyle" ||
+        door.id === "track" ||
+        door.id === "wells" ||
+        door.id === "edgewater"
+      ) {
+        pads.push({
+          id: `quest-${door.who}`,
+          x: door.x,
+          z: door.z + 1.5,
+          label: "Errand",
+          when: (s) => Boolean(questTurn(`q_${door.who}`, s)),
+          run: "talk",
+          node: `q_${door.who}_turn`,
+        });
+        pads.push({
+          id: `drive-${door.who}`,
+          x: door.x + 2.2,
+          z: door.z,
+          label: "Her car",
+          when: (s) => (s.ranks?.[door.who] ?? 0) >= 5 && !s.drive && open(s),
+          run: "talk",
+          node: `drive_${door.who}`,
+        });
+      }
+    }
+    for (const hood of HOODS) {
+      pads.push({
+        id: `hood-${hood.id}`,
+        x: hood.x,
+        z: hood.z,
+        label: hood.name,
+        when: () => true,
+        run: "talk",
+        node: `hood_${hood.id}`,
+      });
+    }
+    return pads;
+  }
+  if (scene === "train") {
+    return [
+      {
+        id: "off",
+        x: 0,
+        z: 1.6,
+        label: "Step off",
+        when: () => true,
+        run: "travel",
+        scene: "city",
+      },
+      { id: "map", x: 0, z: -1.2, label: "Route map", when: () => true, run: "map" },
+    ];
+  }
+  if (scene === "dungeon") return [];
+  if (scene === "crossroads") {
+    return [
+      {
+        id: "alexa",
+        x: 0,
+        z: 0.4,
+        label: "Alexa",
+        when: (s) => !s.flags.alexa_met,
+        run: "talk",
+        node: "alexa_intro",
+      },
+      {
+        id: "alexa2",
+        x: 0,
+        z: 0.4,
+        label: "Alexa",
+        when: (s) => Boolean(s.flags.alexa_met),
+        run: "talk",
+        node: "alexa_again",
+      },
+      {
+        id: "fact",
+        x: 0,
+        z: -4.6,
+        label: "Old factory floor",
+        when: () => true,
+        run: "travel",
+        scene: "factory",
+      },
+      {
+        id: "wake",
+        x: 0,
+        z: 5.2,
+        label: "Wake",
+        when: () => true,
+        run: "travel",
+        scene: "basement",
+      },
+      {
+        id: "north-hall",
+        x: 0,
+        z: -2.6,
+        label: "Dream Factory",
+        when: () => true,
+        run: "talk",
+        node: "dream_pad_factory",
+      },
+      {
+        id: "east-hall",
+        x: 2.8,
+        z: 0.2,
+        label: "Memory Palace",
+        when: () => true,
+        run: "talk",
+        node: "dream_pad_palace",
+      },
+      {
+        id: "south-hall",
+        x: 0,
+        z: 3.2,
+        label: "Subconscious Labyrinth",
+        // Hidden until its gate opens, so day 1 doesn't advertise a hall that comes later.
+        when: (s) => Boolean(s.flags.dung_palace),
+        run: "talk",
+        node: "dream_pad_labyrinth",
+      },
+      {
+        id: "west-hall",
+        x: -2.8,
+        z: 0.2,
+        label: "Nightmare Realm",
+        // Hidden until its gate opens, so day 1 doesn't advertise a hall that comes later.
+        when: (s) => Boolean(s.flags.dung_labyrinth),
+        run: "talk",
+        node: "dream_pad_nightmare",
+      },
+      {
+        id: "stall",
+        x: 2.2,
+        z: 2.2,
+        label: "Dream stall",
+        when: () => true,
+        run: "talk",
+        node: "dream_shop",
+      },
+    ];
+  }
+  return [
+    {
+      id: "moth",
+      x: 0,
+      z: -0.2,
+      label: "Glitch moth",
+      when: (s) => !s.flags.moth_dead,
+      run: "talk",
+      node: "moth_gate",
+    },
+    {
+      id: "mirror",
+      x: 0,
+      z: -0.2,
+      label: "Mirror self",
+      when: (s) => Boolean(s.flags.moth_dead) && !s.flags.mirror_dead,
+      run: "talk",
+      node: "mirror_gate",
+    },
+    {
+      id: "quiet",
+      x: 0,
+      z: -0.2,
+      label: "Quiet floor",
+      when: (s) => Boolean(s.flags.mirror_dead),
+      run: "talk",
+      node: "factory_quiet",
+    },
+    {
+      id: "back",
+      x: 0,
+      z: 7,
+      label: "Crossroads",
+      when: () => true,
+      run: "travel",
+      scene: "crossroads",
+    },
+  ];
+}
+
+export function nearest(scene: SceneId, save: Save, x: number, z: number): Interact | null {
+  let best: Interact | null = null;
+  let bestD = Infinity;
+  for (const item of interacts(scene)) {
+    const live: Interact = item.cast
+      ? {
+          ...item,
+          node: talkNode(item.cast, save),
+          label: talkNode(item.cast, save).startsWith("away_") ? "Nobody here" : item.label,
+        }
+      : item;
+    if (!live.when(save)) continue;
+    const d = Math.hypot(live.x - x, live.z - z);
+    if (d < (live.reach ?? 1.85) && d < bestD) {
+      best = live;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
+/**
+ * rc5-bal6 (PF): the crossroads line says "step on ... the amber disc to wake", but stepping on it only showed a
+ * Wake button for the ~2 m of the prompt reach, and a held W/S carried Alex past it. Standing on the disc itself
+ * (inside its 0.6 m ring) now wakes, the same travel the Wake button runs. Returns the wake target or null.
+ */
+export const WAKE_DISC_R = 0.6;
+export function wakeDiscAt(scene: SceneId, x: number, z: number): SceneId | null {
+  if (scene !== "crossroads") return null;
+  const wake = interacts(scene).find((i) => i.id === "wake");
+  if (!wake?.scene) return null;
+  return Math.hypot(x - wake.x, z - wake.z) <= WAKE_DISC_R ? wake.scene : null;
+}
+
+/** Where the door hint points from the street: just inside the alley mouth, clear of the shrub and brick block. */
+export const ALLEY_MOUTH = { x: -6.6, z: -2.2 };
+/** Street-side door beacon (world.tsx): on the pavement at the alley mouth, in clear view from the Start spawn. */
+export const DOOR_BEACON = { x: -6.2, z: -2.2 };
+const ARROWS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"] as const;
+
+/**
+ * Objective hint until Alex first goes down to the basement: metres to the foot of the porch steps (where the
+ * Basement door prompt shows) and an arrow relative to the view (yaw = sim.yaw + sim.orbit). Null once the
+ * prompt is up or off the street.
+ */
+export function doorHint(
+  save: Save,
+  x: number,
+  z: number,
+  yaw: number,
+): { m: number; arrow: (typeof ARROWS)[number] } | null {
+  if (save.scene !== "bronzeville" || save.flags.been_basement || save.flags.saw_computer)
+    return null;
+  if (nearest("bronzeville", save, x, z)?.id === "door") return null;
+  // West of the street (x < -6.4) is lots and alleys: the porch alley aims at the steps, any other one back out
+  // to the street first (north first beside the L station); from the street, the alley mouth.
+  const lots = x < -6.4;
+  const alley = lots && z > -4.3 && z < -0.45;
+  const out = z < -30.2 ? { x, z: -29.5 } : { x: -5.5, z };
+  const aim = alley ? BASEMENT_RETURN : lots ? out : ALLEY_MOUTH;
+  const vx = aim.x - x;
+  const vz = aim.z - z;
+  const ahead = -Math.sin(yaw) * vx - Math.cos(yaw) * vz;
+  const right = Math.cos(yaw) * vx - Math.sin(yaw) * vz;
+  const i = (Math.round(Math.atan2(right, ahead) / (Math.PI / 4)) + 8) % 8;
+  return {
+    m: Math.round(Math.hypot(BASEMENT_RETURN.x - x, BASEMENT_RETURN.z - z)),
+    arrow: ARROWS[i],
+  };
+}
+
+export function beatReady(save: Save, beat: PhoneBeat): boolean {
+  if (beat.dayMin && save.day < beat.dayMin) return false;
+  if (beat.needFlag && !save.flags[beat.needFlag]) return false;
+  if (beat.blockFlag && save.flags[beat.blockFlag]) return false;
+  if (beat.hideFlag && save.flags[beat.hideFlag]) return false;
+  if (beat.hideAny?.some((id) => save.flags[id])) return false;
+  return true;
+}
+
+export function pendingPhone(save: Save, beats: PhoneBeat[]): PhoneBeat | null {
+  for (const beat of beats) {
+    if (save.phoneChoices[beat.id]) continue;
+    if (!beatReady(save, beat)) continue;
+    return beat;
+  }
+  return null;
+}
