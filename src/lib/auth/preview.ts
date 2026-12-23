@@ -15,10 +15,11 @@
  * only the secret's `base64url(SHA-256)` hash). This is a dedicated, low-privilege
  * client (preview-only, `*.grok-sandbox.com`) — rotate it by regenerating the
  * broker env var and this constant together.
+ * NOTE: secret redacted for public GitHub export; supply via env / rotate broker secret — prior public commit exposed it.
  */
 export const PREVIEW_CLIENT_ID = "grok_preview";
 export const PREVIEW_CLIENT_SECRET =
-  "8bcdb7fc5a33874ad933ca568918d5790388a0795e44c4d1dea691f801b17ec5";
+  "REDACTED_IN_EXPORT";
 
 /** The shared auth broker issuer (OIDC discovery lives under it). */
 export const GROK_ISSUER_DEFAULT = "https://auth.grok.me";
