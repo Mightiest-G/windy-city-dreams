@@ -323,7 +323,14 @@ export const useGame = create<State>()(
         const who = talker(id);
         const turned = gateTurnAway(get().save, id, who);
         if (turned && who) {
-          set({ save: applyGateTurnAwayPermanent(get().save as any, who) as any, mode: "play", node: null, banner: `She turns you away. Bond ${turned.need}+ needed first.` });
+          // Scope: only home gate is permanent turnaway. Second-date/repair gate skips that node only.
+          if (turned.gate === "home") {
+            set({ save: applyGateTurnAwayPermanent(get().save as any, who) as any, mode: "play", node: null, banner: `She turns you away. Bond ${turned.need}+ needed first.` });
+          } else {
+            const flags = { ...get().save.flags, [id + "_done"]: true, [id + "_missed"]: true, ["gate_skip_" + turned.gate + "_" + who]: true };
+            delete flags[id];
+            set({ save: { ...get().save, flags }, mode: "play", node: null, banner: `She turns you away. Bond ${turned.need}+ needed first.` });
+          }
           return;
         }
         const token = (get().emote?.token ?? 0) + 1;
@@ -401,7 +408,12 @@ export const useGame = create<State>()(
         const r = applyAffinity(save, popup.target, option, POPUP_DELTA[option]);
         const label = { stay: "Stay", help: "Help", leave: "Leave" }[option];
         // A Leave counts for LONER and makes today a dream day (endings.ts countLeave).
-        const next = option === "leave" ? { ...r.save, tally: countLeave(r.save.tally, r.save.day) } : r.save;
+        let next = option === "leave" ? { ...r.save, tally: countLeave(r.save.tally, r.save.day) } : r.save;
+        // Anya scene 52 popup Leave: route flag only, no setlist/outcome journal.
+        if (option === "leave" && popup.target === "anya" && popup.scene === 52) {
+          const flags: Record<string, unknown> = { ...next.flags, anya_route_skip53: true }; delete flags.anya_setlist; delete flags.anya_played;
+          next = { ...next, flags, journal: next.journal.filter((j) => j.id !== "anya_single" && j.id !== "anya_wrong") };
+        }
         set({
           save: next,
           popup: null,

@@ -221,8 +221,7 @@ export function gateTurnAway(
   const scene = grokScene(node);
   if (scene == null) return null;
   for (const { gate, pass } of gatesAt(save, scene, who)) {
-    // Specific-gate bypass only: room_done bypasses home gate only; attended bypasses that scene's gate only.
-    if (gate === "home" && save.flags[`${who}_room_done`]) continue;
+    // No room_done bypass (Jess/Sarah included): home gate reads affinity before the scene.
     if (save.tally?.skippableAttended?.includes(scene) && gateScene(gate, who) === scene) continue;
     if (!pass && gateEnforced(gate, who)) return { gate, need: GATES[gate], scene };
   }

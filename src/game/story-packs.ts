@@ -53,26 +53,31 @@ export function stepResolved(save:PackSave,node:string,finishBy?:number,mandator
  const f=save.flags; if(f[node+"_done"]||f[node+"_missed"])return true;
  if(node==="anya_lake"&&f.gate_skip_secondDate_anya)return true;
  if(node==="riley_car"&&f.riley_33_left)return true;
- if(mandatory)return false;
- return finishBy!=null&&save.day>finishBy&&!f[node];
+ return false; // progression is done||missed only; deadline expiry writes _missed
 }
 export const anyaPre52Resolved=(s:PackSave)=>ANYA_PRE52.every(x=>stepResolved(s,x.node,x.finishBy,x.mandatory));
 export const rileyPre65Resolved=(s:PackSave)=>!!s.flags.riley_date_done&&RILEY_PRE65.slice(1).every(x=>stepResolved(s,x.node,(x as any).finishBy,x.mandatory));
-// invite open (gated): all steps resolved, not already done/turned away
 export const anyaInviteReady=(s:PackSave)=>!!s.flags.anya_met&&anyaPre52Resolved(s)&&!s.flags.anya_room_done&&!s.flags.anya_home_turnaway;
 export const rileyInviteReady=(s:PackSave)=>rileyPre65Resolved(s)&&!s.flags.riley_home_done&&!s.flags.riley_home_turnaway;
-export function expirePackNodes<T extends PackSave>(save:T):T{
- const flags={...save.flags}; let changed=false;
+// Invite progression: previous step done||missed opens next invite (incl. scene 65 via rileyInviteReady).
+export const INVITE_PREV:Record<string,string>={anya_lake_invite:"anya_gig",anya_art_invite:"anya_lake",anya_sound_invite:"anya_art",anya_mic_invite:"anya_sound",riley_wings_invite:"riley_date",riley_rooftop_invite:"riley_wings",riley_wrigley_invite:"riley_rooftop",riley_vip_invite:"riley_wrigley",riley_helipad_invite:"riley_vip"};
+export const invitePrevResolved=(s:PackSave,beatId:string)=>{const prev=INVITE_PREV[beatId];return prev?!!(s.flags[prev+"_done"]||s.flags[prev+"_missed"]):null};
+// Expiry timing: called on sleep with effectiveDay=day+1 (finish-by day itself still playable),
+// on burnout with current day. Accepted date scenes anya_lake/anya_mic: -15 once + no-show flag;
+// below second-date gate (<0): gate skip, no -15. Unaccepted: _missed, no penalty. Mandatory never.
+export function expirePackNodes<T extends PackSave>(save:T,effectiveDay=save.day,attending:string|null=null):T{
+ const flags={...save.flags}; const affinity={...save.affinity}; let changed=false;
  const expire=(node:string,finishBy:number|undefined,mandatory:boolean,who:string)=>{
-   if(mandatory||finishBy==null||save.day<=finishBy||!flags[node]||flags[node+"_done"])return;
-   delete flags[node]; flags[node+"_missed"]=true; changed=true;
-   if(node==="anya_lake"&&(save.affinity.anya??0)<0){flags.gate_skip_secondDate_anya=true;flags.anya_lake_done=true;delete flags.anya_lake_missed;}
-   if(node==="riley_wings"&&(save.affinity.riley??0)<0)flags.gate_skip_secondDate_riley=true;
+   if(mandatory||finishBy==null||effectiveDay<=finishBy||flags[node+"_done"]||flags[node+"_missed"])return;
+   if(attending===node||attending?.startsWith(node+"_"))return;
+   const accepted=!!flags[node]; delete flags[node]; flags[node+"_missed"]=true; changed=true;
+   if(node==="anya_lake"&&(save.affinity.anya??0)<0){flags.gate_skip_secondDate_anya=true;flags.anya_lake_done=true;delete flags.anya_lake_missed;return;}
+   if(node==="riley_wings"&&(save.affinity.riley??0)<0){flags.gate_skip_secondDate_riley=true;flags.riley_wings_done=true;delete flags.riley_wings_missed;return;}
+   if(accepted&&(node==="anya_lake"||node==="anya_mic")){affinity.anya=(affinity.anya??0)-15;flags[node+"_done"]=true;flags.pack_noshow_anya=(flags.pack_noshow_anya??0)+1;}
  };
  ANYA_PRE52.forEach(x=>expire(x.node,x.finishBy,x.mandatory,"anya"));
  RILEY_PRE65.forEach(x=>expire(x.node,(x as any).finishBy,x.mandatory,"riley"));
- // unaccepted optional past deadline resolves via stepResolved (no flag needed)
- return changed?{...save,flags}:save;
+ return changed?{...save,flags,affinity}:save;
 }
 export function migrateStoryPacks<T extends PackSave>(save:T):T{
  const flags={...save.flags};

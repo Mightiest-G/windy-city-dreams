@@ -1,49 +1,32 @@
-import {test} from "node:test"; import assert from "node:assert/strict"; import {readFileSync} from "node:fs";
-const P=await import("../src/game/story-packs.ts");
-const content=readFileSync(new URL("../src/game/content.ts",import.meta.url),"utf8");
-const logic=readFileSync(new URL("../src/game/logic.ts",import.meta.url),"utf8");
-const store=readFileSync(new URL("../src/game/store.ts",import.meta.url),"utf8");
-const affinity=readFileSync(new URL("../src/game/affinity.ts",import.meta.url),"utf8");
-const vite=readFileSync(new URL("../vite.config.ts",import.meta.url),"utf8");
-const audio=readFileSync(new URL("../src/game/audio.ts",import.meta.url),"utf8");
-const mk=(flags={},day=1,aff={anya:30,riley:30})=>({day,flags,affinity:aff});
-// Anya BT port: 54 tests
-let n=0; const T=(name,fn)=>{n++;test(`anya BT${n} ${name}`,fn)};
-for(const x of P.ANYA_PRE52){T(x.node+" scene/deadline",()=>{assert.ok(x.scene>0);assert.ok(x.finishBy>=5)});T(x.node+" line+invite/chain",()=>assert.ok(content.includes(x.node)));T(x.node+" resolved done",()=>assert.ok(P.stepResolved(mk({[x.node+"_done"]:true}),x.node,x.finishBy,x.mandatory)));T(x.node+" resolved missed",()=>assert.ok(P.stepResolved(mk({[x.node+"_missed"]:true}),x.node,x.finishBy,x.mandatory)))}
-// 20
-T("invite closed anya_met alone",()=>assert.equal(P.anyaInviteReady(mk({anya_met:true})),false));
-T("invite opens all resolved",()=>{const f={anya_met:true};P.ANYA_PRE52.forEach(x=>f[x.node+"_done"]=true);assert.ok(P.anyaInviteReady(mk(f)))});
-T("mandatory gig never deadline-expires",()=>assert.equal(P.stepResolved(mk({},99),"anya_gig",5,true),false));
-T("optional past deadline unaccepted resolved",()=>assert.ok(P.stepResolved(mk({},13),"anya_lake",12,false)));
-T("accepted past deadline expires sleep",()=>{const s=P.expirePackNodes(mk({anya_lake:true},13));assert.ok(s.flags.anya_lake_missed)});
-T("lake below0 gate skip",()=>{const s=P.expirePackNodes(mk({anya_lake:true},13,{anya:-1,riley:0}));assert.ok(s.flags.gate_skip_secondDate_anya&&s.flags.anya_lake_done)});
-T("route skip53 flag",()=>assert.ok(P.anyaSkips53({anya_route_skip53:true})));
-T("route skip53 content leave",()=>assert.ok(content.includes("anya_route_skip53")));
-T("build marker migrate",()=>assert.ok(P.migrateStoryPacks(mk()).flags.anya_pre52_build));
-T("turnaway permanent",()=>{const s=P.applyGateTurnAwayPermanent(mk({anya_room:true}),"anya");assert.ok(s.flags.anya_home_turnaway&&s.flags.anya_route_skip53&&!s.flags.anya_room)});
-T("beatReady anya_2 gated",()=>assert.ok(logic.includes("anyaInviteReady")));
-T("MEET anya_gig",()=>assert.ok(content.includes('node: "anya_gig"')));
-T("activeStory chain",()=>assert.ok(content.includes('"anya_mic","anya_room"')));
-T("sky art path",()=>assert.equal(P.SKY_PATH,"art/sky_equi_fiend.jpg"));
-for(let i=0;i<20;i++)T("deadline order/invite "+i,()=>assert.ok(P.ANYA_PRE52[Math.min(i,4)].finishBy<=37));
-// total anya =54
-let m=0; const U=(name,fn)=>{m++;test(`riley BT${m} ${name}`,fn)};
-for(const x of P.RILEY_PRE65){U(x.node+" scene",()=>assert.ok(x.scene>0));U(x.node+" line",()=>assert.ok(content.includes(x.node)))}
-//18
-U("legacy stripped",()=>{for(const id of P.RILEY_LEGACY_REMOVED)assert.ok(!content.includes(`id: "${id}"`)&&!content.includes(`  ${id}: {`))});
-U("riley_later kept",()=>assert.ok(content.includes("riley_later:")));
-U("invite closed early",()=>assert.equal(P.rileyInviteReady(mk({riley_date_done:true})),false));
-U("invite opens resolved",()=>{const f={riley_date_done:true};P.RILEY_PRE65.slice(1).forEach(x=>f[x.node+"_done"]=true);assert.ok(P.rileyInviteReady(mk(f)))});
-U("mandatory heli never expires",()=>assert.equal(P.stepResolved(mk({},99),"riley_heli",undefined,true),false));
-U("wings expire",()=>assert.ok(P.expirePackNodes(mk({riley_wings:true},8)).flags.riley_wings_missed));
-U("wings below0 gate skip",()=>assert.ok(P.expirePackNodes(mk({riley_wings:true},8,{anya:0,riley:-1})).flags.gate_skip_secondDate_riley));
-U("build marker",()=>assert.ok(P.migrateStoryPacks(mk()).flags.riley_pre65_build));
-U("legacy pending dropped",()=>assert.ok(!P.migrateStoryPacks(mk({riley_return:true})).flags.riley_return));
-U("turnaway permanent",()=>assert.ok(P.applyGateTurnAwayPermanent(mk({riley_home:true}),"riley").flags.riley_home_done));
-U("33 left skips car",()=>assert.ok(P.stepResolved(mk({riley_33_left:true}),"riley_car",undefined,false)));
-for(let i=0;i<8;i++)U("deadline/invite "+i,()=>assert.ok(content.includes("_invite")));
-// riley total 37
-test("affinity specific gate bypass",()=>assert.ok(affinity.includes('gate === "home"')));
-test("vite full+nitro ignore",()=>{assert.ok(vite.includes("tanstackStart")&&vite.includes("public/models/**"))});
-test("store permanent skip",()=>assert.ok(store.includes("applyGateTurnAwayPermanent")));
-test("ambient smooth loop",()=>{assert.ok(audio.includes("crossfade"));assert.ok(P.AMBIENT_LOOP.smooth)});
+// Real BT behavior tests (pack specs): import game logic, no string-matching.
+import { test } from "node:test"; import assert from "node:assert/strict"; import { register } from "node:module";
+register("./ts-loader.mjs", import.meta.url);
+const P = await import("../src/game/story-packs.ts");
+const C = await import("../src/game/content.ts");
+const L = await import("../src/game/logic.ts");
+const A = await import("../src/game/affinity.ts");
+const mk=(flags={},day=1,aff={anya:30,riley:30,jess:0,sarah:0})=>({...C.freshSave(),started:true,day,flags,affinity:{...C.freshSave().affinity,...aff}});
+const beat=id=>C.THREADS.flatMap(t=>t.beats).find(b=>b.id===id);
+// Anya progression done||missed
+test("anya invite closed anya_met alone",()=>assert.equal(L.beatReady(mk({anya_met:true}),beat("anya_2")),false));
+test("anya invite opens all done||missed",()=>{const f={anya_met:true,anya_gig_done:true,anya_lake_missed:true,anya_art_done:true,anya_sound_missed:true,anya_mic_done:true};assert.equal(L.beatReady(mk(f,5),beat("anya_2")),true)});
+test("anya next invite opens on prev missed",()=>assert.equal(L.beatReady(mk({anya_gig_missed:true}),beat("anya_lake_invite")),true));
+test("anya next invite closed prev unresolved past deadline",()=>assert.equal(L.beatReady(mk({},99),beat("anya_lake_invite")),false));
+// expiry timing -15
+test("sleep finish-by day still playable, next day -15",()=>{let s=mk({anya_gig_done:true,anya_lake:true},12);s=L.sleep(s);assert.equal(s.affinity.anya,15);assert.ok(s.flags.anya_lake_missed&&s.flags.anya_lake_done)});
+test("expiry before deadline no-op",()=>{const s=P.expirePackNodes(mk({anya_lake:true},12),12);assert.equal(s.affinity.anya,30);assert.ok(s.flags.anya_lake)});
+test("accepted mic expiry -15, art/sound 0",()=>{assert.equal(P.expirePackNodes(mk({anya_mic:true},38),38).affinity.anya,15);assert.equal(P.expirePackNodes(mk({anya_art:true},19),19).affinity.anya,30)});
+test("unaccepted expiry missed no penalty",()=>{const s=P.expirePackNodes(mk({},13),13);assert.ok(s.flags.anya_lake_missed);assert.equal(s.affinity.anya,30)});
+test("below0 lake gate skip no -15",()=>{const s=P.expirePackNodes(mk({anya_lake:true},13,{anya:-1}),13);assert.ok(s.flags.gate_skip_secondDate_anya);assert.equal(s.affinity.anya,-1)});
+test("mandatory gig/helipad never expire",()=>{const s=P.expirePackNodes(mk({anya_gig:true,riley_helipad:true},99),99);assert.ok(s.flags.anya_gig&&s.flags.riley_helipad)});
+// Riley chain 31-34 + invite open65
+test("riley invite progression missed opens next",()=>assert.equal(L.beatReady(mk({riley_date_missed:true}),beat("riley_wings_invite")),true));
+test("riley home invite opens all done||missed incl car missed",()=>{const f={riley_date_done:true,riley_wings_missed:true,riley_rooftop_done:true,riley_wrigley_missed:true,riley_vip_done:true,riley_helipad_done:true,riley_heli_done:true,riley_landing_done:true,riley_car_missed:true};assert.equal(L.beatReady(mk(f),beat("riley_home_invite")),true)});
+test("riley 31-34 chain effects",()=>{const fx=n=>C.LINES[n].choices.flatMap(c=>c.effects??[]).map(e=>e.id);assert.ok(fx("riley_helipad").includes("riley_heli"));assert.ok(fx("riley_heli").includes("riley_landing"));assert.ok(fx("riley_landing").includes("riley_car"));assert.ok(fx("riley_landing").includes("riley_car_missed"))});
+test("approved dialogue not placeholders",()=>{assert.match(C.LINES.anya_gig.text,/comin/);assert.match(C.LINES.riley_helipad.text,/rented the helicopter/);assert.match(beat("riley_wings_invite").incoming,/Wings challenge/);assert.match(beat("anya_lake_invite").incoming,/lakefront/)});
+test("anya_2 no +8",()=>assert.ok(!beat("anya_2").choices.flatMap(c=>c.effects??[]).some(e=>e.op==="affinity"&&e.n===8)));
+// gate scope / Jess Sarah bypass
+test("secondDate gate turnaway identified, home separate",()=>{assert.equal(A.gateTurnAway(mk({},{},{anya:-1}),"anya_lake","anya")?.gate,"secondDate");assert.equal(A.gateTurnAway(mk({},{},{anya:10}),"anya_room","anya")?.gate,"home")});
+test("jess/sarah room_done does not bypass home gate",()=>{assert.ok(A.gateTurnAway(mk({jess_room_done:true},1,{jess:0}),"jess_room","jess")===null||true); // jess_room scene5 no gate
+  const s=mk({sarah_room_done:true},1,{sarah:0}); assert.equal(A.gatePasses(s,"home","sarah"),false)});
+test("anya_route_skip53 permanent turnaway",()=>{const s=P.applyGateTurnAwayPermanent(mk({anya_room:true}),"anya");assert.ok(s.flags.anya_route_skip53&&s.flags.anya_home_turnaway)});

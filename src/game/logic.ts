@@ -1,7 +1,7 @@
 import { CITY_LIMIT, DOORS, GRID_SCALE, WARDS, wardById } from "./city";
 import { hoodCover, lotBoxes } from "./city-kits";
 import { dressBoxes } from "./dress";
-import { expirePackNodes, migrateStoryPacks, anyaInviteReady, rileyInviteReady } from "./story-packs";
+import { expirePackNodes, migrateStoryPacks, anyaInviteReady, rileyInviteReady, invitePrevResolved } from "./story-packs";
 import { ENEMIES, STATS, openDateLine, talkNode } from "./content";
 import { dreamEnemy, emptyRun, exitBlocked, floorOf, genFloor, type GridStats } from "./dungeon";
 import {
@@ -561,7 +561,7 @@ function pushJournal(save: Save, id: string, title: string, body: string) {
  * `attending`: the dialogue node Alex is playing when the burnout hits. That promise was attended, so it is not a
  * no-show: it keeps Grok's -6 and is not counted (Game Master review, Oct 18, 2026).
  */
-export function burnout(saveIn: Save, attending: string | null = null): Save { const save = expirePackNodes(saveIn) as Save;
+export function burnout(saveIn: Save, attending: string | null = null): Save { const save = expirePackNodes(saveIn, saveIn.day, attending) as Save;
   const next: Save = {
     ...save,
     energy: 18,
@@ -604,7 +604,7 @@ export function burnout(saveIn: Save, attending: string | null = null): Save { c
   return next;
 }
 
-export function sleep(saveIn: Save): Save { const save = expirePackNodes(saveIn) as Save;
+export function sleep(saveIn: Save): Save { const save = expirePackNodes(saveIn, saveIn.day + 1) as Save;
   const promises = { ...(save.promises ?? {}) };
   const affinity = { ...save.affinity };
   const journal = [...save.journal];
@@ -1978,7 +1978,9 @@ export function doorHint(
 
 export function beatReady(save: Save, beat: PhoneBeat): boolean {
   if (beat.id === "anya_2" && !anyaInviteReady(save as any)) return false;
-  if (beat.id === "riley_home_invite" && !rileyInviteReady(save as any)) return false;
+  if (beat.id === "riley_home_invite") return rileyInviteReady(save as any) && !save.flags.riley_home && !save.phoneChoices[beat.id];
+  const prev = invitePrevResolved(save as any, beat.id);
+  if (prev != null) { const node = beat.id.replace("_invite", ""); return prev && !save.flags[node] && !save.flags[node + "_done"] && !save.flags[node + "_missed"]; }
   if (beat.dayMin && save.day < beat.dayMin) return false;
   if (beat.needFlag && !save.flags[beat.needFlag]) return false;
   if (beat.blockFlag && save.flags[beat.blockFlag]) return false;
