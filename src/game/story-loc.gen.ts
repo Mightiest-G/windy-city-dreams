@@ -413,6 +413,23 @@ export const LOC_STRINGS: Record<string,string> = {
 };
 export const LOC_COUNT = Object.keys(LOC_STRINGS).length;
 export const loc = (k:string)=>LOC_STRINGS[k] ?? k;
-export const sceneLoc = (scene:number)=>Object.keys(LOC_STRINGS).filter(k=>k.startsWith(`LOC_S${String(scene).padStart(3,'0')}_`)).sort().map(k=>LOC_STRINGS[k]).join(' ');
-export const TURNAWAY_LINES: Record<string,string[]> = { anya:[loc('LOC_S052_ANYA_TURNAWAY_01'),loc('LOC_S052_ANYA_TURNAWAY_02'),loc('LOC_S052_ALEX_TURNAWAY_03')], riley:[loc('LOC_S065_RILEY_TURNAWAY_01'),loc('LOC_S065_RILEY_TURNAWAY_02'),loc('LOC_S065_ALEX_TURNAWAY_03')] };
+export type SceneLocParts={pre:string;wheel:Record<string,string>;reaction:Record<string,string>;post:string};
+const phase=(k:string)=>{const m=k.match(/^LOC_S\d+_[A-Z]+_([A-Z0-9]+)_\d+$/);return m?m[1]:''};
+const num=(k:string)=>Number(k.match(/_(\d+)$/)?.[1]??0);
+export function sceneLocParts(scene:number):SceneLocParts{
+ const keys=Object.keys(LOC_STRINGS).filter(k=>k.startsWith(`LOC_S${String(scene).padStart(3,'0')}_`)&&!/TURNAWAY|INVITE/.test(k));
+ const by=(pred:(k:string)=>boolean)=>keys.filter(pred).sort((a,b)=>num(a)-num(b)||a.localeCompare(b)).map(k=>LOC_STRINGS[k]).join(' ');
+ const wheel:Record<string,string>={},reaction:Record<string,string>={};
+ for(const k of keys){const ph=phase(k);
+  if(ph.startsWith('OPT'))wheel[ph.slice(3).toLowerCase()]=LOC_STRINGS[k];
+  if(ph.startsWith('RE')&&ph.length>2)reaction[ph.slice(2).toLowerCase()]=LOC_STRINGS[k];
+  if(ph.startsWith('RXN'))reaction[ph.slice(3).toLowerCase()]=LOC_STRINGS[k];}
+ return {pre:by(k=>['PRE','INT01','ACCEPT','LINE'].includes(phase(k))),
+  wheel,reaction,
+  post:by(k=>phase(k)==='POST')};
+}
+/** Ordered script: pre, then chosen wheel line + its reaction, then post. No flavor = pre+post (never all options blob). */
+export const sceneLoc=(scene:number,flavor?:string)=>{const p=sceneLocParts(scene);
+ return [p.pre||p.post,flavor?p.wheel[flavor]:'',flavor?(p.reaction[flavor]??p.reaction[{aggressive:'agg',deflect:'def',direct:'dir',empathetic:'emp',flirt:'fli',sigma:'sig',witty:'wit'}[flavor]??'']):'',p.pre?p.post:''].filter(Boolean).join(' ')};
+export const TURNAWAY_LINES: Record<string,string[]> = { anya:[loc('LOC_S052_ANYA_TURNAWAY_01'),loc('LOC_S052_ANYA_TURNAWAY_02'),loc('LOC_S052_ALEX_TURNAWAY_03')], jess:["Not today. You don't get to watch me lose a split and call it support.","Taylor. Dawn. If you're late, you're absent."], riley:[loc('LOC_S065_RILEY_TURNAWAY_01'),loc('LOC_S065_RILEY_TURNAWAY_02'),loc('LOC_S065_ALEX_TURNAWAY_03')] };
 export const turnawayText=(who:string)=> (TURNAWAY_LINES[who]??[]).join(' ') || 'She turns you away.';

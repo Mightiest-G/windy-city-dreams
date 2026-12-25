@@ -11,6 +11,7 @@ export default defineConfig({
   plugins: [
     tanstackStart(),
     nitro({
+      preset: process.env.VERCEL ? "vercel" : undefined,
       ignore: ["public/models/**", "public/art/**", "public/audio/**", "models/**", "art/**", "audio/**"],
       publicAssets: [{ dir: "public", maxAge: 0, ignore: ["models/**", "art/**", "audio/**"] }],
     }),

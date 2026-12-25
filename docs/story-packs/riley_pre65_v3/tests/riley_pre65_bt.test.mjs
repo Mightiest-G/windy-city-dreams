@@ -17,11 +17,11 @@ globalThis.localStorage ??= {
 globalThis.window ??= globalThis;
 
 const jiti = createJiti(import.meta.url);
-const C = await jiti.import("../src/game/content.ts");
-const { beatReady, burnout, normalizeSave, sleep } = await jiti.import("../src/game/logic.ts");
-const S = await jiti.import("../src/game/scenes.ts");
-const A2 = await jiti.import("../src/game/act2-v11a.ts");
-const E = await jiti.import("../src/game/endings.data.ts");
+const C = await jiti.import("../../../../src/game/content.ts");
+const { beatReady, burnout, normalizeSave, sleep } = await jiti.import("../../../../src/game/logic.ts");
+const S = await jiti.import("../../../../src/game/scenes.ts");
+const A2 = await jiti.import("../../../../src/game/act2-v11a.ts");
+const E = await jiti.import("../../../../src/game/endings.data.ts");
 const { THREADS, LINES, freshSave } = C;
 
 const mk = (patch = {}) => ({ ...freshSave(), started: true, ...patch });

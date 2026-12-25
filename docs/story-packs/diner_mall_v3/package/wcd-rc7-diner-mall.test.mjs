@@ -7,17 +7,17 @@ import { createJiti } from "jiti";
 
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
 const jiti = createJiti(import.meta.url);
-const C = await jiti.import("../src/game/city.ts");
-const K = await jiti.import("../src/game/city-kits.ts");
-const N = await jiti.import("../src/game/neighborhoods.ts");
-const SH = await jiti.import("../src/game/shops.ts");
-const Z = await jiti.import("../src/game/city-kit-sizes.ts");
-const D = await jiti.import("../src/game/dress.ts");
-const L = await jiti.import("../src/game/logic.ts");
-const A = await jiti.import("../src/game/storefront-assets.ts");
-const O = await jiti.import("../src/game/optional-kit.ts");
-const { SCENES } = await jiti.import("../src/game/scenes.gen.ts");
-const { BUILD_TAG } = await jiti.import("../src/game/build.ts");
+const C = await jiti.import("../../../../src/game/city.ts");
+const K = await jiti.import("../../../../src/game/city-kits.ts");
+const N = await jiti.import("../../../../src/game/neighborhoods.ts");
+const SH = await jiti.import("../../../../src/game/shops.ts");
+const Z = await jiti.import("../../../../src/game/city-kit-sizes.ts");
+const D = await jiti.import("../../../../src/game/dress.ts");
+const L = await jiti.import("../../../../src/game/logic.ts");
+const A = await jiti.import("../../../../src/game/storefront-assets.ts");
+const O = await jiti.import("../../../../src/game/optional-kit.ts");
+const { SCENES } = await jiti.import("../../../../src/game/scenes.gen.ts");
+const { BUILD_TAG } = await jiti.import("../../../../src/game/build.ts");
 
 const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
 /** Source with // and /* *\/ comments removed (strings kept), so a commented-out call never counts. */
@@ -182,7 +182,7 @@ test("Southport: the 19 diner interior IDs and 2774 are labelled southport; the 
 });
 
 test("Southport: old saves, scenes and lookups never keyed on the old names (no code outside the alias table says northcenter)", () => {
-  for (const f of readdirSync(new URL("../src/game", import.meta.url))) {
+  for (const f of readdirSync(new URL("../../../../src/game", import.meta.url))) {
     if (!/\.(ts|tsx)$/.test(f) || f === "storefront-assets.ts") continue;
     assert.ok(!/northcenter|north_center/i.test(code(`src/game/${f}`)), `${f} references a northcenter name`);
   }
@@ -367,7 +367,7 @@ test("fallback: a failed GLB draws a plain block of the same footprint instead o
 });
 
 test("catalogue only: the three new folders appear in no file but storefront-assets.ts", () => {
-  for (const f of readdirSync(new URL("../src/game", import.meta.url))) {
+  for (const f of readdirSync(new URL("../../../../src/game", import.meta.url))) {
     if (!/\.(ts|tsx)$/.test(f) || f === "storefront-assets.ts") continue;
     assert.ok(!/models\/(storefronts|diner|parks)\//.test(code(`src/game/${f}`)), `${f}`);
   }
