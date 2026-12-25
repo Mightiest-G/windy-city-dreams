@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BookOpen, Map as MapIcon, Moon, Phone, SunMedium } from "lucide-react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { BookOpen, Map as MapIcon, Moon, Phone, SunMedium, User } from "lucide-react";
 import {
   CAST,
   STATS,
@@ -52,6 +52,14 @@ import { AFFINITY_RANGE, BANDS, ENDINGS_CONFIG, TRUE_RULE } from "./endings.data
 import { endingChecks, selectEnding } from "./endings";
 import { unlockAudio } from "./audio";
 import { useGame } from "./store";
+import {
+  PLACE_LABEL as SCENE_LABEL,
+  isNarration,
+  logKeyAction,
+  logPadAction,
+  sceneHeader,
+  type LogEntry,
+} from "./conversation-log";
 import { BUILD_TAG } from "./build";
 import { useProgress } from "@react-three/drei";
 import { LOAD_STALL_MS, cityLoading, loadPercent, loadStalled, useCityLoading } from "./loading";
@@ -99,24 +107,6 @@ function narration(save: Save, hood: Hood | null): { line: string; sub: string |
     return { line: DUNGEON_BLURB[save.dreamRun.dungeon], sub: null };
   return { line: objective(save), sub: save.scene === "city" && hood ? hood.blurb : null };
 }
-
-const SCENE_LABEL: Record<SceneId, string> = {
-  bronzeville: "Bronzeville",
-  basement: "Basement",
-  store: "Corner store",
-  theater: "Uptown theater",
-  laundry: "Laundromat",
-  cafe: "Loop café",
-  argyle: "Argyle walk-up",
-  track: "Taylor track",
-  wells: "Wells corner",
-  edgewater: "Edgewater gate",
-  crossroads: "Crossroads",
-  factory: "Dream Factory",
-  city: "Avenues",
-  train: "The L",
-  dungeon: "Dream hall",
-};
 
 function shownChoices(line: Line, save: Save): Choice[] {
   return (line.choices ?? []).filter((c) => {
@@ -471,8 +461,13 @@ function AffinityPopup() {
   return (
     <div className="pointer-events-auto absolute inset-0 flex items-end justify-center bg-ink/55 p-3 sm:items-center">
       <section role="dialog" aria-label="Optional affinity choice" className="w-full max-w-xl rounded-card border border-amber bg-ink p-5">
-        <p className="text-xs tracking-widest text-amber uppercase">Optional · not part of the tone wheel</p>
-        <h2 className="mt-1 font-display text-2xl">{specScene(popup.scene)?.title.split(" — ")[1] ?? "Before you go"}</h2>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs tracking-widest text-amber uppercase">Optional · not part of the tone wheel</p>
+            <h2 className="mt-1 font-display text-2xl">{specScene(popup.scene)?.title.split(" — ")[1] ?? "Before you go"}</h2>
+          </div>
+          <LogButton />
+        </div>
         <div role="radiogroup" className="mt-4 flex flex-col gap-2">
           {popup.options.map((o) => {
             // What the pick actually moves: v2 value, half before m (GDD §7.1(c1)); shown to one decimal.
@@ -499,8 +494,10 @@ function AffinityPopup() {
 function ToastView() {
   const toast = useGame((s) => s.toast);
   const clear = useGame((s) => s.clearToast);
+  const logOpen = useGame((s) => s.logOpen);
   useEffect(() => {
-    if (!toast) return;
+    // Conversation Log open pauses dialogue (L1): the toast (and the pop-up it gates) waits.
+    if (!toast || logOpen) return;
     // Count the 4 s from the first painted frame, not from the React commit: on slow (software GL)
     // frames the commit-to-paint gap ate most of the old timer and the toast was gone before it was seen.
     let t = 0;
@@ -515,7 +512,7 @@ function ToastView() {
       window.cancelAnimationFrame(r2);
       window.clearTimeout(t);
     };
-  }, [toast, clear]);
+  }, [toast, clear, logOpen]);
   if (!toast) return null;
   const rim = toast.tone === "up" ? "border-amber" : toast.tone === "down" ? "border-dashed border-brick" : "border-line";
   return (
@@ -524,6 +521,163 @@ function ToastView() {
         <span className="block text-sm font-medium">{toast.text}</span>
         <span className="block text-xs text-mute">{toast.sub}</span>
       </button>
+    </div>
+  );
+}
+
+/** Conversation Log touch target (L6: at least 44pt), shown only during dialogue/pop-up (L5). */
+function LogButton() {
+  const openLog = useGame((s) => s.openLog);
+  return (
+    <button
+      type="button"
+      onClick={openLog}
+      aria-label="Open conversation log"
+      className="min-h-11 min-w-11 shrink-0 rounded-card border border-line bg-panel px-3 py-2 text-sm font-medium text-paper"
+    >
+      Log
+    </button>
+  );
+}
+
+function LogRow({ entry }: { entry: LogEntry }) {
+  if (entry.kind === "choice") {
+    return (
+      <li className="rounded-card border border-line bg-panel px-3 py-2">
+        <p className="text-[16pt] leading-relaxed text-paper sm:text-[18px]">
+          You chose · {entry.label}
+          {entry.flavor && (
+            <span className="ml-2 rounded-full border border-amber px-2 py-0.5 align-middle text-xs text-amber">
+              {entry.flavor}
+            </span>
+          )}
+        </p>
+        {(entry.outcome || entry.delta) && (
+          <p className="mt-1 text-sm text-paper/80">
+            {[entry.outcome, entry.delta].filter(Boolean).join(" · ")}
+          </p>
+        )}
+      </li>
+    );
+  }
+  const narration = isNarration(entry.speaker);
+  const alex = entry.speaker === "Alex";
+  return (
+    <li>
+      <p className={`flex items-center gap-1.5 font-display text-lg ${alex ? "text-paper" : "text-amber"}`}>
+        {alex && <User className="size-4" aria-hidden />}
+        {narration ? "Narration" : entry.speaker}
+      </p>
+      <p className={`mt-0.5 text-[16pt] leading-relaxed text-paper sm:text-[18px] ${narration ? "italic" : ""}`}>
+        {entry.text}
+      </p>
+    </li>
+  );
+}
+
+/**
+ * Conversation Log v0.2 modal (L1-L8): dialogue stays mounted behind it, so close returns the
+ * exact line, wheel focus and pending pop-up. No slide animation, so prefers-reduced-motion
+ * needs nothing extra. Speaker names only, no portraits (L7).
+ */
+function ConversationLog() {
+  const log = useGame((s) => s.log);
+  const closeLog = useGame((s) => s.closeLog);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+    closeRef.current?.focus();
+    return () => prevFocus?.focus?.();
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = scrollRef.current;
+      if (e.code === "Tab") {
+        // Focus trap: Close <-> scroll region.
+        e.preventDefault();
+        e.stopPropagation();
+        const target = document.activeElement === closeRef.current ? el : closeRef.current;
+        target?.focus();
+        return;
+      }
+      const action = logKeyAction(e, true, useGame.getState().mode);
+      // While open nothing reaches dialogue behind the modal (wheel digits, Enter, Space, Esc).
+      e.preventDefault();
+      e.stopPropagation();
+      if (!el || !action || action === "ignore") {
+        if (action === "close") closeLog();
+        return;
+      }
+      const page = Math.max(120, el.clientHeight * 0.9);
+      if (action === "close") closeLog();
+      else if (action === "up") el.scrollBy({ top: -72 });
+      else if (action === "down") el.scrollBy({ top: 72 });
+      else if (action === "page-up") el.scrollBy({ top: -page });
+      else if (action === "page-down") el.scrollBy({ top: page });
+      else if (action === "home") el.scrollTop = 0;
+      else if (action === "end") el.scrollTop = el.scrollHeight;
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [closeLog]);
+
+  let lastHeader: string | null = null;
+  return (
+    <div className="pointer-events-auto absolute inset-0 z-50 flex items-center justify-center bg-black/[0.72]">
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-label="Conversation log"
+        className="flex h-dvh w-full flex-col border border-line bg-ink pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:h-[min(940px,calc(100dvh-2rem))] sm:w-[min(1200px,calc(100vw-2rem))] sm:rounded-card sm:pt-0 sm:pb-0"
+      >
+        <header className="flex items-center gap-3 border-b border-line px-4 py-3">
+          <h2 className="font-display text-2xl text-paper">Conversation log</h2>
+          <span className="rounded-full border border-amber px-2 py-0.5 text-xs text-amber">
+            Dialogue paused
+          </span>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={closeLog}
+            className="ml-auto min-h-12 min-w-12 shrink-0 rounded-card border border-line bg-panel px-4 py-2 text-sm font-medium text-paper"
+          >
+            Close
+          </button>
+        </header>
+        <div
+          ref={scrollRef}
+          tabIndex={0}
+          aria-label="Conversation history"
+          className="min-h-0 flex-1 overflow-y-auto px-4 py-3"
+        >
+          {log.length === 0 ? (
+            <p className="text-[16pt] text-mute sm:text-[18px]">Nothing has been said yet.</p>
+          ) : (
+            <ol className="flex flex-col gap-3">
+              {log.map((entry, i) => {
+                const header = sceneHeader(entry);
+                const showHeader = header !== lastHeader;
+                lastHeader = header;
+                return (
+                  <Fragment key={i}>
+                    {showHeader && (
+                      <li className="mt-2 text-xs tracking-widest text-mute uppercase first:mt-0">
+                        {header}
+                      </li>
+                    )}
+                    <LogRow entry={entry} />
+                  </Fragment>
+                );
+              })}
+            </ol>
+          )}
+        </div>
+      </section>
     </div>
   );
 }
@@ -537,7 +691,10 @@ function Dialogue() {
   if (postWheel) return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3">
       <section className="pointer-events-auto mx-auto max-w-2xl rounded-card border border-line bg-ink p-4">
-        <p className="font-display text-lg text-amber">{postWheel.speaker}</p>
+        <div className="flex items-start justify-between gap-3">
+          <p className="font-display text-lg text-amber">{postWheel.speaker}</p>
+          <LogButton />
+        </div>
         <p className="mt-1 max-h-[45dvh] overflow-y-auto text-sm leading-relaxed text-paper">{postWheel.text}</p>
         <div className="mt-3"><Btn onClick={advance}>Continue</Btn></div>
       </section>
@@ -550,7 +707,10 @@ function Dialogue() {
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3">
       <section className="pointer-events-auto mx-auto max-w-2xl rounded-card border border-line bg-ink p-4">
-        <p className="font-display text-lg text-amber">{line.speaker}</p>
+        <div className="flex items-start justify-between gap-3">
+          <p className="font-display text-lg text-amber">{line.speaker}</p>
+          <LogButton />
+        </div>
         <p className="mt-1 text-sm leading-relaxed text-paper">{line.text}</p>
         {line.wheel ? (
           <FlavorWheel scene={line.wheel.scene} />
@@ -1448,6 +1608,7 @@ function PausePanel() {
 
 export function Overlay() {
   const mode = useGame((s) => s.mode);
+  const logOpen = useGame((s) => s.logOpen);
   const save = useGame((s) => s.save);
   const banner = useGame((s) => s.banner);
   const clearBanner = useGame((s) => s.clearBanner);
@@ -1501,6 +1662,13 @@ export function Overlay() {
         escapeKey();
         return;
       }
+      // Conversation Log: K opens during dialogue only (never Ctrl/Cmd/Alt+K). While open, the
+      // modal's capture handler owns every key, including K/Esc to close.
+      if (logKeyAction(e, st.logOpen, st.mode) === "open") {
+        e.preventDefault();
+        st.openLog();
+        return;
+      }
       if (st.mode !== "play") return;
       if (cityLoading()) return;
       if (e.code === "KeyM" || e.code === "KeyL") st.setMode("map");
@@ -1519,6 +1687,29 @@ export function Overlay() {
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("visibilitychange", wake);
     };
+  }, []);
+
+  // Conversation Log controller: View opens/closes, B closes, A ignored while open.
+  // Edge-detected polling; no other gamepad input exists in the build yet.
+  useEffect(() => {
+    let prev: boolean[] = [];
+    const id = window.setInterval(() => {
+      const pad = navigator.getGamepads?.().find((p) => p?.connected);
+      if (!pad) {
+        prev = [];
+        return;
+      }
+      const st = useGame.getState();
+      pad.buttons.forEach((b, i) => {
+        if (b.pressed && !prev[i]) {
+          const action = logPadAction(i, st.logOpen, st.mode);
+          if (action === "open") st.openLog();
+          else if (action === "close") st.closeLog();
+        }
+      });
+      prev = pad.buttons.map((b) => b.pressed);
+    }, 80);
+    return () => window.clearInterval(id);
   }, []);
 
   useEffect(() => {
@@ -1751,6 +1942,7 @@ export function Overlay() {
       )}
       {mode === "dialogue" && <Dialogue />}
       {mode === "popup" && <AffinityPopup />}
+      {logOpen && <ConversationLog />}
       <ToastView />
       {mode === "combat" && <CombatPanel />}
       {mode === "phone" && <PhonePanel />}

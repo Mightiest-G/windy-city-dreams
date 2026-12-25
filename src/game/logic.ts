@@ -582,8 +582,9 @@ export function burnout(saveIn: Save, attending: string | null = null): Save { c
       const attendingThis = attending === promise.open || new RegExp("^" + promise.open + "_\\d+$").test(attending ?? "");
       // anya_room unattended on burnout (C4): below +20 expirePackNodes already resolved it as the home
       // turn-away, so reaching here means at/above +20: accepted-then-missed takes the -15 no-show and
-      // resolves with a valid chain flag (anya_room_missed + anya_home_done, scene 53 skipped), never
-      // anya_room_done (that would fake a pass) and never no flag at all. Attended resolves below.
+      // resolves with anya_room_missed only, never anya_room_done (that would fake a pass) and never
+      // anya_home_done (turn-away-only in the pack; a missed visit does not skip scene 53).
+      // Attended resolves below.
       const v2 = !attendingThis && Boolean(specScene(scene ?? 0)?.noShow);
       if (v2) noShows += 1;
       next.affinity[promise.who] = v2
@@ -593,7 +594,6 @@ export function burnout(saveIn: Save, attending: string | null = null): Save { c
       delete next.flags[promise.open];
       if (!attendingThis && promise.open === "anya_room") {
         next.flags.anya_room_missed = true;
-        next.flags.anya_home_done = true;
       }
       // Attended pack nodes resolve here (expirePackNodes spares the attended node):
       // anya_lake/anya_mic attended = done (chain to scene 14/29 opens, no stall);

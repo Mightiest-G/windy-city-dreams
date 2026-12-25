@@ -51,6 +51,11 @@ export function trainStopName(save: Pick<Save, "ward" | "mark">): string {
  */
 export function escapeKey(): void {
   const st = useGame.getState();
+  // Conversation Log: Esc closes the log first, never ends dialogue or opens Pause behind it.
+  if (st.logOpen) {
+    st.closeLog();
+    return;
+  }
   if (st.save.scene === "dungeon" && st.save.dreamRun) {
     st.closePanels();
     return;

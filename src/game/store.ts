@@ -30,11 +30,12 @@ import {
   type Act,
   chocolateNote,
 } from "./logic";
-import type { CharacterId, Choice, DreamRun, Effect, Mode, Save, SceneId, StatId } from "./types";
+import type { CharacterId, Choice, DreamRun, Effect, Line, Mode, Save, SceneId, StatId } from "./types";
 import {
   POPUP_DELTA,
   WHEEL,
   applyAffinity,
+  name as personName,
   specScene,
   toastFor,
   wheelChoice,
@@ -42,6 +43,7 @@ import {
   type PopupOption,
   type Toast,
 } from "./dialogue";
+import { appendLog, canOpenLog, deltaText, type LogEntry } from "./conversation-log";
 import { REFUSE_LEDGER_KEY, SAVE_BACKUP_KEY, SAVE_VERSION } from "./endings.data";
 import { attendScene, countLeave, reconcileManualLoad, refuseAlexa, sacrificeAlexa } from "./endings";
 import { grokScene } from "./scenes";
@@ -93,8 +95,12 @@ const guard = {
     if (typeof window === "undefined" || liveSession) return null;
     return localStorage.getItem(name);
   },
-  setItem: (name: string, value: string) => localStorage.setItem(name, value),
-  removeItem: (name: string) => localStorage.removeItem(name),
+  setItem: (name: string, value: string) => {
+    if (typeof localStorage !== "undefined") localStorage.setItem(name, value);
+  },
+  removeItem: (name: string) => {
+    if (typeof localStorage !== "undefined") localStorage.removeItem(name);
+  },
 };
 
 function aliasNode(node: string, save: Save) {
@@ -191,7 +197,12 @@ type State = {
   emote: Emote | null;
   toast: Toast | null;
   popup: Popup | null;
-  postWheel: { speaker: string; text: string; next: string | null } | null;
+  postWheel: { speaker: string; text: string; next: string | null; scene?: number } | null;
+  /** Conversation Log v0.2: session-only, never persisted (partialize keeps only `save`). */
+  log: LogEntry[];
+  logOpen: boolean;
+  openLog: () => void;
+  closeLog: () => void;
   newGame: () => void;
   continueGame: () => void;
   toTitle: () => void;
@@ -283,6 +294,19 @@ function runChoice(get: Get, set: Set, node: string, choice: Choice, score?: (s:
   });
 }
 
+/** Conversation Log append (advanceLine / pickChoice / pickFlavor / pop-up): the line just played. */
+function logLine(get: Get, set: Set, node: string, line: Line) {
+  set({
+    log: appendLog(get().log, {
+      kind: "line",
+      speaker: line.speaker,
+      text: line.text,
+      scene: line.wheel?.scene ?? grokScene(node),
+      place: get().save.scene,
+    }),
+  });
+}
+
 export const useGame = create<State>()(
   persist(
     (set, get) => ({
@@ -296,6 +320,15 @@ export const useGame = create<State>()(
       toast: null,
       popup: null,
       postWheel: null,
+      log: [],
+      logOpen: false,
+      // L5: dialogue (and its pop-up sub-state) only; opening pauses dialogue (L1) because
+      // advance/choice/flavor/pop-up all refuse while logOpen, and mode/node/popup stay put,
+      // so close returns the exact line, wheel focus and pending pop-up.
+      openLog: () => {
+        if (canOpenLog(get().mode)) set({ logOpen: true });
+      },
+      closeLog: () => set({ logOpen: false }),
       newGame: () => {
         liveSession = true;
         writeLedger(null);
@@ -303,7 +336,7 @@ export const useGame = create<State>()(
         place("bronzeville", null);
         const next = { save, mode: "play" as const, node: null, banner: null, entryFrom: null, hop: 1 };
         snap = next;
-        set({ ...next, toast: null, popup: null });
+        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false });
       },
       continueGame: () => {
         liveSession = true;
@@ -313,12 +346,13 @@ export const useGame = create<State>()(
         const mode: Mode = save.combat ? "combat" : "play";
         const next = { save, mode, node: null, banner: null, entryFrom: null, hop: get().hop + 1 };
         snap = next;
-        set({ ...next, toast: null, popup: null });
+        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false });
       },
-      toTitle: () => set({ mode: "title", node: null, popup: null }),
+      toTitle: () => set({ mode: "title", node: null, popup: null, postWheel: null, log: [], logOpen: false }),
       setMode: (mode) => {
         // The wheel has no cancel and the pop-up resolves through its own buttons (Dialogue spec §6, §7).
-        if (wheelOpen(get()) || get().mode === "popup") return;
+        // Conversation Log open pauses dialogue (L1): no panel/mode change behind it.
+        if (get().logOpen || wheelOpen(get()) || get().mode === "popup") return;
         set({ mode, node: null });
       },
       clearBanner: () => set({ banner: null }),
@@ -349,11 +383,21 @@ export const useGame = create<State>()(
         });
       },
       advanceLine: () => {
+        if (get().logOpen) return;
         const pw = get().postWheel;
-        if (pw) { set({ postWheel: null, mode: pw.next ? "dialogue" : "play", node: pw.next }); return; }
+        if (pw) {
+          set({
+            log: appendLog(get().log, { kind: "line", speaker: pw.speaker, text: pw.text, scene: pw.scene ?? null, place: get().save.scene }),
+            postWheel: null,
+            mode: pw.next ? "dialogue" : "play",
+            node: pw.next,
+          });
+          return;
+        }
         const { node, save } = get();
         if (!node) return;
         const line = resolveLine(node, save);
+        if (line) logLine(get, set, node, line);
         if (!line?.next) {
           set({ mode: "play", node: null });
           return;
@@ -367,6 +411,7 @@ export const useGame = create<State>()(
         });
       },
       pickChoice: (label) => {
+        if (get().logOpen) return;
         const { node, save } = get();
         if (!node) return;
         const line = resolveLine(node, save);
@@ -375,9 +420,24 @@ export const useGame = create<State>()(
         const choice = line?.choices?.find((c) => c.label === label);
         if (!choice) return;
         if (choice.need && checkStat(save, choice.need.stat) < choice.need.min) return;
+        if (line) logLine(get, set, node, line);
+        const deltas = (choice.effects ?? [])
+          .filter((e) => e.op === "affinity")
+          .map((e) => deltaText(e.n, personName(e.id)));
+        set({
+          log: appendLog(get().log, {
+            kind: "choice",
+            label: choice.label,
+            ...(deltas.length ? { delta: deltas.join(" · ") } : {}),
+            scene: grokScene(node),
+            place: save.scene,
+          }),
+        });
         runChoice(get, set, node, choice);
       },
-      pickFlavor: (flavor) => { lastFlavor = flavor;
+      pickFlavor: (flavor) => {
+        if (get().logOpen) return;
+        lastFlavor = flavor;
         const { node, save, mode } = get();
         if (!node || mode !== "dialogue" || !WHEEL.some((w) => w.id === flavor)) return;
         const line = resolveLine(node, save);
@@ -386,6 +446,7 @@ export const useGame = create<State>()(
         const focus = spec.focus.map((f) => f.who).filter((w): w is CharacterId => w in save.affinity);
         const choice = wheelChoice(line, flavor, focus);
         if (!choice) return;
+        const deltas: string[] = [];
         const score = (s: Save): Scored => {
           let out = s;
           let toast: Toast | null = null;
@@ -394,6 +455,7 @@ export const useGame = create<State>()(
             if (!(who in out.affinity)) continue;
             const r = applyAffinity(out, who, "flavor", f.scores[flavor] ?? 0, { scene: spec.scene, flavor });
             out = r.save;
+            deltas.push(deltaText(r.score, personName(who)));
             toast = toastFor(who, r.score, r.value, WHEEL.find((w) => w.id === flavor)!.label);
           }
           const target = spec.popup?.target as CharacterId | null | undefined;
@@ -403,19 +465,32 @@ export const useGame = create<State>()(
             : null;
           return { save: out, toast, popup };
         };
+        logLine(get, set, node, line);
         runChoice(get, set, node, choice, score);
         // Post-wheel playback in dialogue (not banner): chosen wheel line -> reaction -> post.
         // Queued behind the affinity popup when one opens; Continue then goes to next/play.
         const parts = sceneLocParts(line.wheel.scene);
         const reaction = parts.reaction[flavor] ?? parts.reaction[{ aggressive: "agg", deflect: "def", direct: "dir", empathetic: "emp", flirt: "fli", sigma: "sig", witty: "wit" }[flavor] ?? ""];
         const text = [parts.wheel[flavor], reaction, parts.post].filter(Boolean).join(" ");
+        set({
+          log: appendLog(get().log, {
+            kind: "choice",
+            label: parts.wheel[flavor] ?? WHEEL.find((w) => w.id === flavor)!.label,
+            flavor: WHEEL.find((w) => w.id === flavor)!.label,
+            outcome: choice.label,
+            ...(deltas.length ? { delta: deltas.join(" · ") } : {}),
+            scene: line.wheel.scene,
+            place: save.scene,
+          }),
+        });
         const st = get();
         if (text && st.mode !== "combat") {
           const next = st.popup ? st.popup.next : st.mode === "dialogue" ? st.node : null;
-          set({ postWheel: { speaker: line.speaker, text, next }, ...(st.popup ? {} : { mode: "dialogue" as const, node }) });
+          set({ postWheel: { speaker: line.speaker, text, next, scene: line.wheel.scene }, ...(st.popup ? {} : { mode: "dialogue" as const, node }) });
         }
       },
       popupChoose: (option) => {
+        if (get().logOpen) return;
         const { popup, save } = get();
         if (!popup?.ready || !popup.options.includes(option)) return;
         if (option === "leave" && !popup.armed) {
@@ -437,9 +512,17 @@ export const useGame = create<State>()(
           toast: toastFor(popup.target, r.score, r.value, label),
           mode: get().postWheel || popup.next ? "dialogue" : "play",
           node: popup.next,
+          log: appendLog(get().log, {
+            kind: "choice",
+            label,
+            delta: deltaText(r.score, personName(popup.target)),
+            scene: popup.scene,
+            place: save.scene,
+          }),
         });
       },
       popupDismiss: () => {
+        if (get().logOpen) return;
         const { popup, save } = get();
         if (!popup?.ready) return;
         const next = popup.target === "anya" && popup.scene === 52 ? (applyAnyaRoomPopupResolution(save, lastFlavor ?? "", "dismiss") as Save) : save;
@@ -450,7 +533,7 @@ export const useGame = create<State>()(
         set({ toast: null, popup: popup && !popup.ready ? { ...popup, ready: true } : popup });
       },
       closePanels: () => {
-        if (wheelOpen(get()) || get().mode === "popup" || get().postWheel) return;
+        if (get().logOpen || wheelOpen(get()) || get().mode === "popup" || get().postWheel) return;
         set({ mode: "play", node: null });
       },
       phoneReply: (beatId, choiceId) => {

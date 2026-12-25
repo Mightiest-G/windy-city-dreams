@@ -89,7 +89,7 @@ test("store Jess/Sarah home + exact Riley invite labels",async()=>{
 
 test("burnout unattended anya_room >=+20 missed: -15 no-show, valid missed flag, no fake done",()=>{
  const out=L.burnout(mk({anya_met:true,anya_gig_done:true,anya_lake_done:true,anya_art_done:true,anya_sound_done:true,anya_mic_done:true,anya_room:true},6,{anya:25}));
- assert.ok(!out.flags.anya_room&&out.flags.anya_room_missed&&out.flags.anya_home_done&&!out.flags.anya_room_done&&!out.flags.anya_home_turnaway);
+ assert.ok(!out.flags.anya_room&&out.flags.anya_room_missed&&!out.flags.anya_home_done&&!out.flags.anya_room_done&&!out.flags.anya_home_turnaway); // missed visit keeps scene 53: anya_home_done is turn-away-only
  assert.equal(out.affinity.anya,10);assert.equal(out.flags.burned_anya,true);assert.equal(out.tally?.noShows??0,1);
  assert.equal(P.anyaInviteReady(out),false);
  const low=L.burnout(mk({anya_room:true},6,{anya:10}));
