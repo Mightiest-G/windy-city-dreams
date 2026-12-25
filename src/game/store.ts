@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { turnawayText } from "./story-loc.gen";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { THREADS, freshSave, resolveLine } from "./content";
 import { dreamDefeat, exitBlocked, gridAct as runGrid, onDreamWin, syncSim, type GridAct } from "./dungeon";
@@ -325,11 +326,11 @@ export const useGame = create<State>()(
         if (turned && who) {
           // Scope: only home gate is permanent turnaway. Second-date/repair gate skips that node only.
           if (turned.gate === "home") {
-            set({ save: applyGateTurnAwayPermanent(get().save as any, who) as any, mode: "play", node: null, banner: `She turns you away. Bond ${turned.need}+ needed first.` });
+            set({ save: applyGateTurnAwayPermanent(get().save as any, who) as any, mode: "play", node: null, banner: turnawayText(who) });
           } else {
-            const flags = { ...get().save.flags, [id + "_done"]: true, [id + "_missed"]: true, ["gate_skip_" + turned.gate + "_" + who]: true };
+            const flags = { ...get().save.flags, [id + "_done"]: true, ["gate_skip_" + turned.gate + "_" + who]: true };
             delete flags[id];
-            set({ save: { ...get().save, flags }, mode: "play", node: null, banner: `She turns you away. Bond ${turned.need}+ needed first.` });
+            set({ save: { ...get().save, flags }, mode: "play", node: null, banner: turnawayText(who) });
           }
           return;
         }
@@ -412,7 +413,7 @@ export const useGame = create<State>()(
         // Anya scene 52 popup Leave: route flag only, no setlist/outcome journal.
         if (option === "leave" && popup.target === "anya" && popup.scene === 52) {
           const flags: Record<string, boolean> = { ...next.flags, anya_route_skip53: true }; delete flags.anya_setlist; delete flags.anya_played;
-          next = { ...next, flags, tally: { ...next.tally, noShows: next.tally.noShows + 1 }, journal: next.journal.filter((j) => j.id !== "anya_single" && j.id !== "anya_wrong") };
+          next = { ...next, flags, journal: next.journal.filter((j) => j.id !== "anya_single" && j.id !== "anya_wrong") };
         }
         set({
           save: next,

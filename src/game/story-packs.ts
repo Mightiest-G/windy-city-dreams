@@ -48,7 +48,7 @@ export const SKY_PATH = SKY_PLACEHOLDER;
 export const ANYA_PRE52_BUILD_FLAG="anya_pre52_build", RILEY_PRE65_BUILD_FLAG="riley_pre65_build";
 export const ANYA_ROUTE_SKIP53_FLAG="anya_route_skip53";
 export const anyaSkips53=(f:Flags)=>!!(f.anya_home_done||f[ANYA_ROUTE_SKIP53_FLAG]);
-export type PackSave={day:number;flags:Record<string,any>;affinity:Record<string,number>};
+export type PackSave={day:number;flags:Record<string,any>;affinity:Record<string,number>;tally?:any};
 export function stepResolved(save:PackSave,node:string,finishBy?:number,mandatory?:boolean){
  const f=save.flags; if(f[node+"_done"]||f[node+"_missed"])return true;
  if(node==="anya_lake"&&f.gate_skip_secondDate_anya)return true;
@@ -66,18 +66,18 @@ export const invitePrevResolved=(s:PackSave,beatId:string)=>{const prev=INVITE_P
 // on burnout with current day. Accepted date scenes anya_lake/anya_mic: -15 once + no-show flag;
 // below second-date gate (<0): gate skip, no -15. Unaccepted: _missed, no penalty. Mandatory never.
 export function expirePackNodes<T extends PackSave>(save:T,effectiveDay=save.day,attending:string|null=null):T{
- const flags={...save.flags}; const affinity={...save.affinity}; let changed=false;
+ const flags={...save.flags}; const affinity={...save.affinity}; let changed=false; let packNoShows=0;
  const expire=(node:string,finishBy:number|undefined,mandatory:boolean,who:string)=>{
    if(mandatory||finishBy==null||effectiveDay<=finishBy||flags[node+"_done"]||flags[node+"_missed"])return;
    if(attending===node||attending?.startsWith(node+"_"))return;
    const accepted=!!flags[node]; delete flags[node]; flags[node+"_missed"]=true; changed=true;
    if(node==="anya_lake"&&(save.affinity.anya??0)<0){flags.gate_skip_secondDate_anya=true;flags.anya_lake_done=true;delete flags.anya_lake_missed;return;}
    if(node==="riley_wings"&&(save.affinity.riley??0)<0){flags.gate_skip_secondDate_riley=true;flags.riley_wings_done=true;delete flags.riley_wings_missed;return;}
-   if(accepted&&(node==="anya_lake"||node==="anya_mic")){affinity.anya=(affinity.anya??0)-15;flags[node+"_done"]=true;flags.pack_noshow_anya=(flags.pack_noshow_anya??0)+1;}
+   if(accepted&&(node==="anya_lake"||node==="anya_mic")){affinity.anya=(affinity.anya??0)-15;flags[node+"_done"]=true;flags.pack_noshow_anya=(flags.pack_noshow_anya??0)+1;packNoShows++;}
  };
  ANYA_PRE52.forEach(x=>expire(x.node,x.finishBy,x.mandatory,"anya"));
  RILEY_PRE65.forEach(x=>expire(x.node,(x as any).finishBy,x.mandatory,"riley"));
- return changed?{...save,flags,affinity}:save;
+ const tally=packNoShows&&save.tally?{...save.tally,noShows:(save.tally.noShows??0)+packNoShows,today:{...(save.tally.today?.day===effectiveDay?save.tally.today:{day:effectiveDay,dreamPhases:0,skipped:false}),skipped:true}}:save.tally; return changed?{...save,flags,affinity,tally}:save;
 }
 export function migrateStoryPacks<T extends PackSave>(save:T):T{
  const flags={...save.flags};

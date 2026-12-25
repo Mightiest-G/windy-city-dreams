@@ -27,8 +27,7 @@ test("approved dialogue not placeholders",()=>{assert.match(C.LINES.anya_gig.tex
 test("anya_2 no +8",()=>assert.ok(!beat("anya_2").choices.flatMap(c=>c.effects??[]).some(e=>e.op==="affinity"&&e.n===8)));
 // gate scope / Jess Sarah bypass
 test("secondDate gate turnaway identified, home separate",()=>{assert.equal(A.gateTurnAway(mk({},{},{anya:-1}),"anya_lake","anya")?.gate,"secondDate");assert.equal(A.gateTurnAway(mk({},{},{anya:10}),"anya_room","anya")?.gate,"home")});
-test("jess/sarah room_done does not bypass home gate",()=>{assert.ok(A.gateTurnAway(mk({jess_room_done:true},1,{jess:0}),"jess_room","jess")===null||true); // jess_room scene5 no gate
-  const s=mk({sarah_room_done:true},1,{sarah:0}); assert.equal(A.gatePasses(s,"home","sarah"),false)});
+test("sarah room_done does not bypass home gate",()=>{const s=mk({sarah_room_done:true},1,{sarah:0}); assert.equal(A.gatePasses(s,"home","sarah"),false)});
 test("anya_route_skip53 permanent turnaway",()=>{const s=P.applyGateTurnAwayPermanent(mk({anya_room:true}),"anya");assert.ok(s.flags.anya_route_skip53&&s.flags.anya_home_turnaway)});
 test("full wheels anya/riley + no Skip31/65",()=>{for(const n of ["anya_gig","anya_lake","anya_art","anya_sound","anya_mic","riley_wings","riley_rooftop","riley_wrigley","riley_vip","riley_helipad","riley_heli","riley_landing","riley_car","riley_home"]){assert.ok(C.LINES[n].wheel,n);assert.ok(C.LINES[n].text.length>60,n)}assert.ok(!beat("riley_helipad_invite").choices.some(c=>/skip/i.test(c.label)));assert.ok(!beat("riley_home_invite").choices.some(c=>/skip/i.test(c.label)))});
 test("sky/mp3 wired",()=>{assert.match(P.SKY_PATH,/sky_equi_fiend\.jpg/);assert.match(P.AMBIENT_LOOP.file,/ambient_fiend\.mp3/)});
