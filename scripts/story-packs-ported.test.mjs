@@ -8,7 +8,7 @@ const beat=id=>C.THREADS.flatMap(t=>t.beats).find(b=>b.id===id);
 // ---- Anya 54 ----
 const AN=[["anya_gig",4,5],["anya_lake",9,12],["anya_art",14,18],["anya_sound",20,25],["anya_mic",29,37]];
 for(const [n,sc,by] of AN){
- test(`anya ${n} full loc script`,()=>{assert.ok(C.LINES[n].text.length>200);assert.equal(C.LINES[n].text,LOC.sceneLoc(sc))});
+ test(`anya ${n} full loc script`,()=>{assert.ok(C.LINES[n].text.length>200);assert.equal(C.LINES[n].text,LOC.sceneLocParts(sc).pre)});
  test(`anya ${n} wheel scene`,()=>assert.equal(C.LINES[n].wheel.scene,sc));
  test(`anya ${n} deadline spec`,()=>assert.equal(P.ANYA_PRE52.find(x=>x.node===n).finishBy,by));
  test(`anya ${n} done resolves`,()=>assert.ok(P.stepResolved(mk({[n+"_done"]:true}),n)));
@@ -21,7 +21,7 @@ test("anya loc count share",()=>assert.equal(Object.keys(LOC.LOC_STRINGS).filter
 test("anya invite lake loc label",()=>assert.equal(beat("anya_lake_invite").incoming,LOC.loc("LOC_S009_ANYA_INVITE_01")));
 test("anya invite art loc label",()=>assert.equal(beat("anya_art_invite").incoming,LOC.loc("LOC_S014_ANYA_INVITE_01")));
 test("anya turnaway loc",()=>assert.match(LOC.turnawayText("anya"),/./)); 
-test("anya room full loc",()=>assert.equal(C.LINES.anya_room.text,LOC.sceneLoc(52)));
+test("anya room full loc",()=>assert.equal(C.LINES.anya_room.text,LOC.sceneLocParts(52).pre));
 test("anya Make it pay no skip53",()=>assert.ok(!C.LINES.anya_room.choices.find(c=>c.label==="Make it pay").effects.some(e=>e.id==="anya_route_skip53")));
 test("anya expiry lake tally",()=>{const s=P.expirePackNodes(mk({anya_lake:true},13),13);assert.equal(s.tally.noShows,1);assert.equal(s.affinity.anya,15)});
 test("anya expiry mic tally",()=>{const s=P.expirePackNodes(mk({anya_mic:true},38),38);assert.equal(s.tally.noShows,1)});
@@ -34,7 +34,7 @@ test("anya skip53 flag name",()=>assert.equal(P.ANYA_ROUTE_SKIP53_FLAG,"anya_rou
 // ---- Riley 37 ----
 const RN=[["riley_wings",6,7],["riley_rooftop",11,13],["riley_wrigley",16,19],["riley_vip",23,27]];
 for(const [n,sc,by] of RN){
- test(`riley ${n} full loc`,()=>assert.equal(C.LINES[n].text,LOC.sceneLoc(sc)));
+ test(`riley ${n} full loc`,()=>assert.equal(C.LINES[n].text,LOC.sceneLocParts(sc).pre));
  test(`riley ${n} wheel`,()=>assert.equal(C.LINES[n].wheel.scene,sc));
  test(`riley ${n} deadline`,()=>assert.equal(P.RILEY_PRE65.find(x=>x.node===n).finishBy,by));
  test(`riley ${n} invite loc`,()=>assert.match(beat(n+"_invite").incoming,/./));
@@ -42,7 +42,7 @@ for(const [n,sc,by] of RN){
  test(`riley ${n} decline missed`,()=>assert.ok(beat(n+"_invite").choices[1].effects.some(e=>e.id===n+"_missed")));
 } // 24
 for(const [n,sc] of [["riley_helipad",31],["riley_heli",32],["riley_landing",33],["riley_car",34]]){
- test(`riley ${n} full loc mandatory chain`,()=>{assert.equal(C.LINES[n].text,LOC.sceneLoc(sc));assert.equal(C.LINES[n].wheel.scene,sc)});
+ test(`riley ${n} full loc mandatory chain`,()=>{assert.equal(C.LINES[n].text,LOC.sceneLocParts(sc).pre);assert.equal(C.LINES[n].wheel.scene,sc)});
 } // 28
 test("riley helipad invite no decline",()=>assert.equal(beat("riley_helipad_invite").choices.length,1));
 test("riley home invite no decline",()=>assert.equal(beat("riley_home_invite").choices.length,1));

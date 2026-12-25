@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { turnawayText } from "./story-loc.gen";
+import { sceneLoc, turnawayText } from "./story-loc.gen";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { THREADS, freshSave, resolveLine } from "./content";
 import { dreamDefeat, exitBlocked, gridAct as runGrid, onDreamWin, syncSim, type GridAct } from "./dungeon";
@@ -400,6 +400,8 @@ export const useGame = create<State>()(
           return { save: out, toast, popup };
         };
         runChoice(get, set, node, choice, score);
+        // Playback order: pre (dialogue) -> wheel -> reaction -> post (banner, unless popup/combat/burnout owns screen)
+        if (!get().popup && get().mode === "play") { const played = sceneLoc(line.wheel.scene, flavor); if (played) set({ banner: played }); }
       },
       popupChoose: (option) => {
         const { popup, save } = get();

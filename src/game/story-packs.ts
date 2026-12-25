@@ -8,7 +8,7 @@ export const ANYA_PRE52 = [
   { node: "anya_mic", scene: 29, finishBy: 37, mandatory: false },
 ] as const;
 export const ANYA_HOME_SCENE = 52, ANYA_HOME_GATE = 20;
-export const ANYA_OLD_SAVE_POLICY = "turnaway" as const;
+export const ANYA_OLD_SAVE_POLICY = "turnaway" as const; export const ANYA_OLD_SAVE_POLICY_PENDING_USER=false;
 export const RILEY_PRE65 = [
   { node: "riley_date", scene: 2, mandatory: true },
   { node: "riley_wings", scene: 6, finishBy: 7, mandatory: false, gate: 0 },
@@ -83,11 +83,11 @@ export function expirePackNodes<T extends PackSave>(save:T,effectiveDay=save.day
  RILEY_PRE65.forEach(x=>expire(x.node,(x as any).finishBy,x.mandatory,"riley"));
  if(burnoutChain){
   const att=(n:string)=>attending===n||new RegExp("^"+n+"_\\d+$").test(attending??"");
-  for(const n of ["anya_lake","anya_mic","anya_art","anya_sound"]){ if(!flags[n]||flags[n+"_done"]||att(n))continue;
+  for(const n of ["anya_lake","anya_mic","anya_art","anya_sound"]){ const fb=ANYA_PRE52.find(x=>x.node===n)?.finishBy; if(fb==null||effectiveDay<=fb||!flags[n]||flags[n+"_done"]||att(n))continue;
    delete flags[n]; flags[n+"_missed"]=true; changed=true;
    if(n==="anya_lake"&&(save.affinity.anya??0)<0){flags.gate_skip_secondDate_anya=true;flags.anya_lake_done=true;delete flags.anya_lake_missed;}
    else if(n==="anya_lake"||n==="anya_mic"){affinity.anya=(affinity.anya??0)-15;flags[n+"_done"]=true;flags.pack_noshow_anya=(flags.pack_noshow_anya??0)+1;packNoShows++;} }
-  for(const x of RILEY_PRE65.slice(1)){const n=x.node; if(x.mandatory||!flags[n]||flags[n+"_done"]||att(n))continue; delete flags[n]; flags[n+"_missed"]=true; changed=true;
+  for(const x of RILEY_PRE65.slice(1)){const n=x.node; if(x.mandatory||(x as any).finishBy==null||effectiveDay<=(x as any).finishBy||!flags[n]||flags[n+"_done"]||att(n))continue; delete flags[n]; flags[n+"_missed"]=true; changed=true;
    if(n==="riley_wings"&&(save.affinity.riley??0)<0)flags.gate_skip_secondDate_riley=true;}
   if(anyaHomeMode==="gated"&&flags.anya_room&&!flags.anya_room_done&&(save.affinity.anya??0)<20&&!att("anya_room")){
    delete flags.anya_room; flags.anya_home_turnaway=true;flags.anya_home_done=true;flags.anya_room_done=true;flags["anya_route_"+"skip53"]=true;changed=true;}
