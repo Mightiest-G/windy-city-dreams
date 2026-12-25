@@ -40,7 +40,7 @@ test("anya_room scene52 wheel skip53 reachable",()=>{assert.equal(C.LINES.anya_r
 test("sigma not Leave all pack nodes + Anya I'm in label + scene65 real text",()=>{for(const n of ["anya_gig","anya_lake","anya_art","anya_sound","anya_mic","riley_wings","riley_rooftop","riley_wrigley","riley_vip","riley_helipad","riley_heli","riley_landing","riley_car","riley_home"])assert.notEqual(C.LINES[n].wheel.outcome.sigma,"Leave",n);assert.equal(C.MEET.anya.label,"I'll listen.");assert.match(C.LINES.riley_home.text,/rough cut I haven't posted/);assert.ok(C.LINES.riley_home_turnaway)});
 test("sceneLoc phase order INT/PRE before POSTP",async()=>{const LOC=await import("../src/game/story-loc.gen.ts");for(const sc of [4,6,9,11,14,16,20,23,29,31,32,33,34,52]){const p=LOC.sceneLocParts(sc);assert.ok(p.pre.length>0,sc);const o=LOC.sceneLoc(sc,"sigma");assert.ok(o.startsWith(p.pre.slice(0,20)),sc)}});
 test("burnout: Anya accepted expires pre-deadline, Riley holds, home gated turnaway",async()=>{const save={day:5,flags:{anya_lake:true,anya_room:true,riley_wings:true},affinity:{anya:5,riley:5},tally:{noShows:0,today:{day:5}}};const out=P.expirePackNodes(save,5,null,true);assert.ok(!out.flags.anya_lake&&out.flags.anya_lake_missed&&out.affinity.anya===-10);assert.equal(out.flags.riley_wings,true);assert.ok(out.flags.anya_home_turnaway&&!out.flags.anya_room);const att=P.expirePackNodes(save,5,"anya_lake",true);assert.equal(att.flags.anya_lake,true)});
-test("scene9/52 split and wheel reaction order",async()=>{const LOC=await import("../src/game/story-loc.gen.ts");assert.ok(LOC.sceneLocParts(9).pre.startsWith("Anya kept things easy"));assert.ok(LOC.sceneLocParts(9).pre.includes("Jess, though"));assert.ok(!LOC.sceneLocParts(52).pre.includes("started playing"));assert.ok(LOC.sceneLocParts(52).post.includes("started playing"));const o=LOC.sceneLoc(52,"sigma");assert.ok(o.indexOf(LOC.sceneLocParts(52).wheel.sigma)<o.indexOf(LOC.sceneLocParts(52).reaction.sigma));assert.ok(o.indexOf(LOC.sceneLocParts(52).reaction.sigma)<o.indexOf("started playing"));assert.equal(LOC.SCENE65_APPROVED,undefined)});
+test("scene9/52 split and wheel reaction order",async()=>{const LOC=await import("../src/game/story-loc.gen.ts");assert.ok(LOC.sceneLocParts(9).pre.startsWith("Anya kept things easy"));assert.ok(!LOC.sceneLocParts(9).pre.includes("Jess, though"));assert.ok(LOC.sceneLocParts(9).post.includes("Jess, though"));const o9=LOC.sceneLoc(9,"sigma");assert.ok(o9.indexOf(LOC.sceneLocParts(9).reaction.sigma)<o9.indexOf("Jess, though"));assert.ok(!LOC.sceneLocParts(52).pre.includes("started playing"));assert.ok(LOC.sceneLocParts(52).post.includes("started playing"));const o=LOC.sceneLoc(52,"sigma");assert.ok(o.indexOf(LOC.sceneLocParts(52).wheel.sigma)<o.indexOf(LOC.sceneLocParts(52).reaction.sigma));assert.ok(o.indexOf(LOC.sceneLocParts(52).reaction.sigma)<o.indexOf("started playing"));assert.equal(LOC.SCENE65_APPROVED,undefined)});
 test("Anya C7 turnaway marker only",async()=>{const SP=await import("../src/game/story-packs.ts");assert.equal(SP.ANYA_OLD_SAVE_POLICY,"turnaway");assert.equal(SP.ANYA_OLD_SAVE_POLICY_PENDING_USER,false);const old={day:60,flags:{anya_room:true},affinity:{anya:14}};const m=SP.migrateStoryPacks(old);assert.equal(m.affinity.anya,14);assert.ok(m.flags.anya_pre52_build&&m.flags.anya_room)});
 test("store real: Jess/Sarah turnaway, skip53 popup, labels, postWheel dialogue",async()=>{
  globalThis.localStorage??={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};globalThis.window??=globalThis;
@@ -59,4 +59,30 @@ test("store real: Jess/Sarah turnaway, skip53 popup, labels, postWheel dialogue"
  useGame.setState({save:mk({anya_gig_done:true,anya_lake:true},6,{anya:25}),mode:"dialogue",node:"anya_lake",popup:null,toast:null,postWheel:null,banner:null});
  useGame.getState().pickFlavor("sigma");st=useGame.getState();
  assert.ok(st.postWheel.text.includes(LOC.sceneLocParts(9).wheel.sigma));assert.notEqual(st.banner,st.postWheel.text);
+});
+
+test("burnout attending anya_lake/anya_room resolves, no stall, C4 turnaway",()=>{
+ const lake=L.burnout(mk({anya_gig_done:true,anya_lake:true},6,{anya:25}),"anya_lake");
+ assert.ok(!lake.flags.anya_lake&&lake.flags.anya_lake_done&&!lake.flags.anya_lake_missed);
+ assert.equal(L.beatReady(lake,beat("anya_art_invite")),true);
+ const roomLow=L.burnout(mk({anya_room:true},6,{anya:10}),"anya_room");
+ assert.ok(!roomLow.flags.anya_room&&roomLow.flags.anya_room_done&&roomLow.flags.anya_home_turnaway&&roomLow.flags.anya_home_done);
+ const roomOk=L.burnout(mk({anya_room:true},6,{anya:25}),"anya_room");
+ assert.ok(roomOk.flags.anya_room_done&&!roomOk.flags.anya_home_turnaway);
+});
+test("store Jess/Sarah home + exact Riley invite labels",async()=>{
+ globalThis.localStorage??={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};globalThis.window??=globalThis;
+ const {useGame}=await import("../src/game/store.ts");const LOC=await import("../src/game/story-loc.gen.ts");
+ // Jess/Sarah room scenes carry no enforced home gate (scenes 5/10): store opens dialogue,
+ // room_done does not fake a home-gate pass, turnaway text stays available for Jess.
+ useGame.setState({save:mk({jess_room:true},6,{jess:-1}),mode:"play",node:null,popup:null,toast:null,postWheel:null,banner:null});
+ useGame.getState().openTalk("jess_room");let st=useGame.getState();
+ assert.equal(st.mode,"dialogue");assert.equal(st.node,"jess_room");assert.match(LOC.turnawayText("jess"),/Taylor/);
+ useGame.setState({save:mk({sarah_room:true,sarah_room_done:true},6,{sarah:0}),mode:"play",node:null,popup:null,toast:null,postWheel:null,banner:null});
+ useGame.getState().openTalk("sarah_room");st=useGame.getState();
+ assert.equal(st.node,"sarah_room");assert.equal(A.gatePasses(st.save,"home","sarah"),false);
+ assert.equal(beat("riley_helipad_invite").choices[0].label,LOC.loc("LOC_RILEY_PRE65_RILEY_HELIPAD_INVITE_ACCEPT"));
+ assert.equal(beat("riley_home_invite").choices[0].label,"Head over to Riley's place");
+ assert.equal(beat("riley_home_invite").incoming,"I've got a rough cut I haven't posted yet. Come by my place if you actually want to see it.");
+ assert.equal(LOC.sceneLocParts(65).post,""); // confirmed stub: no approved scene-65 pass script in pack
 });

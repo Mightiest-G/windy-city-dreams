@@ -418,7 +418,7 @@ const phase=(k:string)=>{const m=k.match(/^LOC_S\d+_[A-Z]+_([A-Z0-9]+)_\d+$/);re
 const num=(k:string)=>Number(k.match(/_(\d+)$/)?.[1]??0);
 export function sceneLocParts(scene:number):SceneLocParts{
  const keys=Object.keys(LOC_STRINGS).filter(k=>k.startsWith(`LOC_S${String(scene).padStart(3,'0')}_`)&&!/TURNAWAY|INVITE/.test(k));
- const rank=(k:string)=>({INT01:0,PRE:1,ACCEPT:2,LINE:3,POST:4,POSTP02:5,POSTP03:6,POSTP04:7} as Record<string,number>)[phase(k)]??8;
+ const rank=(k:string)=>({PRE:0,ACCEPT:1,LINE:2,INT01:3,POST:4,POSTP02:5,POSTP03:6,POSTP04:7} as Record<string,number>)[phase(k)]??8;
  const by=(pred:(k:string)=>boolean)=>keys.filter(pred).sort((a,b)=>rank(a)-rank(b)||num(a)-num(b)||a.localeCompare(b)).map(k=>LOC_STRINGS[k]).join(' ');
  const wheel:Record<string,string>={},reaction:Record<string,string>={};
  for(const k of keys){const ph=phase(k);
@@ -426,9 +426,10 @@ export function sceneLocParts(scene:number):SceneLocParts{
   if(ph.startsWith('RE')&&ph.length>2)reaction[ph.slice(2).toLowerCase()]=LOC_STRINGS[k];
   if(ph.startsWith('RXN'))reaction[ph.slice(3).toLowerCase()]=LOC_STRINGS[k];}
  const splitAt=scene===52?13:Infinity;
- return {pre:[by(k=>phase(k)==='PRE'),by(k=>phase(k)==='INT01'),by(k=>phase(k)==='LINE'&&num(k)<splitAt)].filter(Boolean).join(' '),
+ // INT01 (scene 9 Jess interlude) plays post-wheel, after the reaction — never in pre.
+ return {pre:[by(k=>phase(k)==='PRE'),by(k=>phase(k)==='LINE'&&num(k)<splitAt)].filter(Boolean).join(' '),
   wheel,reaction,
-  post:[by(k=>phase(k)==='LINE'&&num(k)>=splitAt),by(k=>phase(k).startsWith('POST'))].filter(Boolean).join(' ')};
+  post:[by(k=>phase(k)==='INT01'),by(k=>phase(k)==='LINE'&&num(k)>=splitAt),by(k=>phase(k).startsWith('POST'))].filter(Boolean).join(' ')};
 }
 /** Ordered script: pre, then chosen wheel line + its reaction, then post. No flavor = pre+post (never all options blob). */
 export const sceneLoc=(scene:number,flavor?:string)=>{const p=sceneLocParts(scene);
