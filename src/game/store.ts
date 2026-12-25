@@ -50,6 +50,7 @@ import { grokScene } from "./scenes";
 import { gateTurnAway } from "./affinity";
 import { applyGateTurnAwayPermanent } from "./story-packs";
 import { applyAnyaRoomPopupResolution } from "./act2-v11a";
+import { playSfx } from "./audio";
 
 let liveSession = false;
 
@@ -342,6 +343,7 @@ export const useGame = create<State>()(
       },
       closeLog: () => set({ logOpen: false }),
       newGame: () => {
+        playSfx("jazz-sax-stinger", 0.35, 2.5);
         liveSession = true;
         writeLedger(null);
         const save: Save = { ...freshSave(), started: true, scene: "bronzeville" };
@@ -397,6 +399,7 @@ export const useGame = create<State>()(
       },
       advanceLine: () => {
         if (get().logOpen) return;
+        playSfx("crosswalk-signal-beep", 0.07, 0.15);
         const pw = get().postWheel;
         if (pw) {
           set({
@@ -445,6 +448,7 @@ export const useGame = create<State>()(
             place: save.scene,
           }),
         });
+        playSfx("atm-beep", 0.18, 0.4);
         runChoice(get, set, node, choice);
       },
       pickFlavor: (flavor) => {
@@ -458,6 +462,7 @@ export const useGame = create<State>()(
         const focus = spec.focus.map((f) => f.who).filter((w): w is CharacterId => w in save.affinity);
         const choice = wheelChoice(line, flavor, focus);
         if (!choice) return;
+        playSfx("jazz-sax-stinger", 0.22, 1.6);
         const deltas: string[] = [];
         const score = (s: Save): Scored => {
           let out = s;
@@ -512,6 +517,7 @@ export const useGame = create<State>()(
           set({ popup: { ...popup, armed: true } });
           return;
         }
+        playSfx(option === "leave" ? "blues-guitar-riff" : "cash-register", 0.25, 1.4);
         const r = applyAffinity(save, popup.target, option, POPUP_DELTA[option]);
         const label = { stay: "Stay", help: "Help", leave: "Leave" }[option];
         // A Leave counts for LONER and makes today a dream day (endings.ts countLeave).
@@ -573,6 +579,7 @@ export const useGame = create<State>()(
           ...save,
           phoneChoices: { ...save.phoneChoices, [beatId]: choiceId },
         };
+        playSfx("phone-ring", 0.2, 1.2);
         const applied = applyEffects(withChoice, effects ?? []);
         const banner = levelNote(
           save.xp,
@@ -606,6 +613,7 @@ export const useGame = create<State>()(
         ) {
           return;
         }
+        playSfx(from === "train" ? "train-door-chime" : scene === "train" ? "l-train-doors-closing" : "elevator-ding", 0.35, 2);
         const door = DOORS.find((d) => d.scene === from);
         let ward = get().save.ward;
         if (scene === "city" && from === "bronzeville") ward = "south";
@@ -643,6 +651,7 @@ export const useGame = create<State>()(
       arrive: (ward, ride) => {
         if (isDreamScene(get().save.scene)) return;
         const from = get().save.scene;
+        playSfx(ride ? "l-train-horn" : "bus-door-open", 0.35, 2.5);
         const scene: SceneId = ride ? "train" : "city";
         place(scene, from, ward);
         set((s) => ({
@@ -674,6 +683,7 @@ export const useGame = create<State>()(
           return;
         }
         if (how === "ride") {
+          playSfx("l-train-doors-closing", 0.35, 2);
           place("train", from, ward);
           set((s) => ({
             save: { ...save, scene: "train", ward, mark, drive: null },
@@ -701,6 +711,7 @@ export const useGame = create<State>()(
           mark,
           drive: null,
         };
+        playSfx(how === "bus" ? "bus-brakes-hiss" : how === "taxi" ? "taxi-door-slam" : "footsteps-concrete", 0.35, 2);
         place("city", from, ward, undefined, mark);
         const banner =
           bump?.note ??
@@ -719,6 +730,7 @@ export const useGame = create<State>()(
         }));
       },
       rest: () => {
+        playSfx("church-bell-toll", 0.3, 3);
         const save = sleep(get().save);
         place("basement", null);
         set((s) => ({
@@ -732,6 +744,7 @@ export const useGame = create<State>()(
       },
       passHour: () => {
         const result = waitHour(get().save);
+        if (result.burned) playSfx("defeat-stinger", 0.4, 3);
         if (result.burned) place("basement", get().save.scene);
         set((s) => ({
           save: result.save,
@@ -744,6 +757,7 @@ export const useGame = create<State>()(
       spend: (id) => {
         const save = get().save;
         if (sheet(save).points <= 0) return;
+        playSfx("slot-machine-win", 0.3, 1.5);
         set({
           save: { ...save, spent: { ...save.spent, [id]: (save.spent[id] ?? 0) + 1 } },
         });
@@ -755,6 +769,7 @@ export const useGame = create<State>()(
         const dreamFight = save.combat.enemyId.startsWith("dng:");
         const stats =
           dreamFight && save.dreamRun?.boon === "strike" ? { ...base, atk: base.atk + 4, hit: base.hit + 1 } : base;
+        playSfx(act === "guard" ? "shield-block" : act === "stone" ? "thunder-crack-close" : act === "soul" ? "boss-roar" : act === "weave" ? "wind-gust-lakefront" : act === "focus" ? "jazz-sax-stinger" : "baseball-bat-crack", 0.4, 1.4);
         const turned = actCombat(save.combat, act, stats, save.stones, {
           floorKills: save.dreamRun?.kills ?? 0,
         });
@@ -817,6 +832,8 @@ export const useGame = create<State>()(
             ? "Down. Half the stacks. The crossroads is next."
             : "You wake in the basement. The stone is sulking.";
         }
+        if (turned.combat.phase === "won") playSfx("stadium-crowd-cheer", 0.35, 3);
+        if (turned.combat.phase === "lost") playSfx("defeat-stinger", 0.45, 3.5);
         set({ save: nextSave, banner, mode: "combat" });
       },
       finishFight: () => {
@@ -858,6 +875,7 @@ export const useGame = create<State>()(
         const save = get().save;
         if (save.scene !== "dungeon" || !save.dreamRun) return;
         const result = runGrid(save, act, gridStats(save));
+        playSfx(act === "strike" || act === "soul" ? "baseball-bat-crack" : act === "guard" ? "shield-block" : act === "stone" || act === "dreamstone" ? "thunder-crack-close" : "footsteps-concrete", 0.25, 0.8);
         const defeated = Boolean(save.dreamRun) && !result.save.dreamRun && result.save.scene === "crossroads";
         const banner = levelNote(save.xp, result.save, result.banner, defeated);
         const left = result.save.scene !== save.scene;
@@ -896,6 +914,7 @@ export const useGame = create<State>()(
             else bag.push({ id: prev, qty: 1 });
           }
         }
+        playSfx("gym-weights-clank", 0.3, 1.2);
         set({ save: { ...save, gear, bag: bag.filter((row) => row.qty > 0) } });
       },
       chooseAlexa: (choice) => {

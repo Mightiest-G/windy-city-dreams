@@ -1,39 +1,283 @@
-import { AMBIENT_LOOP } from "./story-packs";
+/**
+ * Real audio: Gabriel's 6 BGM tracks + 103 city SFX (generated Nov 2026, local
+ * ~/workspace/windy-city-music + windy-city-sfx), hosted on R2 under
+ * /audio/bgm/<slug>.mp3 and /audio/sfx/<slug>.mp3. Replaces the old procedural
+ * oscillator tones + synthesized ambient placeholder as the music source
+ * (ambient_fiend.mp3 stays only as a low dream layer).
+ */
 import { assetUrl } from "./asset-url";
-let ambientEl: HTMLAudioElement | null = null;
-let ctx: AudioContext | null = null;
-let timer = 0;
-let kind: "off" | "street" | "dream" = "off";
+import type { Mode, SceneId } from "./types";
 
+export const BGM_TRACKS = {
+  "main-theme": "/audio/bgm/windy-city-dreams-main-theme.mp3",
+  "the-loop": "/audio/bgm/the-loop.mp3",
+  "river-north-nights": "/audio/bgm/river-north-nights.mp3",
+  "wrigley-neighborhood": "/audio/bgm/wrigley-neighborhood.mp3",
+  "l-train-ride": "/audio/bgm/l-train-ride.mp3",
+  "south-side-blues": "/audio/bgm/south-side-blues.mp3",
+} as const;
+export type BgmId = keyof typeof BGM_TRACKS;
+
+/** All 103 SFX ids; file is /audio/sfx/<id>.mp3 on R2. */
+export const SFX_IDS = [
+  "ambulance-siren",
+  "arcade-machine-beeps",
+  "atm-beep",
+  "baseball-bat-crack",
+  "baseball-crowd-ooh",
+  "basketball-bounce",
+  "basketball-swish",
+  "beach-waves-gentle",
+  "bicycle-bell",
+  "bicycle-chain",
+  "blues-guitar-riff",
+  "boat-horn-lake",
+  "boss-roar",
+  "bowling-ball-roll",
+  "bowling-pins-crash",
+  "boxing-bell-ring",
+  "bus-brakes-hiss",
+  "bus-door-open",
+  "bus-engine-idle",
+  "car-alarm",
+  "car-crash-impact",
+  "car-door-slam",
+  "car-engine-start",
+  "car-horn-traffic",
+  "carnival-ambience",
+  "cash-register",
+  "church-bell-toll",
+  "city-park-birds",
+  "coffee-shop-ambience",
+  "construction-crane",
+  "crosswalk-signal-beep",
+  "crowd-boo-stadium",
+  "crowd-murmur-downtown",
+  "defeat-stinger",
+  "drill-whir",
+  "elevator-ding",
+  "ferry-horn",
+  "fire-truck-siren",
+  "fireworks-burst",
+  "footsteps-concrete",
+  "garage-door",
+  "gym-weights-clank",
+  "hail-storm",
+  "hammer-pounding",
+  "harbor-seagulls",
+  "helicopter-overhead",
+  "hot-dog-vendor-bell",
+  "ice-cream-truck-jingle",
+  "ice-skates-glide",
+  "jackhammer",
+  "jazz-club-ambience",
+  "jazz-sax-stinger",
+  "kayak-paddle-splash",
+  "l-train-brakes-screech",
+  "l-train-doors-closing",
+  "l-train-horn",
+  "l-train-rumble",
+  "lake-waves-shore",
+  "motorcycle-pass",
+  "motorcycle-rev",
+  "new-year-countdown-cheer",
+  "parade-marching-band",
+  "phone-ring",
+  "pigeon-coo-park",
+  "pizza-oven-ding",
+  "playground-kids",
+  "police-siren-distant",
+  "rain-city-street",
+  "rain-on-umbrella",
+  "referee-whistle",
+  "rollerblades-roll",
+  "rooftop-wind",
+  "saw-cutting-wood",
+  "seagulls-lakefront",
+  "shield-block",
+  "siren-wail-night",
+  "skateboard-roll",
+  "skateboard-trick-land",
+  "slot-machine-win",
+  "snowfall-wind-winter",
+  "speedboat-engine",
+  "stadium-crowd-cheer",
+  "street-drums",
+  "street-market-chatter",
+  "street-musician-guitar",
+  "subway-announcement",
+  "subway-busker-drums",
+  "subway-rumble-underground",
+  "swimming-pool-splash",
+  "taxi-door-slam",
+  "taxi-horn-double",
+  "thunder-crack-close",
+  "thunder-rumble-city",
+  "tire-skid",
+  "traffic-ambience",
+  "train-door-chime",
+  "train-station-ambience",
+  "treadmill-hum",
+  "truck-horn-deep",
+  "umpire-strike-call",
+  "welding-sparks",
+  "wind-gust-lakefront",
+  "windy-alley-whistle"
+] as const;
+export type SfxId = (typeof SFX_IDS)[number];
+export const sfxPath = (id: SfxId) => `/audio/sfx/${id}.mp3`;
+
+/** District/scene -> BGM. Title gets the main theme; the L gets its own track. */
+export function trackForScene(scene: SceneId, ward: string, mode: Mode): BgmId {
+  if (mode === "title") return "main-theme";
+  if (scene === "train") return "l-train-ride";
+  if (scene === "cafe" || scene === "wells") return "the-loop";
+  if (scene === "theater" || scene === "argyle") return "wrigley-neighborhood";
+  if (scene === "edgewater" || scene === "track" || scene === "laundry") return "river-north-nights";
+  if (scene === "bronzeville" || scene === "basement" || scene === "store") return "south-side-blues";
+  switch (ward) {
+    case "central": return "the-loop";
+    case "north": case "farnorth": return "wrigley-neighborhood";
+    case "edgewater": case "west": case "northwest": case "nearwest": return "river-north-nights";
+    default: return "south-side-blues"; // south, southwest, beverly, dream scenes
+  }
+}
+
+/** Looping ambience bed per scene (null = none). */
+export function ambienceForScene(scene: SceneId, ward: string): SfxId | null {
+  switch (scene) {
+    case "city": return ward === "central" ? "crowd-murmur-downtown" : ward === "edgewater" ? "lake-waves-shore" : "traffic-ambience";
+    case "bronzeville": return "city-park-birds";
+    case "train": return "l-train-rumble";
+    case "cafe": return "coffee-shop-ambience";
+    case "argyle": return "street-market-chatter";
+    case "theater": return "jazz-club-ambience";
+    case "edgewater": return "beach-waves-gentle";
+    case "track": return "gym-weights-clank";
+    case "store": return "arcade-machine-beeps";
+    case "crossroads": case "factory": case "dungeon": return "rooftop-wind";
+    default: return null; // basement, laundry, wells
+  }
+}
+
+/** Distant one-shot city events, rotated while walking the city/bronzeville. */
+export const CITY_EVENT_POOL: SfxId[] = [
+  "car-horn-traffic", "taxi-horn-double", "truck-horn-deep", "bicycle-bell", "police-siren-distant",
+  "ambulance-siren", "fire-truck-siren", "siren-wail-night", "car-alarm", "motorcycle-pass",
+  "skateboard-roll", "crosswalk-signal-beep", "pigeon-coo-park", "helicopter-overhead",
+  "l-train-horn", "bus-brakes-hiss", "car-engine-start", "car-door-slam", "taxi-door-slam",
+  "motorcycle-rev", "ice-cream-truck-jingle", "hot-dog-vendor-bell", "street-musician-guitar",
+  "street-drums", "blues-guitar-riff", "jazz-sax-stinger", "church-bell-toll", "thunder-rumble-city",
+  "wind-gust-lakefront", "windy-alley-whistle", "seagulls-lakefront", "harbor-seagulls",
+  "playground-kids", "construction-crane", "jackhammer", "drill-whir", "hammer-pounding",
+  "welding-sparks", "saw-cutting-wood", "garage-door", "boat-horn-lake", "ferry-horn",
+  "speedboat-engine", "kayak-paddle-splash", "rollerblades-roll", "bicycle-chain",
+  "subway-busker-drums", "parade-marching-band", "carnival-ambience", "rain-city-street",
+];
+/** Ward-flavoured additions to the event pool. */
+export const WARD_EVENT_POOL: Record<string, SfxId[]> = {
+  north: ["baseball-bat-crack", "baseball-crowd-ooh", "stadium-crowd-cheer", "crowd-boo-stadium", "umpire-strike-call", "referee-whistle"],
+  farnorth: ["street-market-chatter", "subway-announcement", "train-station-ambience"],
+  central: ["atm-beep", "elevator-ding", "cash-register", "slot-machine-win", "arcade-machine-beeps"],
+  edgewater: ["beach-waves-gentle", "swimming-pool-splash", "ice-skates-glide", "lake-waves-shore"],
+  south: ["blues-guitar-riff", "jazz-club-ambience", "basketball-bounce", "basketball-swish", "boxing-bell-ring"],
+  west: ["skateboard-trick-land", "street-drums", "pizza-oven-ding"],
+  nearwest: ["ambulance-siren", "treadmill-hum", "gym-weights-clank"],
+  beverly: ["city-park-birds", "church-bell-toll", "bowling-pins-crash", "bowling-ball-roll"],
+};
+
+let unlocked = false;
+let musicEl: HTMLAudioElement | null = null;
+let musicId: BgmId | "off" = "off";
+let ambEl: HTMLAudioElement | null = null;
+let ambId: SfxId | null = null;
+let dreamEl: HTMLAudioElement | null = null;
+let stepEl: HTMLAudioElement | null = null;
+let fadeTimer: ReturnType<typeof setInterval> | null = null;
+let eventTimer = 18;
+let sceneNow: SceneId = "bronzeville";
+let wardNow = "south";
+const MUSIC_VOL = 0.32, AMB_VOL = 0.14;
+
+const hasAudio = () => typeof window !== "undefined" && typeof Audio !== "undefined";
+function el(src: string, loop: boolean, vol: number) {
+  const a = new Audio(assetUrl(src)); a.loop = loop; a.volume = vol; a.preload = "auto"; return a;
+}
+function fadeTo(a: HTMLAudioElement, target: number, done?: () => void) {
+  if (fadeTimer) clearInterval(fadeTimer);
+  fadeTimer = setInterval(() => {
+    const d = target - a.volume;
+    if (Math.abs(d) < 0.02) { a.volume = target; if (fadeTimer) clearInterval(fadeTimer); fadeTimer = null; done?.(); }
+    else a.volume = Math.max(0, Math.min(1, a.volume + Math.sign(d) * 0.02));
+  }, 50);
+}
+
+/** First user gesture: browsers block audio before it. Starts pending music/ambience. */
 export function unlockAudio() {
-  if (typeof window === "undefined") return;
-  if (!ctx) ctx = new AudioContext();
-  if (ctx.state === "suspended") void ctx.resume();
+  if (typeof window === "undefined" || unlocked) { if (musicEl?.paused && musicId !== "off") void musicEl.play().catch(() => {}); return; }
+  unlocked = true;
+  if (musicId !== "off") setMusic(musicId, true);
+  if (ambId) setAmbience(ambId, true);
 }
 
-export function setMusic(next: "off" | "street" | "dream") {
-  kind = next;
-  if (typeof window === "undefined") return;
-  if (!ambientEl) { ambientEl = new Audio(assetUrl(AMBIENT_LOOP.file)); ambientEl.loop = AMBIENT_LOOP.loop; ambientEl.volume = 0.18; }
-  if (next === "off") ambientEl.pause(); else void ambientEl.play().catch(() => {});
+/** Crossfade to a BGM track (or off). Safe to call every frame with the same id. */
+export function setMusic(next: BgmId | "off", force = false) {
+  if (next === musicId && !force) return;
+  musicId = next;
+  if (!hasAudio() || !unlocked) return;
+  const old = musicEl;
+  if (next === "off") { if (old) fadeTo(old, 0, () => old.pause()); musicEl = null; return; }
+  musicEl = el(BGM_TRACKS[next], true, 0);
+  void musicEl.play().catch(() => {});
+  fadeTo(musicEl, MUSIC_VOL);
+  if (old) { const o = old; setTimeout(() => o.pause(), 900); }
 }
 
-export function tickAudio(dt: number) {
-  if (!ctx || kind === "off" || ctx.state !== "running") return;
-  timer -= dt;
-  if (timer > 0) return;
-  timer = kind === "dream" ? 1.7 : 0.85;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  const notes = kind === "dream" ? [98, 123, 146, 174] : [196, 220, 262, 294, 330];
-  const freq = notes[Math.floor(Math.random() * notes.length)] ?? 220;
-  osc.type = kind === "dream" ? "sine" : "triangle";
-  osc.frequency.value = freq;
-  gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-  gain.gain.linearRampToValueAtTime(kind === "dream" ? 0.028 : 0.018, ctx.currentTime + 0.35); // smooth ambient loop crossfade
-  gain.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 1.4);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start();
-  osc.stop(ctx.currentTime + 1.45);
+export function setAmbience(next: SfxId | null, force = false) {
+  if (next === ambId && !force) return;
+  ambId = next;
+  if (!hasAudio() || !unlocked) return;
+  ambEl?.pause(); ambEl = null;
+  if (next) { ambEl = el(sfxPath(next), true, AMB_VOL); void ambEl.play().catch(() => {}); }
+}
+
+/** One-shot SFX. Clips are 5-10s; `dur` slices short UI/combat hits. */
+export function playSfx(id: SfxId, vol = 0.5, dur?: number) {
+  if (!hasAudio()) return;
+  unlocked = true; // called from user-gesture handlers; also unlocks pending music
+  if (musicId !== "off" && (!musicEl || musicEl.paused)) setMusic(musicId, true);
+  const a = el(sfxPath(id), false, vol);
+  void a.play().catch(() => {});
+  if (dur) setTimeout(() => { a.pause(); }, dur * 1000);
+}
+
+/** Per-frame: footsteps while moving, distant city events, dream layer. */
+export function tickAudio(dt: number, opts: { scene: SceneId; ward: string; mode: Mode; speed: number }) {
+  sceneNow = opts.scene; wardNow = opts.ward;
+  if (!hasAudio() || !unlocked) return;
+  const dream = opts.scene === "crossroads" || opts.scene === "factory" || opts.scene === "dungeon";
+  if (dream && !dreamEl) { dreamEl = el("/audio/ambient_fiend.mp3", true, 0.16); void dreamEl.play().catch(() => {}); }
+  if (!dream && dreamEl) { dreamEl.pause(); dreamEl = null; }
+  // Footsteps: loop the concrete clip while actually walking in play mode.
+  const walking = opts.mode === "play" && opts.speed > 0.4 && !dream;
+  if (walking && !stepEl) { stepEl = el(sfxPath("footsteps-concrete"), true, 0.22); void stepEl.play().catch(() => {}); }
+  if (!walking && stepEl) { stepEl.pause(); stepEl = null; }
+  if (stepEl) stepEl.playbackRate = Math.min(1.5, 0.8 + opts.speed * 0.12);
+  // Distant city life while outdoors.
+  if ((opts.scene === "city" || opts.scene === "bronzeville") && opts.mode === "play") {
+    eventTimer -= dt;
+    if (eventTimer <= 0) {
+      eventTimer = 16 + Math.random() * 26;
+      const pool = [...CITY_EVENT_POOL, ...(WARD_EVENT_POOL[wardNow] ?? [])];
+      playSfx(pool[Math.floor(Math.random() * pool.length)], 0.16);
+    }
+  }
+}
+export const _audioState = () => ({ musicId, ambId, sceneNow, wardNow, unlocked });
+
+// First gesture anywhere unlocks title music (autoplay policy).
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  const unlock = () => unlockAudio();
+  window.addEventListener("pointerdown", unlock);
+  window.addEventListener("keydown", unlock);
 }

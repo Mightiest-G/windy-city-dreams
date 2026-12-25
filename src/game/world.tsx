@@ -13,7 +13,7 @@ import { useGLTF } from "@react-three/drei";
 import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import { clearPresses, consumeHeld, gridKey, held, look, sim, stick, takePress } from "./input";
-import { setMusic, tickAudio } from "./audio";
+import { ambienceForScene, setAmbience, setMusic, tickAudio, trackForScene } from "./audio";
 import { SOFT_GL as soft } from "./perf";
 import { capTextures } from "./textures";
 import { CAMERA_SNAP_FRAMES, boomHeight, keepCameraOut, orbitFree, rigCamera, shouldSnapCamera, talkOpened } from "./camera";
@@ -497,8 +497,9 @@ function Simulation() {
     const st = useGame.getState();
     const dream =
       st.save.scene === "crossroads" || st.save.scene === "factory" || st.save.scene === "dungeon";
-    setMusic(st.mode === "title" ? "off" : dream ? "dream" : "street");
-    tickAudio(dt);
+    setMusic(trackForScene(st.save.scene, st.save.ward, st.mode));
+    setAmbience(st.mode === "title" ? null : ambienceForScene(st.save.scene, st.save.ward));
+    tickAudio(dt, { scene: st.save.scene, ward: st.save.ward, mode: st.mode, speed: sim.speed });
     // Always consume, so time spent in dialogue/menus isn't replayed as movement afterwards.
     const secs = consumeHeld(performance.now(), dt);
     // Frozen while the city's models are still loading (the loading screen covers the scene).
