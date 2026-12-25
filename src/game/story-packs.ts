@@ -59,7 +59,7 @@ export function stepResolved(save:PackSave,node:string,finishBy?:number,mandator
 }
 export const anyaPre52Resolved=(s:PackSave)=>ANYA_PRE52.every(x=>stepResolved(s,x.node,x.finishBy,x.mandatory));
 export const rileyPre65Resolved=(s:PackSave)=>!!s.flags.riley_date_done&&RILEY_PRE65.slice(1).every(x=>stepResolved(s,x.node,(x as any).finishBy,x.mandatory));
-export const anyaInviteReady=(s:PackSave)=>!!s.flags.anya_met&&anyaPre52Resolved(s)&&!s.flags.anya_room_done&&!s.flags.anya_home_turnaway;
+export const anyaInviteReady=(s:PackSave)=>!!s.flags.anya_met&&anyaPre52Resolved(s)&&!s.flags.anya_room_done&&!s.flags.anya_room_missed&&!s.flags.anya_home_turnaway;
 export const rileyInviteReady=(s:PackSave)=>rileyPre65Resolved(s)&&!s.flags.riley_home_done&&!s.flags.riley_home_turnaway;
 // Invite progression: previous step done||missed opens next invite (incl. scene 65 via rileyInviteReady).
 export const INVITE_PREV:Record<string,string>={anya_lake_invite:"anya_gig",anya_art_invite:"anya_lake",anya_sound_invite:"anya_art",anya_mic_invite:"anya_sound",riley_wings_invite:"riley_date",riley_rooftop_invite:"riley_wings",riley_wrigley_invite:"riley_rooftop",riley_vip_invite:"riley_wrigley",riley_helipad_invite:"riley_vip"};

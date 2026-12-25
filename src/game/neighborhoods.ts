@@ -162,6 +162,9 @@ function buildHoods(): Hood[] {
   pin("west-0", -68.7, -14, { who: "amber" });
   pin("near-west-0", -68.7, 14, { who: "jess" });
   pin("far-southeast-0", 63.3, -14, { who: "olivia" });
+  // rc7-diner-mall: Park Boulevard pin sat inside the WCD-2776 mall footprint (120.68..140.68 x 118.8..129.8);
+  // move it east of the mall on the same south boulevard row (final 146.52, 129.37).
+  pin("south-16", 74, 33 * GRID_SCALE, {});
   clearReserved(out);
   // rc6 grid rework: hoods are laid out in the old 1x grid, then moved with the scaled grid.
   for (const h of out) {

@@ -741,8 +741,16 @@ export function bagQty(save: Save, id: string): number {
   return save.bag?.find((row) => row.id === id)?.qty ?? 0;
 }
 
-/** rc5-bal7 (PF: max HP 200 -> 203 -> 205 with no notice): the level-up banner text, or null when max HP did not rise. */
-export function levelUpNote(prevMaxHp: number | null | undefined, maxHp: number): string | null {
-  if (prevMaxHp == null || !(maxHp > prevMaxHp)) return null;
-  return `Level up. Max HP ${prevMaxHp} → ${maxHp}.`;
+/** RG7: sole level-up notice outside Results. Max HP sentence only when max HP rose; never on defeat. */
+export function rg7LevelBanner(
+  prevLevel: number,
+  nowLevel: number,
+  prevMaxHp: number,
+  maxHp: number,
+  fallback: string | null,
+  defeated = false,
+): string | null {
+  if (defeated || nowLevel <= prevLevel) return fallback;
+  const hp = maxHp > prevMaxHp ? ` Max HP ${prevMaxHp} → ${maxHp}.` : "";
+  return `Level ${nowLevel}.${hp} Spend the point in the journal.`;
 }

@@ -10,7 +10,7 @@ export const ANYA_OLD_SAVE_POLICY="turnaway"; export const ANYA_OLD_SAVE_POLICY_
 export const RILEY_OLD_SAVE_POLICY="turnaway"; export const RILEY_OLD_SAVE_POLICY_PENDING_USER=false;
 const res=(f:any,n:string)=>!!(f[n+"_done"]||f[n+"_missed"]);
 export const anyaPre52Resolved=(s:any)=>ANYA_PRE52.every(x=>res(s.flags,x.node)||(x.node==="anya_lake"&&s.flags.gate_skip_secondDate_anya)||(!x.mandatory&&s.day>x.finishBy));
-export const anyaInviteOpen=(s:any)=>getAnyaHomeMode()==="hold"?false:getAnyaHomeMode()==="exception"?!!s.flags.anya_met:!!s.flags.anya_met&&anyaPre52Resolved(s)&&!s.flags.anya_room_done;
+export const anyaInviteOpen=(s:any)=>getAnyaHomeMode()==="hold"?false:getAnyaHomeMode()==="exception"?!!s.flags.anya_met:!!s.flags.anya_met&&anyaPre52Resolved(s)&&!s.flags.anya_room_done&&!s.flags.anya_room_missed;
 export const isAnya2ReplyOpen=(s:any)=>anyaInviteOpen(s);
 export const anya2SmileReopened=(s:any)=>s.phoneChoices?.anya_2==="smile";
 export const rileyStepResolved=(s:any,node:string)=>{const x=RILEY_PRE65.find(y=>y.node===node) as any; if(!x)return false; if(res(s.flags,node))return true; if(node==="riley_car"&&s.flags.riley_33_left)return true; return !!(x.finishBy&&!x.mandatory&&s.day>x.finishBy)};

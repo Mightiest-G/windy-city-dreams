@@ -86,3 +86,25 @@ test("store Jess/Sarah home + exact Riley invite labels",async()=>{
  assert.equal(beat("riley_home_invite").incoming,"I've got a rough cut I haven't posted yet. Come by my place if you actually want to see it.");
  assert.equal(LOC.sceneLocParts(65).post,""); // confirmed stub: no approved scene-65 pass script in pack
 });
+
+test("burnout unattended anya_room >=+20 missed: -15 no-show, valid missed flag, no fake done",()=>{
+ const out=L.burnout(mk({anya_met:true,anya_gig_done:true,anya_lake_done:true,anya_art_done:true,anya_sound_done:true,anya_mic_done:true,anya_room:true},6,{anya:25}));
+ assert.ok(!out.flags.anya_room&&out.flags.anya_room_missed&&out.flags.anya_home_done&&!out.flags.anya_room_done&&!out.flags.anya_home_turnaway);
+ assert.equal(out.affinity.anya,10);assert.equal(out.flags.burned_anya,true);assert.equal(out.tally?.noShows??0,1);
+ assert.equal(P.anyaInviteReady(out),false);
+ const low=L.burnout(mk({anya_room:true},6,{anya:10}));
+ assert.ok(!low.flags.anya_room&&low.flags.anya_home_turnaway&&low.flags.anya_room_done);
+});
+test("RG7 banner HP-up / no-HP-up / defeat / no level",async()=>{
+ const D=await import("../src/game/dream.ts");
+ assert.equal(D.rg7LevelBanner(1,2,200,203,"fallback"),"Level 2. Max HP 200 → 203. Spend the point in the journal.");
+ assert.equal(D.rg7LevelBanner(1,2,200,200,"fallback"),"Level 2. Spend the point in the journal.");
+ assert.equal(D.rg7LevelBanner(1,2,200,203,"You fall.",true),"You fall.");
+ assert.equal(D.rg7LevelBanner(2,2,203,203,"fallback"),"fallback");
+ globalThis.localStorage??={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};globalThis.window??=globalThis;
+ const {levelNote}=await import("../src/game/store.ts");
+ const s={...mk({}),xp:100};const before=L.sheet({...s,xp:99}).hp,after=L.sheet(s).hp;
+ assert.equal(levelNote(99,s,"fallback"),`Level 2. Max HP ${before} → ${after}. Spend the point in the journal.`);
+ assert.equal(levelNote(99,s,"You fall.",true),"You fall.");
+ assert.equal(levelNote(100,s,"fallback"),"fallback");
+});

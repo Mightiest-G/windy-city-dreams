@@ -5,7 +5,7 @@ import { THREADS, freshSave, resolveLine } from "./content";
 import { dreamDefeat, exitBlocked, gridAct as runGrid, onDreamWin, syncSim, type GridAct } from "./dungeon";
 import { DOORS, wardById } from "./city";
 import { sim } from "./input";
-import { bagQty, emptyGear, gearById, levelFromXp } from "./dream";
+import { bagQty, emptyGear, gearById, levelFromXp, rg7LevelBanner } from "./dream";
 import {
   DISTRICT_WARD,
   HOODS,
@@ -130,11 +130,11 @@ function place(
   sim.pitch = 0;
 }
 
-function levelNote(prevXp: number, save: Save, banner: string | null) {
+export function levelNote(prevXp: number, save: Save, banner: string | null, defeated = false) {
   const prev = levelFromXp(prevXp).level;
   const now = levelFromXp(save.xp).level;
-  if (now > prev) return `Level ${now}. Spend the point in the journal.`;
-  return banner;
+  const prevMaxHp = sheet({ ...save, xp: prevXp }).hp;
+  return rg7LevelBanner(prev, now, prevMaxHp, sheet(save).hp, banner, defeated);
 }
 
 const CAST_IDS = ["riley", "amber", "lily", "anya", "jess", "sarah", "olivia"] as const;
@@ -754,7 +754,8 @@ export const useGame = create<State>()(
         const save = get().save;
         if (save.scene !== "dungeon" || !save.dreamRun) return;
         const result = runGrid(save, act, gridStats(save));
-        const banner = levelNote(save.xp, result.save, result.banner);
+        const defeated = Boolean(save.dreamRun) && !result.save.dreamRun && result.save.scene === "crossroads";
+        const banner = levelNote(save.xp, result.save, result.banner, defeated);
         const left = result.save.scene !== save.scene;
         const clip = dreamClip(save, act);
         if (left) place(result.save.scene, "dungeon", result.save.ward, null, result.save.scene === "city" ? result.save.mark : null);

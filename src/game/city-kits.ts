@@ -506,7 +506,10 @@ function dropCoverAtMallFront(file: string, box: Box): boolean {
   return MALL_FRONT_DROP_FILES.has(file) && mallFrontGap(box) < MALL_FRONT_DROP_M;
 }
 
-/** A kit shell beside each neighborhood that has room off the avenues. The block grid holds the lots; this fills the other streets. */
+/** A kit shell beside each neighborhood that has room off the avenues. The block grid holds the lots; this fills the other streets.
+ * Baseline in this tree: 90 cover places / 90 boxes (asserted in scripts/wcd-rc7-diner-mall.test.mjs).
+ * The diner-mall v3 spec stack's 154 -> 153 came from the rc7-later-gates tree, which is not ported here
+ * (shops.ts is a stub, no hudHoodAt/HOME_PAD); do not chase 153 in this tree. See docs/diner-mall-90-cover-baseline.md. */
 export function hoodCover(): Cover {
   if (cover) return cover;
   const groups = new Map<string, LotPlace[]>();

@@ -16,7 +16,7 @@ import { POPUP_DELTA, TOAST_MS, WHEEL, name as personName, specScene, type Flavo
 import { sceneLocParts } from "./story-loc.gen";
 import { DungeonMinimap, MapButton } from "./minimap-view";
 import { DUNGEON_BLURB, HALL_NAME, aheadName, exitBlocked, threatChip, floorHeader, hallLock, restVitals, shownPressLog, stairsHint } from "./dungeon";
-import { CURRENCY, ELEMENT_CHART, ENEMY_BOOK, bagName, bagQty, gearById, levelUpNote, packCounts } from "./dream";
+import { CURRENCY, ELEMENT_CHART, ENEMY_BOOK, bagName, bagQty, gearById, packCounts } from "./dream";
 import { nearestWard, wardById } from "./city";
 import { blockInteract, look, onInteract, sim, stick } from "./input";
 import { useTouchSticks } from "./touch";
@@ -1262,19 +1262,7 @@ function DreamBar() {
   // rc5-bal7 (PF: the Pack stayed open over the log): any press (step, turn, action) closes the drawer.
   const pressNo = run?.pressNo ?? 0;
   useEffect(() => setDrawer(null), [pressNo]);
-  // rc5-bal7 (PF: max HP rose 200 -> 203 -> 205 silently): a level-up banner when max HP goes up.
-  const maxHp = run ? sheet(save).hp : null;
-  const prevMax = useRef<number | null>(maxHp);
-  const [levelUp, setLevelUp] = useState<string | null>(null);
-  useEffect(() => {
-    if (maxHp == null) return;
-    const note = levelUpNote(prevMax.current, maxHp);
-    prevMax.current = maxHp;
-    if (!note) return;
-    setLevelUp(note);
-    const t = setTimeout(() => setLevelUp(null), 4000);
-    return () => clearTimeout(t);
-  }, [maxHp]);
+  // RG7: level-up notice is the store banner only; no duplicate dream-panel HP note.
   if (!run || save.scene !== "dungeon") return null;
   const stats = sheet(save);
   const threat = threatChip(run);
@@ -1304,11 +1292,6 @@ function DreamBar() {
         SPD {stats.spd} · {stats.element}
       </p>
       {ahead && <p className="text-xs text-mute">In front · {ahead}</p>}
-      {levelUp && (
-        <p className="mt-1 rounded border border-amber-400/60 px-2 py-1 text-xs text-amber-300" data-testid="level-up">
-          {levelUp}
-        </p>
-      )}
       {threat && (
         <p className="mt-1 text-xs text-red-300" data-testid="threat-chip">
           ⚠ {threat}

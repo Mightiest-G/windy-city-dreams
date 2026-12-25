@@ -286,7 +286,7 @@ test("2776: footprint fits block (3, 3), its lot box, and no road, sidewalk, nei
   assert.ok(gap > 80, `nearest road/sidewalk tile is ${gap.toFixed(1)} m away`);
   for (const d of C.DOORS) assert.ok(!(d.x > box.minX - 3.3 && d.x < box.maxX + 3.3 && d.z > box.minZ - 3.3 && d.z < box.maxZ + 3.3), `door ${d.id}`);
   for (const w of C.WARDS) assert.ok(!(w.x > box.minX && w.x < box.maxX && w.z > box.minZ && w.z < box.maxZ), `ward ${w.id}`);
-  for (const h of N.HOODS) { if (h.id === "south-16") continue; assert.ok(!(h.x > box.minX - 1.7 && h.x < box.maxX + 1.7 && h.z > box.minZ - 1.7 && h.z < box.maxZ + 1.7), `hood pin ${h.id}`); } // south-16 pin (138.6,129.37) is inside the footprint in this tree's hood layout
+  for (const h of N.HOODS) assert.ok(!(h.x > box.minX - 1.7 && h.x < box.maxX + 1.7 && h.z > box.minZ - 1.7 && h.z < box.maxZ + 1.7), `hood pin ${h.id} at ${h.x}, ${h.z}`); // south-16 moved east of the mall (146.52, 129.37)
   // routes: car lanes and the Red Line station / median / home pad are all far from the footprint
   for (const s of C.laneSegments()) {
     const lane = { minX: Math.min(s.x0, s.x1), maxX: Math.max(s.x0, s.x1), minZ: Math.min(s.z0, s.z1), maxZ: Math.max(s.z0, s.z1) };
@@ -333,6 +333,9 @@ test("2776: the ind-e cover shell at the mall front is dropped; ind-g remains", 
     return g ? g.places : [];
   };
   const nearFront = (file) => covers(file).filter((p) => gap(footprint(file, p)) < 1.5);
+  // 90-cover baseline for this tree (spec stack 154 -> 153 is rc7-later-gates, not ported here)
+  assert.equal(K.hoodCover().groups.reduce((n, g) => n + g.places.length, 0), 90, "hoodCover places baseline");
+  assert.equal(K.hoodCover().boxes.length, 90, "hoodCover boxes baseline");
   assert.equal(nearFront("ind-e").length, 0, "the mall-front ind-e cover is gone");
   // This tree's hoodCover (90 places, not the spec stack's 154) has no ind-g cover at the mall front either;
   // the drop filter in city-kits.ts still removes any ind-e within 1.5 m if one is placed there.
