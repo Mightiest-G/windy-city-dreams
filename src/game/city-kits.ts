@@ -1,6 +1,7 @@
-import { DOORS, FACADES, GRID_SCALE, RED_LINE_MEDIAN, WARDS, cityBoxes, type Box, type Facade } from "./city";
+import { CITY_STEP, DOORS, FACADES, GRID_SCALE, RED_LINE_MEDIAN, WARDS, cityBoxes, type Box, type Facade } from "./city";
 import { KIT_CENTER, KIT_SIZE } from "./city-kit-sizes";
 import { HOODS, type DistrictId } from "./neighborhoods";
+import { DINER_2774, MALL_ENTRY, PARKS_SAMPLE, PARKS_SAMPLE_BLOCK, PARKS_SAMPLE_ON, RING_2777, assetById, diner2774Origin, originFor } from "./storefront-assets";
 
 /**
  * Kenney city kits are stylized. One frozen scale, measured so a house sits in the
@@ -174,6 +175,27 @@ function kenneyOnLot(file: string, facade: Facade): LotPlace {
   };
 }
 
+/** rc7-diner-mall: the facade lot WCD-2776 (Ford City mall entry) takes: block (3, 3), street face (130.68, 118.80). */
+export function isMallFacade(facade: Facade): boolean {
+  return Math.hypot(facade.x - MALL_ENTRY.front.x, facade.z - MALL_ENTRY.front.z) < 0.2;
+}
+
+/**
+ * rc7-diner-mall: WCD-2776 is a base-centre structure (20 x 11 m footprint, 8.2 m high), not a door-threshold facade.
+ * Its street face (local +Z) sits on the lot's street face and the footprint runs back into the lot. Returns the
+ * place for the GLB origin (the footprint centre) and records the real footprint for collision, like kenneyOnLot.
+ */
+function mallOnLot(facade: Facade): LotPlace {
+  const back = MALL_ENTRY.depth / 2;
+  const cx = facade.x - Math.sin(facade.yaw) * back;
+  const cz = facade.z - Math.cos(facade.yaw) * back;
+  const across = Math.abs(Math.cos(facade.yaw)) > 0.5;
+  const hx = (across ? MALL_ENTRY.width : MALL_ENTRY.depth) / 2;
+  const hz = (across ? MALL_ENTRY.depth : MALL_ENTRY.width) / 2;
+  LOT_BOXES.push({ minX: cx - hx, maxX: cx + hx, minZ: cz - hz, maxZ: cz + hz });
+  return { x: cx, z: cz, yaw: facade.yaw, scale: 1, y: 0 };
+}
+
 /** The Loop: Kenney towers on the downtown lots. Unique blocks get the tallest shells. */
 const LOOP_HERO = ["sky-d", "sky-b", "sky-c", "sky-e", "sky-a"];
 const LOOP_CYCLE = [
@@ -274,8 +296,41 @@ export function cityLots(): LotGroup[] {
     const n = cursor[district] ?? 0;
     cursor[district] = n + 1;
     const file = pool[n % pool.length];
+    // rc7-diner-mall: the cursor above has already advanced, so every other industrial lot keeps its shell.
+    if (isMallFacade(facade)) {
+      push(groups, MALL_ENTRY.url, mallOnLot(facade));
+      return;
+    }
     push(groups, `/models/city/${file}.glb`, kenneyOnLot(file, facade));
   });
+  // rc7-diner-mall: WCD-2774 on the north street face of block (-1, -1). Explicit override; does not take the
+  // Loop-facing unique lot (Fulton Market / central-5, sky-a). originFor / diner2774Origin applies the 2.07 m
+  // facade setback once; the GLB origin is the footprint centre.
+  {
+    const asset = assetById(DINER_2774.id);
+    if (!asset) throw new Error("Missing diner exterior asset");
+    const at = diner2774Origin();
+    const across = Math.abs(Math.cos(at.yaw)) > 0.5;
+    const hx = (across ? asset.size.x : asset.size.z) / 2;
+    const hz = (across ? asset.size.z : asset.size.x) / 2;
+    LOT_BOXES.push({ minX: at.x - hx, maxX: at.x + hx, minZ: at.z - hz, maxZ: at.z + hz });
+    push(groups, asset.url, { x: at.x, z: at.z, yaw: at.yaw, scale: 1, y: at.y });
+  }
+  // rc7-diner-mall: parks sample on the empty open block (2, -2). Base-centre pieces at real size; footprints collide.
+  if (PARKS_SAMPLE_ON) {
+    const bx = PARKS_SAMPLE_BLOCK.gx * CITY_STEP;
+    const bz = PARKS_SAMPLE_BLOCK.gz * CITY_STEP;
+    for (const item of PARKS_SAMPLE) {
+      const asset = assetById(item.id);
+      if (!asset) throw new Error(`Missing asset ${item.id}`);
+      const at = originFor(asset, { x: bx + item.dx, z: bz + item.dz, yaw: item.yaw });
+      const across = Math.abs(Math.cos(item.yaw)) > 0.5;
+      const hx = (across ? asset.size.x : asset.size.z) / 2;
+      const hz = (across ? asset.size.z : asset.size.x) / 2;
+      LOT_BOXES.push({ minX: at.x - hx, maxX: at.x + hx, minZ: at.z - hz, maxZ: at.z + hz });
+      push(groups, asset.url, { x: at.x, z: at.z, yaw: at.yaw, scale: 1, y: at.y });
+    }
+  }
   if (usedHero.size !== 45) throw new Error(`Hero shells ${usedHero.size}`);
   return [...groups.entries()].map(([url, places]) => ({ url, places }));
 }
@@ -392,6 +447,8 @@ export function skylineLots(): LotGroup[] {
       y: 0,
     });
   });
+  // rc7-diner-mall: WCD-2777 (Six Corners shell) on its own north-side ring slot, real size, base-centre pivot.
+  push(groups, RING_2777.url, { x: RING_2777.x, z: RING_2777.z, yaw: RING_2777.yaw, scale: 1, y: 0 });
   return [...groups.entries()].map(([url, places]) => ({ url, places }));
 }
 
@@ -424,6 +481,30 @@ function shellsFor(district: DistrictId): string[] {
 type Cover = { groups: LotGroup[]; boxes: Box[] };
 
 let cover: Cover | null = null;
+
+/**
+ * Distance from a cover shell's footprint to the mall's front face (a 20 m segment at
+ * MALL_ENTRY.front, yaw PI, facing -Z). Infinity if the footprint does not overlap the
+ * face in X. rc7-diner-mall: drop ind-e when this is under 1.5 m (it will clip). Keep
+ * ind-g until PF's walk decides.
+ */
+const MALL_FRONT_DROP_M = 1.5;
+const MALL_FRONT_DROP_FILES = new Set(["ind-e"]);
+
+function mallFrontGap(box: Box): number {
+  const half = MALL_ENTRY.width / 2;
+  const x0 = MALL_ENTRY.front.x - half;
+  const x1 = MALL_ENTRY.front.x + half;
+  const z = MALL_ENTRY.front.z;
+  if (box.maxX <= x0 || box.minX >= x1) return Infinity;
+  if (box.maxZ < z) return z - box.maxZ;
+  if (box.minZ > z) return box.minZ - z;
+  return 0;
+}
+
+function dropCoverAtMallFront(file: string, box: Box): boolean {
+  return MALL_FRONT_DROP_FILES.has(file) && mallFrontGap(box) < MALL_FRONT_DROP_M;
+}
 
 /** A kit shell beside each neighborhood that has room off the avenues. The block grid holds the lots; this fills the other streets. */
 export function hoodCover(): Cover {
@@ -535,6 +616,56 @@ export function hoodCover(): Cover {
       }
     }
   });
-  cover = { groups: [...groups.entries()].map(([url, places]) => ({ url, places })), boxes };
+  // MALL_FRONT_DROP_IND_E: remove the ind-e cover whose footprint is within 1.5 m of the
+  // mall front. Do not backfill the slot (a replacement would clip too). Other ind-e
+  // covers, every ind-g cover, and every ind-e lot shell stay.
+  const droppedBoxes: Box[] = [];
+  const filtered = new Map<string, LotPlace[]>();
+  for (const [url, places] of groups) {
+    const file = url.replace(/^\/models\/city\//, "").replace(/\.glb$/, "");
+    const kept: LotPlace[] = [];
+    for (const place of places) {
+      const scale = place.scale ?? KENNEY_SCALE;
+      const size = KIT_SIZE[file];
+      const w = size.x * scale;
+      const d = size.z * scale;
+      const off = KIT_CENTER[file];
+      let cx = place.x;
+      let cz = place.z;
+      if (off) {
+        const lx = off.x * scale;
+        const lz = off.z * scale;
+        const c = Math.cos(place.yaw);
+        const s = Math.sin(place.yaw);
+        cx = place.x + (lx * c + lz * s);
+        cz = place.z + (-lx * s + lz * c);
+      }
+      const across = Math.abs(Math.cos(place.yaw)) > 0.5 ? w : d;
+      const depth = Math.abs(Math.cos(place.yaw)) > 0.5 ? d : w;
+      const box: Box = {
+        minX: cx - across / 2,
+        maxX: cx + across / 2,
+        minZ: cz - depth / 2,
+        maxZ: cz + depth / 2,
+      };
+      if (dropCoverAtMallFront(file, box)) {
+        droppedBoxes.push(box);
+        continue;
+      }
+      kept.push(place);
+    }
+    if (kept.length) filtered.set(url, kept);
+  }
+  const nextBoxes = boxes.filter(
+    (b) =>
+      !droppedBoxes.some(
+        (d) =>
+          Math.abs(d.minX - b.minX) < 1e-6 &&
+          Math.abs(d.maxX - b.maxX) < 1e-6 &&
+          Math.abs(d.minZ - b.minZ) < 1e-6 &&
+          Math.abs(d.maxZ - b.maxZ) < 1e-6,
+      ),
+  );
+  cover = { groups: [...filtered.entries()].map(([url, places]) => ({ url, places })), boxes: nextBoxes };
   return cover;
 }

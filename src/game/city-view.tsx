@@ -14,6 +14,8 @@ import { CityReadyMark } from "./loading";
 import { streetDress } from "./dress";
 import { DISTRICT_STREETS, uniqueMarks } from "./neighborhoods";
 import { sim } from "./input";
+import { KitBoundary } from "./optional-kit";
+import { optionalKitSize } from "./storefront-assets";
 
 const MARKS = uniqueMarks();
 const LOTS = cityLots();
@@ -93,6 +95,31 @@ function InstancedKit({ url, places }: { url: string; places: Place[] }) {
         />
       ))}
     </group>
+  );
+}
+
+/** rc7-diner-mall: plain box standing on the ground at each base-centre place; the stand-in if an optional GLB fails to load. */
+function BlockFallback({ places, width, height, depth }: { places: Place[]; width: number; height: number; depth: number }) {
+  return (
+    <group>
+      {places.map((p, i) => (
+        <mesh key={i} position={[p.x, (p.y ?? 0) + height / 2, p.z]} rotation={[0, p.yaw, 0]} castShadow receiveShadow>
+          <boxGeometry args={[width, height, depth]} />
+          <meshStandardMaterial color="#8d867a" roughness={0.9} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** rc7-diner-mall: the user's storefront / parks GLBs are optional; a failed load draws a plain block instead of blanking the app. */
+function Kit({ url, places }: { url: string; places: Place[] }) {
+  const size = optionalKitSize(url);
+  if (!size) return <InstancedKit url={url} places={places} />;
+  return (
+    <KitBoundary fallback={<BlockFallback places={places} width={size.width} height={size.height} depth={size.depth} />}>
+      <InstancedKit url={url} places={places} />
+    </KitBoundary>
   );
 }
 
@@ -232,13 +259,13 @@ export function CityStreets() {
         <InstancedKit key={lot.url} url={lot.url} places={lot.places} />
       ))}
       {LOTS.map((lot) => (
-        <InstancedKit key={lot.url} url={lot.url} places={lot.places} />
+        <Kit key={lot.url} url={lot.url} places={lot.places} />
       ))}
       {COVER.groups.map((lot) => (
         <InstancedKit key={`hood-${lot.url}`} url={lot.url} places={lot.places} />
       ))}
       {SKY.map((lot) => (
-        <InstancedKit key={`sky-${lot.url}`} url={lot.url} places={lot.places} />
+        <Kit key={`sky-${lot.url}`} url={lot.url} places={lot.places} />
       ))}
       {DRESS.map((lot) => (
         <InstancedKit key={`dress-${lot.url}`} url={lot.url} places={lot.places} />

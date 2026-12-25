@@ -590,8 +590,8 @@ export function burnout(saveIn: Save, attending: string | null = null): Save { c
       // Attended pack nodes resolve here (expirePackNodes spares the attended node):
       // anya_lake/anya_mic attended = done (chain to scene 14/29 opens, no stall);
       // anya_room attended below +20 = C4 home turn-away, at/above = done.
-      if (promise.open === "anya_lake" || promise.open === "anya_mic") next.flags[promise.done] = true;
-      if (promise.open === "anya_room") {
+      if (attendingThis && (promise.open === "anya_lake" || promise.open === "anya_mic")) next.flags[promise.done] = true;
+      if (attendingThis && promise.open === "anya_room") {
         next.flags.anya_room_done = true;
         if ((save.affinity.anya ?? 0) < 20) {
           next.flags.anya_home_turnaway = true; next.flags.anya_home_done = true;
