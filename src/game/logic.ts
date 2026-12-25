@@ -1,7 +1,7 @@
 import { CITY_LIMIT, DOORS, GRID_SCALE, WARDS, wardById } from "./city";
 import { hoodCover, lotBoxes } from "./city-kits";
 import { dressBoxes } from "./dress";
-import { expirePackNodes, migrateStoryPacks, anyaInviteReady, rileyInviteReady, invitePrevResolved } from "./story-packs";
+import { expirePackNodes, migrateStoryPacks, anyaInviteReady, rileyInviteReady, invitePrevResolved, getAnyaHomeMode } from "./story-packs";
 import { ENEMIES, STATS, openDateLine, talkNode } from "./content";
 import { dreamEnemy, emptyRun, exitBlocked, floorOf, genFloor, type GridStats } from "./dungeon";
 import {
@@ -561,7 +561,7 @@ function pushJournal(save: Save, id: string, title: string, body: string) {
  * `attending`: the dialogue node Alex is playing when the burnout hits. That promise was attended, so it is not a
  * no-show: it keeps Grok's -6 and is not counted (Game Master review, Oct 18, 2026).
  */
-export function burnout(saveIn: Save, attending: string | null = null): Save { const save = expirePackNodes(saveIn, saveIn.day, attending) as Save;
+export function burnout(saveIn: Save, attending: string | null = null): Save { const save = expirePackNodes(saveIn, saveIn.day, attending, true) as Save;
   const next: Save = {
     ...save,
     energy: 18,
@@ -573,13 +573,14 @@ export function burnout(saveIn: Save, attending: string | null = null): Save { c
   };
   const missed: string[] = [];
   let noShows = 0;
-  for (const promise of OPEN_PROMISES) {
+  for (const promise of OPEN_PROMISES) { if (promise.open === "anya_room" && getAnyaHomeMode() === "hold") continue;
     if (next.flags[promise.open] && !next.flags[promise.done]) {
       // Dialogue v2 no-show (spec §6.4): a date whose spec scene carries the no-show rule costs -15 raw (unscaled,
       // NO_SHOW_SCALED false; no cap) and counts as a no-show. Other Grok promises, and the one being attended, keep
       // Grok's -6.
       const scene = grokScene(promise.open);
-      const v2 = promise.open !== attending && Boolean(specScene(scene ?? 0)?.noShow);
+      const attendingThis = attending === promise.open || new RegExp("^" + promise.open + "_\\d+$").test(attending ?? "");
+      const v2 = !attendingThis && Boolean(specScene(scene ?? 0)?.noShow);
       if (v2) noShows += 1;
       next.affinity[promise.who] = v2
         ? applyAffinity(next, promise.who, "noshow", NO_SHOW_DELTA).value

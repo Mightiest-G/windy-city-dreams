@@ -47,6 +47,7 @@ import { attendScene, countLeave, reconcileManualLoad, refuseAlexa, sacrificeAle
 import { grokScene } from "./scenes";
 import { gateTurnAway } from "./affinity";
 import { applyGateTurnAwayPermanent } from "./story-packs";
+import { applyAnyaRoomPopupResolution } from "./act2-v11a";
 
 let liveSession = false;
 
@@ -74,6 +75,7 @@ function writeLedger(v: { trueLocked: boolean } | null) {
 function noteAttendance(save: Save, node: string, who: CharacterId | null): Save {
   return attendScene(save, grokScene(node), who ? [who] : []);
 }
+let lastFlavor: string | null = null;
 let snap: Pick<State, "save" | "mode" | "node" | "banner" | "entryFrom" | "hop"> | null = null;
 
 /**
@@ -330,7 +332,7 @@ export const useGame = create<State>()(
           } else {
             const flags = { ...get().save.flags, [id + "_done"]: true, ["gate_skip_" + turned.gate + "_" + who]: true };
             delete flags[id];
-            set({ save: { ...get().save, flags }, mode: "play", node: null, banner: turnawayText(who) });
+            set({ save: { ...get().save, flags }, mode: "play", node: null, banner: turned.gate === "secondDate" ? "Second date skipped." : turnawayText(who) });
           }
           return;
         }
@@ -371,7 +373,7 @@ export const useGame = create<State>()(
         if (choice.need && checkStat(save, choice.need.stat) < choice.need.min) return;
         runChoice(get, set, node, choice);
       },
-      pickFlavor: (flavor) => {
+      pickFlavor: (flavor) => { lastFlavor = flavor;
         const { node, save, mode } = get();
         if (!node || mode !== "dialogue" || !WHEEL.some((w) => w.id === flavor)) return;
         const line = resolveLine(node, save);
@@ -411,9 +413,9 @@ export const useGame = create<State>()(
         // A Leave counts for LONER and makes today a dream day (endings.ts countLeave).
         let next = option === "leave" ? { ...r.save, tally: countLeave(r.save.tally, r.save.day) } : r.save;
         // Anya scene 52 popup Leave: route flag only, no setlist/outcome journal.
-        if (option === "leave" && popup.target === "anya" && popup.scene === 52) {
-          const flags: Record<string, boolean> = { ...next.flags, anya_route_skip53: true }; delete flags.anya_setlist; delete flags.anya_played;
-          next = { ...next, flags, journal: next.journal.filter((j) => j.id !== "anya_single" && j.id !== "anya_wrong") };
+        if (popup.target === "anya" && popup.scene === 52) {
+          next = applyAnyaRoomPopupResolution(next, lastFlavor ?? "", option) as Save;
+          if (option === "leave") { const flags = { ...next.flags }; delete flags.anya_setlist; delete flags.anya_played; next = { ...next, flags }; }
         }
         set({
           save: next,
@@ -424,9 +426,10 @@ export const useGame = create<State>()(
         });
       },
       popupDismiss: () => {
-        const { popup } = get();
+        const { popup, save } = get();
         if (!popup?.ready) return;
-        set({ popup: null, mode: popup.next ? "dialogue" : "play", node: popup.next });
+        const next = popup.target === "anya" && popup.scene === 52 ? (applyAnyaRoomPopupResolution(save, lastFlavor ?? "", "dismiss") as Save) : save;
+        set({ save: next, popup: null, mode: popup.next ? "dialogue" : "play", node: popup.next });
       },
       clearToast: () => {
         const { popup } = get();

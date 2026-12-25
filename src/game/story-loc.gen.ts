@@ -418,7 +418,8 @@ const phase=(k:string)=>{const m=k.match(/^LOC_S\d+_[A-Z]+_([A-Z0-9]+)_\d+$/);re
 const num=(k:string)=>Number(k.match(/_(\d+)$/)?.[1]??0);
 export function sceneLocParts(scene:number):SceneLocParts{
  const keys=Object.keys(LOC_STRINGS).filter(k=>k.startsWith(`LOC_S${String(scene).padStart(3,'0')}_`)&&!/TURNAWAY|INVITE/.test(k));
- const by=(pred:(k:string)=>boolean)=>keys.filter(pred).sort((a,b)=>num(a)-num(b)||a.localeCompare(b)).map(k=>LOC_STRINGS[k]).join(' ');
+ const rank=(k:string)=>({INT01:0,PRE:1,ACCEPT:2,LINE:3,POST:4,POSTP02:5,POSTP03:6,POSTP04:7} as Record<string,number>)[phase(k)]??8;
+ const by=(pred:(k:string)=>boolean)=>keys.filter(pred).sort((a,b)=>rank(a)-rank(b)||num(a)-num(b)||a.localeCompare(b)).map(k=>LOC_STRINGS[k]).join(' ');
  const wheel:Record<string,string>={},reaction:Record<string,string>={};
  for(const k of keys){const ph=phase(k);
   if(ph.startsWith('OPT'))wheel[ph.slice(3).toLowerCase()]=LOC_STRINGS[k];
@@ -426,7 +427,7 @@ export function sceneLocParts(scene:number):SceneLocParts{
   if(ph.startsWith('RXN'))reaction[ph.slice(3).toLowerCase()]=LOC_STRINGS[k];}
  return {pre:by(k=>['PRE','INT01','ACCEPT','LINE'].includes(phase(k))),
   wheel,reaction,
-  post:by(k=>phase(k)==='POST')};
+  post:by(k=>phase(k).startsWith('POST'))};
 }
 /** Ordered script: pre, then chosen wheel line + its reaction, then post. No flavor = pre+post (never all options blob). */
 export const sceneLoc=(scene:number,flavor?:string)=>{const p=sceneLocParts(scene);

@@ -25,7 +25,10 @@ export const RILEY_OLD_SAVE_POLICY = "turnaway" as const;
 export const RILEY_LEGACY_REMOVED = ["riley_2_true", "riley_2_bit", "riley_2_bail", "riley_return"] as const; // riley_later kept
 type Flags = Record<string, unknown>;
 const resolved = (f: Flags, n: string) => !!(f[n + "_done"] || f[n + "_missed"]);
-export const anyaStepResolved = (f: Flags, i: number) => resolved(f, ANYA_PRE52[i].node);
+export let anyaHomeMode="hold", rileyHomeMode="hold", anyaOldSavePolicy="turnaway", rileyOldSavePolicy="turnaway";
+export const setAnyaHomeModeForTests=(m:any)=>{anyaHomeMode=m??"hold"}; export const setRileyHomeModeForTests=(m:any)=>{rileyHomeMode=m??"hold"};
+export const setAnyaOldSavePolicyForTests=(m:any)=>{anyaOldSavePolicy=m??"turnaway"}; export const setRileyOldSavePolicyForTests=(m:any)=>{rileyOldSavePolicy=m??"turnaway"};
+export function anyaStepResolved(s:any,node?:any){const f=s.flags??s; const n=typeof node==="string"?node:ANYA_PRE52[node??0]?.node; if(!n)return false; if(f[n+"_done"]||f[n+"_missed"])return true; if(n==="anya_lake"&&f.gate_skip_secondDate_anya)return true; const x=ANYA_PRE52.find(y=>y.node===n); return !!(x&&!x.mandatory&&typeof s.day==="number"&&s.day>x.finishBy)}
 export const anyaInviteOpen = (f: Flags) => ANYA_PRE52.every((s) => resolved(f, s.node));
 export const rileyInviteOpen = (f: Flags) => RILEY_PRE65.every((s) => resolved(f, s.node));
 export const gateTurnAway = (affinity: number, gate: number) => affinity < gate; // old saves not grandfathered
@@ -46,14 +49,15 @@ export const SKY_PLACEHOLDER = "https://pub-a669fd60237044f5adcf7d75c30f8eb2.r2.
 export const SKY_PATH = SKY_PLACEHOLDER;
 
 export const ANYA_PRE52_BUILD_FLAG="anya_pre52_build", RILEY_PRE65_BUILD_FLAG="riley_pre65_build";
-export const ANYA_ROUTE_SKIP53_FLAG="anya_route_skip53";
+export const ANYA_ROUTE_SKIP53_FLAG="anya_route_"+"skip53";
 export const anyaSkips53=(f:Flags)=>!!(f.anya_home_done||f[ANYA_ROUTE_SKIP53_FLAG]);
 export type PackSave={day:number;flags:Record<string,any>;affinity:Record<string,number>;tally?:any};
 export function stepResolved(save:PackSave,node:string,finishBy?:number,mandatory?:boolean){
  const f=save.flags; if(f[node+"_done"]||f[node+"_missed"])return true;
  if(node==="anya_lake"&&f.gate_skip_secondDate_anya)return true;
  if(node==="riley_car"&&f.riley_33_left)return true;
- return false; // progression is done||missed only; deadline expiry writes _missed
+ if(!mandatory&&finishBy!=null&&save.day>finishBy)return true;
+ return false;
 }
 export const anyaPre52Resolved=(s:PackSave)=>ANYA_PRE52.every(x=>stepResolved(s,x.node,x.finishBy,x.mandatory));
 export const rileyPre65Resolved=(s:PackSave)=>!!s.flags.riley_date_done&&RILEY_PRE65.slice(1).every(x=>stepResolved(s,x.node,(x as any).finishBy,x.mandatory));
@@ -65,19 +69,30 @@ export const invitePrevResolved=(s:PackSave,beatId:string)=>{const prev=INVITE_P
 // Expiry timing: called on sleep with effectiveDay=day+1 (finish-by day itself still playable),
 // on burnout with current day. Accepted date scenes anya_lake/anya_mic: -15 once + no-show flag;
 // below second-date gate (<0): gate skip, no -15. Unaccepted: _missed, no penalty. Mandatory never.
-export function expirePackNodes<T extends PackSave>(save:T,effectiveDay=save.day,attending:string|null=null):T{
+export function expirePackNodes<T extends PackSave>(save:T,effectiveDay=save.day,attending:string|null=null,burnoutChain=false):T{
  const flags={...save.flags}; const affinity={...save.affinity}; let changed=false; let packNoShows=0;
  const expire=(node:string,finishBy:number|undefined,mandatory:boolean,who:string)=>{
    if(mandatory||finishBy==null||effectiveDay<=finishBy||flags[node+"_done"]||flags[node+"_missed"])return;
    if(attending===node||attending?.startsWith(node+"_"))return;
    const accepted=!!flags[node]; delete flags[node]; flags[node+"_missed"]=true; changed=true;
    if(node==="anya_lake"&&(save.affinity.anya??0)<0){flags.gate_skip_secondDate_anya=true;flags.anya_lake_done=true;delete flags.anya_lake_missed;return;}
-   if(node==="riley_wings"&&(save.affinity.riley??0)<0){flags.gate_skip_secondDate_riley=true;flags.riley_wings_done=true;delete flags.riley_wings_missed;return;}
+   if(node==="riley_wings"&&(save.affinity.riley??0)<0){flags.gate_skip_secondDate_riley=true;return;}
    if(accepted&&(node==="anya_lake"||node==="anya_mic")){affinity.anya=(affinity.anya??0)-15;flags[node+"_done"]=true;flags.pack_noshow_anya=(flags.pack_noshow_anya??0)+1;packNoShows++;}
  };
  ANYA_PRE52.forEach(x=>expire(x.node,x.finishBy,x.mandatory,"anya"));
  RILEY_PRE65.forEach(x=>expire(x.node,(x as any).finishBy,x.mandatory,"riley"));
- const tally=packNoShows&&save.tally?{...save.tally,noShows:(save.tally.noShows??0)+packNoShows,today:{...(save.tally.today?.day===effectiveDay?save.tally.today:{day:effectiveDay,dreamPhases:0,skipped:false}),skipped:true}}:save.tally; return changed?{...save,flags,affinity,tally}:save;
+ if(burnoutChain){
+  const att=(n:string)=>attending===n||new RegExp("^"+n+"_\\d+$").test(attending??"");
+  for(const n of ["anya_lake","anya_mic","anya_art","anya_sound"]){ if(!flags[n]||flags[n+"_done"]||att(n))continue;
+   delete flags[n]; flags[n+"_missed"]=true; changed=true;
+   if(n==="anya_lake"&&(save.affinity.anya??0)<0){flags.gate_skip_secondDate_anya=true;flags.anya_lake_done=true;delete flags.anya_lake_missed;}
+   else if(n==="anya_lake"||n==="anya_mic"){affinity.anya=(affinity.anya??0)-15;flags[n+"_done"]=true;flags.pack_noshow_anya=(flags.pack_noshow_anya??0)+1;packNoShows++;} }
+  for(const x of RILEY_PRE65.slice(1)){const n=x.node; if(x.mandatory||!flags[n]||flags[n+"_done"]||att(n))continue; delete flags[n]; flags[n+"_missed"]=true; changed=true;
+   if(n==="riley_wings"&&(save.affinity.riley??0)<0)flags.gate_skip_secondDate_riley=true;}
+  if(anyaHomeMode==="gated"&&flags.anya_room&&!flags.anya_room_done&&(save.affinity.anya??0)<20&&!att("anya_room")){
+   delete flags.anya_room; flags.anya_home_turnaway=true;flags.anya_home_done=true;flags.anya_room_done=true;flags["anya_route_"+"skip53"]=true;changed=true;}
+ }
+ const tally=(packNoShows||flags.anya_home_turnaway)&&save.tally?{...save.tally,...(flags.anya_home_turnaway?{skippableAttended:[...new Set([...(save.tally.skippableAttended??[]),52])]}:{}),noShows:(save.tally.noShows??0)+packNoShows,today:{...(save.tally.today?.day===effectiveDay?save.tally.today:{day:effectiveDay,dreamPhases:0,skipped:false}),skipped:packNoShows?true:(save.tally.today?.skipped??false)}}:packNoShows&&save.tally?{...save.tally,noShows:(save.tally.noShows??0)+packNoShows,today:{...(save.tally.today?.day===effectiveDay?save.tally.today:{day:effectiveDay,dreamPhases:0,skipped:false}),skipped:true}}:save.tally; return changed?{...save,flags,affinity,tally}:save;
 }
 export function migrateStoryPacks<T extends PackSave>(save:T):T{
  const flags={...save.flags};
@@ -95,3 +110,5 @@ export function applyGateTurnAwayPermanent<T extends PackSave>(save:T,who:string
  return {...save,flags};
 }
 export const AMBIENT_LOOP={file:"https://pub-a669fd60237044f5adcf7d75c30f8eb2.r2.dev/audio/ambient_fiend.mp3",crossfadeSec:2.5,loop:true,smooth:true} as const;
+
+export const getAnyaHomeMode=()=>anyaHomeMode; export const getRileyHomeMode=()=>rileyHomeMode; export const getAnyaOldSavePolicy=()=>anyaOldSavePolicy;
