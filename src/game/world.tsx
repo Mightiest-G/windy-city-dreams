@@ -40,6 +40,7 @@ import { cityGroundY } from "./city-ground";
 import { DungeonFloor } from "./dungeon-view";
 import { npcVisible } from "./content";
 import { useGame } from "./store";
+import { SKY_PATH } from "./story-packs";
 import type { CharacterId, SceneId } from "./types";
 import { followPose } from "./camera"; // rc5-bal9 (kept off the long ./camera line above so the jiggle patch context still matches)
 
@@ -1335,6 +1336,10 @@ function Cast() {
 /** Minimum night ambient, same on GPU and software paths (gm3: the GPU path was near-black). */
 const NIGHT_AMBIENT_MIN = 1.0;
 
+function SkyDome() {
+  const tex = useMemo(() => { const t = new THREE.TextureLoader().load(SKY_PATH); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; return t; }, []);
+  return <mesh scale={[-1,1,1]}><sphereGeometry args={[160,32,16]} /><meshBasicMaterial map={tex} side={THREE.BackSide} fog={false} /></mesh>;
+}
 function Lights() {
   const scene = useGame((s) => s.save.scene);
   const slot = useGame((s) => s.save.slot);
@@ -1376,6 +1381,7 @@ function Lights() {
   return (
     <>
       <color attach="background" args={[bg]} />
+      {(dream || night) && <SkyDome />}
       <fog
         attach="fog"
         args={[bg, city ? 36 : dream ? 18 : dim ? 22 : 28, city ? 180 : dream ? 46 : dim ? 70 : 80]}

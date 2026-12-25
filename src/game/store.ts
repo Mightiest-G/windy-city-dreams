@@ -411,8 +411,8 @@ export const useGame = create<State>()(
         let next = option === "leave" ? { ...r.save, tally: countLeave(r.save.tally, r.save.day) } : r.save;
         // Anya scene 52 popup Leave: route flag only, no setlist/outcome journal.
         if (option === "leave" && popup.target === "anya" && popup.scene === 52) {
-          const flags: Record<string, unknown> = { ...next.flags, anya_route_skip53: true }; delete flags.anya_setlist; delete flags.anya_played;
-          next = { ...next, flags, journal: next.journal.filter((j) => j.id !== "anya_single" && j.id !== "anya_wrong") };
+          const flags: Record<string, boolean> = { ...next.flags, anya_route_skip53: true }; delete flags.anya_setlist; delete flags.anya_played;
+          next = { ...next, flags, tally: { ...next.tally, noShows: next.tally.noShows + 1 }, journal: next.journal.filter((j) => j.id !== "anya_single" && j.id !== "anya_wrong") };
         }
         set({
           save: next,

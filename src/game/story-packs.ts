@@ -42,7 +42,7 @@ export const DINER_MALL = {
 } as const;
 // Sky/WAV gap: sky_equi_fiend.jpg + fiend WAVs exist nowhere; placeholder generated
 // needs wiring once exact code references are confirmed (no repo code requests them).
-export const SKY_PLACEHOLDER = "art/sky_equi_fiend.jpg";
+export const SKY_PLACEHOLDER = "https://pub-a669fd60237044f5adcf7d75c30f8eb2.r2.dev/art/sky_equi_fiend.jpg"; // seamless equirect, seam-blended edges
 export const SKY_PATH = SKY_PLACEHOLDER;
 
 export const ANYA_PRE52_BUILD_FLAG="anya_pre52_build", RILEY_PRE65_BUILD_FLAG="riley_pre65_build";
@@ -94,4 +94,4 @@ export function applyGateTurnAwayPermanent<T extends PackSave>(save:T,who:string
  if(who==="anya")flags[ANYA_ROUTE_SKIP53_FLAG]=true;
  return {...save,flags};
 }
-export const AMBIENT_LOOP={file:"audio/ambient_fiend.wav",crossfadeSec:2.5,loop:true,smooth:true} as const;
+export const AMBIENT_LOOP={file:"https://pub-a669fd60237044f5adcf7d75c30f8eb2.r2.dev/audio/ambient_fiend.mp3",crossfadeSec:2.5,loop:true,smooth:true} as const;

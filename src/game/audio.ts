@@ -1,3 +1,5 @@
+import { AMBIENT_LOOP } from "./story-packs";
+let ambientEl: HTMLAudioElement | null = null;
 let ctx: AudioContext | null = null;
 let timer = 0;
 let kind: "off" | "street" | "dream" = "off";
@@ -10,6 +12,9 @@ export function unlockAudio() {
 
 export function setMusic(next: "off" | "street" | "dream") {
   kind = next;
+  if (typeof window === "undefined") return;
+  if (!ambientEl) { ambientEl = new Audio(AMBIENT_LOOP.file); ambientEl.loop = AMBIENT_LOOP.loop; ambientEl.volume = 0.18; }
+  if (next === "off") ambientEl.pause(); else void ambientEl.play().catch(() => {});
 }
 
 export function tickAudio(dt: number) {
