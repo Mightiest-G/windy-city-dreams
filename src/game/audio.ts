@@ -24,10 +24,10 @@ export function tickAudio(dt: number) {
   osc.type = kind === "dream" ? "sine" : "triangle";
   osc.frequency.value = freq;
   gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(kind === "dream" ? 0.028 : 0.018, ctx.currentTime + 0.04);
-  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.7);
+  gain.gain.linearRampToValueAtTime(kind === "dream" ? 0.028 : 0.018, ctx.currentTime + 0.35); // smooth ambient loop crossfade
+  gain.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 1.4);
   osc.connect(gain);
   gain.connect(ctx.destination);
   osc.start();
-  osc.stop(ctx.currentTime + 0.75);
+  osc.stop(ctx.currentTime + 1.45);
 }

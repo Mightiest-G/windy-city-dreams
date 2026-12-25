@@ -45,6 +45,7 @@ import { REFUSE_LEDGER_KEY, SAVE_BACKUP_KEY, SAVE_VERSION } from "./endings.data
 import { attendScene, countLeave, reconcileManualLoad, refuseAlexa, sacrificeAlexa } from "./endings";
 import { grokScene } from "./scenes";
 import { gateTurnAway } from "./affinity";
+import { applyGateTurnAwayPermanent } from "./story-packs";
 
 let liveSession = false;
 
@@ -322,7 +323,7 @@ export const useGame = create<State>()(
         const who = talker(id);
         const turned = gateTurnAway(get().save, id, who);
         if (turned && who) {
-          set({ mode: "play", node: null, banner: `She turns you away. Bond ${turned.need}+ needed first.` });
+          set({ save: applyGateTurnAwayPermanent(get().save as any, who) as any, mode: "play", node: null, banner: `She turns you away. Bond ${turned.need}+ needed first.` });
           return;
         }
         const token = (get().emote?.token ?? 0) + 1;

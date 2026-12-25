@@ -1,6 +1,7 @@
 import { CITY_LIMIT, DOORS, GRID_SCALE, WARDS, wardById } from "./city";
 import { hoodCover, lotBoxes } from "./city-kits";
 import { dressBoxes } from "./dress";
+import { expirePackNodes, migrateStoryPacks, anyaInviteReady, rileyInviteReady } from "./story-packs";
 import { ENEMIES, STATS, openDateLine, talkNode } from "./content";
 import { dreamEnemy, emptyRun, exitBlocked, floorOf, genFloor, type GridStats } from "./dungeon";
 import {
@@ -333,8 +334,7 @@ export function normalizeSave(save: Save): Save {
     !legacy &&
     tally === save.tally &&
     !stamped;
-  if (complete) return save;
-  return drafted;
+  return migrateStoryPacks(drafted) as Save;
 }
 
 function migrateCombat(combat: CombatState | null, save: Save): CombatState | null {
@@ -494,9 +494,6 @@ export function objective(save: Save): string {
   if (save.flags.riley_date && !save.flags.riley_date_done) {
     return "Uptown theater. Riley wants you in the shot. Don't tell her to be careful.";
   }
-  if (save.flags.riley_return && !save.flags.riley_return_done) {
-    return "Riley might leave the camera in the bag. She hasn't yet. Uptown.";
-  }
   if (save.flags.lily_date && !save.flags.lily_date_done) {
     return "Lily is at the Avondale machines, still apologizing. Northwest on the L.";
   }
@@ -543,7 +540,8 @@ export function objective(save: Save): string {
 
 const OPEN_PROMISES: { who: CharacterId; open: string; done: string }[] = [
   { who: "riley", open: "riley_date", done: "riley_date_done" },
-  { who: "riley", open: "riley_return", done: "riley_return_done" },
+  { who: "anya", open: "anya_lake", done: "anya_lake_done" },
+  { who: "anya", open: "anya_mic", done: "anya_mic_done" },
   { who: "lily", open: "lily_date", done: "lily_date_done" },
   { who: "lily", open: "lily_return", done: "lily_return_done" },
   { who: "amber", open: "amber_date", done: "amber_date_done" },
@@ -563,7 +561,7 @@ function pushJournal(save: Save, id: string, title: string, body: string) {
  * `attending`: the dialogue node Alex is playing when the burnout hits. That promise was attended, so it is not a
  * no-show: it keeps Grok's -6 and is not counted (Game Master review, Oct 18, 2026).
  */
-export function burnout(save: Save, attending: string | null = null): Save {
+export function burnout(saveIn: Save, attending: string | null = null): Save { const save = expirePackNodes(saveIn) as Save;
   const next: Save = {
     ...save,
     energy: 18,
@@ -606,7 +604,7 @@ export function burnout(save: Save, attending: string | null = null): Save {
   return next;
 }
 
-export function sleep(save: Save): Save {
+export function sleep(saveIn: Save): Save { const save = expirePackNodes(saveIn) as Save;
   const promises = { ...(save.promises ?? {}) };
   const affinity = { ...save.affinity };
   const journal = [...save.journal];
@@ -1979,6 +1977,8 @@ export function doorHint(
 }
 
 export function beatReady(save: Save, beat: PhoneBeat): boolean {
+  if (beat.id === "anya_2" && !anyaInviteReady(save as any)) return false;
+  if (beat.id === "riley_home_invite" && !rileyInviteReady(save as any)) return false;
   if (beat.dayMin && save.day < beat.dayMin) return false;
   if (beat.needFlag && !save.flags[beat.needFlag]) return false;
   if (beat.blockFlag && save.flags[beat.blockFlag]) return false;

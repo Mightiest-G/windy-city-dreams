@@ -580,49 +580,20 @@ export const LINES: Record<string, Line> = {
       },
     ],
   },
-  riley_return: {
-    speaker: "Riley",
-    text: "I kept the camera in the bag. Don't make a thing of it. I still hate slow. Sit, and don't tell me to be careful.",
-    choices: [
-      {
-        label: "Sit",
-        effects: [
-          { op: "affinity", id: "riley", n: 12 },
-          { op: "bonus", id: "cha", n: 1 },
-          { op: "xp", n: 16 },
-          { op: "energy", n: -10 },
-          { op: "flag", id: "riley_return_done" },
-          { op: "flag", id: "riley_return", on: false },
-          { op: "flag", id: "riley_kept" },
-          { op: "clearDate", id: "riley" },
-          { op: "slot" },
-          {
-            op: "journal",
-            id: "riley_bag",
-            title: "In the bag",
-            body: "She put the camera away. She looked furious about it. She sat anyway.",
-          },
-        ],
-      },
-      {
-        label: "Film it anyway",
-        effects: [
-          { op: "affinity", id: "riley", n: -6 },
-          { op: "flag", id: "riley_return_done" },
-          { op: "flag", id: "riley_return", on: false },
-          { op: "flag", id: "riley_clip" },
-          { op: "clearDate", id: "riley" },
-          { op: "slot" },
-          {
-            op: "journal",
-            id: "riley_clip",
-            title: "Guest spot",
-            body: "I asked for the camera. She gave it to me, and the room got smaller.",
-          },
-        ],
-      },
-    ],
-  },
+  anya_gig: { speaker: "Anya", text: "First gig. Listen, don't fix it.", choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "anya", n: 8 }, { op: "flag", id: "anya_gig_done" }, { op: "flag", id: "anya_gig", on: false }, { op: "clearDate", id: "anya" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "anya", n: -6 }, { op: "flag", id: "anya_gig_done" }, { op: "flag", id: "anya_gig", on: false }, { op: "slot" }] }] },
+  anya_lake: { speaker: "Anya", text: "Lake air, unfinished song.", choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "anya", n: 8 }, { op: "flag", id: "anya_lake_done" }, { op: "flag", id: "anya_lake", on: false }, { op: "clearDate", id: "anya" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "anya", n: -6 }, { op: "flag", id: "anya_lake_done" }, { op: "flag", id: "anya_lake", on: false }, { op: "slot" }] }] },
+  anya_art: { speaker: "Anya", text: "Art on the wall, song under it.", choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "anya", n: 8 }, { op: "flag", id: "anya_art_done" }, { op: "flag", id: "anya_art", on: false }, { op: "clearDate", id: "anya" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "anya", n: -6 }, { op: "flag", id: "anya_art_done" }, { op: "flag", id: "anya_art", on: false }, { op: "slot" }] }] },
+  anya_sound: { speaker: "Anya", text: "Sound check, no audience.", choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "anya", n: 8 }, { op: "flag", id: "anya_sound_done" }, { op: "flag", id: "anya_sound", on: false }, { op: "clearDate", id: "anya" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "anya", n: -6 }, { op: "flag", id: "anya_sound_done" }, { op: "flag", id: "anya_sound", on: false }, { op: "slot" }] }] },
+  anya_mic: { speaker: "Anya", text: "Open mic. Don't clap like a product.", choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "anya", n: 8 }, { op: "flag", id: "anya_mic_done" }, { op: "flag", id: "anya_mic", on: false }, { op: "clearDate", id: "anya" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "anya", n: -6 }, { op: "flag", id: "anya_mic_done" }, { op: "flag", id: "anya_mic", on: false }, { op: "slot" }] }] },
+  riley_wings: { speaker: "Riley", text: "Wings, no camera.", choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_wings_done" }, { op: "flag", id: "riley_wings", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_wings_done" }, { op: "flag", id: "riley_wings", on: false }, { op: "slot" }] }] },
+  riley_rooftop: { speaker: "Riley", text: "Rooftop, city below.", choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_rooftop_done" }, { op: "flag", id: "riley_rooftop", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_rooftop_done" }, { op: "flag", id: "riley_rooftop", on: false }, { op: "slot" }] }] },
+  riley_wrigley: { speaker: "Riley", text: "Wrigley lights.", choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_wrigley_done" }, { op: "flag", id: "riley_wrigley", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_wrigley_done" }, { op: "flag", id: "riley_wrigley", on: false }, { op: "slot" }] }] },
+  riley_vip: { speaker: "Riley", text: "VIP room, bag closed.", choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_vip_done" }, { op: "flag", id: "riley_vip", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_vip_done" }, { op: "flag", id: "riley_vip", on: false }, { op: "slot" }] }] },
+  riley_helipad: { speaker: "Riley", text: "Helipad wind.", choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_helipad_done" }, { op: "flag", id: "riley_helipad", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_helipad_done" }, { op: "flag", id: "riley_helipad", on: false }, { op: "slot" }] }] },
+  riley_heli: { speaker: "Riley", text: "In the air, check out or stay.", choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_heli_done" }, { op: "flag", id: "riley_heli", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_heli_done" }, { op: "flag", id: "riley_heli", on: false }, { op: "slot" }] }] },
+  riley_landing: { speaker: "Riley", text: "Landing. Stay or leave.", choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_landing_done" }, { op: "flag", id: "riley_landing", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_landing_done" }, { op: "flag", id: "riley_landing", on: false }, { op: "slot" }, { op: "flag", id: "riley_33_left" }] }] },
+  riley_car: { speaker: "Riley", text: "Car ride home.", choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_car_done" }, { op: "flag", id: "riley_car", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_car_done" }, { op: "flag", id: "riley_car", on: false }, { op: "slot" }] }] },
+  riley_home: { speaker: "Riley", text: "Her place. Don't get boring.", choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "slot" }] }] },
   riley_later: {
     speaker: "Riley",
     text: "If the bag stays closed, don't open it for me. And don't get boring.",
@@ -776,6 +747,7 @@ export const LINES: Record<string, Line> = {
           { op: "flag", id: "anya_room_done" },
           { op: "flag", id: "anya_room", on: false },
           { op: "flag", id: "anya_setlist" },
+          { op: "flag", id: "anya_route_skip53" },
           { op: "clearDate", id: "anya" },
           { op: "slot" },
           {
@@ -976,93 +948,12 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
           },
         ],
       },
-      {
-        id: "riley_2_true",
-        dayMin: 2,
-        needFlag: "riley_honest",
-        blockFlag: "riley_closed",
-        hideFlag: "riley_return_done",
-        incoming: "You told me to talk to you, not the lens. I hated it. I also didn't post the lobby, which is new and annoying. Same theater. I might leave the camera in the bag. Don't rehearse a face.",
-        choices: [
-          {
-            id: "person",
-            label: "I'll be there.",
-            reply: "Then show. If the bag stays closed, don't congratulate me.",
-            effects: [
-              { op: "flag", id: "riley_return" },
-              { op: "affinity", id: "riley", n: 8 },
-            ],
-          },
-          {
-            id: "video",
-            label: "Make it a video.",
-            reply: "Then you're a guest spot. I'm not booking you.",
-            effects: [
-              { op: "affinity", id: "riley", n: -6 },
-              { op: "flag", id: "riley_clip" },
-              { op: "flag", id: "riley_closed" },
-            ],
-          },
-        ],
-      },
-      {
-        id: "riley_2_bit",
-        dayMin: 2,
-        needFlag: "riley_bit",
-        blockFlag: "riley_closed",
-        hideFlag: "riley_return_done",
-        incoming: "The video is fine. You're actually fun when you stop looking like a hostage. If you want an hour that isn't a thumbnail, say so. I might hate it.",
-        choices: [
-          {
-            id: "delete",
-            label: "Leave the camera home. I'll come.",
-            reply: "Don't make it a bit. Show up.",
-            effects: [
-              { op: "flag", id: "riley_return" },
-              { op: "flag", id: "riley_second" },
-              { op: "affinity", id: "riley", n: 6 },
-            ],
-          },
-          {
-            id: "post",
-            label: "Post it.",
-            reply: "Posted. We're done performing at each other.",
-            effects: [
-              { op: "affinity", id: "riley", n: -4 },
-              { op: "flag", id: "riley_clip" },
-              { op: "flag", id: "riley_closed" },
-            ],
-          },
-        ],
-      },
-      {
-        id: "riley_2_bail",
-        dayMin: 2,
-        needFlag: "riley_bailed",
-        blockFlag: "riley_closed",
-        hideFlag: "riley_return_done",
-        incoming: "You told me to be careful. Gross. The lobby's still there if you can show up like you mean it.",
-        choices: [
-          {
-            id: "show",
-            label: "I was wrong. I'll show.",
-            reply: "Then show. Leave the lecture in the basement. Last offer.",
-            effects: [
-              { op: "flag", id: "riley_return" },
-              { op: "affinity", id: "riley", n: 4 },
-            ],
-          },
-          {
-            id: "gone",
-            label: "Stay gone.",
-            reply: "Cool. Enjoy being a story I don't tell.",
-            effects: [
-              { op: "affinity", id: "riley", n: -6 },
-              { op: "flag", id: "riley_closed" },
-            ],
-          },
-        ],
-      },
+      { id: "riley_wings_invite", needFlag: "riley_date_done", hideAny: ["riley_wings", "riley_wings_done", "riley_wings_missed"], incoming: "Next one. riley_wings. Camera optional.", choices: [{ id: "yes", label: "I'm in.", reply: "Show up.", effects: [{ op: "flag", id: "riley_wings" }] }, { id: "no", label: "Skip.", reply: "Your loss.", effects: [{ op: "flag", id: "riley_wings_missed" }] }] },
+      { id: "riley_rooftop_invite", needFlag: "riley_wings_done", hideAny: ["riley_rooftop", "riley_rooftop_done", "riley_rooftop_missed"], incoming: "Next one. riley_rooftop. Camera optional.", choices: [{ id: "yes", label: "I'm in.", reply: "Show up.", effects: [{ op: "flag", id: "riley_rooftop" }] }, { id: "no", label: "Skip.", reply: "Your loss.", effects: [{ op: "flag", id: "riley_rooftop_missed" }] }] },
+      { id: "riley_wrigley_invite", needFlag: "riley_rooftop_done", hideAny: ["riley_wrigley", "riley_wrigley_done", "riley_wrigley_missed"], incoming: "Next one. riley_wrigley. Camera optional.", choices: [{ id: "yes", label: "I'm in.", reply: "Show up.", effects: [{ op: "flag", id: "riley_wrigley" }] }, { id: "no", label: "Skip.", reply: "Your loss.", effects: [{ op: "flag", id: "riley_wrigley_missed" }] }] },
+      { id: "riley_vip_invite", needFlag: "riley_wrigley_done", hideAny: ["riley_vip", "riley_vip_done", "riley_vip_missed"], incoming: "Next one. riley_vip. Camera optional.", choices: [{ id: "yes", label: "I'm in.", reply: "Show up.", effects: [{ op: "flag", id: "riley_vip" }] }, { id: "no", label: "Skip.", reply: "Your loss.", effects: [{ op: "flag", id: "riley_vip_missed" }] }] },
+      { id: "riley_helipad_invite", needFlag: "riley_vip_done", hideAny: ["riley_helipad", "riley_helipad_done", "riley_helipad_missed"], incoming: "Next one. riley_helipad. Camera optional.", choices: [{ id: "yes", label: "I'm in.", reply: "Show up.", effects: [{ op: "flag", id: "riley_helipad" }] }, { id: "no", label: "Skip.", reply: "Your loss.", effects: [{ op: "flag", id: "riley_helipad_missed" }] }] },
+      { id: "riley_home_invite", needFlag: "riley_car_done", hideAny: ["riley_home", "riley_home_done", "riley_home_missed"], incoming: "Next one. riley_home. Camera optional.", choices: [{ id: "yes", label: "I'm in.", reply: "Show up.", effects: [{ op: "flag", id: "riley_home" }] }, { id: "no", label: "Skip.", reply: "Your loss.", effects: [{ op: "flag", id: "riley_home_missed" }] }] },
     ],
   },
   {
@@ -1328,6 +1219,10 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
           },
         ],
       },
+      { id: "anya_lake_invite", needFlag: "anya_gig_done", hideAny: ["anya_lake", "anya_lake_done", "anya_lake_missed"], incoming: "Next room, if you meant it. anya_lake.", choices: [{ id: "yes", label: "I'll come.", reply: "Then come.", effects: [{ op: "flag", id: "anya_lake" }] }, { id: "no", label: "Not this time.", reply: "Then it passes.", effects: [{ op: "flag", id: "anya_lake_missed" }] }] },
+      { id: "anya_art_invite", needFlag: "anya_lake_done", hideAny: ["anya_art", "anya_art_done", "anya_art_missed"], incoming: "Next room, if you meant it. anya_art.", choices: [{ id: "yes", label: "I'll come.", reply: "Then come.", effects: [{ op: "flag", id: "anya_art" }] }, { id: "no", label: "Not this time.", reply: "Then it passes.", effects: [{ op: "flag", id: "anya_art_missed" }] }] },
+      { id: "anya_sound_invite", needFlag: "anya_art_done", hideAny: ["anya_sound", "anya_sound_done", "anya_sound_missed"], incoming: "Next room, if you meant it. anya_sound.", choices: [{ id: "yes", label: "I'll come.", reply: "Then come.", effects: [{ op: "flag", id: "anya_sound" }] }, { id: "no", label: "Not this time.", reply: "Then it passes.", effects: [{ op: "flag", id: "anya_sound_missed" }] }] },
+      { id: "anya_mic_invite", needFlag: "anya_sound_done", hideAny: ["anya_mic", "anya_mic_done", "anya_mic_missed"], incoming: "Next room, if you meant it. anya_mic.", choices: [{ id: "yes", label: "I'll come.", reply: "Then come.", effects: [{ op: "flag", id: "anya_mic" }] }, { id: "no", label: "Not this time.", reply: "Then it passes.", effects: [{ op: "flag", id: "anya_mic_missed" }] }] },
       {
         id: "anya_2",
         dayMin: 3,
@@ -1910,10 +1805,10 @@ const MEET: Record<CharacterId, { node: string; label: string; effects: Effect[]
   amber: { node: "amber_date", label: "I'll stand. I won't waste it.", effects: [{ op: "flag", id: "amber_date" }] },
   lily: { node: "lily_date", label: "I can sit. If that's okay.", effects: [{ op: "flag", id: "lily_date" }] },
   anya: {
-    node: "anya_room",
+    node: "anya_gig",
     label: "I'll listen.",
     effects: [
-      { op: "flag", id: "anya_room" },
+      { op: "flag", id: "anya_gig" },
       { op: "flag", id: "anya_met" },
     ],
   },
@@ -1971,8 +1866,7 @@ export function phaseLine(id: CharacterId, save: Save): string {
 export function activeStory(id: CharacterId, save: Save): string | null {
   const f = save.flags;
   if (id === "riley") {
-    if (f.riley_return && !f.riley_return_done) return "riley_return";
-    if (f.riley_date && !f.riley_date_done) return "riley_date";
+    for (const n of ["riley_date","riley_wings","riley_rooftop","riley_wrigley","riley_vip","riley_helipad","riley_heli","riley_landing","riley_car","riley_home"]) if (f[n] && !f[n+"_done"]) return n;
     return null;
   }
   if (id === "lily") {
@@ -1985,7 +1879,7 @@ export function activeStory(id: CharacterId, save: Save): string | null {
     if (f.amber_date && !f.amber_date_done) return "amber_date";
     return null;
   }
-  if (id === "anya") return f.anya_room && !f.anya_room_done ? "anya_room" : null;
+  if (id === "anya") { for (const n of ["anya_gig","anya_lake","anya_art","anya_sound","anya_mic","anya_room"]) if (f[n] && !f[n+"_done"]) return n; return null; }
   if (id === "jess") return f.jess_room && !f.jess_room_done ? "jess_room" : null;
   if (id === "sarah") return f.sarah_room && !f.sarah_room_done ? "sarah_room" : null;
   return f.olivia_room && !f.olivia_room_done ? "olivia_room" : null;
@@ -1997,7 +1891,7 @@ function canStart(id: CharacterId, save: Save): boolean {
   if (id === "riley") return !f.riley_date_done && !f.riley_cold && !f.riley_closed;
   if (id === "lily") return !f.lily_date_done && !f.lily_closed;
   if (id === "amber") return !f.amber_date_done && !f.amber_closed;
-  if (id === "anya") return !f.anya_room_done && !f.anya_setlist;
+  if (id === "anya") return !f.anya_gig_done && !f.anya_room_done && !f.anya_setlist;
   if (id === "jess") return !f.jess_room_done && !f.jess_medal;
   if (id === "sarah") return !f.sarah_room_done && !f.sarah_slogan;
   return !f.olivia_room_done && !f.olivia_price;
@@ -2444,7 +2338,6 @@ export function arcVoice(id: CharacterId, save: Save): { stage: string; line: st
   if (id === "riley") {
     if (f.riley_kept) return { stage: "Changed", line: "She put the camera in the bag and hated how much she meant it." };
     if (f.riley_clip || f.riley_closed) return { stage: "Stalled", line: "You asked for the channel. She gave it to you." };
-    if (f.riley_return) return { stage: "Turning", line: "She might leave the camera in the bag. She hasn't promised." };
     if (f.riley_honest) return { stage: "Testing", line: "You asked her to talk to you, not the lens. She hated it and stayed." };
     if (f.riley_bit) return { stage: "Testing", line: "You got in the shot. That's the version of her that showed up first." };
     if (f.riley_bailed) return { stage: "Stalled", line: "You told her to be careful. She does not forgive that sentence easily." };
@@ -2552,7 +2445,7 @@ export function freshSave(): Save {
     },
     ranks: { riley: 0, amber: 0, lily: 0, anya: 0, jess: 0, sarah: 0, olivia: 0 },
     promises: {},
-    flags: { clock6: true },
+    flags: { clock6: true, anya_pre52_build: true, riley_pre65_build: true },
     stones: 0,
     dreamCoins: 0,
     dreamStones: 0,

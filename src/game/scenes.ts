@@ -88,7 +88,7 @@ export const GROK_SCENES: Readonly<Record<string, number>> = {
   anya_gig: 4, anya_lake: 9, anya_art: 14, anya_sound: 20, anya_mic: 29, // anya_pre52_v3_3
   riley_wings: 6, riley_rooftop: 11, riley_wrigley: 16, riley_vip: 23,
   riley_helipad: 31, riley_heli: 32, riley_landing: 33, riley_car: 34, // riley_pre65_v3
-  anya_room: 52, // medium: private performance; in Grok it is her first meeting (WCD's first is scene 4)
+  anya_room: 52, riley_home: 65, // medium: private performance; in Grok it is her first meeting (WCD's first is scene 4)
 };
 
 /**

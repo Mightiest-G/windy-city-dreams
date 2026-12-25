@@ -220,8 +220,10 @@ export function gateTurnAway(
   if (!who) return null;
   const scene = grokScene(node);
   if (scene == null) return null;
-  if (save.flags[`${who}_room_done`] || save.tally?.skippableAttended?.includes(scene)) return null;
   for (const { gate, pass } of gatesAt(save, scene, who)) {
+    // Specific-gate bypass only: room_done bypasses home gate only; attended bypasses that scene's gate only.
+    if (gate === "home" && save.flags[`${who}_room_done`]) continue;
+    if (save.tally?.skippableAttended?.includes(scene) && gateScene(gate, who) === scene) continue;
     if (!pass && gateEnforced(gate, who)) return { gate, need: GATES[gate], scene };
   }
   return null;

@@ -42,4 +42,51 @@ export const DINER_MALL = {
 } as const;
 // Sky/WAV gap: sky_equi_fiend.jpg + fiend WAVs exist nowhere; placeholder generated
 // needs wiring once exact code references are confirmed (no repo code requests them).
-export const SKY_PLACEHOLDER = "models/art/sky_equi_fiend.jpg";
+export const SKY_PLACEHOLDER = "art/sky_equi_fiend.jpg";
+export const SKY_PATH = SKY_PLACEHOLDER;
+
+export const ANYA_PRE52_BUILD_FLAG="anya_pre52_build", RILEY_PRE65_BUILD_FLAG="riley_pre65_build";
+export const ANYA_ROUTE_SKIP53_FLAG="anya_route_skip53";
+export const anyaSkips53=(f:Flags)=>!!(f.anya_home_done||f[ANYA_ROUTE_SKIP53_FLAG]);
+export type PackSave={day:number;flags:Record<string,any>;affinity:Record<string,number>};
+export function stepResolved(save:PackSave,node:string,finishBy?:number,mandatory?:boolean){
+ const f=save.flags; if(f[node+"_done"]||f[node+"_missed"])return true;
+ if(node==="anya_lake"&&f.gate_skip_secondDate_anya)return true;
+ if(node==="riley_car"&&f.riley_33_left)return true;
+ if(mandatory)return false;
+ return finishBy!=null&&save.day>finishBy&&!f[node];
+}
+export const anyaPre52Resolved=(s:PackSave)=>ANYA_PRE52.every(x=>stepResolved(s,x.node,x.finishBy,x.mandatory));
+export const rileyPre65Resolved=(s:PackSave)=>!!s.flags.riley_date_done&&RILEY_PRE65.slice(1).every(x=>stepResolved(s,x.node,(x as any).finishBy,x.mandatory));
+// invite open (gated): all steps resolved, not already done/turned away
+export const anyaInviteReady=(s:PackSave)=>!!s.flags.anya_met&&anyaPre52Resolved(s)&&!s.flags.anya_room_done&&!s.flags.anya_home_turnaway;
+export const rileyInviteReady=(s:PackSave)=>rileyPre65Resolved(s)&&!s.flags.riley_home_done&&!s.flags.riley_home_turnaway;
+export function expirePackNodes<T extends PackSave>(save:T):T{
+ const flags={...save.flags}; let changed=false;
+ const expire=(node:string,finishBy:number|undefined,mandatory:boolean,who:string)=>{
+   if(mandatory||finishBy==null||save.day<=finishBy||!flags[node]||flags[node+"_done"])return;
+   delete flags[node]; flags[node+"_missed"]=true; changed=true;
+   if(node==="anya_lake"&&(save.affinity.anya??0)<0){flags.gate_skip_secondDate_anya=true;flags.anya_lake_done=true;delete flags.anya_lake_missed;}
+   if(node==="riley_wings"&&(save.affinity.riley??0)<0)flags.gate_skip_secondDate_riley=true;
+ };
+ ANYA_PRE52.forEach(x=>expire(x.node,x.finishBy,x.mandatory,"anya"));
+ RILEY_PRE65.forEach(x=>expire(x.node,(x as any).finishBy,x.mandatory,"riley"));
+ // unaccepted optional past deadline resolves via stepResolved (no flag needed)
+ return changed?{...save,flags}:save;
+}
+export function migrateStoryPacks<T extends PackSave>(save:T):T{
+ const flags={...save.flags};
+ // build markers: old saves stamped once, turnaway stands (no grandfather affinity/flags)
+ if(!flags[ANYA_PRE52_BUILD_FLAG])flags[ANYA_PRE52_BUILD_FLAG]=true;
+ if(!flags[RILEY_PRE65_BUILD_FLAG])flags[RILEY_PRE65_BUILD_FLAG]=true;
+ // permanent skip already recorded stays permanent; legacy riley_return pending dropped
+ if(flags.riley_return&&!flags.riley_return_done)delete flags.riley_return;
+ return {...save,flags};
+}
+export function applyGateTurnAwayPermanent<T extends PackSave>(save:T,who:string):T{
+ const flags={...save.flags,[who+"_home_turnaway"]:true,[who+"_home_done"]:true,[who+"_room_done"]:true};
+ delete flags[who+"_room"]; delete flags[who+"_date"]; delete flags[who+"_home"];
+ if(who==="anya")flags[ANYA_ROUTE_SKIP53_FLAG]=true;
+ return {...save,flags};
+}
+export const AMBIENT_LOOP={file:"audio/ambient_fiend.wav",crossfadeSec:2.5,loop:true,smooth:true} as const;
