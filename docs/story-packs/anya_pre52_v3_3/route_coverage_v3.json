@@ -1,0 +1,16 @@
+{
+ "route": "wcd_anya_pre52_route.v3.json",
+ "nodes": 21,
+ "edges": 33,
+ "acyclic": true,
+ "start_to_end_paths": 384,
+ "edges_not_on_a_complete_path": 0,
+ "cover_routes_exit": 0,
+ "cover_routes": {
+  "errors": [],
+  "ends_reached": [
+   "anya_pre52_end"
+  ],
+  "playthrough_steps": 0
+ }
+}

@@ -1,0 +1,461 @@
+{
+ "id": "wcd_anya_pre52_route.v3",
+ "start": "start",
+ "ends": [
+  "anya_pre52_end"
+ ],
+ "nodes": [
+  {
+   "id": "start",
+   "kind": "scene"
+  },
+  {
+   "id": "j004",
+   "kind": "scene"
+  },
+  {
+   "id": "act1_s004",
+   "kind": "scene",
+   "cast": [
+    "anya"
+   ]
+  },
+  {
+   "id": "j009",
+   "kind": "scene"
+  },
+  {
+   "id": "act1_s009",
+   "kind": "scene",
+   "cast": [
+    "anya"
+   ]
+  },
+  {
+   "id": "j014",
+   "kind": "scene"
+  },
+  {
+   "id": "act1_s014",
+   "kind": "scene",
+   "cast": [
+    "anya"
+   ]
+  },
+  {
+   "id": "j020",
+   "kind": "scene"
+  },
+  {
+   "id": "act1_s020",
+   "kind": "scene",
+   "cast": [
+    "anya"
+   ]
+  },
+  {
+   "id": "j029",
+   "kind": "scene"
+  },
+  {
+   "id": "act1_s029",
+   "kind": "scene",
+   "cast": [
+    "anya"
+   ]
+  },
+  {
+   "id": "act2_s038_s051",
+   "kind": "scene"
+  },
+  {
+   "id": "j052",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s052",
+   "kind": "scene",
+   "cast": [
+    "anya"
+   ]
+  },
+  {
+   "id": "act2_s052_song",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s052_left",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s052_turnaway",
+   "kind": "scene"
+  },
+  {
+   "id": "j053",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s053",
+   "kind": "scene",
+   "cast": [
+    "anya"
+   ]
+  },
+  {
+   "id": "j054",
+   "kind": "scene"
+  },
+  {
+   "id": "anya_pre52_end",
+   "kind": "end"
+  }
+ ],
+ "edges": [
+  {
+   "from": "start",
+   "to": "j004"
+  },
+  {
+   "from": "j004",
+   "to": "act1_s004",
+   "choice": "ATTEND_4",
+   "delta": [
+    -10,
+    -7,
+    -4,
+    0,
+    4,
+    7,
+    10
+   ]
+  },
+  {
+   "from": "act1_s004",
+   "to": "j009"
+  },
+  {
+   "from": "j009",
+   "to": "act1_s009",
+   "choice": "ATTEND_9",
+   "need": {
+    "anya_affinity": ">= 0"
+   },
+   "delta": [
+    -25,
+    -22,
+    -19,
+    -15,
+    -11,
+    -10,
+    -8,
+    -7,
+    -5,
+    -4,
+    -2,
+    0,
+    1,
+    4,
+    5,
+    7,
+    9,
+    10,
+    12,
+    15
+   ],
+   "note": "invite accepted"
+  },
+  {
+   "from": "j009",
+   "to": "j014",
+   "choice": "SKIP_9",
+   "need": {
+    "anya_affinity": ">= 0"
+   },
+   "delta": [
+    -15
+   ],
+   "note": "invite accepted, then missed (burnout or day-deadline expiry): no-show -15 (date scene)"
+  },
+  {
+   "from": "j009",
+   "to": "j014",
+   "choice": "IGNORE_9",
+   "need": {
+    "anya_affinity": ">= 0"
+   },
+   "delta": [
+    0
+   ],
+   "note": "invite never accepted: no penalty (Game Master confirmed UQ-1: current live behaviour)"
+  },
+  {
+   "from": "j009",
+   "to": "j014",
+   "choice": "GATEFAIL_9",
+   "need": {
+    "anya_affinity": "< 0"
+   },
+   "delta": [
+    0
+   ],
+   "set": {
+    "auto": true
+   },
+   "note": "user decision Nov 15, 2026: failed second-date gate skips the date; no no-show. In code: banner on entry (store.openTalk -> enterGateScene), anya_lake closed as done. Also taken when an accepted scene-9 invite expires (burnout or day deadline) while Anya < 0: gate skip, no -15 (Game Master R2, user Nov 15 rule)"
+  },
+  {
+   "from": "act1_s009",
+   "to": "j014"
+  },
+  {
+   "from": "j014",
+   "to": "act1_s014",
+   "choice": "ATTEND_14",
+   "delta": [
+    -10,
+    -7,
+    -4,
+    0,
+    4,
+    7,
+    10
+   ]
+  },
+  {
+   "from": "j014",
+   "to": "j020",
+   "choice": "SKIP_14",
+   "delta": [
+    0
+   ]
+  },
+  {
+   "from": "act1_s014",
+   "to": "j020"
+  },
+  {
+   "from": "j020",
+   "to": "act1_s020",
+   "choice": "ATTEND_20",
+   "delta": [
+    -10,
+    -7,
+    -4,
+    0,
+    4,
+    7,
+    10
+   ]
+  },
+  {
+   "from": "j020",
+   "to": "j029",
+   "choice": "SKIP_20",
+   "delta": [
+    0
+   ]
+  },
+  {
+   "from": "act1_s020",
+   "to": "j029"
+  },
+  {
+   "from": "j029",
+   "to": "act1_s029",
+   "choice": "ATTEND_29",
+   "delta": [
+    -25,
+    -22,
+    -19,
+    -15,
+    -11,
+    -10,
+    -8,
+    -7,
+    -5,
+    -4,
+    -2,
+    0,
+    1,
+    4,
+    5,
+    7,
+    9,
+    10,
+    12,
+    15
+   ]
+  },
+  {
+   "from": "j029",
+   "to": "act2_s038_s051",
+   "choice": "SKIP_29",
+   "delta": [
+    -15
+   ],
+   "note": "invite accepted, then missed (burnout or day-deadline expiry): no-show -15 (date scene)"
+  },
+  {
+   "from": "j029",
+   "to": "act2_s038_s051",
+   "choice": "IGNORE_29",
+   "delta": [
+    0
+   ],
+   "note": "invite never accepted: no penalty in the live engine (Game Master confirmed UQ-1: current live behaviour)"
+  },
+  {
+   "from": "act1_s029",
+   "to": "act2_s038_s051"
+  },
+  {
+   "from": "act2_s038_s051",
+   "to": "j052",
+   "delta": [
+    0
+   ],
+   "note": "Act II 38-51: no Anya wheel, pop-up or extra; the anya_2 +8/-6 effects stay removed"
+  },
+  {
+   "from": "j052",
+   "to": "act2_s052",
+   "choice": "ATTEND_52",
+   "need": {
+    "anya_affinity": ">= 20"
+   },
+   "delta": [
+    -10,
+    -7,
+    -4,
+    0,
+    4,
+    7,
+    10
+   ],
+   "set": {
+    "set_": null
+   }
+  },
+  {
+   "from": "j052",
+   "to": "j054",
+   "choice": "SKIP_52",
+   "need": {
+    "anya_affinity": ">= 20"
+   },
+   "delta": [
+    -15
+   ],
+   "note": "invite accepted, then missed at or above the gate (burnout or day-deadline expiry): no-show -15 once; 53 auto-skipped, no second no-show"
+  },
+  {
+   "from": "j052",
+   "to": "j054",
+   "choice": "IGNORE_52",
+   "delta": [
+    0
+   ],
+   "note": "invite never accepted: nothing happens, no expiry and no cost (Game Master ruling UQ-3)"
+  },
+  {
+   "from": "j052",
+   "to": "act2_s052_turnaway",
+   "choice": "TURNAWAY_52",
+   "need": {
+    "anya_affinity": "< 20"
+   },
+   "delta": [
+    0
+   ],
+   "set": {
+    "auto": true
+   },
+   "note": "home gate fail: turn-away lines, 0 affinity, no no-show, no retry (anya_home_turnaway). Also taken when an accepted invite is missed below the gate (burnout or day expiry): turn-away, never -15 (GM ruling, user Nov 22 rule; BUG_TRIAGE_HANDOFF C4)"
+  },
+  {
+   "from": "act2_s052_turnaway",
+   "to": "j054",
+   "note": "53 skipped with the gated phase; 54 and 55 still play"
+  },
+  {
+   "from": "act2_s052",
+   "to": "act2_s052_song",
+   "choice": "STAY",
+   "delta": [
+    5
+   ]
+  },
+  {
+   "from": "act2_s052",
+   "to": "act2_s052_song",
+   "choice": "DISMISS",
+   "delta": [
+    0
+   ]
+  },
+  {
+   "from": "act2_s052",
+   "to": "act2_s052_left",
+   "choice": "LEAVE",
+   "delta": [
+    -15
+   ],
+   "note": "ends before the song; N5: no outcome flag, no journal; sets only the ROUTE flag anya_route_skip53"
+  },
+  {
+   "from": "act2_s052_song",
+   "to": "j053"
+  },
+  {
+   "from": "act2_s052_left",
+   "to": "j054",
+   "note": "OPT_LEAVE_SKIPS_53 (GM-approved option 1): 53 skipped via anya_route_skip53, no second no-show, no LONER input"
+  },
+  {
+   "from": "j053",
+   "to": "act2_s053",
+   "choice": "ATTEND_53",
+   "delta": [
+    -25,
+    -22,
+    -19,
+    -15,
+    -11,
+    -10,
+    -8,
+    -7,
+    -5,
+    -4,
+    -2,
+    0,
+    1,
+    4,
+    5,
+    7,
+    9,
+    10,
+    12,
+    15
+   ]
+  },
+  {
+   "from": "j053",
+   "to": "j054",
+   "choice": "SKIP_53",
+   "delta": [
+    0
+   ],
+   "note": "53 is a same-visit follow-on, never an invite: leaving it unplayed costs nothing (Game Master: exempt from the date no-show, no LONER input)"
+  },
+  {
+   "from": "act2_s053",
+   "to": "j054"
+  },
+  {
+   "from": "j054",
+   "to": "anya_pre52_end"
+  }
+ ],
+ "note": "Anya-only slice from the first meeting to the end of the scene-52/53 phase. Wheel flavors are inside scene nodes. Edge \"delta\" lists every affinity change that edge can add (wheel + pop-up), used by route_coverage_v3.py to prove every edge is reachable in value terms."
+}

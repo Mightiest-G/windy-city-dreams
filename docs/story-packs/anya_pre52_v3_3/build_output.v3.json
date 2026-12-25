@@ -1,0 +1,423 @@
+{
+ "errors": [],
+ "warnings": [],
+ "checks": [
+  [
+   "scene 4 is a verbatim copy of v4.2b",
+   true,
+   null
+  ],
+  [
+   "scene 9 is a verbatim copy of v4.2b",
+   true,
+   null
+  ],
+  [
+   "scene 14 is a verbatim copy of v4.2b",
+   true,
+   null
+  ],
+  [
+   "scene 20 is a verbatim copy of v4.2b",
+   true,
+   null
+  ],
+  [
+   "scene 29 is a verbatim copy of v4.2b",
+   true,
+   null
+  ],
+  [
+   "scene 52 scene_data equals the Act II v1.1b scene",
+   true,
+   null
+  ],
+  [
+   "every new key is unique and not in a source loc file",
+   true,
+   null
+  ],
+  [
+   "loc file: only _meta is non-string; every other value is a string",
+   true,
+   null
+  ],
+  [
+   "loc file: _meta marks exactly the three ADAPTED lines USER_APPROVED, each with the card, the answer and a fallback",
+   true,
+   null
+  ],
+  [
+   "loc file: the three approved lines keep their v1 wording (nothing re-worded)",
+   true,
+   null
+  ],
+  [
+   "loc_keys.py check (loc file only)",
+   true,
+   "158 keys, 0 issues"
+  ],
+  [
+   "every scene line key is in the loc file with identical text",
+   true,
+   []
+  ],
+  [
+   "speaker attribution: 73 prose-anchored lines match the speaker table",
+   true,
+   []
+  ],
+  [
+   "verbatim: every PROSE-anchored line is in the prose at its cited line",
+   true,
+   []
+  ],
+  [
+   "vocative cross-check: nobody addresses themselves by name",
+   true,
+   []
+  ],
+  [
+   "tag cross-check: L214 carries \"she said\" (Anya), L226 carries \"I asked\" (Alex)",
+   true,
+   null
+  ],
+  [
+   "every canon wheel option with a prose anchor is Alex speaking in the prose",
+   true,
+   [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  ],
+  [
+   "Anya wheel values and pop-up presence in scenes 4, 9, 14, 20, 29, 52, 53 equal the v2 scored file",
+   true,
+   []
+  ],
+  [
+   "stage-tree dialogue.gen.ts (live scores, pop-ups, no-show) equals the script for scenes 4, 9, 14, 20, 29, 52, 53",
+   true,
+   []
+  ],
+  [
+   "scene 4 wheel is +10/+7/+4/0/-4/-7/-10 exactly once",
+   true,
+   null
+  ],
+  [
+   "scene 4: canon raw >= every negative pick (reward order, affinity)",
+   true,
+   null
+  ],
+  [
+   "scene 9 wheel is +10/+7/+4/0/-4/-7/-10 exactly once",
+   true,
+   null
+  ],
+  [
+   "scene 9: canon raw >= every negative pick (reward order, affinity)",
+   true,
+   null
+  ],
+  [
+   "scene 14 wheel is +10/+7/+4/0/-4/-7/-10 exactly once",
+   true,
+   null
+  ],
+  [
+   "scene 14: canon raw >= every negative pick (reward order, affinity)",
+   true,
+   null
+  ],
+  [
+   "scene 20 wheel is +10/+7/+4/0/-4/-7/-10 exactly once",
+   true,
+   null
+  ],
+  [
+   "scene 20: canon raw >= every negative pick (reward order, affinity)",
+   true,
+   null
+  ],
+  [
+   "scene 29 wheel is +10/+7/+4/0/-4/-7/-10 exactly once",
+   true,
+   null
+  ],
+  [
+   "scene 29: canon raw >= every negative pick (reward order, affinity)",
+   true,
+   null
+  ],
+  [
+   "scene 52 wheel is +10/+7/+4/0/-4/-7/-10 exactly once",
+   true,
+   null
+  ],
+  [
+   "scene 52: canon raw >= every negative pick (reward order, affinity)",
+   true,
+   null
+  ],
+  [
+   "scene 53 wheel is +10/+7/+4/0/-4/-7/-10 exactly once",
+   true,
+   null
+  ],
+  [
+   "scene 53: canon raw >= every negative pick (reward order, affinity)",
+   true,
+   null
+  ],
+  [
+   "scene 52 reward order: no negative pick out-earns the canon or a positive pick (affinity, xp, cha), under every pop-up answer",
+   true,
+   null
+  ],
+  [
+   "Leave never sets a flag or journal that Stay does not (N5)",
+   true,
+   null
+  ],
+  [
+   "Leave keeps Empathetic cha +1, xp 16, energy -10",
+   true,
+   null
+  ],
+  [
+   "anya_setlist only on Direct + Stay/dismiss; anya_played only on Deflect/Witty/Empathetic + Stay/dismiss",
+   true,
+   null
+  ],
+  [
+   "anya_single body is the user-approved text",
+   true,
+   null
+  ],
+  [
+   "turn-away reuses the v4.3.3 keys and texts",
+   true,
+   null
+  ],
+  [
+   "Act II scenes 38-51 hold no Anya wheel or pop-up",
+   true,
+   []
+  ],
+  [
+   "canon arrival at 52 equals the Act I v4.2b canon end for Anya (48.0)",
+   true,
+   null
+  ],
+  [
+   "ledger max/canon equal the v4.3.3 reachability sim at the 52 gate (60 / 48)",
+   true,
+   null
+  ],
+  [
+   "ledger second-date value for the best/canon path equals the sim (10)",
+   true,
+   null
+  ],
+  [
+   "exhaustive minimum (-70) is below the sim greedy worst path (-55); both far below the gate",
+   true,
+   [
+    -70,
+    -55.0
+   ]
+  ],
+  [
+   "+20 is reachable at 52 (ledger)",
+   true,
+   null
+  ],
+  [
+   "a player who never picks a negative option and always Stays arrives at >= 20 (all arrivals)",
+   true,
+   null
+  ],
+  [
+   "a player who picks only positive options passes even with every pop-up dismissed",
+   true,
+   null
+  ],
+  [
+   "route_graph.py check",
+   true,
+   "ok"
+  ],
+  [
+   "every route edge is reachable in value terms (incl. GATEFAIL_9, ATTEND_9, ATTEND_52 and TURNAWAY_52)",
+   true,
+   []
+  ],
+  [
+   "route value walk: j052 arrival range equals the ledger (min -70, max 60) and both sides of +20 occur",
+   true,
+   [
+    -70,
+    60
+   ]
+  ],
+  [
+   "v4.3.3 reachability sim re-runs and reproduces the shipped JSON byte for byte",
+   true,
+   ""
+  ],
+  [
+   "Good (+290) reachable for Anya on best, second-best and canon individual paths (sim)",
+   true,
+   {
+    "best_ind": "good",
+    "second_ind": "good",
+    "canon_ind": "good"
+   }
+  ],
+  [
+   "Bad (<= -150) reachable for Anya on the worst individual path (sim)",
+   true,
+   null
+  ],
+  [
+   "from the lowest arrival (-70) the remaining scenes can still reach Good (+290)",
+   true,
+   [
+    -70,
+    678
+   ]
+  ],
+  [
+   "from the highest arrival (+60) the remaining scenes can still reach Bad (<= -150)",
+   true,
+   [
+    60,
+    -850
+   ]
+  ],
+  [
+   "after a 52 turn-away (narrow miss at 14, deep miss at -55 in the sim) Good is still reachable",
+   true,
+   [
+    {
+     "value_at_gate": 14.0,
+     "end": 334.0,
+     "end_band": "good",
+     "turned_away": true,
+     "skipped": [
+      53
+     ]
+    },
+    {
+     "value_at_gate": -55.0,
+     "end": 500,
+     "end_band": "good",
+     "turned_away": true,
+     "skipped": [
+      53
+     ]
+    }
+   ]
+  ],
+  [
+   "turn-away lines promise no retry or make-up",
+   true,
+   []
+  ],
+  [
+   "P8: +4 everywhere, attends all five: dismiss 20 (passes at the edge), Stay 30",
+   true,
+   null
+  ],
+  [
+   "P8/T12: +4 everywhere but skips 14 and 20: dismiss 12 (turned away), Stay 22",
+   true,
+   null
+  ],
+  [
+   "P5: the pass path sets neither anya_home_done nor anya_home_played; Leave rows carry the route flag; no outcome-flag row carries it",
+   true,
+   null
+  ],
+  [
+   "code anchor: staged turn-away sets exactly anya_home_done, anya_home_turnaway, anya_room_done (the turn-away flags in this package)",
+   true,
+   null
+  ],
+  [
+   "code anchor (C1): anyaInviteOpen opens on anya_met alone and has no anya_mic term in the staged tree",
+   true,
+   null
+  ],
+  [
+   "code anchor (C2): canStart(\"anya\") still requires !anya_met in the staged tree",
+   true,
+   null
+  ],
+  [
+   "code anchor (C3/C4): OPEN_PROMISES has anya_room and no anya_lake/anya_art/anya_sound/anya_mic; burnout applies the spec -15 to any promise whose scene has noShow",
+   true,
+   null
+  ],
+  [
+   "code anchor (C5/C6): the staged applyAnyaRoomPopupResolution returns the save untouched on Leave and the Direct wheel choice still sets anya_setlist",
+   true,
+   null
+  ],
+  [
+   "code anchor (P9): the older rc7-city-fix2 tree (/workspace/wcd-rc7-check) still has the anya_1 +8/+6 and anya_2 +8/-6 effects",
+   true,
+   null
+  ],
+  [
+   "code anchor: store.openTalk runs enterGateScene for any node mapped by grokScene (the scene-9 gate path used by C10)",
+   true,
+   null
+  ]
+ ],
+ "route": {
+  "nodes": 21,
+  "edges": 33,
+  "arrival_52_min": -70,
+  "arrival_52_max": 60,
+  "arrival_52_distinct_values": 122
+ },
+ "new_line_count": 3,
+ "loc_keys": 161,
+ "prose_lines_checked": 73,
+ "sim_worst_anya_at_52": -55.0,
+ "sim_headroom_anya_52": {
+  "skip": [
+   53
+  ],
+  "focus_scenes_after_excluding_skip": 43,
+  "max_gain_after_excluding_skip": 678,
+  "min_gain_after_excluding_skip": -850,
+  "from_threshold_minus_1_can_reach_good": true,
+  "from_threshold_minus_1_can_reach_bad": true,
+  "narrow_miss": {
+   "value_at_gate": 14.0,
+   "end": 334.0,
+   "end_band": "good",
+   "turned_away": true,
+   "skipped": [
+    53
+   ]
+  },
+  "deep_miss": {
+   "value_at_gate": -55.0,
+   "end": 500,
+   "end_band": "good",
+   "turned_away": true,
+   "skipped": [
+    53
+   ]
+  },
+  "narrow_plus_max": 500,
+  "deep_plus_max": 500
+ }
+}

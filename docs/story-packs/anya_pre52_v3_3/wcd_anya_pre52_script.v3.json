@@ -1,0 +1,3541 @@
+{
+ "batch": "WCD Anya pre-52 package v3 (affinity ledger, five Anya scenes before 52, scene 52 gate, turn-away, N5; Game Master v1 review fixes applied)",
+ "status": "FOR GAME MASTER RE-REVIEW. Not sent to Bug Triage. The three ADAPTED lines are USER-APPROVED (new_lines[].approval). One user decision is still pending: old-save policy (BUG_TRIAGE_HANDOFF section 4).",
+ "sources_sha256": {
+  "v4.2b/wcd_act1_script.v4_2b.json": "856624eeec310b3c1081d2d9f01d4a11af59652f452f90127122dc222aad81b0",
+  "v4.2b/loc/en.act1.v4_2b.json": "578e228a3cc858f44d86f0e705e026cbdb450c21d3f5a29e3f9f0ea208a3e580",
+  "act2_v1_1b/wcd_act2_script.v1_1b.json": "4bdfa2efb07cfa9a4ea287eeeeec23bd1b7c1c570da7c0231cb1478c20a0364c",
+  "act2_v1_1b/loc/en.act2.v1_1a.json": "70698ae660a3c47bf4e7c8daf72e184358020383ddf542f77232a2ba274dac9c",
+  "v4.3.3_handoff/later_gates.v4_3_3.json": "49cf3ec83f724d172a1e76d84392370979278c1de9ae381421e7e31e686bc5e2",
+  "v4.3.3_handoff/loc/en.later_gates.v4_3_3.json": "d3ae1ccb1d1a370c3f012b75c5591abbcf8707a2cd70eaa196312153b388ec33",
+  "v4.3.3_handoff/reachability_raw_v4_3_3.json": "21298ebb48c9f4b78eac4500c332982bfaffffa58dd05b87ee328d69f2a8c32d",
+  "docs/WCD_Story_Prose.txt": "5413111d1e2e7a21be141364ee02138633087a2a701796481325df49a890a0c0",
+  "docs/WCD_291_Scene_Dialogue_Assignment_v2_scored.txt": "5e5129ae03eaa44f4fbdd6fdbfcfc699bf8e8f321659a88f95bb292cf6dddc66"
+ },
+ "scoring": "raw v2 values; pop-ups at face value; no per-woman multiplier; Anya canon bonus 0",
+ "ledger_ref": "anya_affinity_ledger.v3.json",
+ "arrival": {
+  "max": 60,
+  "canon": 48,
+  "typical_positive": {
+   "floor_with_stay": 30,
+   "floor_with_dismiss": 20,
+   "ceiling": 60,
+   "skip_14_20": {
+    "floor_with_stay": 22,
+    "floor_with_dismiss": 12
+   },
+   "mean_if_random_positive_and_stay": 45.0
+  },
+  "min": -70
+ },
+ "verdict": {
+  "reaches_20": true,
+  "ships_as_is": "The +20 gate is reachable on the scripted path (canon 48). It is NOT reachable in the STAGED rc7-act2-v11a tree, which has no Anya scene before 52 (arrival 0 there; the older rc7-city-fix2 tree gives up to 16 and has no gate). What is missing is the five live Anya nodes, not new story.",
+  "recommended_option": "A: all five (4, 9, 14, 20, 29)"
+ },
+ "new_lines": [
+  {
+   "key": "LOC_S009_ANYA_INVITE_01",
+   "speaker": "Anya",
+   "scene": 9,
+   "kind": "phone invite (incoming)",
+   "text": "Band hangout at the lakefront. You in, man?",
+   "mark": "ADAPTED",
+   "anchors": "L364 (narration: she messaged him about a chill lakefront hangout), L367 (her voice: \"man\")",
+   "why": "Scene 9 has no spoken invite in the prose, only the narration that she messaged him. A phone beat needs one incoming line.",
+   "approval": {
+    "status": "USER_APPROVED",
+    "card": "Are Anya's three invite lines okay?",
+    "answer": "Approve all three lines as written",
+    "cited": "the user's answer to that card, relayed in the brief for this v2 (Dec 12, 2026); the wording below is exactly the v1 wording, unchanged"
+   },
+   "fallback": "If this line is ever withdrawn: no incoming phone text. Scene 9 opens in person from the same MEET-style greet as scene 4 and plays its own pre lines from the narration at prose L364, then her verbatim L367. No new text."
+  },
+  {
+   "key": "LOC_S009_ALEX_ACCEPT_01",
+   "speaker": "Alex",
+   "scene": 9,
+   "kind": "phone reply (accept)",
+   "text": "I'm in.",
+   "mark": "ADAPTED",
+   "anchors": "L364",
+   "why": "The one accept reply for the scene-9 invite; same pattern as live anya_2 \"I'll come up.\"",
+   "approval": {
+    "status": "USER_APPROVED",
+    "card": "Are Anya's three invite lines okay?",
+    "answer": "Approve all three lines as written",
+    "cited": "the user's answer to that card, relayed in the brief for this v2 (Dec 12, 2026); the wording below is exactly the v1 wording, unchanged"
+   },
+   "fallback": "If only this reply is withdrawn: reuse the shipped live reply label \"I'll listen.\" (content.ts MEET.anya). If the invite is also withdrawn, there is no reply at all (in-person opening)."
+  },
+  {
+   "key": "LOC_S014_ANYA_INVITE_01",
+   "speaker": "Anya",
+   "scene": 14,
+   "kind": "phone invite (incoming)",
+   "text": "Come help us paint the universe, man.",
+   "mark": "ADAPTED",
+   "anchors": "L544 (narration: she asked him to help her and her bandmates \"paint the universe\")",
+   "why": "Scene 14 opens on narration of a call. The phone beat needs her ask; Alex's reply (L547) and her answer (L550) are verbatim.",
+   "approval": {
+    "status": "USER_APPROVED",
+    "card": "Are Anya's three invite lines okay?",
+    "answer": "Approve all three lines as written",
+    "cited": "the user's answer to that card, relayed in the brief for this v2 (Dec 12, 2026); the wording below is exactly the v1 wording, unchanged"
+   },
+   "fallback": "If withdrawn: no incoming phone text. Scene 14 opens in person from the greet and plays its own pre lines from the call narration (prose L544), then Alex L547 and Anya L550, all verbatim and already in the scene."
+  }
+ ],
+ "positive_player_claim": "A +4-everywhere player passes (exactly 20 with both pop-ups dismissed, 30 with Stay at both) ONLY if he attends all five scenes and keeps both date invites. Skipping 14 and 20 leaves that player at 12 (dismiss) or 22 (Stay); at 12 he is turned away.",
+ "setups": [
+  {
+   "id": "anya_gig_meet",
+   "scene": 4,
+   "node": "anya_gig",
+   "channel": "MEET hook (content.ts MEET.anya, anya_meet)",
+   "incoming": null,
+   "reply": null,
+   "note": "Scene 4 opens with her invite in the scene itself (L211 narration, L214 Anya). No phone text needed. Repoint MEET.anya from anya_meet to scene 4 as Act II v1.1a already ruled (LIVE_REPLACEMENT_PACKAGE_v1_1a, \"MEET.anya\").",
+   "sets_flag": "anya_gig_done"
+  },
+  {
+   "id": "anya_lake_invite",
+   "scene": 9,
+   "node": "anya_lake",
+   "channel": "phone beat after anya_gig_done",
+   "incoming": {
+    "key": "LOC_S009_ANYA_INVITE_01",
+    "src": "ADAPTED"
+   },
+   "reply": {
+    "key": "LOC_S009_ALEX_ACCEPT_01",
+    "src": "ADAPTED"
+   },
+   "gate": "secondDate >= 0 read when Alex enters the scene (the existing engine path: store.openTalk -> enterGateScene, scene 9 mapped to anya_lake). Fail: banner \"Second date skipped.\", applyGateSkip, anya_lake closed as done, no no-show (also none at a later burnout). The v4.2b gate note above says GATES_ENFORCED is empty; that predates rc7-affinity-raw, where secondDate is now enforced for all seven women.",
+   "sets_flag": "anya_lake"
+  },
+  {
+   "id": "anya_art_invite",
+   "scene": 14,
+   "node": "anya_art",
+   "channel": "phone beat after anya_lake_done (or skipped, or gate-skipped)",
+   "incoming": {
+    "key": "LOC_S014_ANYA_INVITE_01",
+    "src": "ADAPTED"
+   },
+   "reply": {
+    "key": "LOC_S014_ALEX_PRE_02",
+    "src": "PROSE L547"
+   },
+   "answer": {
+    "key": "LOC_S014_ANYA_PRE_03",
+    "src": "PROSE L550"
+   },
+   "node_starts_at": "LOC_S014_ALEX_PRE_04 (PROSE L553)",
+   "sets_flag": "anya_art"
+  },
+  {
+   "id": "anya_sound_invite",
+   "scene": 20,
+   "node": "anya_sound",
+   "channel": "phone beat after anya_art_done (or skipped)",
+   "incoming": {
+    "key": "LOC_S020_ANYA_PRE_02",
+    "src": "PROSE L712"
+   },
+   "reply": {
+    "key": "LOC_S020_ALEX_PRE_03",
+    "src": "PROSE L715"
+   },
+   "answer": {
+    "key": "LOC_S020_ANYA_PRE_04",
+    "src": "PROSE L718"
+   },
+   "lead_in": "LOC_S020_ALEX_PRE_01 (PROSE L709) is the narration shown above the thread",
+   "node_starts_at": "LOC_S020_ALEX_PRE_05 (PROSE L721)",
+   "sets_flag": "anya_sound"
+  },
+  {
+   "id": "anya_mic_invite",
+   "scene": 29,
+   "node": "anya_mic",
+   "channel": "phone beat after anya_sound_done (or skipped)",
+   "incoming": {
+    "key": "LOC_S029_ANYA_PRE_02",
+    "src": "PROSE L1084"
+   },
+   "reply": {
+    "key": "LOC_S029_ALEX_PRE_03",
+    "src": "PROSE L1087"
+   },
+   "answer": {
+    "key": "LOC_S029_ANYA_PRE_04",
+    "src": "PROSE L1090"
+   },
+   "lead_in": "LOC_S029_ALEX_PRE_01 (PROSE L1081) is the narration shown above the thread",
+   "node_starts_at": "LOC_S029_ALEX_PRE_05 (PROSE L1093)",
+   "sets_flag": "anya_mic"
+  }
+ ],
+ "live_nodes": {
+  "4": {
+   "scene": 4,
+   "live_node": "anya_gig",
+   "status": "NEW LIVE NODE (no node for this scene in the live build)",
+   "wheel": {
+    "scene": 4,
+    "outcome": {
+     "default": "Sit through the gig"
+    }
+   },
+   "internal_choice_label": "Sit through the gig",
+   "effects_on_finish": [
+    "flag anya_gig_done",
+    "flag anya_gig off",
+    "slot"
+   ],
+   "attend": "mandatory (first meeting); opens from MEET.anya; sets anya_met if not already set",
+   "affinity": "wheel only (no pop-up)",
+   "no_show": null
+  },
+  "9": {
+   "scene": 9,
+   "live_node": "anya_lake",
+   "status": "NEW LIVE NODE (no node for this scene in the live build)",
+   "wheel": {
+    "scene": 9,
+    "outcome": {
+     "default": "Lie on the blanket"
+    }
+   },
+   "internal_choice_label": "Lie on the blanket",
+   "effects_on_finish": [
+    "flag anya_lake_done",
+    "flag anya_lake off",
+    "clearDate anya",
+    "slot"
+   ],
+   "attend": "date",
+   "affinity": "wheel, then end pop-up (Stay +5 / Leave -15 / dismiss 0)",
+   "no_show": "-15 once if the invite is accepted and the date is then missed (burnout or day-deadline expiry) after the gate passed; below 0 the expiry is a gate skip instead (no -15, R2); none when the gate failed; none if the invite is never accepted (live-engine precedent, question UQ-1)"
+  },
+  "14": {
+   "scene": 14,
+   "live_node": "anya_art",
+   "status": "NEW LIVE NODE (no node for this scene in the live build)",
+   "wheel": {
+    "scene": 14,
+    "outcome": {
+     "default": "Pick up the spray can"
+    }
+   },
+   "internal_choice_label": "Pick up the spray can",
+   "effects_on_finish": [
+    "flag anya_art_done",
+    "flag anya_art off",
+    "slot"
+   ],
+   "attend": "optional (no flag)",
+   "affinity": "wheel only",
+   "no_show": null
+  },
+  "20": {
+   "scene": 20,
+   "live_node": "anya_sound",
+   "status": "NEW LIVE NODE (no node for this scene in the live build)",
+   "wheel": {
+    "scene": 20,
+    "outcome": {
+     "default": "Lie down in the circle"
+    }
+   },
+   "internal_choice_label": "Lie down in the circle",
+   "effects_on_finish": [
+    "flag anya_sound_done",
+    "flag anya_sound off",
+    "slot"
+   ],
+   "attend": "optional (promised flag in the skip table; no scored penalty)",
+   "affinity": "wheel only",
+   "no_show": null
+  },
+  "29": {
+   "scene": 29,
+   "live_node": "anya_mic",
+   "status": "NEW LIVE NODE (no node for this scene in the live build)",
+   "wheel": {
+    "scene": 29,
+    "outcome": {
+     "default": "Watch from the back"
+    }
+   },
+   "internal_choice_label": "Watch from the back",
+   "effects_on_finish": [
+    "flag anya_mic_done",
+    "flag anya_mic off",
+    "clearDate anya",
+    "slot"
+   ],
+   "attend": "date",
+   "affinity": "wheel, then end pop-up (Stay +5 / Leave -15 / dismiss 0)",
+   "no_show": "-15 once if the invite is accepted and the date is then missed (burnout or day-deadline expiry); none if the invite is never accepted (live-engine precedent, question UQ-1)"
+  }
+ },
+ "scenes": {
+  "4": {
+   "package_role": "Anya scene before 52 (VERBATIM v4.2b copy; text, keys and values untouched)",
+   "source": "v4.2b/wcd_act1_script.v4_2b.json",
+   "live": {
+    "scene": 4,
+    "live_node": "anya_gig",
+    "status": "NEW LIVE NODE (no node for this scene in the live build)",
+    "wheel": {
+     "scene": 4,
+     "outcome": {
+      "default": "Sit through the gig"
+     }
+    },
+    "internal_choice_label": "Sit through the gig",
+    "effects_on_finish": [
+     "flag anya_gig_done",
+     "flag anya_gig off",
+     "slot"
+    ],
+    "attend": "mandatory (first meeting); opens from MEET.anya; sets anya_met if not already set",
+    "affinity": "wheel only (no pop-up)",
+    "no_show": null
+   },
+   "scene_data": {
+    "scene": 4,
+    "act": "I",
+    "heading": "West Side bar — Anya's \"gig\"",
+    "label": "act1_s004",
+    "mandatory": true,
+    "attend_flag": null,
+    "provenance": {
+     "scene_list": "WCD_Scene_List_293.txt row 4",
+     "beats": "WCD_Story_Beats.txt L22",
+     "v2": "v2 L62",
+     "prose": "WCD_Story_Prose.txt L211-232",
+     "skip_table": "wcd-scene-skip-table.md row 4"
+    },
+    "beat": "Alex attends Anya's band's loose interpretation of a performance. The musicians spend as much time hanging out and talking astrology as they do actually playing music.",
+    "pre": [
+     {
+      "text": "Anya was the chillest of them all, and when I say chill, I mean she was too laid-back for her own good. She invited me to one of her band’s \"gigs\" in a dingy bar on the West Side.",
+      "src": "PROSE L211",
+      "segs": [
+       "Anya was the chillest of them all, and when I say chill, I mean she was too laid-back for her own good. She invited me to one of her band’s \"gigs\" in a dingy bar on the West Side."
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "narration",
+      "loc": "LOC_S004_ALEX_PRE_01"
+     },
+     {
+      "text": "You comin’ tonight? It’s like, no pressure or anything. We might play. We might not.",
+      "src": "PROSE L214 (edited excerpt: comma before tag changed to period)",
+      "segs": [
+       "You comin’ tonight? It’s like, no pressure or anything. We might play. We might not,"
+      ],
+      "prov": "edited_excerpt",
+      "original": "\"You comin’ tonight? It’s like, no pressure or anything. We might play. We might not,\" she said.",
+      "speaker": "Anya",
+      "speaker_id": "anya",
+      "style": "dialogue",
+      "loc": "LOC_S004_ANYA_PRE_02"
+     }
+    ],
+    "wheel": {
+     "woman": "anya",
+     "v2_rec": "witty",
+     "v2_rec_line": 65,
+     "v2_scores_line": 66,
+     "canon_flavor": "witty",
+     "canon_conf": "high",
+     "options": [
+      {
+       "flavor": "witty",
+       "raw": 10,
+       "canon": true,
+       "rec": true,
+       "text": "Wait, you might not play at your own gig?",
+       "src": "PROSE L217",
+       "loc": "LOC_S004_ALEX_OPTWITTY_01",
+       "reaction": [
+        {
+         "text": "Yeah, man. Sometimes we just vibe instead.",
+         "src": "PROSE L220",
+         "segs": [
+          "Yeah, man. Sometimes we just vibe instead."
+         ],
+         "prov": "verbatim",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S004_ANYA_REWIT_01"
+        }
+       ]
+      },
+      {
+       "flavor": "deflect",
+       "raw": 7,
+       "canon": false,
+       "rec": false,
+       "text": "No pressure? Say less. I'll be there.",
+       "src": "ADAPTED",
+       "loc": "LOC_S004_ALEX_OPTDEFLECT_01",
+       "reaction": [
+        {
+         "text": "Right on. Come as you are, man.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S004_ANYA_REDEF_01"
+        }
+       ]
+      },
+      {
+       "flavor": "empathetic",
+       "raw": 4,
+       "canon": false,
+       "rec": false,
+       "text": "I'll come. Sounds like it means a lot to you.",
+       "src": "ADAPTED",
+       "loc": "LOC_S004_ALEX_OPTEMPATHETIC_01",
+       "reaction": [
+        {
+         "text": "It's not about meaning, it's about feeling. But yeah. Thanks.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S004_ANYA_REEMP_01"
+        }
+       ]
+      },
+      {
+       "flavor": "flirt",
+       "raw": 0,
+       "canon": false,
+       "rec": false,
+       "text": "I'd come just to watch you not play.",
+       "src": "ADAPTED",
+       "loc": "LOC_S004_ALEX_OPTFLIRT_01",
+       "reaction": [
+        {
+         "text": "Ha. Weird compliment. I'll take it.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S004_ANYA_REFLI_01"
+        }
+       ]
+      },
+      {
+       "flavor": "sigma",
+       "raw": -4,
+       "canon": false,
+       "rec": false,
+       "text": "Maybe. I'll see if I'm free.",
+       "src": "ADAPTED",
+       "loc": "LOC_S004_ALEX_OPTSIGMA_01",
+       "reaction": [
+        {
+         "text": "Cool, whatever flows.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S004_ANYA_RESIG_01"
+        }
+       ]
+      },
+      {
+       "flavor": "direct",
+       "raw": -7,
+       "canon": false,
+       "rec": false,
+       "text": "So it's more of a hobby thing than an actual band?",
+       "src": "ADAPTED",
+       "loc": "LOC_S004_ALEX_OPTDIRECT_01",
+       "reaction": [
+        {
+         "text": "...It's a band, man. We just don't do it the boring way.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S004_ANYA_REDIR_01"
+        }
+       ]
+      },
+      {
+       "flavor": "aggressive",
+       "raw": -10,
+       "canon": false,
+       "rec": false,
+       "text": "If you're not even gonna play, why waste my night?",
+       "src": "ADAPTED",
+       "loc": "LOC_S004_ALEX_OPTAGGRESSIVE_01",
+       "reaction": [
+        {
+         "text": "Whoa. Bad energy. Come anyway, maybe it'll wash off.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S004_ANYA_REAGG_01"
+        }
+       ]
+      }
+     ]
+    },
+    "post": [
+     {
+      "text": "When I showed up, her band spent more time drinking beer and talking about astrology than actually performing. I just sat there, watching them \"vibe,\" trying to figure out what my role was supposed to be in all this.",
+      "src": "PROSE L223",
+      "segs": [
+       "When I showed up, her band spent more time drinking beer and talking about astrology than actually performing. I just sat there, watching them \"vibe,\" trying to figure out what my role was supposed to be in all this."
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "narration",
+      "loc": "LOC_S004_ALEX_POST_01"
+     },
+     {
+      "text": "So, when does the music happen?",
+      "src": "PROSE L226",
+      "segs": [
+       "So, when does the music happen?"
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "dialogue",
+      "loc": "LOC_S004_ALEX_POST_02"
+     },
+     {
+      "text": "Music is happening all the time, Alex. You just gotta feel it.",
+      "src": "PROSE L229",
+      "segs": [
+       "Music is happening all the time, Alex. You just gotta feel it."
+      ],
+      "prov": "verbatim",
+      "speaker": "Anya",
+      "speaker_id": "anya",
+      "style": "dialogue",
+      "loc": "LOC_S004_ANYA_POST_03"
+     },
+     {
+      "text": "Whatever that meant.",
+      "src": "PROSE L232",
+      "segs": [
+       "Whatever that meant."
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "narration",
+      "loc": "LOC_S004_ALEX_POST_04"
+     }
+    ],
+    "no_show": null,
+    "branches": [],
+    "notes": [
+     "Direct is written as calling the band a hobby, the case v2 L67 scores -7."
+    ],
+    "gate": null,
+    "next": {
+     "proposed_next": "act1_s005",
+     "skip_to_if_skipped": null,
+     "status": "PROPOSED implementation order (scene-list order); not a canon route flag",
+     "hooks": [
+      "first meeting: attendScene(save, 4, [\"anya\"]) + flag anya_met (verified pattern: links.ts L386 `${who}_met`)",
+      "wheel: Line.wheel { scene: 4 } -> applyAffinity(save, \"anya\", \"flavor\", raw, {scene:4, flavor}) (dialogue.ts)"
+     ]
+    },
+    "status": "FOR GAME MASTER REVIEW",
+    "handoff": true
+   },
+   "phone_setup": {
+    "id": "anya_gig_meet",
+    "scene": 4,
+    "node": "anya_gig",
+    "channel": "MEET hook (content.ts MEET.anya, anya_meet)",
+    "incoming": null,
+    "reply": null,
+    "note": "Scene 4 opens with her invite in the scene itself (L211 narration, L214 Anya). No phone text needed. Repoint MEET.anya from anya_meet to scene 4 as Act II v1.1a already ruled (LIVE_REPLACEMENT_PACKAGE_v1_1a, \"MEET.anya\").",
+    "sets_flag": "anya_gig_done"
+   }
+  },
+  "9": {
+   "package_role": "Anya scene before 52 (VERBATIM v4.2b copy; text, keys and values untouched)",
+   "source": "v4.2b/wcd_act1_script.v4_2b.json",
+   "live": {
+    "scene": 9,
+    "live_node": "anya_lake",
+    "status": "NEW LIVE NODE (no node for this scene in the live build)",
+    "wheel": {
+     "scene": 9,
+     "outcome": {
+      "default": "Lie on the blanket"
+     }
+    },
+    "internal_choice_label": "Lie on the blanket",
+    "effects_on_finish": [
+     "flag anya_lake_done",
+     "flag anya_lake off",
+     "clearDate anya",
+     "slot"
+    ],
+    "attend": "date",
+    "affinity": "wheel, then end pop-up (Stay +5 / Leave -15 / dismiss 0)",
+    "no_show": "-15 once if the invite is accepted and the date is then missed (burnout or day-deadline expiry) after the gate passed; below 0 the expiry is a gate skip instead (no -15, R2); none when the gate failed; none if the invite is never accepted (live-engine precedent, question UQ-1)"
+   },
+   "scene_data": {
+    "scene": 9,
+    "act": "I",
+    "heading": "Lakefront — Anya's relaxed hangout",
+    "label": "act1_s009",
+    "mandatory": false,
+    "attend_flag": "date",
+    "provenance": {
+     "scene_list": "WCD_Scene_List_293.txt row 9",
+     "beats": "WCD_Story_Beats.txt L52",
+     "v2": "v2 L101",
+     "prose": "WCD_Story_Prose.txt L364-376",
+     "skip_table": "wcd-scene-skip-table.md row 9"
+    },
+    "beat": "Alex meets Anya by the lake while she plays guitar and talks about feeling connected to the universe. Her laid-back outlook gives Alex a brief escape from his increasingly hectic life.",
+    "pre": [
+     {
+      "text": "Anya kept things easy. She messaged me about some chill hangout her band was doing at the lakefront. She was sprawled out on a blanket, guitar in hand, strumming aimlessly when I arrived.",
+      "src": "PROSE L364",
+      "segs": [
+       "Anya kept things easy. She messaged me about some chill hangout her band was doing at the lakefront. She was sprawled out on a blanket, guitar in hand, strumming aimlessly when I arrived."
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "narration",
+      "loc": "LOC_S009_ALEX_PRE_01"
+     },
+     {
+      "text": "You ever just… like, feel the universe, man?",
+      "src": "PROSE L367",
+      "segs": [
+       "You ever just… like, feel the universe, man?"
+      ],
+      "prov": "verbatim",
+      "speaker": "Anya",
+      "speaker_id": "anya",
+      "style": "dialogue",
+      "loc": "LOC_S009_ANYA_PRE_02"
+     }
+    ],
+    "wheel": {
+     "woman": "anya",
+     "v2_rec": "witty",
+     "v2_rec_line": 104,
+     "v2_scores_line": 105,
+     "canon_flavor": "deflect",
+     "canon_conf": "high",
+     "options": [
+      {
+       "flavor": "witty",
+       "raw": 10,
+       "canon": false,
+       "rec": true,
+       "text": "Only when the Wi-Fi goes out. Then it's just me and the void.",
+       "src": "ADAPTED",
+       "loc": "LOC_S009_ALEX_OPTWITTY_01",
+       "reaction": [
+        {
+         "text": "Ha! See, the void's a vibe too, man.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S009_ANYA_REWIT_01"
+        }
+       ]
+      },
+      {
+       "flavor": "deflect",
+       "raw": 7,
+       "canon": true,
+       "rec": false,
+       "text": "Not sure I’ve ever felt anything that deep.",
+       "src": "PROSE L370",
+       "loc": "LOC_S009_ALEX_OPTDEFLECT_01",
+       "reaction": [
+        {
+         "text": "You should try. Everything’s connected, you know?",
+         "src": "PROSE L373",
+         "segs": [
+          "You should try. Everything’s connected, you know?"
+         ],
+         "prov": "verbatim",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S009_ANYA_REDEF_01"
+        },
+        {
+         "text": "I nodded, not entirely sure what she meant but figuring it was better to just go with it. I wasn’t gonna pretend like I understood her, but there was something about her carefree vibe that made the stress melt away for a bit.",
+         "src": "PROSE L376",
+         "segs": [
+          "I nodded, not entirely sure what she meant but figuring it was better to just go with it. I wasn’t gonna pretend like I understood her, but there was something about her carefree vibe that made the stress melt away for a bit."
+         ],
+         "prov": "verbatim",
+         "speaker": "Alex",
+         "speaker_id": "alex",
+         "style": "narration",
+         "loc": "LOC_S009_ALEX_REDEF_02"
+        }
+       ]
+      },
+      {
+       "flavor": "empathetic",
+       "raw": 4,
+       "canon": false,
+       "rec": false,
+       "text": "Not really. But I like how you see it.",
+       "src": "ADAPTED",
+       "loc": "LOC_S009_ALEX_OPTEMPATHETIC_01",
+       "reaction": [
+        {
+         "text": "That's how it starts, man.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S009_ANYA_REEMP_01"
+        }
+       ]
+      },
+      {
+       "flavor": "flirt",
+       "raw": 0,
+       "canon": false,
+       "rec": false,
+       "text": "Right now? Yeah. Kinda feeling something.",
+       "src": "ADAPTED",
+       "loc": "LOC_S009_ALEX_OPTFLIRT_01",
+       "reaction": [
+        {
+         "text": "Heh. Easy there.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S009_ANYA_REFLI_01"
+        }
+       ]
+      },
+      {
+       "flavor": "sigma",
+       "raw": -4,
+       "canon": false,
+       "rec": false,
+       "text": "Nah. I'm more of a feet-on-the-ground guy.",
+       "src": "ADAPTED",
+       "loc": "LOC_S009_ALEX_OPTSIGMA_01",
+       "reaction": [
+        {
+         "text": "Feet on the ground is how you miss the sky.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S009_ANYA_RESIG_01"
+        }
+       ]
+      },
+      {
+       "flavor": "direct",
+       "raw": -7,
+       "canon": false,
+       "rec": false,
+       "text": "Shouldn't the band be practicing instead of just hanging out?",
+       "src": "ADAPTED",
+       "loc": "LOC_S009_ALEX_OPTDIRECT_01",
+       "reaction": [
+        {
+         "text": "We are practicing. Practicing being. Whatever, man.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S009_ANYA_REDIR_01"
+        }
+       ]
+      },
+      {
+       "flavor": "aggressive",
+       "raw": -10,
+       "canon": false,
+       "rec": false,
+       "text": "The universe? Come on, that's nonsense.",
+       "src": "ADAPTED",
+       "loc": "LOC_S009_ALEX_OPTAGGRESSIVE_01",
+       "reaction": [
+        {
+         "text": "Okay. That's a heavy wall you got up.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S009_ANYA_REAGG_01"
+        }
+       ]
+      }
+     ]
+    },
+    "popup": {
+     "placement": "end",
+     "v2_lines": [
+      109,
+      110
+     ],
+     "options": [
+      {
+       "id": "stay",
+       "label": "Stay on the blanket a while",
+       "raw": 5,
+       "status": "v2 option (user decision Oct 12, 2026); UI label ADAPTED"
+      },
+      {
+       "id": "leave",
+       "label": "Leave early",
+       "raw": -15,
+       "status": "v2 option (user decision Oct 12, 2026); UI label ADAPTED"
+      }
+     ],
+     "dismiss": "no change (v2 audit D)",
+     "leave_text": "Alex leaves; scene ends (no extra text)",
+     "canon_path": "Stay",
+     "ui_labels_src": "ADAPTED"
+    },
+    "no_show": {
+     "applies": true,
+     "raw": -15,
+     "v2_line": 111,
+     "note": "raw -15, not scaled (endings.data.ts NO_SHOW_SCALED=false)"
+    },
+    "interludes_after": [
+     {
+      "title": "Unnumbered: Jess's soreness check-in (prose L379-391; no beat, no wheel)",
+      "lines": [
+       {
+        "text": "Jess, though, was on a whole other level. After that brutal workout, she kept checking in on me.",
+        "src": "PROSE L379",
+        "segs": [
+         "Jess, though, was on a whole other level. After that brutal workout, she kept checking in on me."
+        ],
+        "prov": "verbatim",
+        "speaker": "Alex",
+        "speaker_id": "alex",
+        "style": "narration",
+        "loc": "LOC_S009_ALEX_INT01_01"
+       },
+       {
+        "text": "How’s the soreness? You ready for round two?",
+        "src": "PROSE L382",
+        "segs": [
+         "How’s the soreness? You ready for round two?"
+        ],
+        "prov": "verbatim",
+        "speaker": "Jess",
+        "speaker_id": "jess",
+        "style": "dialogue",
+        "loc": "LOC_S009_JESS_INT01_02"
+       },
+       {
+        "text": "I’m still recovering from round one, Jess.",
+        "src": "PROSE L385",
+        "segs": [
+         "I’m still recovering from round one, Jess."
+        ],
+        "prov": "verbatim",
+        "speaker": "Alex",
+        "speaker_id": "alex",
+        "style": "dialogue",
+        "loc": "LOC_S009_ALEX_INT01_03"
+       },
+       {
+        "text": "Weak. Let’s go again tomorrow.",
+        "src": "PROSE L388",
+        "segs": [
+         "Weak. Let’s go again tomorrow."
+        ],
+        "prov": "verbatim",
+        "speaker": "Jess",
+        "speaker_id": "jess",
+        "style": "dialogue",
+        "loc": "LOC_S009_JESS_INT01_04"
+       },
+       {
+        "text": "I was pretty sure Jess was trying to kill me, but there was no way I could tell her no. She had this way of pushing me to be better, even when I didn’t want to be.",
+        "src": "PROSE L391",
+        "segs": [
+         "I was pretty sure Jess was trying to kill me, but there was no way I could tell her no. She had this way of pushing me to be better, even when I didn’t want to be."
+        ],
+        "prov": "verbatim",
+        "speaker": "Alex",
+        "speaker_id": "alex",
+        "style": "narration",
+        "loc": "LOC_S009_ALEX_INT01_05"
+       }
+      ]
+     }
+    ],
+    "branches": [],
+    "notes": [],
+    "gate": {
+     "gate": "secondDate",
+     "woman": "anya",
+     "need": ">= 0, read just BEFORE the scene",
+     "status": "value LOCKED (user, Oct 18); scene id = Game Master ruling Oct 18 (user may override); GATES_ENFORCED is empty in build",
+     "on_fail": {
+      "action": "skip",
+      "decision": "USER DECISION Nov 15, 2026: a failed second-date gate skips that date.",
+      "route": "junction j009: edge GATEFAIL_9 (need anya_affinity < 0) goes straight to j010; ATTEND_9 and SKIP_9 need anya_affinity >= 0",
+      "no_show_penalty": false,
+      "offscreen_text": null,
+      "invite_sent": false,
+      "counts_as_skipped": true,
+      "count_leave": false,
+      "implementation_rules_status": "Story Editor implementation detail under the user decision (not separately user-ruled): she does not invite Alex, so no no-show -15 and no skip-table offscreen line (those lines assume Alex declined); the scene is not added to tally.skippableAttended, so continuity variants keyed to skipped scenes still fire; it is not a Leave, so countLeave is not called."
+     }
+    },
+    "next": {
+     "proposed_next": "act1_s010",
+     "skip_to_if_skipped": "next scene in list order (time-skip stops before each mandatory scene, GDD 7.2(e))",
+     "status": "PROPOSED implementation order (scene-list order); not a canon route flag",
+     "hooks": [
+      "skippable: attendScene(save, 9, [focus]) on attend (endings.ts L163, tally.skippableAttended)",
+      "Leave: applyAffinity(kind \"leave\") + countLeave(tally, day) (endings.ts L44)",
+      "wheel: Line.wheel { scene: 9 } -> applyAffinity(save, \"anya\", \"flavor\", raw, {scene:9, flavor}) (dialogue.ts)",
+      "no-show if skipped: applyAffinity(kind \"noshow\", -15) (dialogue.gen noShow=true)"
+     ],
+     "offscreen_if_skipped": "Anya vibes at the lakefront without him; 'universe missed you, man' — mild hurt. [source: wcd-skippable-scenes-and-true-path.md §2 (Story Editor design text, not prose canon)]"
+    },
+    "status": "FOR GAME MASTER REVIEW",
+    "handoff": true
+   },
+   "phone_setup": {
+    "id": "anya_lake_invite",
+    "scene": 9,
+    "node": "anya_lake",
+    "channel": "phone beat after anya_gig_done",
+    "incoming": {
+     "key": "LOC_S009_ANYA_INVITE_01",
+     "src": "ADAPTED"
+    },
+    "reply": {
+     "key": "LOC_S009_ALEX_ACCEPT_01",
+     "src": "ADAPTED"
+    },
+    "gate": "secondDate >= 0 read when Alex enters the scene (the existing engine path: store.openTalk -> enterGateScene, scene 9 mapped to anya_lake). Fail: banner \"Second date skipped.\", applyGateSkip, anya_lake closed as done, no no-show (also none at a later burnout). The v4.2b gate note above says GATES_ENFORCED is empty; that predates rc7-affinity-raw, where secondDate is now enforced for all seven women.",
+    "sets_flag": "anya_lake"
+   }
+  },
+  "14": {
+   "package_role": "Anya scene before 52 (VERBATIM v4.2b copy; text, keys and values untouched)",
+   "source": "v4.2b/wcd_act1_script.v4_2b.json",
+   "live": {
+    "scene": 14,
+    "live_node": "anya_art",
+    "status": "NEW LIVE NODE (no node for this scene in the live build)",
+    "wheel": {
+     "scene": 14,
+     "outcome": {
+      "default": "Pick up the spray can"
+     }
+    },
+    "internal_choice_label": "Pick up the spray can",
+    "effects_on_finish": [
+     "flag anya_art_done",
+     "flag anya_art off",
+     "slot"
+    ],
+    "attend": "optional (no flag)",
+    "affinity": "wheel only",
+    "no_show": null
+   },
+   "scene_data": {
+    "scene": 14,
+    "act": "I",
+    "heading": "Lakefront art session — Anya's \"paint the universe\" idea",
+    "label": "act1_s014",
+    "mandatory": false,
+    "attend_flag": null,
+    "provenance": {
+     "scene_list": "WCD_Scene_List_293.txt row 14",
+     "beats": "WCD_Story_Beats.txt L82",
+     "v2": "v2 L146",
+     "prose": "WCD_Story_Prose.txt L544-565",
+     "skip_table": "wcd-scene-skip-table.md row 14"
+    },
+    "beat": "Anya brings Alex to an improvised art session by the lake. Alex tries to paint while Anya encourages him to stop worrying about doing things perfectly.",
+    "pre": [
+     {
+      "text": "Anya’s vibe, as usual, was completely different. She called me one afternoon, asking if I wanted to help her and her bandmates \"paint the universe.\" Whatever that meant.",
+      "src": "PROSE L544",
+      "segs": [
+       "Anya’s vibe, as usual, was completely different. She called me one afternoon, asking if I wanted to help her and her bandmates \"paint the universe.\" Whatever that meant."
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "narration",
+      "loc": "LOC_S014_ALEX_PRE_01"
+     },
+     {
+      "text": "Paint the universe?",
+      "src": "PROSE L547",
+      "segs": [
+       "Paint the universe?"
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "dialogue",
+      "loc": "LOC_S014_ALEX_PRE_02"
+     },
+     {
+      "text": "Yeah, we got a bunch of canvases and some spray paint. We’re gonna make art. No rules. No limits.",
+      "src": "PROSE L550",
+      "segs": [
+       "Yeah, we got a bunch of canvases and some spray paint. We’re gonna make art. No rules. No limits."
+      ],
+      "prov": "verbatim",
+      "speaker": "Anya",
+      "speaker_id": "anya",
+      "style": "dialogue",
+      "loc": "LOC_S014_ANYA_PRE_03"
+     },
+     {
+      "text": "I showed up to this makeshift art session by the lake, and sure enough, there were spray cans and paintbrushes everywhere. Anya handed me a can, smiled, and gestured at the empty canvas in front of me.",
+      "src": "PROSE L553",
+      "segs": [
+       "I showed up to this makeshift art session by the lake, and sure enough, there were spray cans and paintbrushes everywhere. Anya handed me a can, smiled, and gestured at the empty canvas in front of me."
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "narration",
+      "loc": "LOC_S014_ALEX_PRE_04"
+     },
+     {
+      "text": "Express yourself, man. There’s no wrong way to do this.",
+      "src": "PROSE L556",
+      "segs": [
+       "Express yourself, man. There’s no wrong way to do this."
+      ],
+      "prov": "verbatim",
+      "speaker": "Anya",
+      "speaker_id": "anya",
+      "style": "dialogue",
+      "loc": "LOC_S014_ANYA_PRE_05"
+     }
+    ],
+    "wheel": {
+     "woman": "anya",
+     "v2_rec": "witty",
+     "v2_rec_line": 149,
+     "v2_scores_line": 150,
+     "canon_flavor": "deflect",
+     "canon_conf": "high",
+     "options": [
+      {
+       "flavor": "witty",
+       "raw": 10,
+       "canon": false,
+       "rec": true,
+       "text": "No wrong way? Bet I find one.",
+       "src": "ADAPTED",
+       "loc": "LOC_S014_ALEX_OPTWITTY_01",
+       "reaction": [
+        {
+         "text": "Ha! Then find it loud, man.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S014_ANYA_REWIT_01"
+        }
+       ]
+      },
+      {
+       "flavor": "deflect",
+       "raw": 7,
+       "canon": true,
+       "rec": false,
+       "text": "I’m not really an artist.",
+       "src": "PROSE L559",
+       "loc": "LOC_S014_ALEX_OPTDEFLECT_01",
+       "reaction": [
+        {
+         "text": "Everyone’s an artist if you just let go.",
+         "src": "PROSE L562",
+         "segs": [
+          "Everyone’s an artist if you just let go."
+         ],
+         "prov": "verbatim",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S014_ANYA_REDEF_01"
+        }
+       ]
+      },
+      {
+       "flavor": "empathetic",
+       "raw": 4,
+       "canon": false,
+       "rec": false,
+       "text": "I like that you made a space with no rules.",
+       "src": "ADAPTED",
+       "loc": "LOC_S014_ALEX_OPTEMPATHETIC_01",
+       "reaction": [
+        {
+         "text": "That's the whole point. Come on, grab a can.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S014_ANYA_REEMP_01"
+        }
+       ]
+      },
+      {
+       "flavor": "flirt",
+       "raw": 0,
+       "canon": false,
+       "rec": false,
+       "text": "Can I just paint you instead?",
+       "src": "ADAPTED",
+       "loc": "LOC_S014_ALEX_OPTFLIRT_01",
+       "reaction": [
+        {
+         "text": "Ha. Paint the universe first. I'm in it.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S014_ANYA_REFLI_01"
+        }
+       ]
+      },
+      {
+       "flavor": "direct",
+       "raw": -4,
+       "canon": false,
+       "rec": false,
+       "text": "What's this for, though? Are you selling these?",
+       "src": "ADAPTED",
+       "loc": "LOC_S014_ALEX_OPTDIRECT_01",
+       "reaction": [
+        {
+         "text": "It's not for anything, man. That's what makes it free.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S014_ANYA_REDIR_01"
+        }
+       ]
+      },
+      {
+       "flavor": "sigma",
+       "raw": -7,
+       "canon": false,
+       "rec": false,
+       "text": "I'll just watch. This isn't really my thing.",
+       "src": "ADAPTED",
+       "loc": "LOC_S014_ALEX_OPTSIGMA_01",
+       "reaction": [
+        {
+         "text": "Watching's allowed. But the can's already in your hand, man.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S014_ANYA_RESIG_01"
+        }
+       ]
+      },
+      {
+       "flavor": "aggressive",
+       "raw": -10,
+       "canon": false,
+       "rec": false,
+       "text": "This is a waste of paint.",
+       "src": "ADAPTED",
+       "loc": "LOC_S014_ALEX_OPTAGGRESSIVE_01",
+       "reaction": [
+        {
+         "text": "Harsh. Paint anyway. Maybe it'll loosen you up.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S014_ANYA_REAGG_01"
+        }
+       ]
+      }
+     ]
+    },
+    "post": [
+     {
+      "text": "So, I let go. Or tried to. My \"art\" looked more like a mess, but Anya didn’t care. She just kept spraying random colors onto her canvas, smiling like she was in her own world. Her carefree attitude was infectious.",
+      "src": "PROSE L565",
+      "segs": [
+       "So, I let go. Or tried to. My \"art\" looked more like a mess, but Anya didn’t care. She just kept spraying random colors onto her canvas, smiling like she was in her own world. Her carefree attitude was infectious."
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "narration",
+      "loc": "LOC_S014_ALEX_POST_01"
+     }
+    ],
+    "no_show": null,
+    "branches": [],
+    "notes": [],
+    "gate": null,
+    "next": {
+     "proposed_next": "act1_s015",
+     "skip_to_if_skipped": "next scene in list order (time-skip stops before each mandatory scene, GDD 7.2(e))",
+     "status": "PROPOSED implementation order (scene-list order); not a canon route flag",
+     "hooks": [
+      "skippable: attendScene(save, 14, [focus]) on attend (endings.ts L163, tally.skippableAttended)",
+      "wheel: Line.wheel { scene: 14 } -> applyAffinity(save, \"anya\", \"flavor\", raw, {scene:14, flavor}) (dialogue.ts)"
+     ],
+     "offscreen_if_skipped": "Anya's band paints without him; she shows him the canvas — 'there was a spot for you.' [source: wcd-skippable-scenes-and-true-path.md §2 (Story Editor design text, not prose canon)]"
+    },
+    "status": "FOR GAME MASTER REVIEW",
+    "handoff": true
+   },
+   "phone_setup": {
+    "id": "anya_art_invite",
+    "scene": 14,
+    "node": "anya_art",
+    "channel": "phone beat after anya_lake_done (or skipped, or gate-skipped)",
+    "incoming": {
+     "key": "LOC_S014_ANYA_INVITE_01",
+     "src": "ADAPTED"
+    },
+    "reply": {
+     "key": "LOC_S014_ALEX_PRE_02",
+     "src": "PROSE L547"
+    },
+    "answer": {
+     "key": "LOC_S014_ANYA_PRE_03",
+     "src": "PROSE L550"
+    },
+    "node_starts_at": "LOC_S014_ALEX_PRE_04 (PROSE L553)",
+    "sets_flag": "anya_art"
+   }
+  },
+  "20": {
+   "package_role": "Anya scene before 52 (VERBATIM v4.2b copy; text, keys and values untouched)",
+   "source": "v4.2b/wcd_act1_script.v4_2b.json",
+   "live": {
+    "scene": 20,
+    "live_node": "anya_sound",
+    "status": "NEW LIVE NODE (no node for this scene in the live build)",
+    "wheel": {
+     "scene": 20,
+     "outcome": {
+      "default": "Lie down in the circle"
+     }
+    },
+    "internal_choice_label": "Lie down in the circle",
+    "effects_on_finish": [
+     "flag anya_sound_done",
+     "flag anya_sound off",
+     "slot"
+    ],
+    "attend": "optional (promised flag in the skip table; no scored penalty)",
+    "affinity": "wheel only",
+    "no_show": null
+   },
+   "scene_data": {
+    "scene": 20,
+    "act": "I",
+    "heading": "Sound-healing venue — Anya's sound bath",
+    "label": "act1_s020",
+    "mandatory": false,
+    "attend_flag": "promised",
+    "provenance": {
+     "scene_list": "WCD_Scene_List_293.txt row 20",
+     "beats": "WCD_Story_Beats.txt L118",
+     "v2": "v2 L193",
+     "prose": "WCD_Story_Prose.txt L709-727",
+     "skip_table": "wcd-scene-skip-table.md row 20"
+    },
+    "beat": "Alex attends Anya's sound-healing event. He finds the experience awkward and strange, while Anya seems completely comfortable with the spiritual atmosphere.",
+    "pre": [
+     {
+      "text": "Anya’s randomness never stopped either. She texted me out of the blue with an invitation to a \"sound healing\" event.",
+      "src": "PROSE L709",
+      "segs": [
+       "Anya’s randomness never stopped either. She texted me out of the blue with an invitation to a \"sound healing\" event."
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "narration",
+      "loc": "LOC_S020_ALEX_PRE_01"
+     },
+     {
+      "text": "Come to the sound bath tomorrow. It’ll align your chakras.",
+      "src": "PROSE L712",
+      "segs": [
+       "Come to the sound bath tomorrow. It’ll align your chakras."
+      ],
+      "prov": "verbatim",
+      "speaker": "Anya",
+      "speaker_id": "anya",
+      "style": "dialogue",
+      "loc": "LOC_S020_ANYA_PRE_02"
+     },
+     {
+      "text": "Sound bath? Like music?",
+      "src": "PROSE L715",
+      "segs": [
+       "Sound bath? Like music?"
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "dialogue",
+      "loc": "LOC_S020_ALEX_PRE_03"
+     },
+     {
+      "text": "It’s like... vibrations. You gotta experience it to get it.",
+      "src": "PROSE L718",
+      "segs": [
+       "It’s like... vibrations. You gotta experience it to get it."
+      ],
+      "prov": "verbatim",
+      "speaker": "Anya",
+      "speaker_id": "anya",
+      "style": "dialogue",
+      "loc": "LOC_S020_ANYA_PRE_04"
+     },
+     {
+      "text": "I wasn’t sure what to expect, but I showed up anyway. Anya was there, laying on a mat in the middle of a circle of people with bowls that looked like they belonged in a kitchen, not a spiritual ceremony.",
+      "src": "PROSE L721",
+      "segs": [
+       "I wasn’t sure what to expect, but I showed up anyway. Anya was there, laying on a mat in the middle of a circle of people with bowls that looked like they belonged in a kitchen, not a spiritual ceremony."
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "narration",
+      "loc": "LOC_S020_ALEX_PRE_05"
+     },
+     {
+      "text": "Just relax and let the sounds flow through you.",
+      "src": "PROSE L724",
+      "segs": [
+       "Just relax and let the sounds flow through you."
+      ],
+      "prov": "verbatim",
+      "speaker": "Anya",
+      "speaker_id": "anya",
+      "style": "dialogue",
+      "loc": "LOC_S020_ANYA_PRE_06"
+     }
+    ],
+    "wheel": {
+     "woman": "anya",
+     "v2_rec": "witty",
+     "v2_rec_line": 196,
+     "v2_scores_line": 197,
+     "canon_flavor": "witty",
+     "canon_conf": "LC",
+     "options": [
+      {
+       "flavor": "witty",
+       "raw": 10,
+       "canon": true,
+       "rec": true,
+       "text": "Flowing. Got it. The gong guy is very... committed.",
+       "src": "ADAPTED",
+       "loc": "LOC_S020_ALEX_OPTWITTY_01",
+       "reaction": [
+        {
+         "text": "Ha. Shh. Feel it, don't narrate it.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S020_ANYA_REWIT_01"
+        }
+       ],
+       "canon_note": "canon flavor kept; prose has no line for it (true-path LC row), so the text is ADAPTED"
+      },
+      {
+       "flavor": "deflect",
+       "raw": 7,
+       "canon": false,
+       "rec": false,
+       "text": "Okay. Eyes closed. I'll try.",
+       "src": "ADAPTED",
+       "loc": "LOC_S020_ALEX_OPTDEFLECT_01",
+       "reaction": [
+        {
+         "text": "That's all it takes, man.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S020_ANYA_REDEF_01"
+        }
+       ]
+      },
+      {
+       "flavor": "empathetic",
+       "raw": 4,
+       "canon": false,
+       "rec": false,
+       "text": "You look really at peace here.",
+       "src": "ADAPTED",
+       "loc": "LOC_S020_ALEX_OPTEMPATHETIC_01",
+       "reaction": [
+        {
+         "text": "I am. You can be too.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S020_ANYA_REEMP_01"
+        }
+       ]
+      },
+      {
+       "flavor": "flirt",
+       "raw": 0,
+       "canon": false,
+       "rec": false,
+       "text": "Kinda hard to relax lying next to you.",
+       "src": "ADAPTED",
+       "loc": "LOC_S020_ALEX_OPTFLIRT_01",
+       "reaction": [
+        {
+         "text": "Ha. Breathe through it, man.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S020_ANYA_REFLI_01"
+        }
+       ]
+      },
+      {
+       "flavor": "sigma",
+       "raw": -4,
+       "canon": false,
+       "rec": false,
+       "text": "I'm good. My chakras are fine.",
+       "src": "ADAPTED",
+       "loc": "LOC_S020_ALEX_OPTSIGMA_01",
+       "reaction": [
+        {
+         "text": "Everybody's chakras need love.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S020_ANYA_RESIG_01"
+        }
+       ]
+      },
+      {
+       "flavor": "direct",
+       "raw": -7,
+       "canon": false,
+       "rec": false,
+       "text": "Anya, these are kitchen bowls.",
+       "src": "ADAPTED",
+       "loc": "LOC_S020_ALEX_OPTDIRECT_01",
+       "reaction": [
+        {
+         "text": "They're singing bowls. Open your mind.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S020_ANYA_REDIR_01"
+        }
+       ]
+      },
+      {
+       "flavor": "aggressive",
+       "raw": -10,
+       "canon": false,
+       "rec": false,
+       "text": "This is ridiculous. I'm wasting my afternoon.",
+       "src": "ADAPTED",
+       "loc": "LOC_S020_ALEX_OPTAGGRESSIVE_01",
+       "reaction": [
+        {
+         "text": "Then go. The sound's still gonna be here.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S020_ANYA_REAGG_01"
+        }
+       ]
+      }
+     ]
+    },
+    "post": [
+     {
+      "text": "I lay down, closed my eyes, and tried to “feel the vibrations,” but all I felt was the awkwardness of being in a room full of strangers while someone banged on a gong. Anya, though, looked totally at peace, as if she was on another plane of existence. I couldn’t help but wonder how she managed to be so zen in such a chaotic world.",
+      "src": "PROSE L727",
+      "segs": [
+       "I lay down, closed my eyes, and tried to “feel the vibrations,” but all I felt was the awkwardness of being in a room full of strangers while someone banged on a gong. Anya, though, looked totally at peace, as if she was on another plane of existence. I couldn’t help but wonder how she managed to be so zen in such a chaotic world."
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "narration",
+      "loc": "LOC_S020_ALEX_POST_01"
+     }
+    ],
+    "no_show": null,
+    "branches": [],
+    "notes": [
+     "The canon pick (Witty, LC v2 baseline) has no prose line. The Witty text is ADAPTED from the bowls/gong image at L721 and L727."
+    ],
+    "gate": null,
+    "next": {
+     "proposed_next": "act1_s021",
+     "skip_to_if_skipped": "next scene in list order (time-skip stops before each mandatory scene, GDD 7.2(e))",
+     "status": "PROPOSED implementation order (scene-list order); not a canon route flag",
+     "hooks": [
+      "skippable: attendScene(save, 20, [focus]) on attend (endings.ts L163, tally.skippableAttended)",
+      "wheel: Line.wheel { scene: 20 } -> applyAffinity(save, \"anya\", \"flavor\", raw, {scene:20, flavor}) (dialogue.ts)"
+     ],
+     "offscreen_if_skipped": "Anya's sound bath without him; 'your chakras are gonna stay crooked, man.' [source: wcd-skippable-scenes-and-true-path.md §2 (Story Editor design text, not prose canon)]"
+    },
+    "status": "FOR GAME MASTER REVIEW",
+    "handoff": true
+   },
+   "phone_setup": {
+    "id": "anya_sound_invite",
+    "scene": 20,
+    "node": "anya_sound",
+    "channel": "phone beat after anya_art_done (or skipped)",
+    "incoming": {
+     "key": "LOC_S020_ANYA_PRE_02",
+     "src": "PROSE L712"
+    },
+    "reply": {
+     "key": "LOC_S020_ALEX_PRE_03",
+     "src": "PROSE L715"
+    },
+    "answer": {
+     "key": "LOC_S020_ANYA_PRE_04",
+     "src": "PROSE L718"
+    },
+    "lead_in": "LOC_S020_ALEX_PRE_01 (PROSE L709) is the narration shown above the thread",
+    "node_starts_at": "LOC_S020_ALEX_PRE_05 (PROSE L721)",
+    "sets_flag": "anya_sound"
+   }
+  },
+  "29": {
+   "package_role": "Anya scene before 52 (VERBATIM v4.2b copy; text, keys and values untouched)",
+   "source": "v4.2b/wcd_act1_script.v4_2b.json",
+   "live": {
+    "scene": 29,
+    "live_node": "anya_mic",
+    "status": "NEW LIVE NODE (no node for this scene in the live build)",
+    "wheel": {
+     "scene": 29,
+     "outcome": {
+      "default": "Watch from the back"
+     }
+    },
+    "internal_choice_label": "Watch from the back",
+    "effects_on_finish": [
+     "flag anya_mic_done",
+     "flag anya_mic off",
+     "clearDate anya",
+     "slot"
+    ],
+    "attend": "date",
+    "affinity": "wheel, then end pop-up (Stay +5 / Leave -15 / dismiss 0)",
+    "no_show": "-15 once if the invite is accepted and the date is then missed (burnout or day-deadline expiry); none if the invite is never accepted (live-engine precedent, question UQ-1)"
+   },
+   "scene_data": {
+    "scene": 29,
+    "act": "I",
+    "heading": "Indie bar — Anya's open-mic performance",
+    "label": "act1_s029",
+    "mandatory": false,
+    "attend_flag": "date",
+    "provenance": {
+     "scene_list": "WCD_Scene_List_293.txt row 29",
+     "beats": "WCD_Story_Beats.txt L172",
+     "v2": "v2 L263",
+     "prose": "WCD_Story_Prose.txt L1081-1114",
+     "skip_table": "wcd-scene-skip-table.md row 29"
+    },
+    "beat": "Alex watches Anya perform at an open-mic night. Seeing her become confident and emotionally powerful on stage gives him a new appreciation for her ambitions.",
+    "pre": [
+     {
+      "text": "Right as I was about to grab a much-needed coffee, Anya texted me.",
+      "src": "PROSE L1081",
+      "segs": [
+       "Right as I was about to grab a much-needed coffee, Anya texted me."
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "narration",
+      "loc": "LOC_S029_ALEX_PRE_01"
+     },
+     {
+      "text": "Open mic night. You coming?",
+      "src": "PROSE L1084",
+      "segs": [
+       "Open mic night. You coming?"
+      ],
+      "prov": "verbatim",
+      "speaker": "Anya",
+      "speaker_id": "anya",
+      "style": "dialogue",
+      "loc": "LOC_S029_ANYA_PRE_02"
+     },
+     {
+      "text": "Is it tonight?",
+      "src": "PROSE L1087",
+      "segs": [
+       "Is it tonight?"
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "dialogue",
+      "loc": "LOC_S029_ALEX_PRE_03"
+     },
+     {
+      "text": "Starts in an hour. I’m performing. You gotta be there!",
+      "src": "PROSE L1090",
+      "segs": [
+       "Starts in an hour. I’m performing. You gotta be there!"
+      ],
+      "prov": "verbatim",
+      "speaker": "Anya",
+      "speaker_id": "anya",
+      "style": "dialogue",
+      "loc": "LOC_S029_ANYA_PRE_04"
+     },
+     {
+      "text": "I sighed. I wanted to say no, to tell her I needed a break, but I knew how much performing meant to her. So, I found myself in a dimly lit bar, watching Anya tune her guitar while a bunch of other indie musicians played their hearts out.",
+      "src": "PROSE L1093",
+      "segs": [
+       "I sighed. I wanted to say no, to tell her I needed a break, but I knew how much performing meant to her. So, I found myself in a dimly lit bar, watching Anya tune her guitar while a bunch of other indie musicians played their hearts out."
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "narration",
+      "loc": "LOC_S029_ALEX_PRE_05"
+     },
+     {
+      "text": "Anya was different on stage. She wasn’t the laid-back hippie I was used to. She had this quiet intensity when she performed, like every word meant something deeper. When she sang, it felt like she was speaking to the room, but also, somehow, just to me.",
+      "src": "PROSE L1096",
+      "segs": [
+       "Anya was different on stage. She wasn’t the laid-back hippie I was used to. She had this quiet intensity when she performed, like every word meant something deeper. When she sang, it felt like she was speaking to the room, but also, somehow, just to me."
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "narration",
+      "loc": "LOC_S029_ALEX_PRE_06"
+     },
+     {
+      "text": "Thanks for coming, Alex.",
+      "src": "PROSE L1099",
+      "segs": [
+       "Thanks for coming, Alex."
+      ],
+      "prov": "verbatim",
+      "speaker": "Anya",
+      "speaker_id": "anya",
+      "style": "dialogue",
+      "loc": "LOC_S029_ANYA_PRE_07"
+     }
+    ],
+    "wheel": {
+     "woman": "anya",
+     "v2_rec": "witty",
+     "v2_rec_line": 266,
+     "v2_scores_line": 267,
+     "canon_flavor": "empathetic",
+     "canon_conf": "high",
+     "options": [
+      {
+       "flavor": "witty",
+       "raw": 10,
+       "canon": false,
+       "rec": true,
+       "text": "Are you kidding? I had to see if the band actually plays tonight.",
+       "src": "ADAPTED",
+       "loc": "LOC_S029_ALEX_OPTWITTY_01",
+       "reaction": [
+        {
+         "text": "Ha! We played, man. You saw it.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S029_ANYA_REWIT_01"
+        }
+       ]
+      },
+      {
+       "flavor": "deflect",
+       "raw": 7,
+       "canon": false,
+       "rec": false,
+       "text": "Hey, it's your night. How do you feel?",
+       "src": "ADAPTED",
+       "loc": "LOC_S029_ALEX_OPTDEFLECT_01",
+       "reaction": [
+        {
+         "text": "Like the room was breathing with me.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S029_ANYA_REDEF_01"
+        }
+       ]
+      },
+      {
+       "flavor": "empathetic",
+       "raw": 4,
+       "canon": true,
+       "rec": false,
+       "text": "Wouldn’t miss it.",
+       "src": "PROSE L1102",
+       "loc": "LOC_S029_ALEX_OPTEMPATHETIC_01",
+       "reaction": []
+      },
+      {
+       "flavor": "flirt",
+       "raw": 0,
+       "canon": false,
+       "rec": false,
+       "text": "Felt like you were singing to me up there.",
+       "src": "ADAPTED",
+       "loc": "LOC_S029_ALEX_OPTFLIRT_01",
+       "reaction": [
+        {
+         "text": "Maybe I was. Maybe I was singing to everybody.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S029_ANYA_REFLI_01"
+        }
+       ]
+      },
+      {
+       "flavor": "sigma",
+       "raw": -4,
+       "canon": false,
+       "rec": false,
+       "text": "Yeah, I had a free hour.",
+       "src": "ADAPTED",
+       "loc": "LOC_S029_ALEX_OPTSIGMA_01",
+       "reaction": [
+        {
+         "text": "Oh. Cool. Well... glad the hour was free.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S029_ANYA_RESIG_01"
+        }
+       ]
+      },
+      {
+       "flavor": "direct",
+       "raw": -7,
+       "canon": false,
+       "rec": false,
+       "text": "You were good. You should take this more seriously than the band does.",
+       "src": "ADAPTED",
+       "loc": "LOC_S029_ALEX_OPTDIRECT_01",
+       "reaction": [
+        {
+         "text": "The band's serious, man. In its own way.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S029_ANYA_REDIR_01"
+        }
+       ]
+      },
+      {
+       "flavor": "aggressive",
+       "raw": -10,
+       "canon": false,
+       "rec": false,
+       "text": "Honestly, I almost didn't. I'm exhausted.",
+       "src": "ADAPTED",
+       "loc": "LOC_S029_ALEX_OPTAGGRESSIVE_01",
+       "reaction": [
+        {
+         "text": "Then why come? Forget it.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "speaker": "Anya",
+         "speaker_id": "anya",
+         "style": "dialogue",
+         "loc": "LOC_S029_ANYA_REAGG_01"
+        }
+       ]
+      }
+     ]
+    },
+    "post": [
+     {
+      "text": "You know, you should try performing sometime. You’ve got stories to tell.",
+      "src": "PROSE L1105",
+      "segs": [
+       "You know, you should try performing sometime. You’ve got stories to tell."
+      ],
+      "prov": "verbatim",
+      "speaker": "Anya",
+      "speaker_id": "anya",
+      "style": "dialogue",
+      "loc": "LOC_S029_ANYA_POST_01"
+     },
+     {
+      "text": "Me? On stage? Yeah, right.",
+      "src": "PROSE L1108",
+      "segs": [
+       "Me? On stage? Yeah, right."
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "dialogue",
+      "loc": "LOC_S029_ALEX_POST_02"
+     },
+     {
+      "text": "Think about it.",
+      "src": "PROSE L1111",
+      "segs": [
+       "Think about it."
+      ],
+      "prov": "verbatim",
+      "speaker": "Anya",
+      "speaker_id": "anya",
+      "style": "dialogue",
+      "loc": "LOC_S029_ANYA_POST_03"
+     },
+     {
+      "text": "Her words stuck with me, though. I never thought about telling my own story, especially not on stage in front of strangers. But with Anya, nothing seemed impossible.",
+      "src": "PROSE L1114",
+      "segs": [
+       "Her words stuck with me, though. I never thought about telling my own story, especially not on stage in front of strangers. But with Anya, nothing seemed impossible."
+      ],
+      "prov": "verbatim",
+      "speaker": "Alex",
+      "speaker_id": "alex",
+      "style": "narration",
+      "loc": "LOC_S029_ALEX_POST_04"
+     }
+    ],
+    "post_rule": "score>=0",
+    "popup": {
+     "placement": "end",
+     "v2_lines": [
+      271,
+      272
+     ],
+     "options": [
+      {
+       "id": "stay",
+       "label": "Stay for the rest of the night",
+       "raw": 5,
+       "status": "v2 option (user decision Oct 12, 2026); UI label ADAPTED"
+      },
+      {
+       "id": "leave",
+       "label": "Leave early",
+       "raw": -15,
+       "status": "v2 option (user decision Oct 12, 2026); UI label ADAPTED"
+      }
+     ],
+     "dismiss": "no change (v2 audit D)",
+     "leave_text": "Alex leaves; scene ends (no extra text)",
+     "canon_path": "Stay",
+     "ui_labels_src": "ADAPTED"
+    },
+    "no_show": {
+     "applies": true,
+     "raw": -15,
+     "v2_line": 273,
+     "note": "raw -15, not scaled (endings.data.ts NO_SHOW_SCALED=false)"
+    },
+    "branches": [
+     {
+      "id": "s029_post_if_score",
+      "kind": "wheel_score",
+      "status": "PROPOSED (Story Editor); prose has these lines only after the canon pick",
+      "predicate": {
+       "wheel_raw_gte": 0
+      },
+      "true_flavors": [
+       "witty",
+       "deflect",
+       "empathetic",
+       "flirt"
+      ],
+      "false_flavors": [
+       "sigma",
+       "direct",
+       "aggressive"
+      ],
+      "then_play": [
+       "LOC_S029_ANYA_POST_01",
+       "LOC_S029_ALEX_POST_02",
+       "LOC_S029_ANYA_POST_03",
+       "LOC_S029_ALEX_POST_04"
+      ],
+      "else_play": [],
+      "else_goto": "next block (pop-up / post2 / scene end)",
+      "source": "prose L1105-L1114 follow the canon option (empathetic) in WCD_Story_Prose.txt; threshold is a Story Editor proposal"
+     }
+    ],
+    "notes": [
+     "Anya's 'you should try performing' (L1105-1114) only plays after picks scoring 0 or more (proposal). After a negative pick, the scene goes to the pop-up."
+    ],
+    "gate": null,
+    "next": {
+     "proposed_next": "act1_s030",
+     "skip_to_if_skipped": "next scene in list order (time-skip stops before each mandatory scene, GDD 7.2(e))",
+     "status": "PROPOSED implementation order (scene-list order); not a canon route flag",
+     "hooks": [
+      "skippable: attendScene(save, 29, [focus]) on attend (endings.ts L163, tally.skippableAttended)",
+      "Leave: applyAffinity(kind \"leave\") + countLeave(tally, day) (endings.ts L44)",
+      "wheel: Line.wheel { scene: 29 } -> applyAffinity(save, \"anya\", \"flavor\", raw, {scene:29, flavor}) (dialogue.ts)",
+      "no-show if skipped: applyAffinity(kind \"noshow\", -15) (dialogue.gen noShow=true)"
+     ],
+     "offscreen_if_skipped": "Anya plays to a near-empty bar; 'I looked for you in the crowd.' Strong disappointment (date). [source: wcd-skippable-scenes-and-true-path.md §2 (Story Editor design text, not prose canon)]"
+    },
+    "status": "FOR GAME MASTER REVIEW",
+    "handoff": true
+   },
+   "phone_setup": {
+    "id": "anya_mic_invite",
+    "scene": 29,
+    "node": "anya_mic",
+    "channel": "phone beat after anya_sound_done (or skipped)",
+    "incoming": {
+     "key": "LOC_S029_ANYA_PRE_02",
+     "src": "PROSE L1084"
+    },
+    "reply": {
+     "key": "LOC_S029_ALEX_PRE_03",
+     "src": "PROSE L1087"
+    },
+    "answer": {
+     "key": "LOC_S029_ANYA_PRE_04",
+     "src": "PROSE L1090"
+    },
+    "lead_in": "LOC_S029_ALEX_PRE_01 (PROSE L1081) is the narration shown above the thread",
+    "node_starts_at": "LOC_S029_ALEX_PRE_05 (PROSE L1093)",
+    "sets_flag": "anya_mic"
+   }
+  },
+  "52": {
+   "package_role": "Scene 52 (Act II v1.1b text, keys and wheel values untouched) plus the home gate, turn-away and N5 outcome table",
+   "source": "act2_v1_1b/wcd_act2_script.v1_1b.json",
+   "gate": {
+    "id": "anya_home_052",
+    "woman": "anya",
+    "gate": "home",
+    "scene": 52,
+    "threshold": 20,
+    "check": "anya_affinity >= 20 when scene 52 starts (the moment anya_room is entered from the anya_2 invite). User-locked value.",
+    "affinity_inputs": "Only scenes 4, 9, 14, 20, 29 feed Anya before 52 (Act II 38-51 has no Anya wheel, pop-up or extra). The anya_2 +8/-6 effects stay removed (Act II v1.1a).",
+    "arrival_numbers": {
+     "max": 60,
+     "canon": 48,
+     "typical_positive_floor": 30,
+     "min": -70
+    },
+    "live_switch": "act2-v11a.ts ACT2_ANYA_HOME_MODE: \"hold\" -> \"gated\" in the same release that ships the five Anya nodes. Never \"gated\" without them: in the staged rc7-act2-v11a tree Anya arrives at 0 and every player would be turned away (the older rc7-city-fix2 tree is different: anya_1 +8/+6 and anya_2 +8 give up to 16 there, with no gate).",
+    "anya_2_unlock": "anya_2 (the 52 invite) must not unlock until anya_mic is resolved (done, missed, or past its day deadline), in gated mode: anyaInviteOpen and isAnya2ReplyOpen both read anyaPre52Resolved (BUG_TRIAGE_HANDOFF C1), so the value read at 52 is final.",
+    "turn_away": {
+     "lines": [
+      {
+       "speaker": "Anya",
+       "key": "LOC_S052_ANYA_TURNAWAY_01",
+       "text": "Not tonight. The song isn't in the mood for an audience."
+      },
+      {
+       "speaker": "Anya",
+       "key": "LOC_S052_ANYA_TURNAWAY_02",
+       "text": "Time is a suggestion. Tonight it's suggesting no."
+      },
+      {
+       "speaker": "Alex",
+       "key": "LOC_S052_ALEX_TURNAWAY_03",
+       "text": "A few chords came through the door after it closed. Unfinished, like everything she plays."
+      }
+     ],
+     "flags": [
+      "anya_home_done",
+      "anya_home_turnaway",
+      "anya_room_done",
+      "anya_room: off",
+      "clearDate anya"
+     ],
+     "slot": "consumed",
+     "affinity_change": 0,
+     "no_show": false,
+     "counts_as_leave": false,
+     "wheel": false,
+     "popup": false,
+     "skips": [
+      53
+     ],
+     "still_plays": [
+      54,
+      55
+     ],
+     "later_talk_variant": {
+      "id": "anya_later",
+      "speaker": "Anya",
+      "mark": "ADAPTED",
+      "when": {
+       "flag": "anya_home_turnaway"
+      },
+      "canon_on_pass": "The chair is still here. The song is still unfinished…",
+      "replaces": "Live anya_later (content.ts): \"The chair is still here. The song is still unfinished…\" implies Alex was inside.",
+      "key": "LOC_S052_ANYA_LATER_AFTER_TURNAWAY_01",
+      "text": "The song is still unfinished. I didn't let you in last time. The chair can wait.",
+      "needs_user_signoff": false,
+      "status": "user_approved",
+      "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'",
+      "note": "GM Act II review N6 / v4.3.3 L3. Canon anya_later is kept on the pass path (anya_home_played). This variant is used after a 52 turn-away. Pending user okay."
+     },
+     "scene_54_variant": {
+      "scene": 54,
+      "speaker": "Alexa",
+      "optional": true,
+      "needs_user_signoff": false,
+      "status": "user_approved",
+      "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'",
+      "mark": "ADAPTED",
+      "when": {
+       "flag": "anya_home_turnaway"
+      },
+      "replaces": "Alexa's line at WCD_Story_Prose.txt L2407: \"Don't flatter yourself. I just needed a break from all your heartfelt bonding. It was nauseating.\"",
+      "key": "LOC_S054_ALEXA_AFTER_TURNAWAY_01",
+      "text": "Don't flatter yourself. I just needed a break from watching you get a door shut in your face. It was nauseating.",
+      "note": "Optional continuity variant for after a 52 turn-away. The canon prose is not edited. Pending the user's sign-off. On a pass (anya_home_played) the canon line is kept."
+     },
+     "no_reopen": "No retry, no make-up, no later re-offer, route not shut (user, Nov 22, 2026, 1:58 PM CT)."
+    },
+    "route_flag": {
+     "name": "anya_route_skip53",
+     "set_on": "Leave at the scene-52 pop-up only",
+     "kind": "ROUTE flag (not an outcome flag): read only by the future scene-53 offer check, never by affinity, endings, journals, arcVoice or anya_later",
+     "gm_conditions": [
+      "uses a route flag, not an outcome flag",
+      "scene 53 is exempt from the date no-show -15 and is not a counted no-show",
+      "the skip counts for nothing toward LONER (no countNoShow, no countLeave, no dream phase, today.skipped untouched by the skip)"
+     ],
+     "turn_away_marker": "anya_home_done already marks 53 skipped on a turn-away (act2-v11a.ts)"
+    },
+    "pass_": {
+     "flags": [
+      "anya_room_done"
+     ],
+     "never_sets": [
+      "anya_home_done",
+      "anya_home_played",
+      "anya_home_turnaway"
+     ],
+     "plays": "scene 52 in full (seven-flavor wheel, then the Stay/Leave pop-up before the song), then 53"
+    },
+    "n5": {
+     "rule": "N5 (GM Act II review, folded into v4.3.3): Leave sets NO outcome flag on any path. anya_played, anya_setlist and the anya_wrong / anya_single journals are written only on Stay or dismiss. Leave ends the scene before the song.",
+     "supersedes": "R6 (anya_setlist on Direct + Leave). The approved Act II build (act2-v11a.ts, ACT2_LINES anya_room Direct choice) still sets anya_setlist on the wheel pick, so on Leave. Fix it in the 52 build: set anya_setlist in applyAnyaRoomPopupResolution for Direct on stay/dismiss, and delete the op from the Direct wheel effects.",
+     "keep_on_every_path": [
+      "anya_room_done",
+      "anya_room off",
+      "clearDate",
+      "slot"
+     ],
+     "empathetic_on_leave": "Empathetic + Leave keeps cha +1, xp 16, energy -10 (earned by the answer; Leave's -15 is the penalty).",
+     "journals": {
+      "anya_wrong": {
+       "when": "Empathetic, Stay or dismiss only",
+       "title": "Unfinished",
+       "body": "She played the song that doesn't pay. Nobody else was in the room. She hasn't named anyone.",
+       "src": "live text (unchanged); body assumes the song played"
+      },
+      "anya_single": {
+       "when": "Direct, Stay or dismiss only",
+       "title": "A product",
+       "key": "LOC_S052_ALEX_JOURNAL_ANYA_SINGLE_01",
+       "body": "I told her to make it pay. She heard a hobby. She finished the song like a sales pitch. There is no one else to blame.",
+       "src": "ADAPTED (user-approved wording via the Act II v1.1b / v4.3.3 packages)"
+      }
+     },
+     "no_replacement_journal_on_leave": true,
+     "arc_voice_after_leave": "\"Testing\" (anya_met is set, no outcome flag)",
+     "outcome_table": [
+      {
+       "flavor": "flirt",
+       "popup": "stay",
+       "affinity_raw": 0,
+       "popup_raw": 5,
+       "affinity_total": 5,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": null,
+       "outcome_flag": null,
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": false,
+       "arc_voice": "Testing"
+      },
+      {
+       "flavor": "flirt",
+       "popup": "dismiss",
+       "affinity_raw": 0,
+       "popup_raw": 0,
+       "affinity_total": 0,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": null,
+       "outcome_flag": null,
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": false,
+       "arc_voice": "Testing"
+      },
+      {
+       "flavor": "flirt",
+       "popup": "leave",
+       "affinity_raw": 0,
+       "popup_raw": -15,
+       "affinity_total": -15,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": "anya_route_skip53",
+       "outcome_flag": null,
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": false,
+       "arc_voice": "Testing"
+      },
+      {
+       "flavor": "sigma",
+       "popup": "stay",
+       "affinity_raw": -4,
+       "popup_raw": 5,
+       "affinity_total": 1,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": null,
+       "outcome_flag": null,
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": false,
+       "arc_voice": "Testing"
+      },
+      {
+       "flavor": "sigma",
+       "popup": "dismiss",
+       "affinity_raw": -4,
+       "popup_raw": 0,
+       "affinity_total": -4,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": null,
+       "outcome_flag": null,
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": false,
+       "arc_voice": "Testing"
+      },
+      {
+       "flavor": "sigma",
+       "popup": "leave",
+       "affinity_raw": -4,
+       "popup_raw": -15,
+       "affinity_total": -19,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": "anya_route_skip53",
+       "outcome_flag": null,
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": false,
+       "arc_voice": "Testing"
+      },
+      {
+       "flavor": "direct",
+       "popup": "stay",
+       "affinity_raw": -7,
+       "popup_raw": 5,
+       "affinity_total": -2,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": null,
+       "outcome_flag": "anya_setlist",
+       "journal": "anya_single",
+       "stats": null,
+       "sets_anya_setlist": true,
+       "sets_anya_played": false,
+       "arc_voice": "Stalled"
+      },
+      {
+       "flavor": "direct",
+       "popup": "dismiss",
+       "affinity_raw": -7,
+       "popup_raw": 0,
+       "affinity_total": -7,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": null,
+       "outcome_flag": "anya_setlist",
+       "journal": "anya_single",
+       "stats": null,
+       "sets_anya_setlist": true,
+       "sets_anya_played": false,
+       "arc_voice": "Stalled"
+      },
+      {
+       "flavor": "direct",
+       "popup": "leave",
+       "affinity_raw": -7,
+       "popup_raw": -15,
+       "affinity_total": -22,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": "anya_route_skip53",
+       "outcome_flag": null,
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": false,
+       "arc_voice": "Testing"
+      },
+      {
+       "flavor": "deflect",
+       "popup": "stay",
+       "affinity_raw": 7,
+       "popup_raw": 5,
+       "affinity_total": 12,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": null,
+       "outcome_flag": "anya_played",
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": true,
+       "arc_voice": "Changed"
+      },
+      {
+       "flavor": "deflect",
+       "popup": "dismiss",
+       "affinity_raw": 7,
+       "popup_raw": 0,
+       "affinity_total": 7,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": null,
+       "outcome_flag": "anya_played",
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": true,
+       "arc_voice": "Changed"
+      },
+      {
+       "flavor": "deflect",
+       "popup": "leave",
+       "affinity_raw": 7,
+       "popup_raw": -15,
+       "affinity_total": -8,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": "anya_route_skip53",
+       "outcome_flag": null,
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": false,
+       "arc_voice": "Testing"
+      },
+      {
+       "flavor": "witty",
+       "popup": "stay",
+       "affinity_raw": 4,
+       "popup_raw": 5,
+       "affinity_total": 9,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": null,
+       "outcome_flag": "anya_played",
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": true,
+       "arc_voice": "Changed"
+      },
+      {
+       "flavor": "witty",
+       "popup": "dismiss",
+       "affinity_raw": 4,
+       "popup_raw": 0,
+       "affinity_total": 4,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": null,
+       "outcome_flag": "anya_played",
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": true,
+       "arc_voice": "Changed"
+      },
+      {
+       "flavor": "witty",
+       "popup": "leave",
+       "affinity_raw": 4,
+       "popup_raw": -15,
+       "affinity_total": -11,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": "anya_route_skip53",
+       "outcome_flag": null,
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": false,
+       "arc_voice": "Testing"
+      },
+      {
+       "flavor": "aggressive",
+       "popup": "stay",
+       "affinity_raw": -10,
+       "popup_raw": 5,
+       "affinity_total": -5,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": null,
+       "outcome_flag": null,
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": false,
+       "arc_voice": "Testing"
+      },
+      {
+       "flavor": "aggressive",
+       "popup": "dismiss",
+       "affinity_raw": -10,
+       "popup_raw": 0,
+       "affinity_total": -10,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": null,
+       "outcome_flag": null,
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": false,
+       "arc_voice": "Testing"
+      },
+      {
+       "flavor": "aggressive",
+       "popup": "leave",
+       "affinity_raw": -10,
+       "popup_raw": -15,
+       "affinity_total": -25,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": "anya_route_skip53",
+       "outcome_flag": null,
+       "journal": null,
+       "stats": null,
+       "sets_anya_setlist": false,
+       "sets_anya_played": false,
+       "arc_voice": "Testing"
+      },
+      {
+       "flavor": "empathetic",
+       "popup": "stay",
+       "affinity_raw": 10,
+       "popup_raw": 5,
+       "affinity_total": 15,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": null,
+       "outcome_flag": "anya_played",
+       "journal": "anya_wrong",
+       "stats": {
+        "cha": 1,
+        "xp": 16,
+        "energy": -10
+       },
+       "sets_anya_setlist": false,
+       "sets_anya_played": true,
+       "arc_voice": "Changed"
+      },
+      {
+       "flavor": "empathetic",
+       "popup": "dismiss",
+       "affinity_raw": 10,
+       "popup_raw": 0,
+       "affinity_total": 10,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": null,
+       "outcome_flag": "anya_played",
+       "journal": "anya_wrong",
+       "stats": {
+        "cha": 1,
+        "xp": 16,
+        "energy": -10
+       },
+       "sets_anya_setlist": false,
+       "sets_anya_played": true,
+       "arc_voice": "Changed"
+      },
+      {
+       "flavor": "empathetic",
+       "popup": "leave",
+       "affinity_raw": 10,
+       "popup_raw": -15,
+       "affinity_total": -5,
+       "always": [
+        "anya_room_done",
+        "anya_room: off",
+        "clearDate anya",
+        "slot consumed"
+       ],
+       "route_flag": "anya_route_skip53",
+       "outcome_flag": null,
+       "journal": null,
+       "stats": {
+        "cha": 1,
+        "xp": 16,
+        "energy": -10
+       },
+       "sets_anya_setlist": false,
+       "sets_anya_played": false,
+       "arc_voice": "Testing"
+      }
+     ]
+    }
+   },
+   "option_leave_skips_53": {
+    "id": "OPT_LEAVE_SKIPS_53",
+    "status": "APPROVED by Game Master (Dec 12, 2026) as option 1, on three conditions",
+    "problem": "N5 says Leave ends scene 52 before the song, but the Act II route graph still offers scene 53 (\"After the performance, Alex and Anya discuss...\") after 52. After a Leave he is not in the apartment.",
+    "option_1_recommended": "APPROVED. Leave at 52 skips 53 as a same-visit follow-on: no play, no score for anyone, no second no-show (same rule as a turn-away). 54 and 55 still play (he goes home). The skip is carried by the ROUTE flag anya_route_skip53, set on Leave only.",
+    "option_2": "Not chosen: 53 still plays after a Leave.",
+    "scoring_effect": "Removes the 53 wheel and pop-up (up to +15) from a player who just took -15. Good and Bad stay reachable (Leave is never on the best or canon path). The Leave itself is still an attended scene (52 counted) and counts as one Leave; skipping 53 adds nothing to or takes nothing from LOSER or LONER.",
+    "conditions": [
+     "(a) the skip uses a route flag (anya_route_skip53), not an outcome flag; N5 still holds: Leave sets no outcome flag",
+     "(b) when 53 ships it is exempt from the date no-show -15 and is not a counted no-show",
+     "(c) the skip does not count toward LONER (no countNoShow, no countLeave, no dream day)"
+    ],
+    "dormant_now": "53 has no live node, so only the flag name is reserved and set (on Leave) in this release.",
+    "default_in_this_package": "Option 1"
+   },
+   "scene_data": {
+    "scene": 52,
+    "act": "II",
+    "heading": "Anya's apartment — Private performance",
+    "mandatory": false,
+    "attend_flag": "date",
+    "v2_line": 412,
+    "beat": "Anya performs a personal new song for Alex. He encourages her to share her music despite her fear of rejection.",
+    "prose_range": [
+     2185,
+     2278
+    ],
+    "live_node": "anya_room",
+    "status": "EXISTS_IN_LOCAL_BUILD (verify content vs canon)",
+    "skip_table": "wcd-scene-skip-table.md row 52",
+    "lines": [
+     {
+      "speaker": "narr",
+      "text": "The door clicked open, and I climbed the stairs to the third floor. When she opened her apartment door, the smell of incense hit me immediately. Anya stood there, barefoot, in a loose-fitting tie-dye dress, her guitar slung over her shoulder.",
+      "src": "PROSE L2185",
+      "prov": "verbatim",
+      "prose_l": 2185,
+      "loc": "LOC_S052_ALEX_LINE_01"
+     },
+     {
+      "speaker": "anya",
+      "text": "You made it!",
+      "src": "PROSE L2188",
+      "prov": "verbatim",
+      "prose_l": 2188,
+      "loc": "LOC_S052_ANYA_LINE_02"
+     },
+     {
+      "speaker": "alex",
+      "text": "Yeah, wouldn’t miss it. What’s this all about?",
+      "src": "PROSE L2191",
+      "prov": "verbatim",
+      "prose_l": 2191,
+      "loc": "LOC_S052_ALEX_LINE_03"
+     },
+     {
+      "speaker": "narr",
+      "text": "She grinned, pulling me inside. Her apartment was a chaotic mix of tapestries, mismatched furniture, and music equipment. The coffee table was cluttered with notebooks, sheet music, and half-empty mugs of tea.",
+      "src": "PROSE L2194",
+      "prov": "verbatim",
+      "prose_l": 2194,
+      "loc": "LOC_S052_ALEX_LINE_04"
+     },
+     {
+      "speaker": "anya",
+      "text": "Okay, so I’ve been working on something, and I really need your opinion.",
+      "src": "PROSE L2197",
+      "prov": "verbatim",
+      "prose_l": 2197,
+      "loc": "LOC_S052_ANYA_LINE_05"
+     },
+     {
+      "speaker": "narr",
+      "text": "She led me to a small makeshift stage in the corner of the room, complete with a microphone and amp.",
+      "src": "PROSE L2200",
+      "prov": "verbatim",
+      "prose_l": 2200,
+      "loc": "LOC_S052_ALEX_LINE_06"
+     },
+     {
+      "speaker": "alex",
+      "text": "You’ve got your own stage? That’s... impressive.",
+      "src": "PROSE L2203",
+      "prov": "verbatim",
+      "prose_l": 2203,
+      "loc": "LOC_S052_ALEX_LINE_07"
+     },
+     {
+      "speaker": "anya",
+      "text": "When inspiration strikes, you gotta be ready. Sit.",
+      "src": "PROSE L2206",
+      "prov": "verbatim",
+      "prose_l": 2206,
+      "loc": "LOC_S052_ANYA_LINE_08"
+     },
+     {
+      "speaker": "narr",
+      "text": "I sat on the couch as she adjusted her guitar strap and tuned a few strings. Alexa whispered from my pocket.",
+      "src": "PROSE L2209",
+      "prov": "verbatim",
+      "prose_l": 2209,
+      "loc": "LOC_S052_ALEX_LINE_09"
+     },
+     {
+      "speaker": "alexa",
+      "text": "Wow. A private concert. Aren’t you fancy?",
+      "src": "PROSE L2212",
+      "prov": "verbatim",
+      "prose_l": 2212,
+      "loc": "LOC_S052_ALEXA_LINE_10"
+     },
+     {
+      "speaker": "narr",
+      "text": "Anya took a deep breath, her fingers hovering over the strings.",
+      "src": "PROSE L2215",
+      "prov": "verbatim",
+      "prose_l": 2215,
+      "loc": "LOC_S052_ALEX_LINE_11"
+     },
+     {
+      "speaker": "anya",
+      "text": "This song is kinda personal, so... don’t laugh, okay?",
+      "src": "PROSE L2218",
+      "prov": "verbatim",
+      "prose_l": 2218,
+      "loc": "LOC_S052_ANYA_LINE_12"
+     },
+     {
+      "speaker": "narr",
+      "text": "She started playing, the melody soft and haunting. Her voice, low and ethereal, filled the room. The lyrics were raw, full of longing and need. It was about chasing dreams, fighting doubt, and refusing to let go even when the world seemed against you.",
+      "src": "PROSE L2224",
+      "prov": "verbatim",
+      "prose_l": 2224,
+      "loc": "LOC_S052_ALEX_LINE_13"
+     },
+     {
+      "speaker": "narr",
+      "text": "By the time she finished, the room was silent.",
+      "src": "PROSE L2227",
+      "prov": "verbatim",
+      "prose_l": 2227,
+      "loc": "LOC_S052_ALEX_LINE_14"
+     },
+     {
+      "speaker": "alex",
+      "text": "Wow. That was... incredible.",
+      "src": "PROSE L2230",
+      "prov": "verbatim",
+      "prose_l": 2230,
+      "loc": "LOC_S052_ALEX_LINE_15"
+     },
+     {
+      "speaker": "narr",
+      "text": "Anya’s cheeks flushed, and she smiled shyly.",
+      "src": "PROSE L2233",
+      "prov": "verbatim",
+      "prose_l": 2233,
+      "loc": "LOC_S052_ALEX_LINE_16"
+     },
+     {
+      "speaker": "anya",
+      "text": "You think so? I wasn’t sure if it was too much.",
+      "src": "PROSE L2236",
+      "prov": "verbatim",
+      "prose_l": 2236,
+      "loc": "LOC_S052_ANYA_LINE_17"
+     },
+     {
+      "speaker": "alex",
+      "text": "Not at all. It was honest. Powerful. I mean, you’ve got real talent, Anya.",
+      "src": "PROSE L2239",
+      "prov": "verbatim",
+      "prose_l": 2239,
+      "loc": "LOC_S052_ALEX_LINE_18"
+     },
+     {
+      "speaker": "narr",
+      "text": "Her smile grew, and for a moment, she looked at me like I’d said something she’d been waiting to hear for a long time.",
+      "src": "PROSE L2242",
+      "prov": "verbatim",
+      "prose_l": 2242,
+      "loc": "LOC_S052_ALEX_LINE_19"
+     },
+     {
+      "speaker": "alexa",
+      "text": "Oh boy. Someone’s falling hard",
+      "src": "PROSE L2245",
+      "prov": "verbatim",
+      "prose_l": 2245,
+      "loc": "LOC_S052_ALEXA_LINE_20"
+     },
+     {
+      "speaker": "narr",
+      "text": "I ignored Alexa and leaned forward.",
+      "src": "PROSE L2248",
+      "prov": "verbatim",
+      "prose_l": 2248,
+      "loc": "LOC_S052_ALEX_LINE_21"
+     },
+     {
+      "speaker": "alex",
+      "text": "So, what’s next? You gonna record it? Perform it somewhere?",
+      "src": "PROSE L2251",
+      "prov": "verbatim",
+      "prose_l": 2251,
+      "loc": "LOC_S052_ALEX_LINE_22"
+     },
+     {
+      "speaker": "narr",
+      "text": "Anya shrugged, her confidence wavering.",
+      "src": "PROSE L2254",
+      "prov": "verbatim",
+      "prose_l": 2254,
+      "loc": "LOC_S052_ALEX_LINE_23"
+     },
+     {
+      "speaker": "anya",
+      "text": "I don’t know. It’s scary putting yourself out there, you know? What if people hate it?",
+      "src": "PROSE L2257",
+      "prov": "verbatim",
+      "prose_l": 2257,
+      "loc": "LOC_S052_ANYA_LINE_24"
+     },
+     {
+      "speaker": "alex",
+      "text": "They won’t. And even if they do, it’s worth the risk.",
+      "src": "PROSE L2260",
+      "prov": "verbatim",
+      "prose_l": 2260,
+      "loc": "LOC_S052_ALEX_LINE_25"
+     },
+     {
+      "speaker": "narr",
+      "text": "She stared at me for a moment, her eyes searching mine.",
+      "src": "PROSE L2263",
+      "prov": "verbatim",
+      "prose_l": 2263,
+      "loc": "LOC_S052_ALEX_LINE_26"
+     },
+     {
+      "speaker": "anya",
+      "text": "You’re pretty good at this whole pep talk thing.",
+      "src": "PROSE L2266",
+      "prov": "verbatim",
+      "prose_l": 2266,
+      "loc": "LOC_S052_ANYA_LINE_27"
+     },
+     {
+      "speaker": "alex",
+      "text": "Yeah, well, I’ve had some practice lately.",
+      "src": "PROSE L2269",
+      "prov": "verbatim",
+      "prose_l": 2269,
+      "loc": "LOC_S052_ALEX_LINE_28"
+     },
+     {
+      "speaker": "narr",
+      "text": "She laughed, and for the first time, I felt like I was really connecting with someone. Like I wasn’t just stuck in my head anymore.",
+      "src": "PROSE L2272",
+      "prov": "verbatim",
+      "prose_l": 2272,
+      "loc": "LOC_S052_ALEX_LINE_29"
+     },
+     {
+      "speaker": "alexa",
+      "text": "This is disgustingly wholesome. Can we leave yet?",
+      "src": "PROSE L2275",
+      "prov": "verbatim",
+      "prose_l": 2275,
+      "loc": "LOC_S052_ALEXA_LINE_30"
+     },
+     {
+      "speaker": "narr",
+      "text": "But for once, I didn’t want to.",
+      "src": "PROSE L2278",
+      "prov": "verbatim",
+      "prose_l": 2278,
+      "loc": "LOC_S052_ALEX_LINE_31"
+     }
+    ],
+    "wheel": {
+     "woman": "anya",
+     "v2_rec": "empathetic",
+     "v2_rec_line": 415,
+     "v2_scores_line": 416,
+     "canon_flavor": "empathetic",
+     "canon_conf": "high",
+     "v2_agrees_true_path": "yes",
+     "options": [
+      {
+       "flavor": "flirt",
+       "raw": 0,
+       "text": "I already like it, and I haven't even heard it.",
+       "src": "ADAPTED",
+       "prov": "adapted",
+       "prose_l": null,
+       "loc": "LOC_S052_ALEX_OPTFLIRT_01",
+       "canon": false,
+       "v2_recommended": false,
+       "reaction": [
+        {
+         "speaker": "anya",
+         "text": "Just listen, okay?",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "prose_l": null,
+         "loc": "LOC_S052_ANYA_RXNFLIRT_01"
+        }
+       ]
+      },
+      {
+       "flavor": "sigma",
+       "raw": -4,
+       "text": "Play it. I'll tell you honestly if it works.",
+       "src": "ADAPTED",
+       "prov": "adapted",
+       "prose_l": null,
+       "loc": "LOC_S052_ALEX_OPTSIGMA_01",
+       "canon": false,
+       "v2_recommended": false,
+       "reaction": [
+        {
+         "speaker": "anya",
+         "text": "That's... not as comforting as you think.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "prose_l": null,
+         "loc": "LOC_S052_ANYA_RXNSIGMA_01"
+        }
+       ]
+      },
+      {
+       "flavor": "direct",
+       "raw": -7,
+       "text": "If it's just a hobby thing, you don't have to be this nervous.",
+       "src": "ADAPTED",
+       "prov": "adapted",
+       "prose_l": null,
+       "loc": "LOC_S052_ALEX_OPTDIRECT_01",
+       "canon": false,
+       "v2_recommended": false,
+       "reaction": [
+        {
+         "speaker": "anya",
+         "text": "It's not a hobby to me.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "prose_l": null,
+         "loc": "LOC_S052_ANYA_RXNDIRECT_01"
+        }
+       ]
+      },
+      {
+       "flavor": "deflect",
+       "raw": 7,
+       "text": "I'm not going anywhere.",
+       "src": "ADAPTED",
+       "prov": "adapted",
+       "prose_l": null,
+       "loc": "LOC_S052_ALEX_OPTDEFLECT_01",
+       "canon": false,
+       "v2_recommended": false,
+       "reaction": [
+        {
+         "speaker": "anya",
+         "text": "Okay. Just... listen.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "prose_l": null,
+         "loc": "LOC_S052_ANYA_RXNDEFLECT_01"
+        }
+       ]
+      },
+      {
+       "flavor": "witty",
+       "raw": 4,
+       "text": "I only laugh at the funny songs. No pressure.",
+       "src": "ADAPTED",
+       "prov": "adapted",
+       "prose_l": null,
+       "loc": "LOC_S052_ALEX_OPTWITTY_01",
+       "canon": false,
+       "v2_recommended": false,
+       "reaction": [
+        {
+         "speaker": "anya",
+         "text": "Alex.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "prose_l": null,
+         "loc": "LOC_S052_ANYA_RXNWITTY_01"
+        }
+       ]
+      },
+      {
+       "flavor": "aggressive",
+       "raw": -10,
+       "text": "Just play it already.",
+       "src": "ADAPTED",
+       "prov": "adapted",
+       "prose_l": null,
+       "loc": "LOC_S052_ALEX_OPTAGGRESSIVE_01",
+       "canon": false,
+       "v2_recommended": false,
+       "reaction": [
+        {
+         "speaker": "anya",
+         "text": "Wow. Okay.",
+         "src": "ADAPTED",
+         "prov": "adapted",
+         "prose_l": null,
+         "loc": "LOC_S052_ANYA_RXNAGGRESSIVE_01"
+        }
+       ]
+      },
+      {
+       "flavor": "empathetic",
+       "raw": 10,
+       "text": "I won’t. Promise.",
+       "src": "PROSE L2221",
+       "prov": "verbatim",
+       "prose_l": 2221,
+       "loc": "LOC_S052_ALEX_OPTEMPATHETIC_01",
+       "canon": true,
+       "v2_recommended": true,
+       "reaction": [
+        {
+         "speaker": "narr",
+         "text": "She started playing, the melody soft and haunting. Her voice, low and ethereal, filled the room. The lyrics were raw, full of longing and need. It was about chasing dreams, fighting doubt, and refusing to let go even when the world seemed against you.",
+         "src": "PROSE L2224",
+         "prov": "verbatim",
+         "prose_l": 2224,
+         "loc": "LOC_S052_ALEX_RXNEMPATHETIC_01"
+        }
+       ]
+      }
+     ]
+    },
+    "popup": {
+     "placement": "wheel",
+     "v2_lines": [
+      420,
+      421
+     ],
+     "target": "anya",
+     "options": [
+      {
+       "id": "stay",
+       "label": "Stay for the song",
+       "raw": 5,
+       "status": "v2 option (user decision Oct 12, 2026); UI label ADAPTED"
+      },
+      {
+       "id": "leave",
+       "label": "Leave before (or during) the performance",
+       "raw": -15,
+       "status": "v2 option (user decision Oct 12, 2026); UI label ADAPTED"
+      }
+     ],
+     "dismiss": "no change (v2 audit D)",
+     "leave_text": "Alex leaves; scene ends (no extra text).",
+     "canon_path": "Stay",
+     "ui_labels_src": "ADAPTED",
+     "one_choice": false,
+     "canon_pick": null,
+     "note": null
+    },
+    "no_show": {
+     "applies": true,
+     "raw": -15,
+     "v2_line": 422,
+     "note": "raw -15, not scaled (endings.data.ts NO_SHOW_SCALED=false); only when skip-table attend is date"
+    },
+    "gate": {
+     "id": "anya_home_052",
+     "woman": "anya",
+     "gate": "home",
+     "need": ">= 20",
+     "check": "anya_affinity >= 20 when scene 52 starts",
+     "source": "/workspace/research/wcd-scenes/v4.3/later_gates.v4_3.json",
+     "on_fail": {
+      "plays": "v4.3 turn-away at the same location: 3 lines, 0 affinity, no no-show, no retry (user, Nov 22, 2026). Sets anya_home_done + anya_home_turnaway, and also anya_room_done, anya_room off and clearDate, so the invite closes and nothing reopens. Scene 53 is skipped; 54 plays its variant. The phase is skipped as if it happened, and the story continues. The route is not shut. Scene 52 ships with or after the later-gates package (GATES_ENFORCED.home must include anya).",
+      "skips": [
+       53
+      ],
+      "affinity_change": 0,
+      "wheel": false,
+      "popup": false,
+      "lines": [
+       {
+        "speaker": "Anya",
+        "key": "LOC_S052_ANYA_TURNAWAY_01",
+        "text": "Not tonight. The song isn't in the mood for an audience.",
+        "src": "later_gates.v4.3 (reused, not rewritten)"
+       },
+       {
+        "speaker": "Anya",
+        "key": "LOC_S052_ANYA_TURNAWAY_02",
+        "text": "Time is a suggestion. Tonight it's suggesting no.",
+        "src": "later_gates.v4.3 (reused, not rewritten)"
+       },
+       {
+        "speaker": "Alex",
+        "key": "LOC_S052_ALEX_TURNAWAY_03",
+        "text": "A few chords came through the door after it closed. Unfinished, like everything she plays.",
+        "src": "later_gates.v4.3 (reused, not rewritten)"
+       }
+      ]
+     },
+     "flags_pass": [
+      "anya_home_done",
+      "anya_home_played"
+     ],
+     "flags_fail": [
+      "anya_home_done",
+      "anya_home_turnaway"
+     ],
+     "flags_fail_also": [
+      "anya_room_done",
+      "anya_room_off",
+      "clearDate:anya"
+     ],
+     "status": "later_gates v4.3 (home >= +20, user-locked Oct 18, 2026); turn-away text reused. User, Nov 22, 2026: below the gate she turns Alex away, that phase is skipped as if it happened, and the story continues. The route is not shut."
+    },
+    "next": {
+     "proposed_next": 53,
+     "skip_to_if_skipped": 53,
+     "offscreen_if_skipped": "Anya's apartment — Private performance — Anya performs the song for no one; 'I wrote it for someone who'd listen.' (Leave midway = worst: she stops singing.) [source: wcd-scene-skip-table.md (Story Editor design text, not prose canon)]",
+     "hooks": [
+      "Line.wheel {scene 52} applyAffinity(anya, flavor, raw)",
+      "Stay +5 / Help +10 / Leave -15 (countLeave on Leave); dismiss = no change",
+      "no-show -15 raw if date flagged and not attended",
+      "anya_affinity >= 20 when scene 52 starts",
+      "existing GROK_SCENES node anya_room"
+     ]
+    },
+    "notes": [
+     "Live node anya_room is a two-choice scene ('I'll just listen' / 'Make it pay'), and scenes.ts notes that Grok treats it as her first meeting (WCD first meeting is scene 4). This script uses the seven-flavor v2 wheel. Home gate anya >= +20 is from later_gates v4.3 (user-locked home threshold)."
+    ],
+    "setups": [
+     {
+      "id": "anya_invite_s50",
+      "source_scene": 50,
+      "deliver_before": 52,
+      "when": "source_not_attended",
+      "lines": [
+       [
+        "anya",
+        2134
+       ]
+      ],
+      "note": "Anya's invite to 52 sits in scene 50 (L2134). If 50 is skipped, the text still arrives before 52."
+     }
+    ]
+   }
+  }
+ },
+ "option_leave_skips_53": {
+  "id": "OPT_LEAVE_SKIPS_53",
+  "status": "APPROVED by Game Master (Dec 12, 2026) as option 1, on three conditions",
+  "problem": "N5 says Leave ends scene 52 before the song, but the Act II route graph still offers scene 53 (\"After the performance, Alex and Anya discuss...\") after 52. After a Leave he is not in the apartment.",
+  "option_1_recommended": "APPROVED. Leave at 52 skips 53 as a same-visit follow-on: no play, no score for anyone, no second no-show (same rule as a turn-away). 54 and 55 still play (he goes home). The skip is carried by the ROUTE flag anya_route_skip53, set on Leave only.",
+  "option_2": "Not chosen: 53 still plays after a Leave.",
+  "scoring_effect": "Removes the 53 wheel and pop-up (up to +15) from a player who just took -15. Good and Bad stay reachable (Leave is never on the best or canon path). The Leave itself is still an attended scene (52 counted) and counts as one Leave; skipping 53 adds nothing to or takes nothing from LOSER or LONER.",
+  "conditions": [
+   "(a) the skip uses a route flag (anya_route_skip53), not an outcome flag; N5 still holds: Leave sets no outcome flag",
+   "(b) when 53 ships it is exempt from the date no-show -15 and is not a counted no-show",
+   "(c) the skip does not count toward LONER (no countNoShow, no countLeave, no dream day)"
+  ],
+  "dormant_now": "53 has no live node, so only the flag name is reserved and set (on Leave) in this release.",
+  "default_in_this_package": "Option 1"
+ },
+ "stale_text_corrections": [
+  {
+   "where": "Act II v1.1a scene 52 gate note (script md, Part 2)",
+   "stale": "Scene 52 ships with or after the later-gates package (GATES_ENFORCED.home must include anya).",
+   "correction": "Do NOT add anya to GATES_ENFORCED.home. 13 gates are enforced (later_gates_review.md section 2: 14 data rows = 7 home + 7 repair, Anya home held out). Anya's home gate is an in-story turn-away (anyaNeedsHomeTurnaway / applyAnyaHomeTurnaway)."
+  },
+  {
+   "where": "Act I v4.2b scene 9 gate note (script md, Part 1)",
+   "stale": "GATES_ENFORCED is empty in build",
+   "correction": "second-date >= 0 is enforced for all seven women since rc7-affinity-raw (endings.data.ts GATES_ENFORCED = { secondDate: WOMEN })."
+  }
+ ],
+ "checks": [
+  [
+   "scene 4 is a verbatim copy of v4.2b",
+   true,
+   null
+  ],
+  [
+   "scene 9 is a verbatim copy of v4.2b",
+   true,
+   null
+  ],
+  [
+   "scene 14 is a verbatim copy of v4.2b",
+   true,
+   null
+  ],
+  [
+   "scene 20 is a verbatim copy of v4.2b",
+   true,
+   null
+  ],
+  [
+   "scene 29 is a verbatim copy of v4.2b",
+   true,
+   null
+  ],
+  [
+   "scene 52 scene_data equals the Act II v1.1b scene",
+   true,
+   null
+  ],
+  [
+   "every new key is unique and not in a source loc file",
+   true,
+   null
+  ],
+  [
+   "loc file: only _meta is non-string; every other value is a string",
+   true,
+   null
+  ],
+  [
+   "loc file: _meta marks exactly the three ADAPTED lines USER_APPROVED, each with the card, the answer and a fallback",
+   true,
+   null
+  ],
+  [
+   "loc file: the three approved lines keep their v1 wording (nothing re-worded)",
+   true,
+   null
+  ],
+  [
+   "loc_keys.py check (loc file only)",
+   true,
+   "158 keys, 0 issues"
+  ],
+  [
+   "every scene line key is in the loc file with identical text",
+   true,
+   []
+  ],
+  [
+   "speaker attribution: 73 prose-anchored lines match the speaker table",
+   true,
+   []
+  ],
+  [
+   "verbatim: every PROSE-anchored line is in the prose at its cited line",
+   true,
+   []
+  ],
+  [
+   "vocative cross-check: nobody addresses themselves by name",
+   true,
+   []
+  ],
+  [
+   "tag cross-check: L214 carries \"she said\" (Anya), L226 carries \"I asked\" (Alex)",
+   true,
+   null
+  ],
+  [
+   "every canon wheel option with a prose anchor is Alex speaking in the prose",
+   true,
+   [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  ],
+  [
+   "Anya wheel values and pop-up presence in scenes 4, 9, 14, 20, 29, 52, 53 equal the v2 scored file",
+   true,
+   []
+  ],
+  [
+   "stage-tree dialogue.gen.ts (live scores, pop-ups, no-show) equals the script for scenes 4, 9, 14, 20, 29, 52, 53",
+   true,
+   []
+  ],
+  [
+   "scene 4 wheel is +10/+7/+4/0/-4/-7/-10 exactly once",
+   true,
+   null
+  ],
+  [
+   "scene 4: canon raw >= every negative pick (reward order, affinity)",
+   true,
+   null
+  ],
+  [
+   "scene 9 wheel is +10/+7/+4/0/-4/-7/-10 exactly once",
+   true,
+   null
+  ],
+  [
+   "scene 9: canon raw >= every negative pick (reward order, affinity)",
+   true,
+   null
+  ],
+  [
+   "scene 14 wheel is +10/+7/+4/0/-4/-7/-10 exactly once",
+   true,
+   null
+  ],
+  [
+   "scene 14: canon raw >= every negative pick (reward order, affinity)",
+   true,
+   null
+  ],
+  [
+   "scene 20 wheel is +10/+7/+4/0/-4/-7/-10 exactly once",
+   true,
+   null
+  ],
+  [
+   "scene 20: canon raw >= every negative pick (reward order, affinity)",
+   true,
+   null
+  ],
+  [
+   "scene 29 wheel is +10/+7/+4/0/-4/-7/-10 exactly once",
+   true,
+   null
+  ],
+  [
+   "scene 29: canon raw >= every negative pick (reward order, affinity)",
+   true,
+   null
+  ],
+  [
+   "scene 52 wheel is +10/+7/+4/0/-4/-7/-10 exactly once",
+   true,
+   null
+  ],
+  [
+   "scene 52: canon raw >= every negative pick (reward order, affinity)",
+   true,
+   null
+  ],
+  [
+   "scene 53 wheel is +10/+7/+4/0/-4/-7/-10 exactly once",
+   true,
+   null
+  ],
+  [
+   "scene 53: canon raw >= every negative pick (reward order, affinity)",
+   true,
+   null
+  ],
+  [
+   "scene 52 reward order: no negative pick out-earns the canon or a positive pick (affinity, xp, cha), under every pop-up answer",
+   true,
+   null
+  ],
+  [
+   "Leave never sets a flag or journal that Stay does not (N5)",
+   true,
+   null
+  ],
+  [
+   "Leave keeps Empathetic cha +1, xp 16, energy -10",
+   true,
+   null
+  ],
+  [
+   "anya_setlist only on Direct + Stay/dismiss; anya_played only on Deflect/Witty/Empathetic + Stay/dismiss",
+   true,
+   null
+  ],
+  [
+   "anya_single body is the user-approved text",
+   true,
+   null
+  ],
+  [
+   "turn-away reuses the v4.3.3 keys and texts",
+   true,
+   null
+  ],
+  [
+   "Act II scenes 38-51 hold no Anya wheel or pop-up",
+   true,
+   []
+  ],
+  [
+   "canon arrival at 52 equals the Act I v4.2b canon end for Anya (48.0)",
+   true,
+   null
+  ],
+  [
+   "ledger max/canon equal the v4.3.3 reachability sim at the 52 gate (60 / 48)",
+   true,
+   null
+  ],
+  [
+   "ledger second-date value for the best/canon path equals the sim (10)",
+   true,
+   null
+  ],
+  [
+   "exhaustive minimum (-70) is below the sim greedy worst path (-55); both far below the gate",
+   true,
+   [
+    -70,
+    -55.0
+   ]
+  ],
+  [
+   "+20 is reachable at 52 (ledger)",
+   true,
+   null
+  ],
+  [
+   "a player who never picks a negative option and always Stays arrives at >= 20 (all arrivals)",
+   true,
+   null
+  ],
+  [
+   "a player who picks only positive options passes even with every pop-up dismissed",
+   true,
+   null
+  ],
+  [
+   "route_graph.py check",
+   true,
+   "ok"
+  ],
+  [
+   "every route edge is reachable in value terms (incl. GATEFAIL_9, ATTEND_9, ATTEND_52 and TURNAWAY_52)",
+   true,
+   []
+  ],
+  [
+   "route value walk: j052 arrival range equals the ledger (min -70, max 60) and both sides of +20 occur",
+   true,
+   [
+    -70,
+    60
+   ]
+  ],
+  [
+   "v4.3.3 reachability sim re-runs and reproduces the shipped JSON byte for byte",
+   true,
+   ""
+  ],
+  [
+   "Good (+290) reachable for Anya on best, second-best and canon individual paths (sim)",
+   true,
+   {
+    "best_ind": "good",
+    "second_ind": "good",
+    "canon_ind": "good"
+   }
+  ],
+  [
+   "Bad (<= -150) reachable for Anya on the worst individual path (sim)",
+   true,
+   null
+  ],
+  [
+   "from the lowest arrival (-70) the remaining scenes can still reach Good (+290)",
+   true,
+   [
+    -70,
+    678
+   ]
+  ],
+  [
+   "from the highest arrival (+60) the remaining scenes can still reach Bad (<= -150)",
+   true,
+   [
+    60,
+    -850
+   ]
+  ],
+  [
+   "after a 52 turn-away (narrow miss at 14, deep miss at -55 in the sim) Good is still reachable",
+   true,
+   [
+    {
+     "value_at_gate": 14.0,
+     "end": 334.0,
+     "end_band": "good",
+     "turned_away": true,
+     "skipped": [
+      53
+     ]
+    },
+    {
+     "value_at_gate": -55.0,
+     "end": 500,
+     "end_band": "good",
+     "turned_away": true,
+     "skipped": [
+      53
+     ]
+    }
+   ]
+  ],
+  [
+   "turn-away lines promise no retry or make-up",
+   true,
+   []
+  ],
+  [
+   "P8: +4 everywhere, attends all five: dismiss 20 (passes at the edge), Stay 30",
+   true,
+   null
+  ],
+  [
+   "P8/T12: +4 everywhere but skips 14 and 20: dismiss 12 (turned away), Stay 22",
+   true,
+   null
+  ],
+  [
+   "P5: the pass path sets neither anya_home_done nor anya_home_played; Leave rows carry the route flag; no outcome-flag row carries it",
+   true,
+   null
+  ],
+  [
+   "code anchor: staged turn-away sets exactly anya_home_done, anya_home_turnaway, anya_room_done (the turn-away flags in this package)",
+   true,
+   null
+  ],
+  [
+   "code anchor (C1): anyaInviteOpen opens on anya_met alone and has no anya_mic term in the staged tree",
+   true,
+   null
+  ],
+  [
+   "code anchor (C2): canStart(\"anya\") still requires !anya_met in the staged tree",
+   true,
+   null
+  ],
+  [
+   "code anchor (C3/C4): OPEN_PROMISES has anya_room and no anya_lake/anya_art/anya_sound/anya_mic; burnout applies the spec -15 to any promise whose scene has noShow",
+   true,
+   null
+  ],
+  [
+   "code anchor (C5/C6): the staged applyAnyaRoomPopupResolution returns the save untouched on Leave and the Direct wheel choice still sets anya_setlist",
+   true,
+   null
+  ],
+  [
+   "code anchor (P9): the older rc7-city-fix2 tree (/workspace/wcd-rc7-check) still has the anya_1 +8/+6 and anya_2 +8/-6 effects",
+   true,
+   null
+  ],
+  [
+   "code anchor: store.openTalk runs enterGateScene for any node mapped by grokScene (the scene-9 gate path used by C10)",
+   true,
+   null
+  ]
+ ]
+}

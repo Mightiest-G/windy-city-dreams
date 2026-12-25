@@ -1,0 +1,394 @@
+{
+  "version": "v3",
+  "game": "Windy City Dreams",
+  "woman": "riley",
+  "gate_scene": 65,
+  "gate_threshold": 20,
+  "scope": {
+    "existing_live": [
+      2
+    ],
+    "new_live_nodes": [
+      6,
+      11,
+      16,
+      23,
+      31,
+      32,
+      33,
+      34
+    ],
+    "act2_pre65_riley_scenes": []
+  },
+  "arrival_at_65": {
+    "max": 104.5,
+    "canon": 47.5,
+    "plus4_all_stay": 46.0,
+    "plus4_all_dismiss": 36.0,
+    "mandatory_only_max": 51.5,
+    "mandatory_only_canon": 23.0,
+    "mandatory_only_plus4_stay": 26,
+    "mandatory_only_plus4_dismiss": 16,
+    "min_constrained_by_second_date": -110.0,
+    "min_unconstrained": -120.0,
+    "staged_tree_today_numbered": {
+      "min": -10.0,
+      "canon": 11.5,
+      "max": 11.5,
+      "reachable": false,
+      "gap_at_max": 8.5
+    }
+  },
+  "second_date_gate_6": {
+    "threshold": 0,
+    "passing_scene2_picks": {
+      "witty": 11.5,
+      "flirt": 7.0,
+      "sigma": 4.0,
+      "deflect": 0.0
+    },
+    "failing_scene2_picks": {
+      "empathetic": -4,
+      "direct": -7,
+      "aggressive": -10
+    },
+    "recovery_after_fail": {
+      "deflect": {
+        "scene2_delta": 0,
+        "best_arrival_at_65": 83.0,
+        "plus4_stay_arrival_at_65": 38,
+        "plus4_dismiss_arrival_at_65": 28,
+        "still_reachable": true
+      },
+      "empathetic": {
+        "scene2_delta": -4,
+        "best_arrival_at_65": 79.0,
+        "plus4_stay_arrival_at_65": 34,
+        "plus4_dismiss_arrival_at_65": 24,
+        "still_reachable": true
+      },
+      "aggressive": {
+        "scene2_delta": -10,
+        "best_arrival_at_65": 73.0,
+        "plus4_stay_arrival_at_65": 28,
+        "plus4_dismiss_arrival_at_65": 18,
+        "still_reachable": true
+      }
+    }
+  },
+  "scenes": [
+    {
+      "scene": 2,
+      "heading": "Abandoned theater — Riley's ghost hunt",
+      "mandatory": true,
+      "attend_flag": null,
+      "live_in_staged": true,
+      "live_node": "riley_date",
+      "second_date_gate": false,
+      "no_show_penalty": false,
+      "wheel_scores": {
+        "witty": 10,
+        "flirt": 7,
+        "sigma": 4,
+        "deflect": 0,
+        "empathetic": -4,
+        "direct": -7,
+        "aggressive": -10
+      },
+      "canon_flavor": "witty",
+      "canon_bonus": 1.5,
+      "has_popup": false,
+      "popup_values": null,
+      "max_delta": 11.5,
+      "canon_delta": 11.5,
+      "min_delta": -10
+    },
+    {
+      "scene": 6,
+      "heading": "Hot-wing challenge location — Riley's food vlog",
+      "mandatory": false,
+      "attend_flag": "promised",
+      "live_in_staged": false,
+      "live_node": "riley_wings",
+      "second_date_gate": true,
+      "no_show_penalty": false,
+      "wheel_scores": {
+        "witty": 10,
+        "flirt": 7,
+        "sigma": 4,
+        "direct": 0,
+        "deflect": -4,
+        "empathetic": -7,
+        "aggressive": -10
+      },
+      "canon_flavor": "direct",
+      "canon_bonus": 1.5,
+      "has_popup": false,
+      "popup_values": null,
+      "max_delta": 10.0,
+      "canon_delta": 1.5,
+      "min_delta": -10
+    },
+    {
+      "scene": 11,
+      "heading": "Parking-garage rooftop — Riley's rooftop challenge",
+      "mandatory": false,
+      "attend_flag": "promised",
+      "live_in_staged": false,
+      "live_node": "riley_rooftop",
+      "second_date_gate": false,
+      "no_show_penalty": false,
+      "wheel_scores": {
+        "witty": 10,
+        "flirt": 7,
+        "sigma": 4,
+        "deflect": 0,
+        "empathetic": -4,
+        "direct": -7,
+        "aggressive": -10
+      },
+      "canon_flavor": "witty",
+      "canon_bonus": 1.5,
+      "has_popup": false,
+      "popup_values": null,
+      "max_delta": 11.5,
+      "canon_delta": 11.5,
+      "min_delta": -10
+    },
+    {
+      "scene": 16,
+      "heading": "Wrigley Field — Riley's nighttime break-in",
+      "mandatory": false,
+      "attend_flag": "promised",
+      "live_in_staged": false,
+      "live_node": "riley_wrigley",
+      "second_date_gate": false,
+      "no_show_penalty": false,
+      "wheel_scores": {
+        "sigma": 10,
+        "flirt": 7,
+        "witty": 4,
+        "deflect": 0,
+        "empathetic": -4,
+        "direct": -7,
+        "aggressive": -10
+      },
+      "canon_flavor": "witty",
+      "canon_bonus": 1.5,
+      "has_popup": false,
+      "popup_values": null,
+      "max_delta": 10.0,
+      "canon_delta": 5.5,
+      "min_delta": -10
+    },
+    {
+      "scene": 23,
+      "heading": "VIP nightclub — Riley's infiltration",
+      "mandatory": false,
+      "attend_flag": "promised",
+      "live_in_staged": false,
+      "live_node": "riley_vip",
+      "second_date_gate": false,
+      "no_show_penalty": false,
+      "wheel_scores": {
+        "sigma": 10,
+        "flirt": 7,
+        "witty": 4,
+        "direct": 0,
+        "deflect": -4,
+        "empathetic": -7,
+        "aggressive": -10
+      },
+      "canon_flavor": "sigma",
+      "canon_bonus": 1.5,
+      "has_popup": false,
+      "popup_values": null,
+      "max_delta": 11.5,
+      "canon_delta": 11.5,
+      "min_delta": -10
+    },
+    {
+      "scene": 31,
+      "heading": "Helicopter pad — Riley's next adventure",
+      "mandatory": true,
+      "attend_flag": "promised",
+      "live_in_staged": false,
+      "live_node": "riley_helipad",
+      "second_date_gate": false,
+      "no_show_penalty": false,
+      "wheel_scores": {
+        "sigma": 10,
+        "flirt": 7,
+        "witty": 4,
+        "deflect": 0,
+        "empathetic": -4,
+        "direct": -7,
+        "aggressive": -10
+      },
+      "canon_flavor": "direct",
+      "canon_bonus": 1.5,
+      "has_popup": false,
+      "popup_values": null,
+      "max_delta": 10.0,
+      "canon_delta": -5.5,
+      "min_delta": -10
+    },
+    {
+      "scene": 32,
+      "heading": "Helicopter — Chicago from above",
+      "mandatory": true,
+      "attend_flag": null,
+      "live_in_staged": false,
+      "live_node": "riley_heli",
+      "second_date_gate": false,
+      "no_show_penalty": false,
+      "wheel_scores": {
+        "sigma": 10,
+        "flirt": 7,
+        "witty": 4,
+        "direct": 0,
+        "deflect": -4,
+        "empathetic": -7,
+        "aggressive": -10
+      },
+      "canon_flavor": "witty",
+      "canon_bonus": 1.5,
+      "has_popup": true,
+      "popup_values": {
+        "stay": 5,
+        "leave": -15,
+        "dismiss": 0
+      },
+      "max_delta": 15.0,
+      "canon_delta": 10.5,
+      "min_delta": -25
+    },
+    {
+      "scene": 33,
+      "heading": "Helicopter landing area — After the flight",
+      "mandatory": true,
+      "attend_flag": null,
+      "live_in_staged": false,
+      "live_node": "riley_landing",
+      "second_date_gate": false,
+      "no_show_penalty": false,
+      "wheel_scores": {
+        "sigma": 10,
+        "flirt": 7,
+        "witty": 4,
+        "direct": 0,
+        "deflect": -4,
+        "empathetic": -7,
+        "aggressive": -10
+      },
+      "canon_flavor": "direct",
+      "canon_bonus": 1.5,
+      "has_popup": true,
+      "popup_values": {
+        "stay": 5,
+        "leave": -15,
+        "dismiss": 0
+      },
+      "max_delta": 15.0,
+      "canon_delta": 6.5,
+      "min_delta": -25
+    },
+    {
+      "scene": 34,
+      "heading": "Car ride with Riley — Returning home",
+      "mandatory": false,
+      "attend_flag": null,
+      "live_in_staged": false,
+      "live_node": "riley_car",
+      "second_date_gate": false,
+      "no_show_penalty": false,
+      "wheel_scores": {
+        "witty": 10,
+        "flirt": 7,
+        "sigma": 4,
+        "direct": 0,
+        "deflect": -4,
+        "empathetic": -7,
+        "aggressive": -10
+      },
+      "canon_flavor": "empathetic",
+      "canon_bonus": 1.5,
+      "has_popup": false,
+      "popup_values": null,
+      "max_delta": 10.0,
+      "canon_delta": -5.5,
+      "min_delta": -10
+    }
+  ],
+  "gifts_note": "Gift +5 once per woman per act ($25; GDD L407 proposal) is excluded from all baseline figures above.",
+  "legacy_riley_beats_removed": {
+    "decision": "User reversal, Dec 19, 2026, 2:39 PM CT: \"Yeah get rid of the legacy beats\" (replaces the earlier \"Keep legacy Riley beats\")",
+    "removed": [
+      "riley_2_true",
+      "riley_2_bit",
+      "riley_2_bail",
+      "riley_return"
+    ],
+    "removed_sources_in_staged_tree_today": {
+      "riley_2_true": {
+        "needFlag": "riley_honest",
+        "choices": {
+          "person": {
+            "label": "I'll be there.",
+            "riley": 8,
+            "opens_riley_return": true
+          },
+          "video": {
+            "label": "Make it a video.",
+            "riley": -6,
+            "opens_riley_return": false
+          }
+        }
+      },
+      "riley_2_bit": {
+        "needFlag": "riley_bit",
+        "choices": {
+          "delete": {
+            "label": "Leave the camera home. I'll come.",
+            "riley": 6,
+            "opens_riley_return": true
+          },
+          "post": {
+            "label": "Post it.",
+            "riley": -4,
+            "opens_riley_return": false
+          }
+        }
+      },
+      "riley_2_bail": {
+        "needFlag": "riley_bailed",
+        "choices": {
+          "show": {
+            "label": "I was wrong. I'll show.",
+            "riley": 4,
+            "opens_riley_return": true
+          },
+          "gone": {
+            "label": "Stay gone.",
+            "riley": -6,
+            "opens_riley_return": false
+          }
+        }
+      },
+      "riley_return": {
+        "choices": {
+          "Sit": 12,
+          "Film it anyway": -6
+        },
+        "burnout_if_open": -6,
+        "burnout_note": "OPEN_PROMISES lists riley_return; grokScene(riley_return) is null so a burnout keeps Grok's -6 (logic.ts)."
+      }
+    },
+    "arrival_at_65_after_removal": {
+      "max": 104.5,
+      "canon": 47.5,
+      "min_constrained": -110.0
+    },
+    "old_saves": "stored Riley affinity kept as is (turn-away stands), including legacy points already earned"
+  }
+}

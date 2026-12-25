@@ -1,0 +1,13 @@
+{
+  "nodes": 18,
+  "edges": 24,
+  "reachable_nodes": 18,
+  "unreachable_nodes": [],
+  "orphan_targets": [],
+  "start_to_end_paths": 144,
+  "end_hits": {
+    "S065_PASS": 72,
+    "S065_TURNAWAY": 72
+  },
+  "any_nonzero_noshow_edge": false
+}

@@ -1,0 +1,3435 @@
+{
+  "package": "riley_pre65_v3",
+  "game": "Windy City Dreams",
+  "woman": "riley",
+  "status": "FOR GAME MASTER REVIEW. All user decisions settled; legacy beats removed per the user's reversal of Dec 19, 2026, 2:39 PM CT. Not sent to Bug Triage.",
+  "existing_live_scene_2": {
+    "node_id": "riley_date",
+    "scene": 2,
+    "status": "already live in staged tree"
+  },
+  "new_scenes": [
+    {
+      "scene": 6,
+      "node_id": "riley_wings",
+      "invite_beat": "riley_wings_invite",
+      "done_flag": "riley_wings_done",
+      "missed_flag": "riley_wings_missed",
+      "open_flag": "riley_wings",
+      "effects_on_finish": [
+        {
+          "op": "flag",
+          "id": "riley_wings_done",
+          "on": true
+        },
+        {
+          "op": "flag",
+          "id": "riley_wings",
+          "on": false
+        }
+      ],
+      "source_v42b": {
+        "scene": 6,
+        "act": "I",
+        "heading": "Hot-wing challenge location — Riley's food vlog",
+        "label": "act1_s006",
+        "mandatory": false,
+        "attend_flag": "promised",
+        "provenance": {
+          "scene_list": "WCD_Scene_List_293.txt row 6",
+          "beats": "WCD_Story_Beats.txt L34",
+          "v2": "v2 L76",
+          "prose": "WCD_Story_Prose.txt L271-304",
+          "skip_table": "wcd-scene-skip-table.md row 6"
+        },
+        "beat": "Alex participates in Riley's spicy-wing challenge. He suffers through the food while Riley happily records his misery, turning his discomfort into potential online content.",
+        "pre": [
+          {
+            "text": "I don’t know how it happened, but juggling these seven women was like playing a game I didn’t know the rules to. Each one came with their own problems, and I was somehow supposed to be the solution—or at least not make things worse.",
+            "src": "PROSE L271",
+            "segs": [
+              "I don’t know how it happened, but juggling these seven women was like playing a game I didn’t know the rules to. Each one came with their own problems, and I was somehow supposed to be the solution—or at least not make things worse."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S006_ALEX_PRE_01"
+          },
+          {
+            "text": "One night, Riley hit me up with a late-night text. This time, no haunted spots. Just something simple. Or so I thought.",
+            "src": "PROSE L274",
+            "segs": [
+              "One night, Riley hit me up with a late-night text. This time, no haunted spots. Just something simple. Or so I thought."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S006_ALEX_PRE_02"
+          },
+          {
+            "text": "Hey, wanna help me film a new segment for my channel tomorrow? It’s gonna be epic.",
+            "src": "PROSE L277 (edited excerpt: comma before tag changed to period)",
+            "segs": [
+              "Hey, wanna help me film a new segment for my channel tomorrow? It’s gonna be epic,"
+            ],
+            "prov": "edited_excerpt",
+            "original": "\"Hey, wanna help me film a new segment for my channel tomorrow? It’s gonna be epic,\" she wrote.",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S006_RILEY_PRE_03"
+          },
+          {
+            "text": "As long as I’m not dying in this one.",
+            "src": "PROSE L280",
+            "segs": [
+              "As long as I’m not dying in this one."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "dialogue",
+            "loc": "LOC_S006_ALEX_PRE_04"
+          },
+          {
+            "text": "Pfft. Don’t be dramatic. We’re just doing a challenge video—spiciest hot wings in the city. You in?",
+            "src": "PROSE L283",
+            "segs": [
+              "Pfft. Don’t be dramatic. We’re just doing a challenge video—spiciest hot wings in the city. You in?"
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S006_RILEY_PRE_05"
+          },
+          {
+            "text": "I had a moment of hesitation. Spicy food and me? Not the best combo. But Riley had that way of making everything seem like an adventure, and I couldn’t say no.",
+            "src": "PROSE L286",
+            "segs": [
+              "I had a moment of hesitation. Spicy food and me? Not the best combo. But Riley had that way of making everything seem like an adventure, and I couldn’t say no."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S006_ALEX_PRE_06"
+          }
+        ],
+        "wheel": {
+          "woman": "riley",
+          "v2_rec": "witty",
+          "v2_rec_line": 79,
+          "v2_scores_line": 80,
+          "canon_flavor": "direct",
+          "canon_conf": "high",
+          "options": [
+            {
+              "flavor": "witty",
+              "raw": 10,
+              "canon": false,
+              "rec": true,
+              "text": "Spiciest wings in the city? Cool. Tell my mom I loved her.",
+              "src": "ADAPTED",
+              "loc": "LOC_S006_ALEX_OPTWITTY_01",
+              "reaction": [
+                {
+                  "text": "Ha! That's going in the intro.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S006_RILEY_REWIT_01"
+                }
+              ]
+            },
+            {
+              "flavor": "flirt",
+              "raw": 7,
+              "canon": false,
+              "rec": false,
+              "text": "I'd eat lava if you're the one filming.",
+              "src": "ADAPTED",
+              "loc": "LOC_S006_ALEX_OPTFLIRT_01",
+              "reaction": [
+                {
+                  "text": "Oh, I'm holding you to that.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S006_RILEY_REFLI_01"
+                }
+              ]
+            },
+            {
+              "flavor": "sigma",
+              "raw": 4,
+              "canon": false,
+              "rec": false,
+              "text": "Wings don't scare me. I'm in.",
+              "src": "ADAPTED",
+              "loc": "LOC_S006_ALEX_OPTSIGMA_01",
+              "reaction": [
+                {
+                  "text": "Big talk. Love it.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S006_RILEY_RESIG_01"
+                }
+              ]
+            },
+            {
+              "flavor": "direct",
+              "raw": 0,
+              "canon": true,
+              "rec": false,
+              "text": "Yeah, I’m down. Let’s do it.",
+              "src": "PROSE L289",
+              "loc": "LOC_S006_ALEX_OPTDIRECT_01",
+              "reaction": []
+            },
+            {
+              "flavor": "deflect",
+              "raw": -4,
+              "canon": false,
+              "rec": false,
+              "text": "Can't we do, like, a mild-sauce video?",
+              "src": "ADAPTED",
+              "loc": "LOC_S006_ALEX_OPTDEFLECT_01",
+              "reaction": [
+                {
+                  "text": "Mild doesn't get views. You're doing hot.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S006_RILEY_REDEF_01"
+                }
+              ]
+            },
+            {
+              "flavor": "empathetic",
+              "raw": -7,
+              "canon": false,
+              "rec": false,
+              "text": "Is the channel doing okay? You seem stressed about views.",
+              "src": "ADAPTED",
+              "loc": "LOC_S006_ALEX_OPTEMPATHETIC_01",
+              "reaction": [
+                {
+                  "text": "I'm not stressed, I'm hungry. For content. Come on.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S006_RILEY_REEMP_01"
+                }
+              ]
+            },
+            {
+              "flavor": "aggressive",
+              "raw": -10,
+              "canon": false,
+              "rec": false,
+              "text": "Fine, but I'm not gonna be your clown for clicks.",
+              "src": "ADAPTED",
+              "loc": "LOC_S006_ALEX_OPTAGGRESSIVE_01",
+              "reaction": [
+                {
+                  "text": "Wow, okay, grumpy. Just show up.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S006_RILEY_REAGG_01"
+                }
+              ]
+            }
+          ]
+        },
+        "post": [
+          {
+            "text": "The next day, I found myself sweating profusely on camera, choking on a wing that could’ve been fire itself. Riley was laughing her ass off while the camera caught every humiliating second.",
+            "src": "PROSE L292",
+            "segs": [
+              "The next day, I found myself sweating profusely on camera, choking on a wing that could’ve been fire itself. Riley was laughing her ass off while the camera caught every humiliating second."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S006_ALEX_POST_01"
+          },
+          {
+            "text": "How’s it taste, champ?",
+            "src": "PROSE L295",
+            "segs": [
+              "How’s it taste, champ?"
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S006_RILEY_POST_02"
+          },
+          {
+            "text": "Argh, Like… death.",
+            "src": "PROSE L298",
+            "segs": [
+              "Argh, Like… death."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "dialogue",
+            "loc": "LOC_S006_ALEX_POST_03"
+          },
+          {
+            "text": "Content gold.",
+            "src": "PROSE L301",
+            "segs": [
+              "Content gold."
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S006_RILEY_POST_04"
+          },
+          {
+            "text": "Maybe this wasn’t my brightest moment.",
+            "src": "PROSE L304",
+            "segs": [
+              "Maybe this wasn’t my brightest moment."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S006_ALEX_POST_05"
+          }
+        ],
+        "no_show": null,
+        "branches": [],
+        "notes": [],
+        "gate": {
+          "gate": "secondDate",
+          "woman": "riley",
+          "need": ">= 0, read just BEFORE the scene",
+          "status": "value LOCKED (user, Oct 18); scene id = Game Master ruling Oct 18 (user may override); GATES_ENFORCED is empty in build",
+          "on_fail": {
+            "action": "skip",
+            "decision": "USER DECISION Nov 15, 2026: a failed second-date gate skips that date.",
+            "route": "junction j006: edge GATEFAIL_6 (need riley_affinity < 0) goes straight to j007; ATTEND_6 and SKIP_6 need riley_affinity >= 0",
+            "no_show_penalty": false,
+            "offscreen_text": null,
+            "invite_sent": false,
+            "counts_as_skipped": true,
+            "count_leave": false,
+            "implementation_rules_status": "Story Editor implementation detail under the user decision (not separately user-ruled): she does not invite Alex, so no no-show -15 and no skip-table offscreen line (those lines assume Alex declined); the scene is not added to tally.skippableAttended, so continuity variants keyed to skipped scenes still fire; it is not a Leave, so countLeave is not called."
+          }
+        },
+        "next": {
+          "proposed_next": "act1_s007",
+          "skip_to_if_skipped": "next scene in list order (time-skip stops before each mandatory scene, GDD 7.2(e))",
+          "status": "PROPOSED implementation order (scene-list order); not a canon route flag",
+          "hooks": [
+            "skippable: attendScene(save, 6, [focus]) on attend (endings.ts L163, tally.skippableAttended)",
+            "wheel: Line.wheel { scene: 6 } -> applyAffinity(save, \"riley\", \"flavor\", raw, {scene:6, flavor}) (dialogue.ts)"
+          ],
+          "offscreen_if_skipped": "Riley films the wing challenge with a random stranger/her chat; later: 'my guest actually finished his wings, unlike some people.' [source: wcd-skippable-scenes-and-true-path.md §2 (Story Editor design text, not prose canon)]"
+        },
+        "status": "FOR GAME MASTER REVIEW",
+        "handoff": true
+      }
+    },
+    {
+      "scene": 11,
+      "node_id": "riley_rooftop",
+      "invite_beat": "riley_rooftop_invite",
+      "done_flag": "riley_rooftop_done",
+      "missed_flag": "riley_rooftop_missed",
+      "open_flag": "riley_rooftop",
+      "effects_on_finish": [
+        {
+          "op": "flag",
+          "id": "riley_rooftop_done",
+          "on": true
+        },
+        {
+          "op": "flag",
+          "id": "riley_rooftop",
+          "on": false
+        }
+      ],
+      "source_v42b": {
+        "scene": 11,
+        "act": "I",
+        "heading": "Parking-garage rooftop — Riley's rooftop challenge",
+        "label": "act1_s011",
+        "mandatory": false,
+        "attend_flag": "promised",
+        "provenance": {
+          "scene_list": "WCD_Scene_List_293.txt row 11",
+          "beats": "WCD_Story_Beats.txt L64",
+          "v2": "v2 L119",
+          "prose": "WCD_Story_Prose.txt L430-469",
+          "skip_table": "wcd-scene-skip-table.md row 11"
+        },
+        "beat": "Riley brings Alex onto a sketchy parking-garage roof for another dangerous vlog idea. Alex worries about falling while Riley remains focused on getting footage.",
+        "pre": [
+          {
+            "text": "At this point, I wasn’t sure if I was thriving or drowning. Every day felt like a new rollercoaster, with seven women yanking me in all sorts of wild directions. I was just trying to keep my head above water and not embarrass myself too much. Spoiler alert: I failed a lot at that.",
+            "src": "PROSE L430",
+            "segs": [
+              "At this point, I wasn’t sure if I was thriving or drowning. Every day felt like a new rollercoaster, with seven women yanking me in all sorts of wild directions. I was just trying to keep my head above water and not embarrass myself too much. Spoiler alert: I failed a lot at that."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S011_ALEX_PRE_01"
+          },
+          {
+            "text": "Riley hit me up again, this time with a reckless idea that made the last ghost hunt seem tame.",
+            "src": "PROSE L433",
+            "segs": [
+              "Riley hit me up again, this time with a reckless idea that made the last ghost hunt seem tame."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S011_ALEX_PRE_02"
+          },
+          {
+            "text": "Yo, wanna do a rooftop challenge?",
+            "src": "PROSE L436",
+            "segs": [
+              "Yo, wanna do a rooftop challenge?"
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S011_RILEY_PRE_03"
+          },
+          {
+            "text": "You’re not talkin’ about, like, climbing buildings… right?",
+            "src": "PROSE L439",
+            "segs": [
+              "You’re not talkin’ about, like, climbing buildings… right?"
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "dialogue",
+            "loc": "LOC_S011_ALEX_PRE_04"
+          },
+          {
+            "text": "Exactly what I’m talking about! Chicago’s skyline is perfect for it. I need this for my next vlog!",
+            "src": "PROSE L442",
+            "segs": [
+              "Exactly what I’m talking about! Chicago’s skyline is perfect for it. I need this for my next vlog!"
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S011_RILEY_PRE_05"
+          },
+          {
+            "text": "I had a brief flash of me falling off some high-rise, my final words caught on camera for all 50 of her subscribers to see. But Riley had this way of hyping things up, like it was no big deal.",
+            "src": "PROSE L445",
+            "segs": [
+              "I had a brief flash of me falling off some high-rise, my final words caught on camera for all 50 of her subscribers to see. But Riley had this way of hyping things up, like it was no big deal."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S011_ALEX_PRE_06"
+          },
+          {
+            "text": "Isn’t that illegal?",
+            "src": "PROSE L448",
+            "segs": [
+              "Isn’t that illegal?"
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "dialogue",
+            "loc": "LOC_S011_ALEX_PRE_07"
+          },
+          {
+            "text": "Only if you get caught.",
+            "src": "PROSE L451",
+            "segs": [
+              "Only if you get caught."
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S011_RILEY_PRE_08"
+          }
+        ],
+        "wheel": {
+          "woman": "riley",
+          "v2_rec": "witty",
+          "v2_rec_line": 122,
+          "v2_scores_line": 123,
+          "canon_flavor": "witty",
+          "canon_conf": "high",
+          "options": [
+            {
+              "flavor": "witty",
+              "raw": 10,
+              "canon": true,
+              "rec": true,
+              "text": "Comforting.",
+              "src": "PROSE L454",
+              "loc": "LOC_S011_ALEX_OPTWITTY_01",
+              "reaction": []
+            },
+            {
+              "flavor": "flirt",
+              "raw": 7,
+              "canon": false,
+              "rec": false,
+              "text": "Okay, but if I fall, you're giving me mouth-to-mouth.",
+              "src": "ADAPTED",
+              "loc": "LOC_S011_ALEX_OPTFLIRT_01",
+              "reaction": [
+                {
+                  "text": "Deal. Try not to need it.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S011_RILEY_REFLI_01"
+                }
+              ]
+            },
+            {
+              "flavor": "sigma",
+              "raw": 4,
+              "canon": false,
+              "rec": false,
+              "text": "Fine. Heights don't run me.",
+              "src": "ADAPTED",
+              "loc": "LOC_S011_ALEX_OPTSIGMA_01",
+              "reaction": [
+                {
+                  "text": "Ooh, okay, tough guy.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S011_RILEY_RESIG_01"
+                }
+              ]
+            },
+            {
+              "flavor": "deflect",
+              "raw": 0,
+              "canon": false,
+              "rec": false,
+              "text": "Can we at least start with a short building?",
+              "src": "ADAPTED",
+              "loc": "LOC_S011_ALEX_OPTDEFLECT_01",
+              "reaction": [
+                {
+                  "text": "It's a parking garage, Alex. That IS the short building.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S011_RILEY_REDEF_01"
+                }
+              ]
+            },
+            {
+              "flavor": "empathetic",
+              "raw": -4,
+              "canon": false,
+              "rec": false,
+              "text": "Why does it always have to be this risky for you?",
+              "src": "ADAPTED",
+              "loc": "LOC_S011_ALEX_OPTEMPATHETIC_01",
+              "reaction": [
+                {
+                  "text": "Because safe is boring. Don't analyze me.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S011_RILEY_REEMP_01"
+                }
+              ]
+            },
+            {
+              "flavor": "direct",
+              "raw": -7,
+              "canon": false,
+              "rec": false,
+              "text": "Riley, be careful. People actually die doing this.",
+              "src": "ADAPTED",
+              "loc": "LOC_S011_ALEX_OPTDIRECT_01",
+              "reaction": [
+                {
+                  "text": "Okay, Dad. Noted.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S011_RILEY_REDIR_01"
+                }
+              ]
+            },
+            {
+              "flavor": "aggressive",
+              "raw": -10,
+              "canon": false,
+              "rec": false,
+              "text": "This is reckless and dumb. Count me out of the next one.",
+              "src": "ADAPTED",
+              "loc": "LOC_S011_ALEX_OPTAGGRESSIVE_01",
+              "reaction": [
+                {
+                  "text": "Wow. Fine. Just hold the camera tonight, then.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S011_RILEY_REAGG_01"
+                }
+              ]
+            }
+          ]
+        },
+        "post": [
+          {
+            "text": "Next thing I knew, we were standing on the roof of some sketchy parking garage, looking up at the buildings around us. My heart was already in my throat, but Riley? She was grinning like a kid on Christmas.",
+            "src": "PROSE L457",
+            "segs": [
+              "Next thing I knew, we were standing on the roof of some sketchy parking garage, looking up at the buildings around us. My heart was already in my throat, but Riley? She was grinning like a kid on Christmas."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S011_ALEX_POST_01"
+          },
+          {
+            "text": "Don’t chicken out now.",
+            "src": "PROSE L460",
+            "segs": [
+              "Don’t chicken out now."
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S011_RILEY_POST_02"
+          },
+          {
+            "text": "I’m still deciding if I value my life.",
+            "src": "PROSE L463",
+            "segs": [
+              "I’m still deciding if I value my life."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "dialogue",
+            "loc": "LOC_S011_ALEX_POST_03"
+          },
+          {
+            "text": "Content, Alex. Think of the content.",
+            "src": "PROSE L466",
+            "segs": [
+              "Content, Alex. Think of the content."
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S011_RILEY_POST_04"
+          },
+          {
+            "text": "Yeah, I thought about it—thought about not becoming content for the local news.",
+            "src": "PROSE L469",
+            "segs": [
+              "Yeah, I thought about it—thought about not becoming content for the local news."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S011_ALEX_POST_05"
+          }
+        ],
+        "no_show": null,
+        "branches": [],
+        "notes": [
+          "Direct is the 'be careful' warning (v2 L124, -7)."
+        ],
+        "gate": null,
+        "next": {
+          "proposed_next": "act1_s012",
+          "skip_to_if_skipped": "next scene in list order (time-skip stops before each mandatory scene, GDD 7.2(e))",
+          "status": "PROPOSED implementation order (scene-list order); not a canon route flag",
+          "hooks": [
+            "skippable: attendScene(save, 11, [focus]) on attend (endings.ts L163, tally.skippableAttended)",
+            "wheel: Line.wheel { scene: 11 } -> applyAffinity(save, \"riley\", \"flavor\", raw, {scene:11, flavor}) (dialogue.ts)"
+          ],
+          "offscreen_if_skipped": "Riley does the rooftop solo, posts it; shade: 'didn't need a scaredy-cat holding the camera anyway.' [source: wcd-skippable-scenes-and-true-path.md §2 (Story Editor design text, not prose canon)]"
+        },
+        "status": "FOR GAME MASTER REVIEW",
+        "handoff": true
+      }
+    },
+    {
+      "scene": 16,
+      "node_id": "riley_wrigley",
+      "invite_beat": "riley_wrigley_invite",
+      "done_flag": "riley_wrigley_done",
+      "missed_flag": "riley_wrigley_missed",
+      "open_flag": "riley_wrigley",
+      "effects_on_finish": [
+        {
+          "op": "flag",
+          "id": "riley_wrigley_done",
+          "on": true
+        },
+        {
+          "op": "flag",
+          "id": "riley_wrigley",
+          "on": false
+        }
+      ],
+      "source_v42b": {
+        "scene": 16,
+        "act": "I",
+        "heading": "Wrigley Field — Riley's nighttime break-in",
+        "label": "act1_s016",
+        "mandatory": false,
+        "attend_flag": "promised",
+        "provenance": {
+          "scene_list": "WCD_Scene_List_293.txt row 16",
+          "beats": "WCD_Story_Beats.txt L94",
+          "v2": "v2 L159",
+          "prose": "WCD_Story_Prose.txt L604-643",
+          "skip_table": "wcd-scene-skip-table.md row 16"
+        },
+        "beat": "Riley takes Alex to Wrigley Field to secretly film an adventure vlog. Alex is nervous about security while Riley is thrilled by the risk.",
+        "pre": [
+          {
+            "text": "By now, my life was a complete circus. I didn’t know whether I was the ringmaster or just one of the clowns, but one thing was for sure—I was in it. Between Riley’s stunts, Amber’s business demands, Lily’s constant chaos, and everyone else pulling me in different directions, I barely had time to breathe.",
+            "src": "PROSE L604",
+            "segs": [
+              "By now, my life was a complete circus. I didn’t know whether I was the ringmaster or just one of the clowns, but one thing was for sure—I was in it. Between Riley’s stunts, Amber’s business demands, Lily’s constant chaos, and everyone else pulling me in different directions, I barely had time to breathe."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S016_ALEX_PRE_01"
+          },
+          {
+            "text": "Riley messaged me one night with yet another wild idea.",
+            "src": "PROSE L607",
+            "segs": [
+              "Riley messaged me one night with yet another wild idea."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S016_ALEX_PRE_02"
+          },
+          {
+            "text": "Got something big planned for my next video. You in?",
+            "src": "PROSE L610",
+            "segs": [
+              "Got something big planned for my next video. You in?"
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S016_RILEY_PRE_03"
+          },
+          {
+            "text": "Define ‘big.’",
+            "src": "PROSE L613",
+            "segs": [
+              "Define ‘big.’"
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "dialogue",
+            "loc": "LOC_S016_ALEX_PRE_04"
+          },
+          {
+            "text": "We’re sneaking into Wrigley Field.",
+            "src": "PROSE L616",
+            "segs": [
+              "We’re sneaking into Wrigley Field."
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S016_RILEY_PRE_05"
+          },
+          {
+            "text": "Wrigley Field? As in… the baseball stadium? The one with security guards and cameras?",
+            "src": "PROSE L619",
+            "segs": [
+              "Wrigley Field? As in… the baseball stadium? The one with security guards and cameras?"
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "dialogue",
+            "loc": "LOC_S016_ALEX_PRE_06"
+          },
+          {
+            "text": "Yep. We’ll go after midnight, less chance of getting caught.",
+            "src": "PROSE L622",
+            "segs": [
+              "Yep. We’ll go after midnight, less chance of getting caught."
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S016_RILEY_PRE_07"
+          },
+          {
+            "text": "I stared at my phone, wondering why I kept agreeing to these things. Breaking into a baseball stadium at night sounded like the kind of stunt that could end with us both in jail—or worse, on her YouTube channel forever as the world’s dumbest criminals.",
+            "src": "PROSE L625",
+            "segs": [
+              "I stared at my phone, wondering why I kept agreeing to these things. Breaking into a baseball stadium at night sounded like the kind of stunt that could end with us both in jail—or worse, on her YouTube channel forever as the world’s dumbest criminals."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S016_ALEX_PRE_08"
+          },
+          {
+            "text": "Riley, why can’t we just do something normal?",
+            "src": "PROSE L628",
+            "segs": [
+              "Riley, why can’t we just do something normal?"
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "dialogue",
+            "loc": "LOC_S016_ALEX_PRE_09"
+          },
+          {
+            "text": "Normal doesn’t get views, Alex. Besides, what’s the worst that could happen?",
+            "src": "PROSE L631",
+            "segs": [
+              "Normal doesn’t get views, Alex. Besides, what’s the worst that could happen?"
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S016_RILEY_PRE_10"
+          },
+          {
+            "text": "I could think of a few things, but I knew arguing with her was pointless.",
+            "src": "PROSE L634",
+            "segs": [
+              "I could think of a few things, but I knew arguing with her was pointless."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S016_ALEX_PRE_11"
+          }
+        ],
+        "wheel": {
+          "woman": "riley",
+          "v2_rec": "sigma",
+          "v2_rec_line": 162,
+          "v2_scores_line": 163,
+          "canon_flavor": "witty",
+          "canon_conf": "high",
+          "options": [
+            {
+              "flavor": "sigma",
+              "raw": 10,
+              "canon": false,
+              "rec": true,
+              "text": "Midnight at Wrigley. Let's go make some history.",
+              "src": "ADAPTED",
+              "loc": "LOC_S016_ALEX_OPTSIGMA_01",
+              "reaction": [
+                {
+                  "text": "Now THAT'S the energy!",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S016_RILEY_RESIG_01"
+                }
+              ]
+            },
+            {
+              "flavor": "flirt",
+              "raw": 7,
+              "canon": false,
+              "rec": false,
+              "text": "Breaking in at midnight with you? Kinda romantic.",
+              "src": "ADAPTED",
+              "loc": "LOC_S016_ALEX_OPTFLIRT_01",
+              "reaction": [
+                {
+                  "text": "Don't make it weird. ...Okay, make it a little weird.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S016_RILEY_REFLI_01"
+                }
+              ]
+            },
+            {
+              "flavor": "witty",
+              "raw": 4,
+              "canon": true,
+              "rec": false,
+              "text": "Fine, I’m in. But if we get caught, I’m blaming you.",
+              "src": "PROSE L637",
+              "loc": "LOC_S016_ALEX_OPTWITTY_01",
+              "reaction": [
+                {
+                  "text": "Deal!",
+                  "src": "PROSE L640",
+                  "segs": [
+                    "Deal!"
+                  ],
+                  "prov": "verbatim",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S016_RILEY_REWIT_01"
+                }
+              ]
+            },
+            {
+              "flavor": "deflect",
+              "raw": 0,
+              "canon": false,
+              "rec": false,
+              "text": "Can we at least bring snacks?",
+              "src": "ADAPTED",
+              "loc": "LOC_S016_ALEX_OPTDEFLECT_01",
+              "reaction": [
+                {
+                  "text": "Obviously. Stadium vibes.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S016_RILEY_REDEF_01"
+                }
+              ]
+            },
+            {
+              "flavor": "empathetic",
+              "raw": -4,
+              "canon": false,
+              "rec": false,
+              "text": "You really need this video to hit, huh?",
+              "src": "ADAPTED",
+              "loc": "LOC_S016_ALEX_OPTEMPATHETIC_01",
+              "reaction": [
+                {
+                  "text": "I need ALL of them to hit. You in or not?",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S016_RILEY_REEMP_01"
+                }
+              ]
+            },
+            {
+              "flavor": "direct",
+              "raw": -7,
+              "canon": false,
+              "rec": false,
+              "text": "Riley, be careful. There are cameras everywhere.",
+              "src": "ADAPTED",
+              "loc": "LOC_S016_ALEX_OPTDIRECT_01",
+              "reaction": [
+                {
+                  "text": "Ugh. That's what hoodies are for.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S016_RILEY_REDIR_01"
+                }
+              ]
+            },
+            {
+              "flavor": "aggressive",
+              "raw": -10,
+              "canon": false,
+              "rec": false,
+              "text": "This is how people get arrested. You're being an idiot.",
+              "src": "ADAPTED",
+              "loc": "LOC_S016_ALEX_OPTAGGRESSIVE_01",
+              "reaction": [
+                {
+                  "text": "Wow. Okay. Come or don't.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S016_RILEY_REAGG_01"
+                }
+              ]
+            }
+          ]
+        },
+        "post": [
+          {
+            "text": "I didn’t know why, but there was something about the way Riley lived for the thrill that drew me in. Even when I was 90% sure she was going to get me arrested.",
+            "src": "PROSE L643",
+            "segs": [
+              "I didn’t know why, but there was something about the way Riley lived for the thrill that drew me in. Even when I was 90% sure she was going to get me arrested."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S016_ALEX_POST_01"
+          }
+        ],
+        "no_show": null,
+        "branches": [],
+        "notes": [
+          "The prose covers only the night-before text and doesn't show the stadium itself (beat L94-98). The in-stadium visit is stage direction only, ADAPTED."
+        ],
+        "gate": null,
+        "next": {
+          "proposed_next": "act1_s017",
+          "skip_to_if_skipped": "next scene in list order (time-skip stops before each mandatory scene, GDD 7.2(e))",
+          "status": "PROPOSED implementation order (scene-list order); not a canon route flag",
+          "hooks": [
+            "skippable: attendScene(save, 16, [focus]) on attend (endings.ts L163, tally.skippableAttended)",
+            "wheel: Line.wheel { scene: 16 } -> applyAffinity(save, \"riley\", \"flavor\", raw, {scene:16, flavor}) (dialogue.ts)"
+          ],
+          "offscreen_if_skipped": "Riley sneaks into Wrigley herself (user's club example pattern); tells him later, throwing shade about missing 'the best night of the year.' [source: wcd-skippable-scenes-and-true-path.md §2 (Story Editor design text, not prose canon)]"
+        },
+        "status": "FOR GAME MASTER REVIEW",
+        "handoff": true
+      }
+    },
+    {
+      "scene": 23,
+      "node_id": "riley_vip",
+      "invite_beat": "riley_vip_invite",
+      "done_flag": "riley_vip_done",
+      "missed_flag": "riley_vip_missed",
+      "open_flag": "riley_vip",
+      "effects_on_finish": [
+        {
+          "op": "flag",
+          "id": "riley_vip_done",
+          "on": true
+        },
+        {
+          "op": "flag",
+          "id": "riley_vip",
+          "on": false
+        }
+      ],
+      "source_v42b": {
+        "scene": 23,
+        "act": "I",
+        "heading": "VIP nightclub — Riley's infiltration",
+        "label": "act1_s023",
+        "mandatory": false,
+        "attend_flag": "promised",
+        "provenance": {
+          "scene_list": "WCD_Scene_List_293.txt row 23",
+          "beats": "WCD_Story_Beats.txt L136",
+          "v2": "v2 L213",
+          "prose": "WCD_Story_Prose.txt L814-850",
+          "skip_table": "wcd-scene-skip-table.md row 23"
+        },
+        "beat": "Riley sneaks Alex into a VIP nightclub by confidently lying to the bouncer. Once inside, she immediately begins filming the glamorous atmosphere.",
+        "pre": [
+          {
+            "text": "Of course, after a morning of protesting, Riley hit me up with her next “brilliant” idea.",
+            "src": "PROSE L814",
+            "segs": [
+              "Of course, after a morning of protesting, Riley hit me up with her next “brilliant” idea."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S023_ALEX_PRE_01"
+          },
+          {
+            "text": "Hey, wanna sneak into that new nightclub for a vlog? It’s VIP-only.",
+            "src": "PROSE L817",
+            "segs": [
+              "Hey, wanna sneak into that new nightclub for a vlog? It’s VIP-only."
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S023_RILEY_PRE_02"
+          },
+          {
+            "text": "I’m not trying to get arrested today, Riley.",
+            "src": "PROSE L820",
+            "segs": [
+              "I’m not trying to get arrested today, Riley."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "dialogue",
+            "loc": "LOC_S023_ALEX_PRE_03"
+          },
+          {
+            "text": "We won’t! We’ll just blend in. It’ll be fun!",
+            "src": "PROSE L823",
+            "segs": [
+              "We won’t! We’ll just blend in. It’ll be fun!"
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S023_RILEY_PRE_04"
+          },
+          {
+            "text": "I swear Riley had no concept of consequences. I was already drained from dealing with Sarah’s intensity, but Riley had this way of making everything seem like a party I couldn’t miss out on. Against my better judgment, I agreed.",
+            "src": "PROSE L826",
+            "segs": [
+              "I swear Riley had no concept of consequences. I was already drained from dealing with Sarah’s intensity, but Riley had this way of making everything seem like a party I couldn’t miss out on. Against my better judgment, I agreed."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S023_ALEX_PRE_05"
+          },
+          {
+            "text": "We ended up at the club later that night, trying to slip past the bouncer like we belonged there. Riley, of course, was charming her way in with her endless confidence, and I just followed, hoping not to get thrown out.",
+            "src": "PROSE L829",
+            "segs": [
+              "We ended up at the club later that night, trying to slip past the bouncer like we belonged there. Riley, of course, was charming her way in with her endless confidence, and I just followed, hoping not to get thrown out."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S023_ALEX_PRE_06"
+          },
+          {
+            "text": "You on the list?",
+            "src": "PROSE L832",
+            "segs": [
+              "You on the list?"
+            ],
+            "prov": "verbatim",
+            "speaker": "Bouncer",
+            "speaker_id": "bouncer",
+            "style": "dialogue",
+            "loc": "LOC_S023_BOUNCER_PRE_07"
+          },
+          {
+            "text": "We’re with the DJ.",
+            "src": "PROSE L835",
+            "segs": [
+              "We’re with the DJ."
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S023_RILEY_PRE_08"
+          },
+          {
+            "text": "She wasn’t, but she said it with so much confidence, even I believed her for a second.",
+            "src": "PROSE L835 (narration part)",
+            "segs": [
+              "She wasn’t, but she said it with so much confidence, even I believed her for a second."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S023_ALEX_PRE_09"
+          },
+          {
+            "text": "Somehow, it worked. We got in, and Riley immediately started filming, capturing the neon lights, the crowds, and everything that made the club feel electric. It was like stepping into a different world—a world where Riley thrived and I felt like a fish out of water.",
+            "src": "PROSE L838",
+            "segs": [
+              "Somehow, it worked. We got in, and Riley immediately started filming, capturing the neon lights, the crowds, and everything that made the club feel electric. It was like stepping into a different world—a world where Riley thrived and I felt like a fish out of water."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S023_ALEX_PRE_10"
+          },
+          {
+            "text": "Told you this would be fun!",
+            "src": "PROSE L841",
+            "segs": [
+              "Told you this would be fun!"
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S023_RILEY_PRE_11"
+          }
+        ],
+        "wheel": {
+          "woman": "riley",
+          "v2_rec": "sigma",
+          "v2_rec_line": 216,
+          "v2_scores_line": 217,
+          "canon_flavor": "sigma",
+          "canon_conf": "LC",
+          "options": [
+            {
+              "flavor": "sigma",
+              "raw": 10,
+              "canon": true,
+              "rec": true,
+              "text": "It is. Go get your shots. I'll keep us looking like we belong.",
+              "src": "ADAPTED",
+              "loc": "LOC_S023_ALEX_OPTSIGMA_01",
+              "reaction": [
+                {
+                  "text": "Look at you! VIP Alex.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S023_RILEY_RESIG_01"
+                }
+              ],
+              "canon_note": "canon flavor kept; prose has no line for it (true-path LC row), so the text is ADAPTED"
+            },
+            {
+              "flavor": "flirt",
+              "raw": 7,
+              "canon": false,
+              "rec": false,
+              "text": "Fun's an understatement. You were kind of amazing at the door.",
+              "src": "ADAPTED",
+              "loc": "LOC_S023_ALEX_OPTFLIRT_01",
+              "reaction": [
+                {
+                  "text": "I know. Thank you. Keep talking.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S023_RILEY_REFLI_01"
+                }
+              ]
+            },
+            {
+              "flavor": "witty",
+              "raw": 4,
+              "canon": false,
+              "rec": false,
+              "text": "'We're with the DJ.' I almost believed you, and I was there.",
+              "src": "ADAPTED",
+              "loc": "LOC_S023_ALEX_OPTWITTY_01",
+              "reaction": [
+                {
+                  "text": "That's called talent.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S023_RILEY_REWIT_01"
+                }
+              ]
+            },
+            {
+              "flavor": "direct",
+              "raw": 0,
+              "canon": false,
+              "rec": false,
+              "text": "Yeah, until we get kicked out.",
+              "src": "PROSE L844",
+              "loc": "LOC_S023_ALEX_OPTDIRECT_01",
+              "reaction": [
+                {
+                  "text": "Stop worrying. Live a little, Alex!",
+                  "src": "PROSE L847",
+                  "segs": [
+                    "Stop worrying. Live a little, Alex!"
+                  ],
+                  "prov": "verbatim",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S023_RILEY_REDIR_01"
+                }
+              ]
+            },
+            {
+              "flavor": "deflect",
+              "raw": -4,
+              "canon": false,
+              "rec": false,
+              "text": "Sure. Can we find a corner to stand in?",
+              "src": "ADAPTED",
+              "loc": "LOC_S023_ALEX_OPTDEFLECT_01",
+              "reaction": [
+                {
+                  "text": "A corner? We snuck in to hide in a corner?",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S023_RILEY_REDEF_01"
+                }
+              ]
+            },
+            {
+              "flavor": "empathetic",
+              "raw": -7,
+              "canon": false,
+              "rec": false,
+              "text": "You okay? You've been running nonstop all day.",
+              "src": "ADAPTED",
+              "loc": "LOC_S023_ALEX_OPTEMPATHETIC_01",
+              "reaction": [
+                {
+                  "text": "I'm great! Don't kill the vibe.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S023_RILEY_REEMP_01"
+                }
+              ]
+            },
+            {
+              "flavor": "aggressive",
+              "raw": -10,
+              "canon": false,
+              "rec": false,
+              "text": "Fun? You lied to get us in. This is gonna blow up in our faces.",
+              "src": "ADAPTED",
+              "loc": "LOC_S023_ALEX_OPTAGGRESSIVE_01",
+              "reaction": [
+                {
+                  "text": "Wow. Okay, buzzkill. Go home if you want.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S023_RILEY_REAGG_01"
+                }
+              ]
+            }
+          ]
+        },
+        "post": [
+          {
+            "text": "Living a little seemed to be the theme of my life lately, thanks to her.",
+            "src": "PROSE L850",
+            "segs": [
+              "Living a little seemed to be the theme of my life lately, thanks to her."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S023_ALEX_POST_01"
+          }
+        ],
+        "no_show": null,
+        "continuity_variants": [
+          {
+            "replaces": "PROSE L814",
+            "when": "if scene 22 was skipped",
+            "text": "Of course, Riley hit me up with her next 'brilliant' idea.",
+            "src": "ADAPTED"
+          },
+          {
+            "replaces": "PROSE L826",
+            "when": "if scene 22 was skipped",
+            "text": "I swear Riley had no concept of consequences. But she had this way of making everything seem like a party I couldn't miss out on. Against my better judgment, I agreed.",
+            "src": "ADAPTED"
+          }
+        ],
+        "branches": [
+          {
+            "id": "s023_continuity_L814",
+            "kind": "scene_skipped",
+            "status": "PROPOSED (Story Editor); ADAPTED replacement text",
+            "predicate": {
+              "any_scene_skipped": [
+                22
+              ]
+            },
+            "source_predicate": "skippable scenes [22] not in tally.skippableAttended (endings.ts L163)",
+            "then_replace": "PROSE L814",
+            "with_text": "Of course, Riley hit me up with her next 'brilliant' idea.",
+            "else_play": "PROSE L814",
+            "why": "if scene 22 was skipped"
+          },
+          {
+            "id": "s023_continuity_L826",
+            "kind": "scene_skipped",
+            "status": "PROPOSED (Story Editor); ADAPTED replacement text",
+            "predicate": {
+              "any_scene_skipped": [
+                22
+              ]
+            },
+            "source_predicate": "skippable scenes [22] not in tally.skippableAttended (endings.ts L163)",
+            "then_replace": "PROSE L826",
+            "with_text": "I swear Riley had no concept of consequences. But she had this way of making everything seem like a party I couldn't miss out on. Against my better judgment, I agreed.",
+            "else_play": "PROSE L826",
+            "why": "if scene 22 was skipped"
+          }
+        ],
+        "notes": [
+          "The canon pick is Sigma (LC v2 baseline) with no prose line, so the canon text is ADAPTED. Alex's prose worry (L844) is used as Direct (0, a candid worry, not a 'be careful' lecture); Riley's L847 is its reply."
+        ],
+        "gate": null,
+        "next": {
+          "proposed_next": "act1_s024",
+          "skip_to_if_skipped": "next scene in list order (time-skip stops before each mandatory scene, GDD 7.2(e))",
+          "status": "PROPOSED implementation order (scene-list order); not a canon route flag",
+          "hooks": [
+            "skippable: attendScene(save, 23, [focus]) on attend (endings.ts L163, tally.skippableAttended)",
+            "wheel: Line.wheel { scene: 23 } -> applyAffinity(save, \"riley\", \"flavor\", raw, {scene:23, flavor}) (dialogue.ts)"
+          ],
+          "offscreen_if_skipped": "Riley sneaks into the VIP club by herself (user example) and later tells him all about it while throwing shade. [source: wcd-skippable-scenes-and-true-path.md §2 (Story Editor design text, not prose canon)]"
+        },
+        "status": "FOR GAME MASTER REVIEW",
+        "handoff": true
+      }
+    },
+    {
+      "scene": 31,
+      "node_id": "riley_helipad",
+      "invite_beat": "riley_helipad_invite",
+      "done_flag": "riley_helipad_done",
+      "missed_flag": null,
+      "open_flag": "riley_helipad",
+      "effects_on_finish": [
+        {
+          "op": "flag",
+          "id": "riley_helipad_done",
+          "on": true
+        },
+        {
+          "op": "flag",
+          "id": "riley_helipad",
+          "on": false
+        }
+      ],
+      "source_v42b": {
+        "scene": 31,
+        "act": "I",
+        "heading": "Helicopter pad — Riley's next adventure",
+        "label": "act1_s031",
+        "mandatory": true,
+        "attend_flag": "promised",
+        "provenance": {
+          "scene_list": "WCD_Scene_List_293.txt row 31",
+          "beats": "WCD_Story_Beats.txt L184",
+          "v2": "v2 L281",
+          "prose": "WCD_Story_Prose.txt L1177-1324",
+          "skip_table": "wcd-scene-skip-table.md row 31"
+        },
+        "beat": "Riley arrives to take Alex on a helicopter ride. Alex is nervous, but Riley's enthusiasm makes backing out nearly impossible.",
+        "pre": [
+          {
+            "text": "The next morning, I woke up with a strange sense of clarity. Olivia’s words had stuck with me more than I wanted to admit. As I stared up at the ceiling, I knew I couldn’t keep living the way I had been. I needed to figure out my own path, something that wasn’t just being pulled around by these seven incredible, chaotic women.",
+            "src": "PROSE L1177",
+            "segs": [
+              "The next morning, I woke up with a strange sense of clarity. Olivia’s words had stuck with me more than I wanted to admit. As I stared up at the ceiling, I knew I couldn’t keep living the way I had been. I needed to figure out my own path, something that wasn’t just being pulled around by these seven incredible, chaotic women."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S031_ALEX_PRE_01"
+          },
+          {
+            "text": "Before I could even grab my phone, Riley called. Not texted—called. That usually meant something insane was coming.",
+            "src": "PROSE L1180",
+            "segs": [
+              "Before I could even grab my phone, Riley called. Not texted—called. That usually meant something insane was coming."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S031_ALEX_PRE_02"
+          },
+          {
+            "text": "Guess what? I rented the helicopter!",
+            "src": "PROSE L1183",
+            "segs": [
+              "Guess what? I rented the helicopter!"
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S031_RILEY_PRE_03"
+          }
+        ],
+        "wheel": {
+          "woman": "riley",
+          "v2_rec": "sigma",
+          "v2_rec_line": 284,
+          "v2_scores_line": 285,
+          "canon_flavor": "direct",
+          "canon_conf": "high",
+          "options": [
+            {
+              "flavor": "sigma",
+              "raw": 10,
+              "canon": false,
+              "rec": true,
+              "text": "A helicopter? Okay. Let's do it right.",
+              "src": "ADAPTED",
+              "loc": "LOC_S031_ALEX_OPTSIGMA_01",
+              "reaction": [
+                {
+                  "text": "YES. That's the spirit! I'll pick you up in an hour!",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S031_RILEY_RESIG_01"
+                }
+              ]
+            },
+            {
+              "flavor": "flirt",
+              "raw": 7,
+              "canon": false,
+              "rec": false,
+              "text": "You rented a helicopter for me? I'm flattered.",
+              "src": "ADAPTED",
+              "loc": "LOC_S031_ALEX_OPTFLIRT_01",
+              "reaction": [
+                {
+                  "text": "For the VLOG. ...And a little for you. Pick-up in an hour!",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S031_RILEY_REFLI_01"
+                }
+              ]
+            },
+            {
+              "flavor": "witty",
+              "raw": 4,
+              "canon": false,
+              "rec": false,
+              "text": "Cool, cool. Should I write a will or just a really long tweet?",
+              "src": "ADAPTED",
+              "loc": "LOC_S031_ALEX_OPTWITTY_01",
+              "reaction": [
+                {
+                  "text": "Ha! Write it in the air. I'll pick you up in an hour!",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S031_RILEY_REWIT_01"
+                }
+              ]
+            },
+            {
+              "flavor": "deflect",
+              "raw": 0,
+              "canon": false,
+              "rec": false,
+              "text": "Uh... can I get back to you on that?",
+              "src": "ADAPTED",
+              "loc": "LOC_S031_ALEX_OPTDEFLECT_01",
+              "reaction": [
+                {
+                  "text": "Nope! I already paid. I'll pick you up in an hour!",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S031_RILEY_REDEF_01"
+                }
+              ]
+            },
+            {
+              "flavor": "empathetic",
+              "raw": -4,
+              "canon": false,
+              "rec": false,
+              "text": "Riley, how much did that cost you? Are you okay for money?",
+              "src": "ADAPTED",
+              "loc": "LOC_S031_ALEX_OPTEMPATHETIC_01",
+              "reaction": [
+                {
+                  "text": "Don't worry about it! Just be ready in an hour.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S031_RILEY_REEMP_01"
+                }
+              ]
+            },
+            {
+              "flavor": "direct",
+              "raw": -7,
+              "canon": true,
+              "rec": false,
+              "text": "Riley, please tell me you’re joking.",
+              "src": "PROSE L1186",
+              "loc": "LOC_S031_ALEX_OPTDIRECT_01",
+              "reaction": [
+                {
+                  "text": "Nope! We’re going on a real adventure today, Alex! You and me, up in the sky, recording the whole thing!",
+                  "src": "PROSE L1189",
+                  "segs": [
+                    "Nope! We’re going on a real adventure today, Alex! You and me, up in the sky, recording the whole thing!"
+                  ],
+                  "prov": "verbatim",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S031_RILEY_REDIR_01"
+                },
+                {
+                  "text": "I… don’t think this is a good idea.",
+                  "src": "PROSE L1192",
+                  "segs": [
+                    "I… don’t think this is a good idea."
+                  ],
+                  "prov": "verbatim",
+                  "speaker": "Alex",
+                  "speaker_id": "alex",
+                  "style": "dialogue",
+                  "loc": "LOC_S031_ALEX_REDIR_02"
+                },
+                {
+                  "text": "Come on! Live a little! You’re always saying you need to get out of that basement and do something exciting.",
+                  "src": "PROSE L1195",
+                  "segs": [
+                    "Come on! Live a little! You’re always saying you need to get out of that basement and do something exciting."
+                  ],
+                  "prov": "verbatim",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S031_RILEY_REDIR_03"
+                },
+                {
+                  "text": "I sighed, rubbing my eyes. It wasn’t like she was wrong, but I wasn’t sure if risking my life in a helicopter stunt was exactly the “change” I was looking for.",
+                  "src": "PROSE L1198",
+                  "segs": [
+                    "I sighed, rubbing my eyes. It wasn’t like she was wrong, but I wasn’t sure if risking my life in a helicopter stunt was exactly the “change” I was looking for."
+                  ],
+                  "prov": "verbatim",
+                  "speaker": "Alex",
+                  "speaker_id": "alex",
+                  "style": "narration",
+                  "loc": "LOC_S031_ALEX_REDIR_04"
+                },
+                {
+                  "text": "Riley, I don’t think I’m cut out for this.",
+                  "src": "PROSE L1201",
+                  "segs": [
+                    "Riley, I don’t think I’m cut out for this."
+                  ],
+                  "prov": "verbatim",
+                  "speaker": "Alex",
+                  "speaker_id": "alex",
+                  "style": "dialogue",
+                  "loc": "LOC_S031_ALEX_REDIR_05"
+                },
+                {
+                  "text": "Stop overthinking it. We’ll be fine! And think about the views this will get on the vlog. You do want to help me grow my channel, right?",
+                  "src": "PROSE L1204",
+                  "segs": [
+                    "Stop overthinking it. We’ll be fine! And think about the views this will get on the vlog. You do want to help me grow my channel, right?"
+                  ],
+                  "prov": "verbatim",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S031_RILEY_REDIR_06"
+                },
+                {
+                  "text": "There it was. Riley knew just how to push my buttons. I’d been helping her with these vlogs for weeks now, and I knew she was counting on me. Plus, there was something about her wild energy that always made me say yes, no matter how insane the idea was.",
+                  "src": "PROSE L1207",
+                  "segs": [
+                    "There it was. Riley knew just how to push my buttons. I’d been helping her with these vlogs for weeks now, and I knew she was counting on me. Plus, there was something about her wild energy that always made me say yes, no matter how insane the idea was."
+                  ],
+                  "prov": "verbatim",
+                  "speaker": "Alex",
+                  "speaker_id": "alex",
+                  "style": "narration",
+                  "loc": "LOC_S031_ALEX_REDIR_07"
+                },
+                {
+                  "text": "Alright, alright. What time?",
+                  "src": "PROSE L1210",
+                  "segs": [
+                    "Alright, alright. What time?"
+                  ],
+                  "prov": "verbatim",
+                  "speaker": "Alex",
+                  "speaker_id": "alex",
+                  "style": "dialogue",
+                  "loc": "LOC_S031_ALEX_REDIR_08"
+                },
+                {
+                  "text": "That’s the spirit! I’ll pick you up in an hour!",
+                  "src": "PROSE L1213",
+                  "segs": [
+                    "That’s the spirit! I’ll pick you up in an hour!"
+                  ],
+                  "prov": "verbatim",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S031_RILEY_REDIR_09"
+                }
+              ]
+            },
+            {
+              "flavor": "aggressive",
+              "raw": -10,
+              "canon": false,
+              "rec": false,
+              "text": "Are you insane? I'm not getting in a helicopter for your channel.",
+              "src": "ADAPTED",
+              "loc": "LOC_S031_ALEX_OPTAGGRESSIVE_01",
+              "reaction": [
+                {
+                  "text": "Too late, it's booked. One hour. Don't be a baby.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S031_RILEY_REAGG_01"
+                }
+              ]
+            }
+          ]
+        },
+        "post": [
+          {
+            "text": "And just like that, I was getting pulled into another one of Riley’s reckless schemes. But maybe she had a point. Maybe living a little wasn’t so bad.",
+            "src": "PROSE L1216",
+            "segs": [
+              "And just like that, I was getting pulled into another one of Riley’s reckless schemes. But maybe she had a point. Maybe living a little wasn’t so bad."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S031_ALEX_POST_01"
+          },
+          {
+            "kind": "phone",
+            "title": "Unnumbered: Sarah's speech call (prose L1219-1267; feeds 48; no wheel)",
+            "lines": [
+              {
+                "text": "Right after I hung up with Riley, Sarah’s name flashed across my phone. She had a knack for calling at the worst possible times.",
+                "src": "PROSE L1219",
+                "segs": [
+                  "Right after I hung up with Riley, Sarah’s name flashed across my phone. She had a knack for calling at the worst possible times."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "narration",
+                "loc": "LOC_S031_ALEX_POSTP02_01"
+              },
+              {
+                "text": "We need to talk.",
+                "src": "PROSE L1222",
+                "segs": [
+                  "We need to talk."
+                ],
+                "prov": "verbatim",
+                "speaker": "Sarah",
+                "speaker_id": "sarah",
+                "style": "dialogue",
+                "loc": "LOC_S031_SARAH_POSTP02_02"
+              },
+              {
+                "text": "Uh… okay, about what?",
+                "src": "PROSE L1225",
+                "segs": [
+                  "Uh… okay, about what?"
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "dialogue",
+                "loc": "LOC_S031_ALEX_POSTP02_03"
+              },
+              {
+                "text": "The city council meeting. I’m putting together a speech, and I need you to review it.",
+                "src": "PROSE L1228",
+                "segs": [
+                  "The city council meeting. I’m putting together a speech, and I need you to review it."
+                ],
+                "prov": "verbatim",
+                "speaker": "Sarah",
+                "speaker_id": "sarah",
+                "style": "dialogue",
+                "loc": "LOC_S031_SARAH_POSTP02_04"
+              },
+              {
+                "text": "Sarah, I’m not exactly a speechwriter.",
+                "src": "PROSE L1231",
+                "segs": [
+                  "Sarah, I’m not exactly a speechwriter."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "dialogue",
+                "loc": "LOC_S031_ALEX_POSTP02_05"
+              },
+              {
+                "text": "You’re smart. I just need another pair of eyes. Besides, you’ve been involved in all of this, whether you like it or not.",
+                "src": "PROSE L1234",
+                "segs": [
+                  "You’re smart. I just need another pair of eyes. Besides, you’ve been involved in all of this, whether you like it or not."
+                ],
+                "prov": "verbatim",
+                "speaker": "Sarah",
+                "speaker_id": "sarah",
+                "style": "dialogue",
+                "loc": "LOC_S031_SARAH_POSTP02_06"
+              },
+              {
+                "text": "She wasn’t wrong. Somehow, I’d gotten roped into Sarah’s fight for justice more than I ever planned to. And even though I didn’t have the same passion she did for politics, I respected her drive. The problem was, she didn’t know how to turn it off.",
+                "src": "PROSE L1237",
+                "segs": [
+                  "She wasn’t wrong. Somehow, I’d gotten roped into Sarah’s fight for justice more than I ever planned to. And even though I didn’t have the same passion she did for politics, I respected her drive. The problem was, she didn’t know how to turn it off."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "narration",
+                "loc": "LOC_S031_ALEX_POSTP02_07"
+              },
+              {
+                "text": "I’m about to head out with Riley, but I’ll look at it when I get back.",
+                "src": "PROSE L1240",
+                "segs": [
+                  "I’m about to head out with Riley, but I’ll look at it when I get back."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "dialogue",
+                "loc": "LOC_S031_ALEX_POSTP02_08"
+              },
+              {
+                "text": "You’re going out with Riley? What are you two even doing this time?",
+                "src": "PROSE L1243",
+                "segs": [
+                  "You’re going out with Riley? What are you two even doing this time?"
+                ],
+                "prov": "verbatim",
+                "speaker": "Sarah",
+                "speaker_id": "sarah",
+                "style": "dialogue",
+                "loc": "LOC_S031_SARAH_POSTP02_09"
+              },
+              {
+                "text": "Something about a helicopter.",
+                "src": "PROSE L1246",
+                "segs": [
+                  "Something about a helicopter."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "dialogue",
+                "loc": "LOC_S031_ALEX_POSTP02_10"
+              },
+              {
+                "text": "You’re kidding, right?",
+                "src": "PROSE L1249",
+                "segs": [
+                  "You’re kidding, right?"
+                ],
+                "prov": "verbatim",
+                "speaker": "Sarah",
+                "speaker_id": "sarah",
+                "style": "dialogue",
+                "loc": "LOC_S031_SARAH_POSTP02_11"
+              },
+              {
+                "text": "I wish I was.",
+                "src": "PROSE L1252",
+                "segs": [
+                  "I wish I was."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "dialogue",
+                "loc": "LOC_S031_ALEX_POSTP02_12"
+              },
+              {
+                "text": "Alex, you need to stop letting her drag you into these ridiculous stunts. You should be focused on real issues, like the work we’re doing for the community.",
+                "src": "PROSE L1255",
+                "segs": [
+                  "Alex, you need to stop letting her drag you into these ridiculous stunts. You should be focused on real issues, like the work we’re doing for the community."
+                ],
+                "prov": "verbatim",
+                "speaker": "Sarah",
+                "speaker_id": "sarah",
+                "style": "dialogue",
+                "loc": "LOC_S031_SARAH_POSTP02_13"
+              },
+              {
+                "text": "I didn’t need Sarah’s lecture right now, especially not before a helicopter ride that could very well end in disaster.",
+                "src": "PROSE L1258",
+                "segs": [
+                  "I didn’t need Sarah’s lecture right now, especially not before a helicopter ride that could very well end in disaster."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "narration",
+                "loc": "LOC_S031_ALEX_POSTP02_14"
+              },
+              {
+                "text": "I’ll text you later, okay?",
+                "src": "PROSE L1261",
+                "segs": [
+                  "I’ll text you later, okay?"
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "dialogue",
+                "loc": "LOC_S031_ALEX_POSTP02_15"
+              },
+              {
+                "text": "Fine. But don’t forget about the speech. It’s important.",
+                "src": "PROSE L1264",
+                "segs": [
+                  "Fine. But don’t forget about the speech. It’s important."
+                ],
+                "prov": "verbatim",
+                "speaker": "Sarah",
+                "speaker_id": "sarah",
+                "style": "dialogue",
+                "loc": "LOC_S031_SARAH_POSTP02_16"
+              },
+              {
+                "text": "I hung up, feeling the weight of her words settle in. Sarah was always pushing me to take things seriously, to focus on the bigger picture. But sometimes, I just wanted to escape for a bit. I couldn’t always be fighting for change or trying to make a difference. Sometimes, I just wanted to breathe.",
+                "src": "PROSE L1267",
+                "segs": [
+                  "I hung up, feeling the weight of her words settle in. Sarah was always pushing me to take things seriously, to focus on the bigger picture. But sometimes, I just wanted to escape for a bit. I couldn’t always be fighting for change or trying to make a difference. Sometimes, I just wanted to breathe."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "narration",
+                "loc": "LOC_S031_ALEX_POSTP02_17"
+              }
+            ]
+          },
+          {
+            "kind": "phone",
+            "title": "Unnumbered: Jess's 5 p.m. run text (prose L1270-1282; feeds 36; no wheel)",
+            "lines": [
+              {
+                "text": "Just as I was about to head out the door, Jess texted me.",
+                "src": "PROSE L1270",
+                "segs": [
+                  "Just as I was about to head out the door, Jess texted me."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "narration",
+                "loc": "LOC_S031_ALEX_POSTP03_01"
+              },
+              {
+                "text": "Run at 5 p.m. Don’t forget. No excuses.",
+                "src": "PROSE L1273",
+                "segs": [
+                  "Run at 5 p.m. Don’t forget. No excuses."
+                ],
+                "prov": "verbatim",
+                "speaker": "Jess",
+                "speaker_id": "jess",
+                "style": "dialogue",
+                "loc": "LOC_S031_JESS_POSTP03_02"
+              },
+              {
+                "text": "She always knew how to keep me in check. Even if I managed to survive Riley’s helicopter adventure, I had to prepare myself for Jess’s intense workout later. There was no escaping her discipline.",
+                "src": "PROSE L1276",
+                "segs": [
+                  "She always knew how to keep me in check. Even if I managed to survive Riley’s helicopter adventure, I had to prepare myself for Jess’s intense workout later. There was no escaping her discipline."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "narration",
+                "loc": "LOC_S031_ALEX_POSTP03_03"
+              },
+              {
+                "text": "Got it. See you then.",
+                "src": "PROSE L1279",
+                "segs": [
+                  "Got it. See you then."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "dialogue",
+                "loc": "LOC_S031_ALEX_POSTP03_04"
+              },
+              {
+                "text": "The thing about Jess was that she didn’t care about what I was doing earlier in the day, as long as I showed up when it mattered. Her dedication to fitness was unwavering, and I knew that if I bailed on her run, I’d never hear the end of it.",
+                "src": "PROSE L1282",
+                "segs": [
+                  "The thing about Jess was that she didn’t care about what I was doing earlier in the day, as long as I showed up when it mattered. Her dedication to fitness was unwavering, and I knew that if I bailed on her run, I’d never hear the end of it."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "narration",
+                "loc": "LOC_S031_ALEX_POSTP03_05"
+              }
+            ]
+          },
+          {
+            "kind": "phone",
+            "title": "Unnumbered: Olivia's restaurant call (prose L1285-1303; no wheel)",
+            "lines": [
+              {
+                "text": "Right as I was heading out, Olivia called. Great—another call.",
+                "src": "PROSE L1285",
+                "segs": [
+                  "Right as I was heading out, Olivia called. Great—another call."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "narration",
+                "loc": "LOC_S031_ALEX_POSTP04_01"
+              },
+              {
+                "text": "So, I was thinking… we should go to that new restaurant downtown tonight. I’ve been dying to check it out.",
+                "src": "PROSE L1288",
+                "segs": [
+                  "So, I was thinking… we should go to that new restaurant downtown tonight. I’ve been dying to check it out."
+                ],
+                "prov": "verbatim",
+                "speaker": "Olivia",
+                "speaker_id": "olivia",
+                "style": "dialogue",
+                "loc": "LOC_S031_OLIVIA_POSTP04_02"
+              },
+              {
+                "text": "Uh, I’ve kind of got a lot going on today.",
+                "src": "PROSE L1291",
+                "segs": [
+                  "Uh, I’ve kind of got a lot going on today."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "dialogue",
+                "loc": "LOC_S031_ALEX_POSTP04_03"
+              },
+              {
+                "text": "Like what? More of Riley’s nonsense? You really need to stop hanging around her so much.",
+                "src": "PROSE L1294",
+                "segs": [
+                  "Like what? More of Riley’s nonsense? You really need to stop hanging around her so much."
+                ],
+                "prov": "verbatim",
+                "speaker": "Olivia",
+                "speaker_id": "olivia",
+                "style": "dialogue",
+                "loc": "LOC_S031_OLIVIA_POSTP04_04"
+              },
+              {
+                "text": "It’s not nonsense, Olivia. She’s just... different.",
+                "src": "PROSE L1297",
+                "segs": [
+                  "It’s not nonsense, Olivia. She’s just... different."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "dialogue",
+                "loc": "LOC_S031_ALEX_POSTP04_05"
+              },
+              {
+                "text": "Whatever. Just remember, you need to be more serious about your life. I can’t date a guy who’s always running around with no plan.",
+                "src": "PROSE L1300",
+                "segs": [
+                  "Whatever. Just remember, you need to be more serious about your life. I can’t date a guy who’s always running around with no plan."
+                ],
+                "prov": "verbatim",
+                "speaker": "Olivia",
+                "speaker_id": "olivia",
+                "style": "dialogue",
+                "loc": "LOC_S031_OLIVIA_POSTP04_06"
+              },
+              {
+                "text": "She hung up before I could even reply. Olivia wasn’t exactly subtle about what she wanted. A plan. Stability. A future. But I wasn’t sure if I could give her that—at least, not yet. Not with all the chaos I was dealing with.",
+                "src": "PROSE L1303",
+                "segs": [
+                  "She hung up before I could even reply. Olivia wasn’t exactly subtle about what she wanted. A plan. Stability. A future. But I wasn’t sure if I could give her that—at least, not yet. Not with all the chaos I was dealing with."
+                ],
+                "prov": "verbatim",
+                "speaker": "Alex",
+                "speaker_id": "alex",
+                "style": "narration",
+                "loc": "LOC_S031_ALEX_POSTP04_07"
+              }
+            ]
+          },
+          {
+            "text": "As I stepped outside, waiting for Riley to pull up, I realized how different each of these women was—and how they all expected something from me that I wasn’t sure I could deliver. Riley wanted adventure, Amber wanted ambition, Lily wanted comfort, Anya wanted vibes, Sarah wanted justice, Jess wanted discipline, and Olivia wanted stability. And somehow, I was stuck trying to juggle it all, without knowing what I wanted in the middle of it.",
+            "src": "PROSE L1306",
+            "segs": [
+              "As I stepped outside, waiting for Riley to pull up, I realized how different each of these women was—and how they all expected something from me that I wasn’t sure I could deliver. Riley wanted adventure, Amber wanted ambition, Lily wanted comfort, Anya wanted vibes, Sarah wanted justice, Jess wanted discipline, and Olivia wanted stability. And somehow, I was stuck trying to juggle it all, without knowing what I wanted in the middle of it."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S031_ALEX_POST_05"
+          },
+          {
+            "text": "I waited outside, staring at the sky, wondering if I was really about to hop into a helicopter with Riley. As usual, she pulled up late, blasting some upbeat indie music from her car. She jumped out, her smile wide and eyes bright with excitement.",
+            "src": "PROSE L1312",
+            "segs": [
+              "I waited outside, staring at the sky, wondering if I was really about to hop into a helicopter with Riley. As usual, she pulled up late, blasting some upbeat indie music from her car. She jumped out, her smile wide and eyes bright with excitement."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S031_ALEX_POST_06"
+          },
+          {
+            "text": "You ready for this, Alex?!",
+            "src": "PROSE L1315",
+            "segs": [
+              "You ready for this, Alex?!"
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S031_RILEY_POST_07"
+          },
+          {
+            "text": "Ready to reconsider all my life choices? Sure.",
+            "src": "PROSE L1318",
+            "segs": [
+              "Ready to reconsider all my life choices? Sure."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "dialogue",
+            "loc": "LOC_S031_ALEX_POST_08"
+          },
+          {
+            "text": "You’re such a pessimist. This is going to be amazing. Just wait till you see the view.",
+            "src": "PROSE L1321",
+            "segs": [
+              "You’re such a pessimist. This is going to be amazing. Just wait till you see the view."
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S031_RILEY_POST_09"
+          },
+          {
+            "text": "She dragged me toward the helicopter pad like she had zero doubts about any of this. Part of me admired her confidence, but another part of me thought she might actually be insane.",
+            "src": "PROSE L1324",
+            "segs": [
+              "She dragged me toward the helicopter pad like she had zero doubts about any of this. Part of me admired her confidence, but another part of me thought she might actually be insane."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S031_ALEX_POST_10"
+          }
+        ],
+        "no_show": null,
+        "branches": [
+          {
+            "id": "s031_canon_only_reaction",
+            "kind": "wheel_is_canon",
+            "status": "PROPOSED (Story Editor)",
+            "predicate": {
+              "wheel_is_canon": true
+            },
+            "then_play": [
+              "LOC_S031_RILEY_REDIR_01",
+              "LOC_S031_ALEX_REDIR_02",
+              "LOC_S031_RILEY_REDIR_03",
+              "LOC_S031_ALEX_REDIR_04",
+              "LOC_S031_ALEX_REDIR_05",
+              "LOC_S031_RILEY_REDIR_06",
+              "LOC_S031_ALEX_REDIR_07",
+              "LOC_S031_ALEX_REDIR_08",
+              "LOC_S031_RILEY_REDIR_09"
+            ],
+            "else_play": "the picked option's own reaction",
+            "source": "prose negotiation follows the canon line only"
+          }
+        ],
+        "notes": [
+          "Canon anchor (v3, Game Master review: keep as is, no user call needed): the scene-31 Direct canon option is prose L1186 ('Riley, please tell me you're joking.'), Alex's reply on Riley's morning call. 'Riley, no.' (prose L1156) is not a choice: it plays as fixed text in scene 30's Riley helicopter-text phone beat (v2 md L1009). ERRATUM (proposed, file not edited): wcd-skippable-scenes-and-true-path.md §3 row 31 cites L1156; it should read L1186. The canon flavor (Direct) and score are unchanged.",
+          "Only the canon (Direct) pick plays the full prose negotiation (L1189-1213). Other picks get Riley's own reply and join at L1216.",
+          "Sarah's, Jess's and Olivia's calls (L1219-1303) have no beat number or wheel. They play as fixed, unscored phone beats, which matches the continuity report and v2."
+        ],
+        "gate": null,
+        "next": {
+          "proposed_next": "act1_s032",
+          "skip_to_if_skipped": null,
+          "status": "PROPOSED implementation order (scene-list order); not a canon route flag",
+          "hooks": [
+            "wheel: Line.wheel { scene: 31 } -> applyAffinity(save, \"riley\", \"flavor\", raw, {scene:31, flavor}) (dialogue.ts)"
+          ]
+        },
+        "status": "FOR GAME MASTER REVIEW",
+        "handoff": true
+      }
+    },
+    {
+      "scene": 32,
+      "node_id": "riley_heli",
+      "invite_beat": null,
+      "done_flag": "riley_heli_done",
+      "missed_flag": null,
+      "open_flag": "riley_heli",
+      "effects_on_finish": [
+        {
+          "op": "flag",
+          "id": "riley_heli_done",
+          "on": true
+        },
+        {
+          "op": "flag",
+          "id": "riley_heli",
+          "on": false
+        }
+      ],
+      "source_v42b": {
+        "scene": 32,
+        "act": "I",
+        "heading": "Helicopter — Chicago from above",
+        "label": "act1_s032",
+        "mandatory": true,
+        "attend_flag": null,
+        "provenance": {
+          "scene_list": "WCD_Scene_List_293.txt row 32",
+          "beats": "WCD_Story_Beats.txt L190",
+          "v2": "v2 L288",
+          "prose": "WCD_Story_Prose.txt L1327-1366",
+          "skip_table": "wcd-scene-skip-table.md row 32"
+        },
+        "beat": "Alex and Riley fly over Chicago. The breathtaking view briefly allows Alex to forget the pressure created by the other women.",
+        "pre": [
+          {
+            "text": "As we climbed into the helicopter, I gripped the seatbelt like my life depended on it, which—let’s be real—it did.",
+            "src": "PROSE L1327",
+            "segs": [
+              "As we climbed into the helicopter, I gripped the seatbelt like my life depended on it, which—let’s be real—it did."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S032_ALEX_PRE_01"
+          },
+          {
+            "text": "You two good back there?",
+            "src": "PROSE L1330",
+            "segs": [
+              "You two good back there?"
+            ],
+            "prov": "verbatim",
+            "speaker": "Pilot",
+            "speaker_id": "pilot",
+            "style": "dialogue",
+            "loc": "LOC_S032_PILOT_PRE_02"
+          },
+          {
+            "text": "Define 'good,'",
+            "src": "PROSE L1333",
+            "segs": [
+              "Define 'good,'"
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "dialogue",
+            "loc": "LOC_S032_ALEX_PRE_03"
+          },
+          {
+            "text": "He’s just nervous. Ignore him.",
+            "src": "PROSE L1336 (edited excerpt: comma before tag changed to period)",
+            "segs": [
+              "He’s just nervous. Ignore him,"
+            ],
+            "prov": "edited_excerpt",
+            "original": "\"He’s just nervous. Ignore him,\" Riley told him.",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S032_RILEY_PRE_04"
+          },
+          {
+            "text": "The rotors started spinning, and the whole thing shook to life. I could feel my heart racing as we lifted off, the city shrinking below us. I peeked out the window, and for a moment, all my anxiety disappeared. Chicago from the sky was something else entirely. Riley wasn’t wrong—this view was insane.",
+            "src": "PROSE L1339",
+            "segs": [
+              "The rotors started spinning, and the whole thing shook to life. I could feel my heart racing as we lifted off, the city shrinking below us. I peeked out the window, and for a moment, all my anxiety disappeared. Chicago from the sky was something else entirely. Riley wasn’t wrong—this view was insane."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S032_ALEX_PRE_05"
+          },
+          {
+            "text": "See? I told you it’d be worth it!",
+            "src": "PROSE L1342",
+            "segs": [
+              "See? I told you it’d be worth it!"
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S032_RILEY_PRE_06"
+          },
+          {
+            "text": "Okay, okay. You win this one.",
+            "src": "PROSE L1345",
+            "segs": [
+              "Okay, okay. You win this one."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "dialogue",
+            "loc": "LOC_S032_ALEX_PRE_07"
+          },
+          {
+            "text": "For a brief moment, I was able to forget everything. The endless pressure from Sarah, Jess’s intense workout schedules, Amber’s wild business ideas, and Olivia’s demands. Up here, it was just me and Riley, soaring above the city.",
+            "src": "PROSE L1348",
+            "segs": [
+              "For a brief moment, I was able to forget everything. The endless pressure from Sarah, Jess’s intense workout schedules, Amber’s wild business ideas, and Olivia’s demands. Up here, it was just me and Riley, soaring above the city."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S032_ALEX_PRE_08"
+          },
+          {
+            "text": "As we hovered above Lake Michigan, Riley pulled out her phone and started recording.",
+            "src": "PROSE L1351",
+            "segs": [
+              "As we hovered above Lake Michigan, Riley pulled out her phone and started recording."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S032_ALEX_PRE_09"
+          },
+          {
+            "text": "This is Riley, coming at you live from a freakin’ helicopter! We’re up here getting the most insane footage for the vlog!",
+            "src": "PROSE L1354",
+            "segs": [
+              "This is Riley, coming at you live from a freakin’ helicopter! We’re up here getting the most insane footage for the vlog!"
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S032_RILEY_PRE_10"
+          },
+          {
+            "text": "She turned the camera toward me, and I tried to smile, though I was still clutching the seat for dear life.",
+            "src": "PROSE L1357",
+            "segs": [
+              "She turned the camera toward me, and I tried to smile, though I was still clutching the seat for dear life."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S032_ALEX_PRE_11"
+          },
+          {
+            "text": "Say something to the fans, Alex!",
+            "src": "PROSE L1360",
+            "segs": [
+              "Say something to the fans, Alex!"
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S032_RILEY_PRE_12"
+          }
+        ],
+        "wheel": {
+          "woman": "riley",
+          "v2_rec": "sigma",
+          "v2_rec_line": 291,
+          "v2_scores_line": 292,
+          "canon_flavor": "witty",
+          "canon_conf": "high",
+          "options": [
+            {
+              "flavor": "sigma",
+              "raw": 10,
+              "canon": false,
+              "rec": true,
+              "text": "What's up, everybody. Just another day in the sky.",
+              "src": "ADAPTED",
+              "loc": "LOC_S032_ALEX_OPTSIGMA_01",
+              "reaction": [
+                {
+                  "text": "Look at him! So cool! Subscribe!",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S032_RILEY_RESIG_01"
+                }
+              ]
+            },
+            {
+              "flavor": "flirt",
+              "raw": 7,
+              "canon": false,
+              "rec": false,
+              "text": "Best view in Chicago, and I don't mean the city.",
+              "src": "ADAPTED",
+              "loc": "LOC_S032_ALEX_OPTFLIRT_01",
+              "reaction": [
+                {
+                  "text": "Ooh! The fans are gonna eat that up.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S032_RILEY_REFLI_01"
+                }
+              ]
+            },
+            {
+              "flavor": "witty",
+              "raw": 4,
+              "canon": true,
+              "rec": false,
+              "text": "Uh, hey… just trying not to die up here.",
+              "src": "PROSE L1363",
+              "loc": "LOC_S032_ALEX_OPTWITTY_01",
+              "reaction": []
+            },
+            {
+              "flavor": "direct",
+              "raw": 0,
+              "canon": false,
+              "rec": false,
+              "text": "Hi. I'm Alex. The view's incredible.",
+              "src": "ADAPTED",
+              "loc": "LOC_S032_ALEX_OPTDIRECT_01",
+              "reaction": [
+                {
+                  "text": "Short and sweet. Okay!",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S032_RILEY_REDIR_01"
+                }
+              ]
+            },
+            {
+              "flavor": "deflect",
+              "raw": -4,
+              "canon": false,
+              "rec": false,
+              "text": "Nope, turn it around, I'm not here.",
+              "src": "ADAPTED",
+              "loc": "LOC_S032_ALEX_OPTDEFLECT_01",
+              "reaction": [
+                {
+                  "text": "Boo. You're always here.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S032_RILEY_REDEF_01"
+                }
+              ]
+            },
+            {
+              "flavor": "empathetic",
+              "raw": -7,
+              "canon": false,
+              "rec": false,
+              "text": "Riley, is this gonna be enough footage? You okay with how the channel's doing?",
+              "src": "ADAPTED",
+              "loc": "LOC_S032_ALEX_OPTEMPATHETIC_01",
+              "reaction": [
+                {
+                  "text": "Dude. We're live. Not now.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S032_RILEY_REEMP_01"
+                }
+              ]
+            },
+            {
+              "flavor": "aggressive",
+              "raw": -10,
+              "canon": false,
+              "rec": false,
+              "text": "Get the camera out of my face.",
+              "src": "ADAPTED",
+              "loc": "LOC_S032_ALEX_OPTAGGRESSIVE_01",
+              "reaction": [
+                {
+                  "text": "...Wow. Okay. Cut.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S032_RILEY_REAGG_01"
+                }
+              ]
+            }
+          ]
+        },
+        "post": [
+          {
+            "text": "Riley laughed, and I had to admit, her energy was contagious. As crazy as this was, I could see why she loved it. The adrenaline, the freedom, the thrill of doing something most people would never even dream of—it was all part of what made Riley who she was.",
+            "src": "PROSE L1366",
+            "segs": [
+              "Riley laughed, and I had to admit, her energy was contagious. As crazy as this was, I could see why she loved it. The adrenaline, the freedom, the thrill of doing something most people would never even dream of—it was all part of what made Riley who she was."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S032_ALEX_POST_01"
+          }
+        ],
+        "post_rule": "score>=0",
+        "popup": {
+          "placement": "end",
+          "v2_lines": [
+            295,
+            296
+          ],
+          "options": [
+            {
+              "id": "stay",
+              "label": "Stay in the moment (put the phone away and take in the view)",
+              "raw": 5,
+              "status": "v2 option (user decision Oct 12, 2026); UI label ADAPTED"
+            },
+            {
+              "id": "leave",
+              "label": "Check out (phone and nerves; Alex mentally checks out for the rest of the flight)",
+              "raw": -15,
+              "status": "APPROVED by the user (Nov 15, 2026): 'Check out' at -15, counts toward the LONER tally (countLeave). v2 L294-296 value -15 kept."
+            }
+          ],
+          "dismiss": "no change (v2 audit D)",
+          "leave_text": "Alex stays aboard but checks out (stares at his phone, rides out his nerves). Same -15 Leave event as v2, counted by countLeave toward the LONER tally; the scene still finishes normally",
+          "canon_path": "Stay",
+          "ui_labels_src": "ADAPTED"
+        },
+        "no_show": null,
+        "branches": [
+          {
+            "id": "s032_post_if_score",
+            "kind": "wheel_score",
+            "status": "PROPOSED (Story Editor); prose has these lines only after the canon pick",
+            "predicate": {
+              "wheel_raw_gte": 0
+            },
+            "true_flavors": [
+              "sigma",
+              "flirt",
+              "witty",
+              "direct"
+            ],
+            "false_flavors": [
+              "deflect",
+              "empathetic",
+              "aggressive"
+            ],
+            "then_play": [
+              "LOC_S032_ALEX_POST_01"
+            ],
+            "else_play": [],
+            "else_goto": "next block (pop-up / post2 / scene end)",
+            "source": "prose L1366-L1366 follow the canon option (witty) in WCD_Story_Prose.txt; threshold is a Story Editor proposal"
+          }
+        ],
+        "notes": [
+          "v2 L294-296 lists Stay and Leave, but Alex can't leave a helicopter mid-flight, so Leave is staged as 'Check out' (Game Master's recommendation, approved by the user Nov 15, 2026). It keeps v2's -15 and goes through countLeave, so it counts toward LONER."
+        ],
+        "gate": null,
+        "next": {
+          "proposed_next": "act1_s033",
+          "skip_to_if_skipped": null,
+          "status": "PROPOSED implementation order (scene-list order); not a canon route flag",
+          "hooks": [
+            "Leave: applyAffinity(kind \"leave\") + countLeave(tally, day) (endings.ts L44)",
+            "wheel: Line.wheel { scene: 32 } -> applyAffinity(save, \"riley\", \"flavor\", raw, {scene:32, flavor}) (dialogue.ts)"
+          ]
+        },
+        "status": "FOR GAME MASTER REVIEW",
+        "handoff": true
+      }
+    },
+    {
+      "scene": 33,
+      "node_id": "riley_landing",
+      "invite_beat": null,
+      "done_flag": "riley_landing_done",
+      "missed_flag": null,
+      "open_flag": "riley_landing",
+      "effects_on_finish": [
+        {
+          "op": "flag",
+          "id": "riley_landing_done",
+          "on": true
+        },
+        {
+          "op": "flag",
+          "id": "riley_landing",
+          "on": false
+        }
+      ],
+      "source_v42b": {
+        "scene": 33,
+        "act": "I",
+        "heading": "Helicopter landing area — After the flight",
+        "label": "act1_s033",
+        "mandatory": true,
+        "attend_flag": null,
+        "provenance": {
+          "scene_list": "WCD_Scene_List_293.txt row 33",
+          "beats": "WCD_Story_Beats.txt L196",
+          "v2": "v2 L298",
+          "prose": "WCD_Story_Prose.txt L1369-1402",
+          "skip_table": "wcd-scene-skip-table.md row 33"
+        },
+        "beat": "After landing, Alex admits that the helicopter adventure was actually enjoyable. Riley uses the moment to tell him that he needs to figure out what he wants instead of constantly obeying everyone else's demands.",
+        "pre": [
+          {
+            "text": "After about an hour, we finally landed. My legs were wobbly as I stepped out of the helicopter, but I couldn’t help feeling a rush of excitement.",
+            "src": "PROSE L1369",
+            "segs": [
+              "After about an hour, we finally landed. My legs were wobbly as I stepped out of the helicopter, but I couldn’t help feeling a rush of excitement."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S033_ALEX_PRE_01"
+          },
+          {
+            "text": "Told you it’d be fun!",
+            "src": "PROSE L1372",
+            "segs": [
+              "Told you it’d be fun!"
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S033_RILEY_PRE_02"
+          }
+        ],
+        "wheel": {
+          "woman": "riley",
+          "v2_rec": "sigma",
+          "v2_rec_line": 301,
+          "v2_scores_line": 302,
+          "canon_flavor": "direct",
+          "canon_conf": "high",
+          "options": [
+            {
+              "flavor": "sigma",
+              "raw": 10,
+              "canon": false,
+              "rec": true,
+              "text": "Fun? I was born for that.",
+              "src": "ADAPTED",
+              "loc": "LOC_S033_ALEX_OPTSIGMA_01",
+              "reaction": [
+                {
+                  "text": "Liar. You were white-knuckling the seat. ...But I'll allow it.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S033_RILEY_RESIG_01"
+                }
+              ]
+            },
+            {
+              "flavor": "flirt",
+              "raw": 7,
+              "canon": false,
+              "rec": false,
+              "text": "It was fun because you were there.",
+              "src": "ADAPTED",
+              "loc": "LOC_S033_ALEX_OPTFLIRT_01",
+              "reaction": [
+                {
+                  "text": "Okay, smooth talker. I'll take it.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S033_RILEY_REFLI_01"
+                }
+              ]
+            },
+            {
+              "flavor": "witty",
+              "raw": 4,
+              "canon": false,
+              "rec": false,
+              "text": "My legs disagree, but my soul says ten out of ten.",
+              "src": "ADAPTED",
+              "loc": "LOC_S033_ALEX_OPTWITTY_01",
+              "reaction": [
+                {
+                  "text": "Ha! Ten out of ten!",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S033_RILEY_REWIT_01"
+                }
+              ]
+            },
+            {
+              "flavor": "direct",
+              "raw": 0,
+              "canon": true,
+              "rec": false,
+              "text": "Yeah, okay, I’ll admit it. That was pretty cool.",
+              "src": "PROSE L1375",
+              "loc": "LOC_S033_ALEX_OPTDIRECT_01",
+              "reaction": [
+                {
+                  "text": "I knew you’d come around.",
+                  "src": "PROSE L1378",
+                  "segs": [
+                    "I knew you’d come around."
+                  ],
+                  "prov": "verbatim",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S033_RILEY_REDIR_01"
+                }
+              ]
+            },
+            {
+              "flavor": "deflect",
+              "raw": -4,
+              "canon": false,
+              "rec": false,
+              "text": "Let's just get to the car.",
+              "src": "ADAPTED",
+              "loc": "LOC_S033_ALEX_OPTDEFLECT_01",
+              "reaction": [
+                {
+                  "text": "Wow, okay. No victory lap?",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S033_RILEY_REDEF_01"
+                }
+              ]
+            },
+            {
+              "flavor": "empathetic",
+              "raw": -7,
+              "canon": false,
+              "rec": false,
+              "text": "Was that expensive? Are you sure you can afford stuff like this?",
+              "src": "ADAPTED",
+              "loc": "LOC_S033_ALEX_OPTEMPATHETIC_01",
+              "reaction": [
+                {
+                  "text": "Don't. Not today.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S033_RILEY_REEMP_01"
+                }
+              ]
+            },
+            {
+              "flavor": "aggressive",
+              "raw": -10,
+              "canon": false,
+              "rec": false,
+              "text": "Fun? You almost gave me a heart attack.",
+              "src": "ADAPTED",
+              "loc": "LOC_S033_ALEX_OPTAGGRESSIVE_01",
+              "reaction": [
+                {
+                  "text": "You're welcome for the best day of your life, jerk.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S033_RILEY_REAGG_01"
+                }
+              ]
+            }
+          ]
+        },
+        "post": [
+          {
+            "text": "As we walked back to the car, my phone buzzed again. I glanced down and saw a text from Sarah.",
+            "src": "PROSE L1381",
+            "segs": [
+              "As we walked back to the car, my phone buzzed again. I glanced down and saw a text from Sarah."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S033_ALEX_POST_01"
+          },
+          {
+            "text": "Don’t forget about the speech. I need it by tonight.",
+            "src": "PROSE L1384",
+            "segs": [
+              "Don’t forget about the speech. I need it by tonight."
+            ],
+            "prov": "verbatim",
+            "speaker": "Sarah",
+            "speaker_id": "sarah",
+            "style": "dialogue",
+            "loc": "LOC_S033_SARAH_POST_02"
+          },
+          {
+            "text": "I groaned. Reality was crashing back in way too fast. Riley noticed the look on my face and raised an eyebrow.",
+            "src": "PROSE L1387",
+            "segs": [
+              "I groaned. Reality was crashing back in way too fast. Riley noticed the look on my face and raised an eyebrow."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S033_ALEX_POST_03"
+          },
+          {
+            "text": "What’s up?",
+            "src": "PROSE L1390",
+            "segs": [
+              "What’s up?"
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S033_RILEY_POST_04"
+          },
+          {
+            "text": "Sarah. She’s still on me about that speech.",
+            "src": "PROSE L1393",
+            "segs": [
+              "Sarah. She’s still on me about that speech."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "dialogue",
+            "loc": "LOC_S033_ALEX_POST_05"
+          },
+          {
+            "text": "You’re really letting her boss you around like that? You need to learn how to say no, dude.",
+            "src": "PROSE L1396",
+            "segs": [
+              "You’re really letting her boss you around like that? You need to learn how to say no, dude."
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S033_RILEY_POST_06"
+          },
+          {
+            "text": "Riley had a point, but saying no to Sarah wasn’t exactly easy. She had this way of making everything feel like life or death. And with her passion for justice, it was hard not to get caught up in her whirlwind.",
+            "src": "PROSE L1399",
+            "segs": [
+              "Riley had a point, but saying no to Sarah wasn’t exactly easy. She had this way of making everything feel like life or death. And with her passion for justice, it was hard not to get caught up in her whirlwind."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S033_ALEX_POST_07"
+          },
+          {
+            "text": "Yeah, well, she’s pretty relentless.",
+            "src": "PROSE L1402",
+            "segs": [
+              "Yeah, well, she’s pretty relentless."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "dialogue",
+            "loc": "LOC_S033_ALEX_POST_08"
+          }
+        ],
+        "popup": {
+          "placement": "end",
+          "v2_lines": [
+            305,
+            306
+          ],
+          "options": [
+            {
+              "id": "stay",
+              "label": "Stay and hang out with Riley",
+              "raw": 5,
+              "status": "v2 option (user decision Oct 12, 2026); UI label ADAPTED"
+            },
+            {
+              "id": "leave",
+              "label": "Leave (head home alone)",
+              "raw": -15,
+              "status": "v2 option (user decision Oct 12, 2026); UI label ADAPTED"
+            }
+          ],
+          "dismiss": "no change (v2 audit D)",
+          "leave_text": "Alex leaves; scene ends (no extra text)",
+          "canon_path": "Stay",
+          "ui_labels_src": "ADAPTED"
+        },
+        "no_show": null,
+        "branches": [],
+        "notes": [],
+        "gate": null,
+        "next": {
+          "proposed_next": "act1_s034",
+          "skip_to_if_skipped": null,
+          "status": "PROPOSED implementation order (scene-list order); not a canon route flag",
+          "hooks": [
+            "Leave: applyAffinity(kind \"leave\") + countLeave(tally, day) (endings.ts L44)",
+            "wheel: Line.wheel { scene: 33 } -> applyAffinity(save, \"riley\", \"flavor\", raw, {scene:33, flavor}) (dialogue.ts)"
+          ]
+        },
+        "status": "FOR GAME MASTER REVIEW",
+        "handoff": true
+      }
+    },
+    {
+      "scene": 34,
+      "node_id": "riley_car",
+      "invite_beat": null,
+      "done_flag": "riley_car_done",
+      "missed_flag": "riley_car_missed",
+      "open_flag": "riley_car",
+      "effects_on_finish": [
+        {
+          "op": "flag",
+          "id": "riley_car_done",
+          "on": true
+        },
+        {
+          "op": "flag",
+          "id": "riley_car",
+          "on": false
+        }
+      ],
+      "source_v42b": {
+        "scene": 34,
+        "act": "I",
+        "heading": "Car ride with Riley — Returning home",
+        "label": "act1_s034",
+        "mandatory": false,
+        "attend_flag": null,
+        "provenance": {
+          "scene_list": "WCD_Scene_List_293.txt row 34",
+          "beats": "WCD_Story_Beats.txt L202",
+          "v2": "v2 L308",
+          "prose": "WCD_Story_Prose.txt L1405-1420",
+          "skip_table": "wcd-scene-skip-table.md row 34"
+        },
+        "beat": "Riley drives Alex back while they discuss his growing exhaustion. Her advice reinforces the idea that Alex needs to start making decisions for himself.",
+        "pre": [
+          {
+            "kind": "stage",
+            "text": "Riley's car, heading back from the helipad. Riley drives; Alex in the passenger seat.",
+            "src": "ADAPTED stage direction (not spoken; no LOC string)",
+            "prov": "adapted"
+          },
+          {
+            "text": "You’ve got to figure out what you want, Alex. You can’t keep getting pulled in all these directions. You’re going to burn out.",
+            "src": "PROSE L1405",
+            "segs": [
+              "You’ve got to figure out what you want, Alex. You can’t keep getting pulled in all these directions. You’re going to burn out."
+            ],
+            "prov": "verbatim",
+            "speaker": "Riley",
+            "speaker_id": "riley",
+            "style": "dialogue",
+            "loc": "LOC_S034_RILEY_PRE_02"
+          }
+        ],
+        "wheel": {
+          "woman": "riley",
+          "v2_rec": "witty",
+          "v2_rec_line": 311,
+          "v2_scores_line": 312,
+          "canon_flavor": "empathetic",
+          "canon_conf": "high",
+          "options": [
+            {
+              "flavor": "witty",
+              "raw": 10,
+              "canon": false,
+              "rec": true,
+              "text": "Says the woman who rented a helicopter on a whim.",
+              "src": "ADAPTED",
+              "loc": "LOC_S034_ALEX_OPTWITTY_01",
+              "reaction": [
+                {
+                  "text": "Hey! I know exactly what I want. Views. Your turn.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S034_RILEY_REWIT_01"
+                }
+              ]
+            },
+            {
+              "flavor": "flirt",
+              "raw": 7,
+              "canon": false,
+              "rec": false,
+              "text": "Maybe I just like being pulled in your direction.",
+              "src": "ADAPTED",
+              "loc": "LOC_S034_ALEX_OPTFLIRT_01",
+              "reaction": [
+                {
+                  "text": "Smooth. But I'm serious, dude.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S034_RILEY_REFLI_01"
+                }
+              ]
+            },
+            {
+              "flavor": "sigma",
+              "raw": 4,
+              "canon": false,
+              "rec": false,
+              "text": "I'll figure it out. I always land on my feet.",
+              "src": "ADAPTED",
+              "loc": "LOC_S034_ALEX_OPTSIGMA_01",
+              "reaction": [
+                {
+                  "text": "Then land somewhere on purpose for once.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S034_RILEY_RESIG_01"
+                }
+              ]
+            },
+            {
+              "flavor": "direct",
+              "raw": 0,
+              "canon": false,
+              "rec": false,
+              "text": "Yeah. You're right. I need to start saying no.",
+              "src": "ADAPTED",
+              "loc": "LOC_S034_ALEX_OPTDIRECT_01",
+              "reaction": [
+                {
+                  "text": "Exactly. Practice on me. ...Actually, don't.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S034_RILEY_REDIR_01"
+                }
+              ]
+            },
+            {
+              "flavor": "deflect",
+              "raw": -4,
+              "canon": false,
+              "rec": false,
+              "text": "Can we put some music on?",
+              "src": "ADAPTED",
+              "loc": "LOC_S034_ALEX_OPTDEFLECT_01",
+              "reaction": [
+                {
+                  "text": "Fine. But think about it.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S034_RILEY_REDEF_01"
+                }
+              ]
+            },
+            {
+              "flavor": "empathetic",
+              "raw": -7,
+              "canon": true,
+              "rec": false,
+              "text": "I know. I just… don’t know how to stop.",
+              "src": "PROSE L1411",
+              "loc": "LOC_S034_ALEX_OPTEMPATHETIC_01",
+              "reaction": [
+                {
+                  "text": "Start by saying no once in a while. You don’t have to fix everything for everyone. Figure out what makes you happy.",
+                  "src": "PROSE L1414",
+                  "segs": [
+                    "Start by saying no once in a while. You don’t have to fix everything for everyone. Figure out what makes you happy."
+                  ],
+                  "prov": "verbatim",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S034_RILEY_REEMP_01"
+                }
+              ]
+            },
+            {
+              "flavor": "aggressive",
+              "raw": -10,
+              "canon": false,
+              "rec": false,
+              "text": "You're one to talk. You're the one dragging me into all this.",
+              "src": "ADAPTED",
+              "loc": "LOC_S034_ALEX_OPTAGGRESSIVE_01",
+              "reaction": [
+                {
+                  "text": "...Okay. Noted. I'll stop asking.",
+                  "src": "ADAPTED",
+                  "prov": "adapted",
+                  "speaker": "Riley",
+                  "speaker_id": "riley",
+                  "style": "dialogue",
+                  "loc": "LOC_S034_RILEY_REAGG_01"
+                }
+              ]
+            }
+          ]
+        },
+        "post": [
+          {
+            "text": "I didn’t have a response for that. Riley, with all her craziness, was dropping some serious wisdom. Maybe I did need to start thinking about what I wanted for a change. But figuring that out? That was the hard part.",
+            "src": "PROSE L1417",
+            "segs": [
+              "I didn’t have a response for that. Riley, with all her craziness, was dropping some serious wisdom. Maybe I did need to start thinking about what I wanted for a change. But figuring that out? That was the hard part."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S034_ALEX_POST_01"
+          },
+          {
+            "text": "As we drove back, I found myself thinking about everything Riley said. Jess, Sarah, Amber, Lily, Anya, Olivia—they all had their own paths, their own struggles, and somehow, I was getting caught up in all of them without ever considering my own. Maybe it was time to take a step back and figure out what the hell I was doing with my life before I lost myself completely.",
+            "src": "PROSE L1420",
+            "segs": [
+              "As we drove back, I found myself thinking about everything Riley said. Jess, Sarah, Amber, Lily, Anya, Olivia—they all had their own paths, their own struggles, and somehow, I was getting caught up in all of them without ever considering my own. Maybe it was time to take a step back and figure out what the hell I was doing with my life before I lost myself completely."
+            ],
+            "prov": "verbatim",
+            "speaker": "Alex",
+            "speaker_id": "alex",
+            "style": "narration",
+            "loc": "LOC_S034_ALEX_POST_02"
+          }
+        ],
+        "no_show": null,
+        "branches": [],
+        "notes": [
+          "The canon pick (Empathetic L1411) scores -7 (v2 L312). Canon path as recorded.",
+          "The split with 33 is Riley's L1405 (burnout line). It opens 34 because the true-path doc anchors 34 at L1411.",
+          "Staging (v3): the car setting is a stage direction with no LOC string and no spoken text. In the prose this exchange starts on the walk to the car (L1381-1417); beat 34 (Beats L202-206) puts it in the car. ADAPTED staging."
+        ],
+        "gate": null,
+        "next": {
+          "proposed_next": "act1_s035",
+          "skip_to_if_skipped": "next scene in list order (time-skip stops before each mandatory scene, GDD 7.2(e))",
+          "status": "PROPOSED implementation order (scene-list order); not a canon route flag",
+          "hooks": [
+            "skippable: attendScene(save, 34, [focus]) on attend (endings.ts L163, tally.skippableAttended)",
+            "wheel: Line.wheel { scene: 34 } -> applyAffinity(save, \"riley\", \"flavor\", raw, {scene:34, flavor}) (dialogue.ts)"
+          ],
+          "offscreen_if_skipped": "Riley drives off alone; skips the 'learn to say no' advice beat. [source: wcd-skippable-scenes-and-true-path.md §2 (Story Editor design text, not prose canon)]"
+        },
+        "status": "FOR GAME MASTER REVIEW",
+        "handoff": true
+      }
+    }
+  ],
+  "home_gate_65": {
+    "scene": 65,
+    "node_id": "riley_home",
+    "turnaway_node_id": "riley_home_turnaway",
+    "threshold": 20,
+    "turnaway_from_v433": {
+      "plays": "turn-away version of scene 65 at the same location; the gated phase is then skipped",
+      "lines": [
+        {
+          "speaker": "Riley",
+          "key": "LOC_S065_RILEY_TURNAWAY_01",
+          "text": "Not tonight, Alex. You'd just pretend you watched it."
+        },
+        {
+          "speaker": "Riley",
+          "key": "LOC_S065_RILEY_TURNAWAY_02",
+          "text": "I'm editing. Alone. That's how it works now."
+        },
+        {
+          "speaker": "Alex",
+          "key": "LOC_S065_ALEX_TURNAWAY_03",
+          "text": "The door stayed half-open long enough to make the point. Then it closed."
+        }
+      ],
+      "wheel": false,
+      "popup": false,
+      "affinity_change": 0,
+      "no_show_penalty": false,
+      "counts_as_leave": false,
+      "time_slot": "consumed",
+      "set_flags": [
+        "riley_home_done",
+        "riley_home_turnaway"
+      ],
+      "skips_scenes": [],
+      "skip_why": "No same-visit follow-on. Scene 66 is Lily at a coffee shop.",
+      "still_play": [],
+      "still_play_why": null,
+      "still_play_headings": null,
+      "still_play_variants": null,
+      "still_play_bridge": null
+    },
+    "invite_user_approved": {
+      "beat_id": "riley_home_invite",
+      "loc_key": "LOC_RILEY_PRE65_HOME_INVITE_01",
+      "text": "I've got a rough cut I haven't posted yet. Come by my place if you actually want to see it.",
+      "accept_label": "Head over to Riley's place",
+      "status": "USER-APPROVED (Dec 19, 2026): \"Approve all six invite beats as written\" (ADAPTED, not verbatim in canon prose)"
+    }
+  },
+  "user_approved_invites": [
+    {
+      "beat_id": "riley_wings_invite",
+      "scene": 6,
+      "text": "Wings challenge tonight. Camera's charged, waiver's ready. Don't tell me your stomach tapped out already.",
+      "accept": "I'll survive the wings",
+      "decline": "Sit this challenge out",
+      "status": "USER-APPROVED (Dec 19, 2026): \"Approve all six invite beats as written\""
+    },
+    {
+      "beat_id": "riley_rooftop_invite",
+      "scene": 11,
+      "text": "Found a parking-garage roof with a clean skyline shot. Meet me up there before security wakes up.",
+      "accept": "Meet her on the roof",
+      "decline": "Pass on the heights",
+      "status": "USER-APPROVED (Dec 19, 2026): \"Approve all six invite beats as written\""
+    },
+    {
+      "beat_id": "riley_wrigley_invite",
+      "scene": 16,
+      "text": "Wrigley after hours. Gate's unlocked if you know where to look. You in, or are you staying on the couch?",
+      "accept": "Meet her at Wrigley",
+      "decline": "Skip the break-in",
+      "status": "USER-APPROVED (Dec 19, 2026): \"Approve all six invite beats as written\""
+    },
+    {
+      "beat_id": "riley_vip_invite",
+      "scene": 23,
+      "text": "Got us past the velvet rope at the VIP club. Dress like you belong and don't blow my cover.",
+      "accept": "Meet her at the club",
+      "decline": "Skip the club tonight",
+      "status": "USER-APPROVED (Dec 19, 2026): \"Approve all six invite beats as written\""
+    },
+    {
+      "beat_id": "riley_helipad_invite",
+      "scene": 31,
+      "text": "Don't ask questions, just get to the helipad. Biggest shot of the whole channel.",
+      "accept": "Head to the helipad",
+      "decline": null,
+      "status": "USER-APPROVED (Dec 19, 2026): \"Approve all six invite beats as written\""
+    },
+    {
+      "beat_id": "riley_home_invite",
+      "loc_key": "LOC_RILEY_PRE65_HOME_INVITE_01",
+      "text": "I've got a rough cut I haven't posted yet. Come by my place if you actually want to see it.",
+      "accept_label": "Head over to Riley's place",
+      "status": "USER-APPROVED (Dec 19, 2026): \"Approve all six invite beats as written\""
+    }
+  ],
+  "user_decisions": [
+    {
+      "id": "U1",
+      "topic": "Old-save policy (global)",
+      "answer": "Let the turn-away stand on old saves globally across Anya, Riley, and future women",
+      "applied": "RILEY_OLD_SAVE_POLICY = \"turnaway\"; RILEY_OLD_SAVE_POLICY_PENDING_USER = false. Old saves (no riley_pre65_build marker) keep their stored Riley affinity; nothing is grandfathered."
+    },
+    {
+      "id": "U2",
+      "topic": "Riley optional finish-by days + sleep-expiry",
+      "answer": "Use the estimated finish-by days for Riley's optional scenes: scene 6 by day 7, 11 by 13, 16 by 19, 23 by 27, with sleep-expiry",
+      "applied": "RILEY_PRE65_DEADLINE = { riley_wings: 7, riley_rooftop: 13, riley_wrigley: 19, riley_vip: 27 }; expire-on-sleep on for those four optional nodes only; mandatory 31/32/33 never expire; RILEY_PRE65_DEADLINE_PENDING_USER = false."
+    },
+    {
+      "id": "U3",
+      "topic": "Six ADAPTED phone invite beats",
+      "answer": "Approve all six invite beats as written",
+      "applied": "All 16 invite LOC keys marked user-approved; text unchanged from v1."
+    },
+    {
+      "id": "U4",
+      "topic": "Legacy unnumbered Riley beats",
+      "answer": "Yeah get rid of the legacy beats",
+      "applied": "riley_2_true, riley_2_bit, riley_2_bail and riley_return are removed (content.ts THREADS/LINES/activeStory, logic.ts objective and OPEN_PROMISES).",
+      "earlier_answer": "Keep legacy Riley beats",
+      "reversed_at": "Dec 19, 2026, 2:39 PM CT"
+    }
+  ],
+  "legacy_riley_beats": {
+    "decision": "Yeah get rid of the legacy beats",
+    "decided_at": "Dec 19, 2026, 2:39 PM CT",
+    "removed": [
+      "riley_2_true",
+      "riley_2_bit",
+      "riley_2_bail",
+      "riley_return"
+    ],
+    "kept_unchanged": []
+  }
+}

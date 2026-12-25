@@ -1,0 +1,42 @@
+{
+  "package": "riley_pre65_v3",
+  "generated_at_local": "2026-12-19 14:40 CT",
+  "scenes_packaged": [
+    6,
+    11,
+    16,
+    23,
+    31,
+    32,
+    33,
+    34
+  ],
+  "loc_keys_total": 249,
+  "loc_keys_canon": 233,
+  "loc_keys_pending_user_approval": 0,
+  "route_nodes": 18,
+  "route_edges": 24,
+  "route_paths": 144,
+  "arrival_at_65": {
+    "max": 104.5,
+    "canon": 47.5,
+    "plus4_all_stay": 46.0,
+    "plus4_all_dismiss": 36.0,
+    "mandatory_only_max": 51.5,
+    "mandatory_only_canon": 23.0,
+    "mandatory_only_plus4_stay": 26,
+    "mandatory_only_plus4_dismiss": 16,
+    "min_constrained_by_second_date": -110.0,
+    "min_unconstrained": -120.0,
+    "staged_tree_today_numbered": {
+      "min": -10.0,
+      "canon": 11.5,
+      "max": 11.5,
+      "reachable": false,
+      "gap_at_max": 8.5
+    }
+  },
+  "loc_keys_user_approved_invites": 16,
+  "user_decisions_pending": 0,
+  "legacy_riley_beats": "removed"
+}

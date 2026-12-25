@@ -1,0 +1,457 @@
+{
+  "total": 90,
+  "passed": 90,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "v1_sha256sums_verify",
+      "pass": true,
+      "detail": ".json: OK\nrun_bt_tests_baseline_v1.py: OK\ntests/riley_pre65_bt.test.mjs: OK\nverify_output.v1.json: OK\nverify_riley_pre65_v1.py: OK\nwcd_riley_pre65_route.v1.json: OK\nwcd_riley_pre65_script.v1.json: OK\n"
+    },
+    {
+      "name": "v1_sha256sums_hash_unchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "v2_sha256sums_verify",
+      "pass": true,
+      "detail": "s_baseline_v2.py: OK\ntests/riley_pre65_bt.test.mjs: OK\nverify_output.v2.json: OK\nverify_riley_pre65_v2.py: OK\nwcd_riley_pre65_route.v2.json: OK\nwcd_riley_pre65_script.v2.json: OK\nwrite_v2_docs.py: OK\n"
+    },
+    {
+      "name": "v2_sha256sums_hash_unchanged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no_partial_v2_1_folder",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no_v2_named_files_left",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "ledger_max_104_5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ledger_canon_47_5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ledger_min_minus110",
+      "pass": true,
+      "detail": "{'max': 104.5, 'canon': 47.5, 'plus4_all_stay': 46.0, 'plus4_all_dismiss': 36.0, 'mandatory_only_max': 51.5, 'mandatory_only_canon': 23.0, 'mandatory_only_plus4_stay': 26, 'mandatory_only_plus4_dismiss': 16, 'min_constrained_by_second_date': -110.0, 'min_unconstrained': -120.0, 'staged_tree_today_numbered': {'min': -10.0, 'canon': 11.5, 'max': 11.5, 'reachable': False, 'gap_at_max': 8.5}}"
+    },
+    {
+      "name": "ledger_matches_v433_best",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ledger_matches_v433_canon",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ledger_9_scenes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ledger_zero_noshow_scenes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ledger_no_kept_legacy_block",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ledger_legacy_removed_list",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ledger_legacy_reversal_quoted",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ledger_after_removal_clean",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "staged_today_still_has_riley_2_true",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "staged_today_still_has_riley_2_bit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "staged_today_still_has_riley_2_bail",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "staged_today_still_has_riley_return",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "script_8_new_scenes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "script_scene_text_unchanged_vs_v1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "script_6_invites_approved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "script_no_pending_invites_key",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "script_4_user_decisions",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "script_u4_reversal",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "script_legacy_removed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "script_package_v3",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "script_same_scenes_as_v2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "loc_249_keys",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "loc_pending_empty",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "loc_16_approved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "loc_text_identical_to_v1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "loc_meta_unchanged_vs_v2_except_package",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "route_0_unreachable",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "route_0_orphans",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "route_0_noshow_edges",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "route_both_ends_reachable",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bt_0_mislabeled",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "bt_0_unlabeled",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "bt_all_red_fail_today",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bt_all_green_pass_today",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bt_staged_hashes_match_handoff",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bt_build_tag",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tests_strip_threads",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tests_strip_riley_return_lines",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tests_strip_activeStory",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tests_strip_burnout_promise",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tests_no_keep_legacy_checks",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tests_no_grandfather_migration",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tests_policy_locked_turnaway",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tests_deadline_values_locked",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tests_sleep_expiry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tests_no_stale_pending_release_gate_comment",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "handoff_strip_instruction",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "handoff_strip_detail: delete the phone beats",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "handoff_strip_detail: delete the `riley_return` node",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "handoff_strip_detail: return \"riley_return\";",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "handoff_strip_detail: `OPEN_PROMISES` entry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "handoff_no_kept_legacy_text",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "handoff_policy_locked",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "handoff_deadline_locked",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "handoff_no_pending_flags_true",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "handoff_every_test_must_pass",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "handoff_n1_regex",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "verbatim_in_handoff: Let the turn-away stand on old",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "verbatim_in_readme: Let the turn-away stand on old",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "verbatim_in_handoff: Use the estimated finish-by da",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "verbatim_in_readme: Use the estimated finish-by da",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "verbatim_in_handoff: Approve all six invite beats a",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "verbatim_in_readme: Approve all six invite beats a",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "verbatim_in_handoff: Keep legacy Riley beats",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "verbatim_in_readme: Keep legacy Riley beats",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "verbatim_in_handoff: Yeah get rid of the legacy bea",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "verbatim_in_readme: Yeah get rid of the legacy bea",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "readme_clean_arrival_numbers",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "readme_no_legacy_numbers",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "handoff_clean_arrival_numbers",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "handoff_no_legacy_numbers",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "ledger_clean_arrival_numbers",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ledger_no_legacy_numbers",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "gm_fix2_passing_picks",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "gm_fix2_failing_picks",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "gm_fix2_recovery_73",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "gm_fix2_min_deflect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "gm_cleanup_build_generated_fresh",
+      "pass": true,
+      "detail": "2026-12-19 14:40 CT"
+    },
+    {
+      "name": "gm_cleanup_live_node_34_label",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "changes_file_exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no_stale_pending_markers_in_docs",
+      "pass": true,
+      "detail": "[]"
+    }
+  ]
+}

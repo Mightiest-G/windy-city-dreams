@@ -1,0 +1,22 @@
+--- a/REMAINING_ASSETS.tsv
++++ b/REMAINING_ASSETS.tsv
+@@ -2473,7 +2473,7 @@
+ WCD-2771	Shop_wicker_boutique_front	Neighborhood storefronts and signage	facade	8 × 3 × 6 m	wall	facade	2000	700	module	not built	P1		Converted brick boutique, built for the neighborhood commercial corridors. West Wicker Park; stands on a grid edge to enclose the area.
+ WCD-2772	Shop_ukrainian_village_deli	Neighborhood storefronts and signage	prop	8 × 3 × 6 m	prop	base	1200		module	not built	P1		Corner Eastern European deli with lace curtains, used in the neighborhood commercial corridors. West-3; dressing placed by hand where the layout needs interest.
+ WCD-2773	Shop_tavern_corner_bridgeport	Neighborhood storefronts and signage	prop	8 × 8 × 6 m	prop	base	1200		module	not built	P1		Corner tavern with glass-block windows, one of the pieces for the neighborhood commercial corridors. South-11 Bridgeport; dressing placed by hand where the layout needs interest.
+-WCD-2774	Shop_diner_southport	Neighborhood storefronts and signage	prop	10 × 4 × 5 m	prop	base	1200		module	not built	P1		Chrome-trim neighborhood diner front with booths in window, used in the neighborhood commercial corridors. North-10; hand-placed dressing that breaks up empty space.
++WCD-2774	Shop_diner_southport	Neighborhood storefronts and signage	prop	10 × 4 × 5 m	prop	base	1200		module	not built	P1		Chrome-trim neighborhood diner front with booths in window, used in the neighborhood commercial corridors. North-7; hand-placed dressing that breaks up empty space.
+ WCD-2775	Shop_beverly_pub_front	Neighborhood storefronts and signage	facade	8 × 3 × 6 m	wall	facade	2000	700	module	not built	P1		Irish-style pub front, built for the neighborhood commercial corridors. Beverly; builds the boundary walls of the space.
+ WCD-2776	Shop_ford_city_mall_entry	Neighborhood storefronts and signage	prop	20 × 10 × 8 m	prop	base	1200		hero	not built	P1		Mall entrance block with glass vestibule and parking lot edge, built for the neighborhood commercial corridors. Southwest-13; Far-ish LOD; hand-placed dressing that breaks up empty space.
+ WCD-2777	Shop_six_corners_dept_store_shell	Neighborhood storefronts and signage	structure	24 × 20 × 18 m	prop	base	2000	700	hero	not built	P1		"Art deco department store shell with blank vertical sign, built for the neighborhood commercial corridors. Northwest-13 ""old department store is a shell""."
+--- a/REMAINING_ASSETS.md
++++ b/REMAINING_ASSETS.md
+@@ -160,7 +160,7 @@
+ | WCD-2771 | Shop wicker boutique front | facade | 8 × 3 × 6 m | facade | 2000 / 700 | Converted brick boutique, built for the neighborhood commercial corridors. West Wicker Park; stands on a grid edge to enclose the area. |
+ | WCD-2772 | Shop ukrainian village deli | prop | 8 × 3 × 6 m | base | 1200 | Corner Eastern European deli with lace curtains, used in the neighborhood commercial corridors. West-3; dressing placed by hand where the layout needs interest. |
+ | WCD-2773 | Shop tavern corner bridgeport | prop | 8 × 8 × 6 m | base | 1200 | Corner tavern with glass-block windows, one of the pieces for the neighborhood commercial corridors. South-11 Bridgeport; dressing placed by hand where the layout needs interest. |
+-| WCD-2774 | Shop diner southport | prop | 10 × 4 × 5 m | base | 1200 | Chrome-trim neighborhood diner front with booths in window, used in the neighborhood commercial corridors. North-10; hand-placed dressing that breaks up empty space. |
++| WCD-2774 | Shop diner southport | prop | 10 × 4 × 5 m | base | 1200 | Chrome-trim neighborhood diner front with booths in window, used in the neighborhood commercial corridors. North-7; hand-placed dressing that breaks up empty space. |
+ | WCD-2775 | Shop beverly pub front | facade | 8 × 3 × 6 m | facade | 2000 / 700 | Irish-style pub front, built for the neighborhood commercial corridors. Beverly; builds the boundary walls of the space. |
+ | WCD-2776 | Shop ford city mall entry | prop | 20 × 10 × 8 m | base | 1200 | Mall entrance block with glass vestibule and parking lot edge, built for the neighborhood commercial corridors. Southwest-13; Far-ish LOD; hand-placed dressing that breaks up empty space. |
+ | WCD-2777 | Shop six corners dept store shell | structure | 24 × 20 × 18 m | base | 2000 / 700 | Art deco department store shell with blank vertical sign, built for the neighborhood commercial corridors. Northwest-13 "old department store is a shell". |

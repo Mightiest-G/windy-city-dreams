@@ -1,0 +1,287 @@
+{
+  "package": "riley_pre65_v3",
+  "nodes": [
+    {
+      "id": "START",
+      "kind": "start",
+      "scene": null
+    },
+    {
+      "id": "S002",
+      "kind": "scene",
+      "scene": 2,
+      "node": "riley_date",
+      "mandatory": true
+    },
+    {
+      "id": "J006",
+      "kind": "gate",
+      "scene": 6,
+      "gate": "secondDate>=0"
+    },
+    {
+      "id": "S006",
+      "kind": "scene",
+      "scene": 6,
+      "node": "riley_wings",
+      "mandatory": false
+    },
+    {
+      "id": "J011",
+      "kind": "junction",
+      "scene": 11
+    },
+    {
+      "id": "S011",
+      "kind": "scene",
+      "scene": 11,
+      "node": "riley_rooftop",
+      "mandatory": false
+    },
+    {
+      "id": "J016",
+      "kind": "junction",
+      "scene": 16
+    },
+    {
+      "id": "S016",
+      "kind": "scene",
+      "scene": 16,
+      "node": "riley_wrigley",
+      "mandatory": false
+    },
+    {
+      "id": "J023",
+      "kind": "junction",
+      "scene": 23
+    },
+    {
+      "id": "S023",
+      "kind": "scene",
+      "scene": 23,
+      "node": "riley_vip",
+      "mandatory": false
+    },
+    {
+      "id": "S031",
+      "kind": "scene",
+      "scene": 31,
+      "node": "riley_helipad",
+      "mandatory": true
+    },
+    {
+      "id": "S032",
+      "kind": "scene",
+      "scene": 32,
+      "node": "riley_heli",
+      "mandatory": true
+    },
+    {
+      "id": "S033",
+      "kind": "scene",
+      "scene": 33,
+      "node": "riley_landing",
+      "mandatory": true
+    },
+    {
+      "id": "J034",
+      "kind": "junction",
+      "scene": 34
+    },
+    {
+      "id": "S034",
+      "kind": "scene",
+      "scene": 34,
+      "node": "riley_car",
+      "mandatory": false
+    },
+    {
+      "id": "J065",
+      "kind": "gate",
+      "scene": 65,
+      "gate": "home>=20"
+    },
+    {
+      "id": "S065_PASS",
+      "kind": "end",
+      "scene": 65,
+      "node": "riley_home"
+    },
+    {
+      "id": "S065_TURNAWAY",
+      "kind": "end",
+      "scene": 65,
+      "node": "riley_home_turnaway"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E_START_2",
+      "from": "START",
+      "to": "S002",
+      "cond": "always",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_2_J6",
+      "from": "S002",
+      "to": "J006",
+      "cond": "riley_date_done",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_J6_GATEFAIL",
+      "from": "J006",
+      "to": "J011",
+      "cond": "riley < 0 (gate skip)",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_J6_ATTEND",
+      "from": "J006",
+      "to": "S006",
+      "cond": "riley >= 0 & attend",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_J6_SKIP",
+      "from": "J006",
+      "to": "J011",
+      "cond": "riley >= 0 & skip/expire (promised, no -15)",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_6_J11",
+      "from": "S006",
+      "to": "J011",
+      "cond": "riley_wings_done",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_J11_ATTEND",
+      "from": "J011",
+      "to": "S011",
+      "cond": "attend",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_J11_SKIP",
+      "from": "J011",
+      "to": "J016",
+      "cond": "skip/expire (promised, no -15)",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_11_J16",
+      "from": "S011",
+      "to": "J016",
+      "cond": "riley_rooftop_done",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_J16_ATTEND",
+      "from": "J016",
+      "to": "S016",
+      "cond": "attend",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_J16_SKIP",
+      "from": "J016",
+      "to": "J023",
+      "cond": "skip/expire (promised, no -15)",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_16_J23",
+      "from": "S016",
+      "to": "J023",
+      "cond": "riley_wrigley_done",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_J23_ATTEND",
+      "from": "J023",
+      "to": "S023",
+      "cond": "attend",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_J23_SKIP",
+      "from": "J023",
+      "to": "S031",
+      "cond": "skip/expire (promised, no -15)",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_23_31",
+      "from": "S023",
+      "to": "S031",
+      "cond": "riley_vip_done",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_31_32",
+      "from": "S031",
+      "to": "S032",
+      "cond": "riley_helipad_done (mandatory chain)",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_32_33",
+      "from": "S032",
+      "to": "S033",
+      "cond": "riley_heli_done (mandatory chain; Check out still finishes)",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_33_J34_STAY",
+      "from": "S033",
+      "to": "J034",
+      "cond": "riley_landing_done & !riley_33_left",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_33_J65_LEFT",
+      "from": "S033",
+      "to": "J065",
+      "cond": "riley_landing_done & riley_33_left (OPT_LEAVE_33_SKIPS_34, weight 0)",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_J34_ATTEND",
+      "from": "J034",
+      "to": "S034",
+      "cond": "attend",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_J34_SKIP",
+      "from": "J034",
+      "to": "J065",
+      "cond": "skip",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_34_J65",
+      "from": "S034",
+      "to": "J065",
+      "cond": "riley_car_done",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_J65_PASS",
+      "from": "J065",
+      "to": "S065_PASS",
+      "cond": "riley >= 20",
+      "noshow_delta": 0
+    },
+    {
+      "id": "E_J65_FAIL",
+      "from": "J065",
+      "to": "S065_TURNAWAY",
+      "cond": "riley < 20 (turn-away, 0 affinity, no reopen)",
+      "noshow_delta": 0
+    }
+  ]
+}

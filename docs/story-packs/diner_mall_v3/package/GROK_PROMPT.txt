@@ -1,0 +1,13 @@
+Windy City Dreams only. Do not publish. Do not start other work.
+
+This is rc7-diner-mall v3: the Southport diner exterior (WCD-2774) on block (-1, -1), the Ford City mall entry (WCD-2776), the Six Corners shell (WCD-2777) and 83 storefront / diner / parks LOD0 GLBs. It is its own release and ships last.
+
+EXPECTED_STACK (in readback_lib.py, a one-line change if a package drops out) defaults to Act I, affinity, Act II, hall-cam and later-gates. Hall-cam is not yet approved and may be removed from that list if it does not ship first. Part A accepts ONLY the last tag in that list (by default rc7-later-gates), and only when every stack marker is present together (AND: the affinity test, both Act II files, the hall-cam test, and the later-gates markers). affinity.ts is not a marker (it already exists in Act I). Diner-mall applies to nothing lower than that tree. The final tag, after H1, is rc7-diner-mall.
+
+THIS ROUND IS PART A ONLY. Open MERGE_INSTRUCTIONS.md and READBACK.md. Run `bash partA.sh` from the project root. Paste the output verbatim, including EXPECTED_STACK, PREDECESSOR_TAG, PRE_TAG, H1_EXPECT, A4 shas, A5 dry-run, A6 lot numbers, and PRE_FAIL / PRE_TOTAL.
+
+Then STOP and wait. Do not apply any diff. Do not hand-merge. Do not copy the GLBs. A STOP means paste and wait. That Part A paste goes to Game Master before any merge.
+
+When you are later told to apply: sha256sum -c SHA256SUMS, patch -p1 --dry-run --fuzz=0 < safe.diff, then patch -p1 --no-backup-if-mismatch < safe.diff; copy public/models/ from the package (do not add WCD-2780.glb); H1; bash partB.sh; tsc; vite build; the full suite (failures stay PRE_FAIL, total = PRE_TOTAL + 22). Do not publish.
+
+To roll back later, reverse only this diff (patch -p1 -R), remove public/models/storefronts, diner and parks, and restore BUILD_TAG / H1 to the recorded PRE_TAG. Do not revert earlier packages.

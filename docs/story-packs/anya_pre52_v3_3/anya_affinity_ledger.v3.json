@@ -1,0 +1,410 @@
+{
+ "scenes": [
+  {
+   "scene": 4,
+   "heading": "West Side bar — Anya's \"gig\"",
+   "mandatory": true,
+   "attend_flag": null,
+   "wheel": {
+    "witty": 10,
+    "deflect": 7,
+    "empathetic": 4,
+    "flirt": 0,
+    "sigma": -4,
+    "direct": -7,
+    "aggressive": -10
+   },
+   "canon_flavor": "witty",
+   "popup": false,
+   "gate": null,
+   "no_show": null
+  },
+  {
+   "scene": 9,
+   "heading": "Lakefront — Anya's relaxed hangout",
+   "mandatory": false,
+   "attend_flag": "date",
+   "wheel": {
+    "witty": 10,
+    "deflect": 7,
+    "empathetic": 4,
+    "flirt": 0,
+    "sigma": -4,
+    "direct": -7,
+    "aggressive": -10
+   },
+   "canon_flavor": "deflect",
+   "popup": true,
+   "gate": "secondDate",
+   "no_show": -15
+  },
+  {
+   "scene": 14,
+   "heading": "Lakefront art session — Anya's \"paint the universe\" idea",
+   "mandatory": false,
+   "attend_flag": null,
+   "wheel": {
+    "witty": 10,
+    "deflect": 7,
+    "empathetic": 4,
+    "flirt": 0,
+    "direct": -4,
+    "sigma": -7,
+    "aggressive": -10
+   },
+   "canon_flavor": "deflect",
+   "popup": false,
+   "gate": null,
+   "no_show": null
+  },
+  {
+   "scene": 20,
+   "heading": "Sound-healing venue — Anya's sound bath",
+   "mandatory": false,
+   "attend_flag": "promised",
+   "wheel": {
+    "witty": 10,
+    "deflect": 7,
+    "empathetic": 4,
+    "flirt": 0,
+    "sigma": -4,
+    "direct": -7,
+    "aggressive": -10
+   },
+   "canon_flavor": "witty",
+   "popup": false,
+   "gate": null,
+   "no_show": null
+  },
+  {
+   "scene": 29,
+   "heading": "Indie bar — Anya's open-mic performance",
+   "mandatory": false,
+   "attend_flag": "date",
+   "wheel": {
+    "witty": 10,
+    "deflect": 7,
+    "empathetic": 4,
+    "flirt": 0,
+    "sigma": -4,
+    "direct": -7,
+    "aggressive": -10
+   },
+   "canon_flavor": "empathetic",
+   "popup": true,
+   "gate": null,
+   "no_show": -15
+  }
+ ],
+ "max": 60,
+ "max_path": [
+  "4:witty+10",
+  "9:witty+10/stay+5",
+  "14:witty+10",
+  "20:witty+10",
+  "29:witty+10/stay+5"
+ ],
+ "min": -70,
+ "min_path": [
+  "4:flirt+0",
+  "9:aggressive-10/leave-15",
+  "14:aggressive-10",
+  "20:aggressive-10",
+  "29:aggressive-10/leave-15"
+ ],
+ "canon": 48,
+ "canon_steps": [
+  {
+   "scene": 4,
+   "flavor": "witty",
+   "raw": 10,
+   "running": 10
+  },
+  {
+   "scene": 9,
+   "flavor": "deflect",
+   "raw": 7,
+   "popup": "stay",
+   "popup_raw": 5,
+   "running": 22
+  },
+  {
+   "scene": 14,
+   "flavor": "deflect",
+   "raw": 7,
+   "running": 29
+  },
+  {
+   "scene": 20,
+   "flavor": "witty",
+   "raw": 10,
+   "running": 39
+  },
+  {
+   "scene": 29,
+   "flavor": "empathetic",
+   "raw": 4,
+   "popup": "stay",
+   "popup_raw": 5,
+   "running": 48
+  }
+ ],
+ "typical_positive": {
+  "floor_with_stay": 30,
+  "floor_with_dismiss": 20,
+  "ceiling": 60,
+  "skip_14_20": {
+   "floor_with_stay": 22,
+   "floor_with_dismiss": 12
+  },
+  "mean_if_random_positive_and_stay": 45.0
+ },
+ "second_date": {
+  "gate_value": 0,
+  "scene": 9,
+  "reads": "Anya affinity just before scene 9, which is the scene-4 pick alone",
+  "failing_scene4_picks": {
+   "sigma": -4,
+   "direct": -7,
+   "aggressive": -10
+  },
+  "passing_scene4_picks": {
+   "witty": 10,
+   "deflect": 7,
+   "empathetic": 4,
+   "flirt": 0
+  },
+  "after_fail": {
+   "sigma": {
+    "p4": -4,
+    "min": -49,
+    "max": 31
+   },
+   "direct": {
+    "p4": -7,
+    "min": -52,
+    "max": 28
+   },
+   "aggressive": {
+    "p4": -10,
+    "min": -55,
+    "max": 25
+   }
+  }
+ },
+ "reachable_values": [
+  -70,
+  -67,
+  -66,
+  -64,
+  -63,
+  -61,
+  -60,
+  -58,
+  -57,
+  -56,
+  -55,
+  -54,
+  -53,
+  -52,
+  -51,
+  -50,
+  -49,
+  -48,
+  -47,
+  -46,
+  -45,
+  -44,
+  -43,
+  -42,
+  -41,
+  -40,
+  -39,
+  -38,
+  -37,
+  -36,
+  -35,
+  -34,
+  -33,
+  -32,
+  -31,
+  -30,
+  -29,
+  -28,
+  -27,
+  -26,
+  -25,
+  -24,
+  -23,
+  -22,
+  -21,
+  -20,
+  -19,
+  -18,
+  -17,
+  -16,
+  -15,
+  -14,
+  -13,
+  -12,
+  -11,
+  -10,
+  -9,
+  -8,
+  -7,
+  -6,
+  -5,
+  -4,
+  -3,
+  -2,
+  -1,
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  54,
+  55,
+  57,
+  60
+ ],
+ "reaches_20": true,
+ "models": {
+  "random wheel, random pop-up (Stay/Dismiss/Leave equally likely), attends everything": 0.0838671717472217,
+  "random wheel, always Stay": 0.24269649550782404,
+  "random wheel, always dismisses pop-ups": 0.10364728981971794,
+  "positive wheel picks only (+10/+7/+4 equally likely), pop-up Stay or dismiss": 0.9999999999999999,
+  "positive wheel picks only, always Stay": 0.9999999999999999,
+  "never picks a negative option (+10/+7/+4/0 equally likely), always Stay": 0.9794921875,
+  "never picks a negative option, Stay or dismiss equally": 0.89892578125,
+  "never picks a negative option, always dismisses pop-ups": 0.7841796875,
+  "mostly positive: 75% of picks positive, pop-up Stay 70% / dismiss 25% / Leave 5%": 0.6278149032592772,
+  "positive wheel picks only (+10/+7/+4 equally likely), Stay or dismiss, always skips 14 and 20": 0.8888888888888888,
+  "positive wheel picks only, always Stay, always skips 14 and 20": 1.0,
+  "random wheel, Stay or dismiss, skips each optional scene 14/20 half the time": 0.14225471529719758
+ },
+ "options": [
+  {
+   "label": "A: all five (4, 9, 14, 20, 29)",
+   "scenes": [
+    4,
+    9,
+    14,
+    20,
+    29
+   ],
+   "max": 60,
+   "canon": 48,
+   "positive_floor_stay": 30,
+   "positive_floor_dismiss": 20,
+   "canon_margin": 28,
+   "positive_floor_passes_with_dismiss": true
+  },
+  {
+   "label": "B: lean three (4, 9, 29)",
+   "scenes": [
+    4,
+    9,
+    29
+   ],
+   "max": 40,
+   "canon": 31,
+   "positive_floor_stay": 22,
+   "positive_floor_dismiss": 12,
+   "canon_margin": 11,
+   "positive_floor_passes_with_dismiss": false
+  },
+  {
+   "label": "C: first meeting and second date only (4, 9)",
+   "scenes": [
+    4,
+    9
+   ],
+   "max": 25,
+   "canon": 22,
+   "positive_floor_stay": 13,
+   "positive_floor_dismiss": 8,
+   "canon_margin": 2,
+   "positive_floor_passes_with_dismiss": false
+  },
+  {
+   "label": "D: first meeting only (4)",
+   "scenes": [
+    4
+   ],
+   "max": 10,
+   "canon": 10,
+   "positive_floor_stay": 4,
+   "positive_floor_dismiss": 4,
+   "canon_margin": -10,
+   "positive_floor_passes_with_dismiss": false
+  },
+  {
+   "label": "E: current live build (no Anya scene before 52)",
+   "scenes": [],
+   "max": 0,
+   "canon": 0,
+   "positive_floor_stay": 0,
+   "positive_floor_dismiss": 0,
+   "canon_margin": -20,
+   "positive_floor_passes_with_dismiss": false
+  }
+ ],
+ "gift": {
+  "per_act": 5,
+  "acts_before_52": 2,
+  "note": "Gift is once per woman per act ($25; GDD L407 proposal). Not counted in the numbers above."
+ },
+ "pass_fail_split": {
+  "arrivals_ge_20": 37,
+  "arrivals_lt_20": 85
+ }
+}
