@@ -4,7 +4,7 @@ import { LINK_LINES, boardLine, jobsLine, linkNode } from "./links";
 import { hoodLine } from "./neighborhoods";
 import { bondLabel as bondOn500 } from "./affinity";
 import { emptyTally } from "./endings";
-import { loc, sceneLoc, sceneLocParts, SCENE65_APPROVED, turnawayText } from "./story-loc.gen";
+import { loc, sceneLocParts, turnawayText } from "./story-loc.gen";
 import { SAVE_VERSION, START_AFFINITY } from "./endings.data";
 import type {
   CharacterId,
@@ -595,7 +595,7 @@ export const LINES: Record<string, Line> = {
   riley_landing: { speaker: "Riley", text: sceneLocParts(33).pre, wheel: { scene: 33, outcome: { default: "Stay with it", aggressive: "Leave" } }, choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_landing_done" }, { op: "flag", id: "riley_landing", on: false }, { op: "flag", id: "riley_car" }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_landing_done" }, { op: "flag", id: "riley_landing", on: false }, { op: "slot" }, { op: "flag", id: "riley_33_left" }, { op: "flag", id: "riley_car_missed" }] }] },
   riley_car: { speaker: "Riley", text: sceneLocParts(34).pre, wheel: { scene: 34, outcome: { default: "Stay with it", aggressive: "Leave" } }, choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_car_done" }, { op: "flag", id: "riley_car", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_car_done" }, { op: "flag", id: "riley_car", on: false }, { op: "slot" }] }] },
   riley_home_turnaway: { speaker: "Riley", text: turnawayText("riley"), choices: [{ label: "Leave it there" }] },
-  riley_home: { speaker: "Riley", text: SCENE65_APPROVED || "Riley's place. The rough cut is paused on her own face, mid-laugh, before the edit makes it brave. \"No posting,\" she says. \"No pretending you watched it. Sit down and actually watch.\" The couch is too small and she sits anyway, close enough that leaving would be a statement.", wheel: { scene: 65, outcome: { default: "Stay with it", aggressive: "Leave" } }, choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "slot" }] }] },
+  riley_home: { speaker: "Riley", text: loc("LOC_RILEY_PRE65_HOME_INVITE_01"), wheel: { scene: 65, outcome: { default: "Stay with it", aggressive: "Leave" } }, choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "slot" }] }] },
   riley_later: {
     speaker: "Riley",
     text: "If the bag stays closed, don't open it for me. And don't get boring.",
@@ -1220,10 +1220,10 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
           },
         ],
       },
-      { id: "anya_lake_invite", needFlag: "anya_gig_done", hideAny: ["anya_lake", "anya_lake_done", "anya_lake_missed"], incoming: loc("LOC_S009_ANYA_INVITE_01"), choices: [{ id: "yes", label: "I'll come.", reply: "Then come.", effects: [{ op: "flag", id: "anya_lake" }] }, { id: "no", label: "Not this time.", reply: "Then it passes.", effects: [{ op: "flag", id: "anya_lake_missed" }] }] },
-      { id: "anya_art_invite", needFlag: "anya_lake_done", hideAny: ["anya_art", "anya_art_done", "anya_art_missed"], incoming: loc("LOC_S014_ANYA_INVITE_01"), choices: [{ id: "yes", label: "I'll come.", reply: "Then come.", effects: [{ op: "flag", id: "anya_art" }] }, { id: "no", label: "Not this time.", reply: "Then it passes.", effects: [{ op: "flag", id: "anya_art_missed" }] }] },
-      { id: "anya_sound_invite", needFlag: "anya_art_done", hideAny: ["anya_sound", "anya_sound_done", "anya_sound_missed"], incoming: "Come to the sound bath tomorrow. It’ll align your chakras.", choices: [{ id: "yes", label: "I'll come.", reply: "Then come.", effects: [{ op: "flag", id: "anya_sound" }] }, { id: "no", label: "Not this time.", reply: "Then it passes.", effects: [{ op: "flag", id: "anya_sound_missed" }] }] },
-      { id: "anya_mic_invite", needFlag: "anya_sound_done", hideAny: ["anya_mic", "anya_mic_done", "anya_mic_missed"], incoming: "Open mic night. You coming?", choices: [{ id: "yes", label: "I'll come.", reply: "Then come.", effects: [{ op: "flag", id: "anya_mic" }] }, { id: "no", label: "Not this time.", reply: "Then it passes.", effects: [{ op: "flag", id: "anya_mic_missed" }] }] },
+      { id: "anya_lake_invite", needFlag: "anya_gig_done", hideAny: ["anya_lake", "anya_lake_done", "anya_lake_missed"], incoming: loc("LOC_S009_ANYA_INVITE_01"), choices: [{ id: "yes", label: "I'm in.", reply: "Then come.", effects: [{ op: "flag", id: "anya_lake" }] }, { id: "no", label: "Not this time.", reply: "Then it passes.", effects: [{ op: "flag", id: "anya_lake_missed" }] }] },
+      { id: "anya_art_invite", needFlag: "anya_lake_done", hideAny: ["anya_art", "anya_art_done", "anya_art_missed"], incoming: loc("LOC_S014_ANYA_INVITE_01"), choices: [{ id: "yes", label: "I'm in.", reply: "Then come.", effects: [{ op: "flag", id: "anya_art" }] }, { id: "no", label: "Not this time.", reply: "Then it passes.", effects: [{ op: "flag", id: "anya_art_missed" }] }] },
+      { id: "anya_sound_invite", needFlag: "anya_art_done", hideAny: ["anya_sound", "anya_sound_done", "anya_sound_missed"], incoming: "Come to the sound bath tomorrow. It’ll align your chakras.", choices: [{ id: "yes", label: "I'm in.", reply: "Then come.", effects: [{ op: "flag", id: "anya_sound" }] }, { id: "no", label: "Not this time.", reply: "Then it passes.", effects: [{ op: "flag", id: "anya_sound_missed" }] }] },
+      { id: "anya_mic_invite", needFlag: "anya_sound_done", hideAny: ["anya_mic", "anya_mic_done", "anya_mic_missed"], incoming: "Open mic night. You coming?", choices: [{ id: "yes", label: "I'm in.", reply: "Then come.", effects: [{ op: "flag", id: "anya_mic" }] }, { id: "no", label: "Not this time.", reply: "Then it passes.", effects: [{ op: "flag", id: "anya_mic_missed" }] }] },
       {
         id: "anya_2",
         dayMin: 3,
@@ -1806,7 +1806,7 @@ export const MEET: Record<CharacterId, { node: string; label: string; effects: E
   lily: { node: "lily_date", label: "I can sit. If that's okay.", effects: [{ op: "flag", id: "lily_date" }] },
   anya: {
     node: "anya_gig",
-    label: "I'm in. I'll listen.",
+    label: "I'll listen.",
     effects: [
       { op: "flag", id: "anya_gig" },
       { op: "flag", id: "anya_met" },
@@ -2141,7 +2141,7 @@ export function resolveLine(node: string, save: Save): Line | undefined {
     choices.push({ label: "Not this hour" });
     return { speaker: NAME[id], text: phaseLine(id, save), choices };
   }
-  return LINES[node] ?? LINK_LINES[node] ?? LINES[node.replace(/_\d+$/, "")];
+  const chained=node.match(/^(anya_(?:gig|lake|art|sound|mic|room)|riley_(?:wings|rooftop|wrigley|vip|helipad|heli|landing|car|home))_\d+$/); return LINES[node] ?? LINK_LINES[node] ?? (chained?LINES[chained[1]]:undefined);
 }
 
 export type District = {

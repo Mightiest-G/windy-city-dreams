@@ -1,7 +1,7 @@
 // Pack suite surface: live story-pack logic under pack names (modes default hold; shipped constants below).
 export * from "./story-packs";
 import { ANYA_PRE52, RILEY_PRE65, getAnyaHomeMode, getRileyHomeMode, getAnyaOldSavePolicy, applyGateTurnAwayPermanent, expirePackNodes } from "./story-packs";
-export const ACT2_ANYA_HOME_MODE="gated"; export const ACT2_RILEY_HOME_MODE="hold";
+export const ACT2_ANYA_HOME_MODE="gated"; export const ACT2_RILEY_HOME_MODE="gated";
 export const ANYA_PRE52_DEADLINE=Object.fromEntries(ANYA_PRE52.map(x=>[x.node,x.finishBy]));
 export const ANYA_PRE52_DEADLINE_PROPOSAL=ANYA_PRE52_DEADLINE; export const ANYA_PRE52_DEADLINE_PENDING_USER=false;
 export const RILEY_PRE65_DEADLINE=Object.fromEntries(RILEY_PRE65.filter((x:any)=>x.finishBy&&!x.mandatory).map((x:any)=>[x.node,x.finishBy]));
@@ -26,6 +26,7 @@ export function applyAnyaRoomPopupResolution(s:any,flavor:string,resolution:stri
  if(flavor==="direct"){const journal=[...(s.journal??[])]; if(!journal.some((j:any)=>j.id==="anya_single"))journal.unshift({id:"anya_single",title:"A product",body:"I told her to make it pay. She heard a hobby. She stopped."});
   return {...s,flags:{...s.flags,anya_setlist:true},journal};}
  return s;}
+export const anyaSkips53=(s:any)=>!!(s.flags?.anya_home_done||s.flags?.anya_route_skip53);
 export function migrateAnyaPre52(s:any){
  if(getAnyaHomeMode()==="hold"||s.flags.anya_pre52_build)return s;
  const flags={...s.flags,anya_pre52_build:true};

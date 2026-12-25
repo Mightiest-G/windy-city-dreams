@@ -426,13 +426,12 @@ export function sceneLocParts(scene:number):SceneLocParts{
   if(ph.startsWith('RE')&&ph.length>2)reaction[ph.slice(2).toLowerCase()]=LOC_STRINGS[k];
   if(ph.startsWith('RXN'))reaction[ph.slice(3).toLowerCase()]=LOC_STRINGS[k];}
  const splitAt=scene===52?13:Infinity;
- return {pre:by(k=>phase(k)==='PRE'||(phase(k)==='LINE'&&num(k)<splitAt)),
+ return {pre:[by(k=>phase(k)==='PRE'),by(k=>phase(k)==='INT01'),by(k=>phase(k)==='LINE'&&num(k)<splitAt)].filter(Boolean).join(' '),
   wheel,reaction,
   post:[by(k=>phase(k)==='LINE'&&num(k)>=splitAt),by(k=>phase(k).startsWith('POST'))].filter(Boolean).join(' ')};
 }
 /** Ordered script: pre, then chosen wheel line + its reaction, then post. No flavor = pre+post (never all options blob). */
 export const sceneLoc=(scene:number,flavor?:string)=>{const p=sceneLocParts(scene);
  return [p.pre||p.post,flavor?p.wheel[flavor]:'',flavor?(p.reaction[flavor]??p.reaction[{aggressive:'agg',deflect:'def',direct:'dir',empathetic:'emp',flirt:'fli',sigma:'sig',witty:'wit'}[flavor]??'']):'',p.pre?p.post:''].filter(Boolean).join(' ')};
-export const SCENE65_APPROVED="Riley's place. The rough cut is paused on her own face, mid-laugh, before the edit makes it brave. \"No posting,\" she says. \"No pretending you watched it. Sit down and actually watch.\" The couch is too small and she sits anyway, close enough that leaving would be a statement.";
 export const TURNAWAY_LINES: Record<string,string[]> = { anya:[loc('LOC_S052_ANYA_TURNAWAY_01'),loc('LOC_S052_ANYA_TURNAWAY_02'),loc('LOC_S052_ALEX_TURNAWAY_03')], jess:["Not today. You don't get to watch me lose a split and call it support.","Taylor. Dawn. If you're late, you're absent."], riley:[loc('LOC_S065_RILEY_TURNAWAY_01'),loc('LOC_S065_RILEY_TURNAWAY_02'),loc('LOC_S065_ALEX_TURNAWAY_03')] };
 export const turnawayText=(who:string)=> (TURNAWAY_LINES[who]??[]).join(' ') || 'She turns you away.';

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { sceneLoc, turnawayText } from "./story-loc.gen";
+import { sceneLocParts, turnawayText } from "./story-loc.gen";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { THREADS, freshSave, resolveLine } from "./content";
 import { dreamDefeat, exitBlocked, gridAct as runGrid, onDreamWin, syncSim, type GridAct } from "./dungeon";
@@ -191,6 +191,7 @@ type State = {
   emote: Emote | null;
   toast: Toast | null;
   popup: Popup | null;
+  postWheel: { speaker: string; text: string; next: string | null } | null;
   newGame: () => void;
   continueGame: () => void;
   toTitle: () => void;
@@ -294,6 +295,7 @@ export const useGame = create<State>()(
       emote: null,
       toast: null,
       popup: null,
+      postWheel: null,
       newGame: () => {
         liveSession = true;
         writeLedger(null);
@@ -347,6 +349,8 @@ export const useGame = create<State>()(
         });
       },
       advanceLine: () => {
+        const pw = get().postWheel;
+        if (pw) { set({ postWheel: null, mode: pw.next ? "dialogue" : "play", node: pw.next }); return; }
         const { node, save } = get();
         if (!node) return;
         const line = resolveLine(node, save);
@@ -400,8 +404,16 @@ export const useGame = create<State>()(
           return { save: out, toast, popup };
         };
         runChoice(get, set, node, choice, score);
-        // Playback order: pre (dialogue) -> wheel -> reaction -> post (banner, unless popup/combat/burnout owns screen)
-        if (!get().popup && get().mode === "play") { const played = sceneLoc(line.wheel.scene, flavor); if (played) set({ banner: played }); }
+        // Post-wheel playback in dialogue (not banner): chosen wheel line -> reaction -> post.
+        // Queued behind the affinity popup when one opens; Continue then goes to next/play.
+        const parts = sceneLocParts(line.wheel.scene);
+        const reaction = parts.reaction[flavor] ?? parts.reaction[{ aggressive: "agg", deflect: "def", direct: "dir", empathetic: "emp", flirt: "fli", sigma: "sig", witty: "wit" }[flavor] ?? ""];
+        const text = [parts.wheel[flavor], reaction, parts.post].filter(Boolean).join(" ");
+        const st = get();
+        if (text && st.mode !== "combat") {
+          const next = st.popup ? st.popup.next : st.mode === "dialogue" ? st.node : null;
+          set({ postWheel: { speaker: line.speaker, text, next }, ...(st.popup ? {} : { mode: "dialogue" as const, node }) });
+        }
       },
       popupChoose: (option) => {
         const { popup, save } = get();
@@ -423,7 +435,7 @@ export const useGame = create<State>()(
           save: next,
           popup: null,
           toast: toastFor(popup.target, r.score, r.value, label),
-          mode: popup.next ? "dialogue" : "play",
+          mode: get().postWheel || popup.next ? "dialogue" : "play",
           node: popup.next,
         });
       },
@@ -431,14 +443,14 @@ export const useGame = create<State>()(
         const { popup, save } = get();
         if (!popup?.ready) return;
         const next = popup.target === "anya" && popup.scene === 52 ? (applyAnyaRoomPopupResolution(save, lastFlavor ?? "", "dismiss") as Save) : save;
-        set({ save: next, popup: null, mode: popup.next ? "dialogue" : "play", node: popup.next });
+        set({ save: next, popup: null, mode: get().postWheel || popup.next ? "dialogue" : "play", node: popup.next });
       },
       clearToast: () => {
         const { popup } = get();
         set({ toast: null, popup: popup && !popup.ready ? { ...popup, ready: true } : popup });
       },
       closePanels: () => {
-        if (wheelOpen(get()) || get().mode === "popup") return;
+        if (wheelOpen(get()) || get().mode === "popup" || get().postWheel) return;
         set({ mode: "play", node: null });
       },
       phoneReply: (beatId, choiceId) => {

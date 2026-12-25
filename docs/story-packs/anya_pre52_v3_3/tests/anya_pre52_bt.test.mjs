@@ -187,15 +187,15 @@ test("C4 boundary: +19 is turned away, +20 accepted-then-missed takes the -15 no
   assert.equal(ok.affinity.anya, 5);
   assert.equal(noShows(ok), 1);
 }));
-test("C4 hold: a pending room is untouched by burnout [GREEN-NOW]", () => {
+test("C4 hold: a pending room is untouched by burnout [GREEN-NOW]", () => withMode("hold", () => {
   const out = burnout(pendingRoom(10));
   assert.equal(out.flags.anya_room, true);
   assert.equal(out.affinity.anya, 10);
-});
+}));
 
 // ---- C5 (P5): flags on pass, turn-away and Leave; the Leave-skips-53 route flag ----------------------------
 function play52(flavor, resolution, a = 25) {
-  useGame.setState({ save: pendingRoom(a), mode: "dialogue", node: "anya_room_12", popup: null, toast: null });
+  useGame.setState({ save: pendingRoom(a), mode: "dialogue", node: "anya_room_12", popup: null, toast: null, postWheel: null });
   useGame.getState().pickFlavor(flavor);
   let st = useGame.getState();
   if (st.toast && st.popup && !st.popup.ready) useGame.getState().clearToast();
@@ -382,7 +382,7 @@ const OLD = {
   lateNoRoom: () => mk({ day: 5, flags: { anya_met: true }, affinity: aff(10), phoneChoices: { anya_1: "dont_play" } }),
   roomDone: () => mk({ day: 9, flags: { anya_met: true, anya_room_done: true, anya_played: true }, affinity: aff(22) }),
   early: () => mk({ day: 2, flags: { anya_met: true }, affinity: aff(0) }),
-  neverMet: () => mk({ day: 6 }),
+  neverMet: () => { const s = mk({ day: 6 }); delete s.flags[MARK]; return s; },
 };
 // new-build saves: carry the marker (freshSave writes it)
 const NEW = {

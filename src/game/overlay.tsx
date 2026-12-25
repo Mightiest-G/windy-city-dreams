@@ -13,6 +13,7 @@ import {
 } from "./content";
 import { calendar } from "./calendar";
 import { POPUP_DELTA, TOAST_MS, WHEEL, name as personName, specScene, type FlavorId } from "./dialogue";
+import { sceneLocParts } from "./story-loc.gen";
 import { DungeonMinimap, MapButton } from "./minimap-view";
 import { DUNGEON_BLURB, HALL_NAME, aheadName, exitBlocked, threatChip, floorHeader, hallLock, restVitals, shownPressLog, stairsHint } from "./dungeon";
 import { CURRENCY, ELEMENT_CHART, ENEMY_BOOK, bagName, bagQty, gearById, levelUpNote, packCounts } from "./dream";
@@ -395,7 +396,8 @@ function LoadingScreen({ place }: { place: string }) {
 }
 
 /** Seven-flavor wheel (dialogue-wheel.md): all seven always pickable, scores hidden. Focus, then commit. */
-function FlavorWheel() {
+function FlavorWheel({ scene }: { scene?: number }) {
+  const parts = scene ? sceneLocParts(scene) : null;
   const pick = useGame((s) => s.pickFlavor);
   const [focus, setFocus] = useState<FlavorId | null>(null);
   const choose = (id: FlavorId) => (focus === id ? pick(id) : setFocus(id));
@@ -430,7 +432,7 @@ function FlavorWheel() {
               type="button"
               role="radio"
               aria-checked={focus === w.id}
-              aria-label={`${w.label}, ${i + 1}`}
+              aria-label={`${w.label}, ${i + 1}${parts?.wheel[w.id] ? `: ${parts.wheel[w.id]}` : ""}`}
               onClick={() => choose(w.id)}
               style={{ left: `${50 + Math.sin(a) * 40}%`, top: `${50 - Math.cos(a) * 40}%` }}
               className={`absolute min-h-11 min-w-20 -translate-x-1/2 -translate-y-1/2 rounded-card border-2 px-2 py-1 text-xs font-medium ${
@@ -443,11 +445,11 @@ function FlavorWheel() {
           );
         })}
         <p className="absolute inset-x-14 top-1/2 -translate-y-1/2 text-center text-xs text-mute">
-          {focused ? focused.hint : "Pick a tone"}
+          {focused ? (parts?.wheel[focused.id] ?? focused.hint) : "Pick a tone"}
         </p>
       </div>
       <Btn tone="solid" disabled={!focus} onClick={() => focus && pick(focus)}>
-        {focused ? `Say it · ${focused.label}` : "Say it"}
+        {focused ? `Say it · ${parts?.wheel[focused.id] ?? focused.label}` : "Say it"}
       </Btn>
     </div>
   );
@@ -531,6 +533,16 @@ function Dialogue() {
   const save = useGame((s) => s.save);
   const pick = useGame((s) => s.pickChoice);
   const advance = useGame((s) => s.advanceLine);
+  const postWheel = useGame((s) => s.postWheel);
+  if (postWheel) return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3">
+      <section className="pointer-events-auto mx-auto max-w-2xl rounded-card border border-line bg-ink p-4">
+        <p className="font-display text-lg text-amber">{postWheel.speaker}</p>
+        <p className="mt-1 max-h-[45dvh] overflow-y-auto text-sm leading-relaxed text-paper">{postWheel.text}</p>
+        <div className="mt-3"><Btn onClick={advance}>Continue</Btn></div>
+      </section>
+    </div>
+  );
   if (!node) return null;
   const line = resolveLine(node, save);
   if (!line) return null;
@@ -541,7 +553,7 @@ function Dialogue() {
         <p className="font-display text-lg text-amber">{line.speaker}</p>
         <p className="mt-1 text-sm leading-relaxed text-paper">{line.text}</p>
         {line.wheel ? (
-          <FlavorWheel />
+          <FlavorWheel scene={line.wheel.scene} />
         ) : (
         <div className="mt-3 flex flex-col gap-2">
           {choices.length === 0 && <Btn onClick={advance}>Continue</Btn>}

@@ -30,7 +30,7 @@ test("anya gate skip no missed",()=>{const s=P.expirePackNodes(mk({anya_lake:tru
 test("anya mandatory gig no expiry",()=>assert.ok(P.expirePackNodes(mk({anya_gig:true},99),99).flags.anya_gig));
 test("anya home gate 20",()=>assert.equal(P.ANYA_HOME_GATE,20));
 test("anya invite ready all resolved",()=>assert.ok(P.anyaInviteReady(mk({anya_met:true,anya_gig_done:true,anya_lake_missed:true,anya_art_done:true,anya_sound_missed:true,anya_mic_done:true}))));
-test("anya skip53 flag name",()=>assert.equal(P.ANYA_ROUTE_SKIP53_FLAG,"anya_route_skip53")); // 54
+test("anya skip53 flag only in act2",async()=>{const fs=await import("node:fs");assert.ok(!fs.readFileSync(new URL("../src/game/story-packs.ts",import.meta.url),"utf8").includes("anya_route_skip53"))}); // 54
 // ---- Riley 37 ----
 const RN=[["riley_wings",6,7],["riley_rooftop",11,13],["riley_wrigley",16,19],["riley_vip",23,27]];
 for(const [n,sc,by] of RN){

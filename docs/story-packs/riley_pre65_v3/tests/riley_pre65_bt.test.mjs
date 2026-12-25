@@ -87,8 +87,8 @@ test("Baseline: sleep does not expire other women's open dates (R4 baseline) [GR
 });
 
 // ---- C1: scene 65 home invite waits for all pre-65 steps --------------------------------------------------
-test("C1 hold: ACT2_RILEY_HOME_MODE exists and defaults to hold [RED-NOW]", () => {
-  assert.equal(A2.ACT2_RILEY_HOME_MODE, "hold");
+test("C1 gated: ACT2_RILEY_HOME_MODE ships gated [RED-NOW]", () => {
+  assert.equal(A2.ACT2_RILEY_HOME_MODE, "gated");
 });
 
 test("C1 gated: riley_date_done alone keeps scene 65 invite closed [RED-NOW]", () => withMode("gated", () => {
