@@ -1208,14 +1208,14 @@ function EndingsPanel({ save }: { save: Save }) {
 
 const signed = (n: number) => (n > 0 ? `+${fmtAffinity(n)}` : fmtAffinity(n));
 
-/** Per-woman affinity breakdown on -500..+500 (GDD §7.1): value, band, multiplier, next milestone, gates. */
+/** Per-woman affinity breakdown on -500..+500 (GDD §7.1): value, band, next milestone, gates. */
 function AffinityBreakdown({ who, save }: { who: CharacterId; save: Save }) {
   const b = breakdown(save, who);
   return (
     <div className="mt-2 rounded-card border border-line p-2 text-xs text-mute">
       <p>
         Affinity {signed(b.value)} / ±{AFFINITY_RANGE.max} · {b.band[0]!.toUpperCase()}
-        {b.band.slice(1)} (Good ≥ +{BANDS.good}, Bad ≤ {BANDS.bad}) · m ×{b.m}
+        {b.band.slice(1)} (Good ≥ +{BANDS.good}, Bad ≤ {BANDS.bad})
         {b.canonBonus ? ` · canon pick +${b.canonBonus}` : ""}
       </p>
       <p>

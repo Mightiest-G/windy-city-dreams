@@ -104,5 +104,12 @@ export const GROK_PHONE_SCENES: Readonly<Record<string, number>> = {
 };
 
 export function grokScene(node: string): number | null {
-  return GROK_SCENES[node] ?? null;
+  const norm = node.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  // Exact node, or exact node + "_<digits>" variant only (riley_date_2). No suffix/prefix
+  // guessing: riley_date_after, riley_later, anya_room_late etc. are unnumbered unless
+  // listed above. Phone invites/intros (anya_2, *_1) are not attendance: null.
+  if (GROK_SCENES[norm] != null) return GROK_SCENES[norm];
+  const m = norm.match(/^(.+)_\d+$/);
+  if (m && GROK_SCENES[m[1]] != null) return GROK_SCENES[m[1]];
+  return null;
 }

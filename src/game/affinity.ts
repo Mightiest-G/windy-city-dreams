@@ -2,7 +2,7 @@
 // Grok's -20..100 clamp. One meter: Grok's rank / promise logic (links.ts) and the endings both read save.affinity.
 //
 // Scaled pipeline, used by dialogue v2 picks (§7.1(c1), (g)):
-//   raw v2 value -> per-event cap ±10 -> pop-ups x POPUP_FACTOR -> x m(woman) -> + canon bonus -> clamp ±500.
+//   raw v2 value -> per-event cap ±10 -> + canon bonus -> clamp ±500. (Standing lock: no multiplier, no pop-up halving.)
 // Grok's own authored effects (op "affinity": dates, rank beats, quests, taxi, misses) keep their values and are only
 // clamped, the same rule the local build used for phone replies (open question R6).
 // All values come from endings.data.ts.
@@ -19,16 +19,14 @@ import {
   GATES_ENFORCED,
   LEGACY_MIGRATION,
   LEGACY_RANGE,
-  MULTIPLIER,
-  NO_SHOW_SCALED,
-  POPUP_FACTOR,
+  
   TOAST_MILESTONES,
   TRUE_RULE,
   type ExtraId,
   type GateId,
   FREE_LOOP_CAP_PER_DAY,
 } from "./endings.data";
-import { GROK_SCENES, sceneRow } from "./scenes";
+import { GROK_SCENES, grokScene, sceneRow } from "./scenes";
 import type { CharacterId, Save } from "./types";
 
 export type Band = "good" | "neutral" | "bad";
@@ -60,11 +58,8 @@ export function isCanonPick(scene: number, who: CharacterId, flavor: string): bo
  * scene; the bonus is added after m (§7.1(g) L288). No-shows stay raw unless NO_SHOW_SCALED.
  */
 export function scaleDelta(who: CharacterId, kind: ScaledKind, raw: number, canon = false): number {
-  const m = MULTIPLIER[who] ?? 1;
-  if (kind === "noshow") return roundAffinity(NO_SHOW_SCALED ? raw * m : raw);
-  const base = kind === "flavor" ? raw : raw * POPUP_FACTOR;
   const bonus = kind === "flavor" && canon ? (CANON_BONUS[who] ?? 0) : 0;
-  return roundAffinity(base * m + bonus);
+  return roundAffinity(raw + bonus);
 }
 
 /** Gate check (locked values, "at or above"): reads her affinity just before the gate scene. */
@@ -94,7 +89,7 @@ export function applyExtra(save: Save, id: ExtraId, who: CharacterId, act = 1): 
   if (x.who && !x.who.includes(who)) return { save, applied: false, score: 0 };
   const key = x.once === "perWomanPerAct" ? `extra_${id}_${who}_act${act}` : `extra_${id}_${who}`;
   if (x.once !== "never" && save.flags[key]) return { save, applied: false, score: 0 };
-  const score = roundAffinity(x.raw * (MULTIPLIER[who] ?? 1));
+  const score = roundAffinity(x.raw);
   const value = clampAffinity((save.affinity[who] ?? 0) + score);
   return {
     save: {
@@ -115,7 +110,7 @@ export function migrateAffinity(who: string, v: unknown, mode: "keep" | "scale" 
   if (typeof v !== "number" || !Number.isFinite(v)) return 0;
   if (mode === "keep") return clampAffinity(v);
   const legacy = Math.max(LEGACY_RANGE.min, Math.min(LEGACY_RANGE.max, v));
-  return clampAffinity(legacy * (MULTIPLIER[who as CharacterId] ?? 1));
+  return clampAffinity(legacy);
 }
 
 /** Display: at most one decimal, no trailing ".0". */
@@ -179,7 +174,7 @@ export function breakdown(save: Pick<Save, "affinity">, who: CharacterId): Break
     value,
     band: band(value),
     label: bondLabel(value),
-    m: MULTIPLIER[who] ?? 1,
+    m: 1,
     canonBonus: CANON_BONUS[who] ?? 0,
     next: next ? { at: next.at, label: next.label, gap: roundAffinity(next.at - value) } : null,
     toTrue: Math.max(0, roundAffinity(TRUE_RULE.minAffinityAll - value)),
@@ -209,4 +204,25 @@ export function freeGain(
   const got = rec.got[who] ?? 0;
   const give = Math.max(0, Math.min(n, FREE_LOOP_CAP_PER_DAY - got));
   return { n: give, freeAffinity: { day: rec.day, got: { ...rec.got, [who]: got + give } } };
+}
+
+/**
+ * Turn-away check before a gate scene plays. Returns the failed enforced gate, or null to enter.
+ * Old-save policy ("turnaway"): an invite/unlock issued before gates were enforced does NOT
+ * grandfather entry — below-gate affinity is turned away (invite flag kept, retry after raising
+ * affinity). A scene already completed/attended on an old save is never un-done or re-gated.
+ */
+export function gateTurnAway(
+  save: Pick<Save, "affinity" | "flags" | "tally">,
+  node: string,
+  who: CharacterId | null,
+): { gate: GateId; need: number; scene: number } | null {
+  if (!who) return null;
+  const scene = grokScene(node);
+  if (scene == null) return null;
+  if (save.flags[`${who}_room_done`] || save.tally?.skippableAttended?.includes(scene)) return null;
+  for (const { gate, pass } of gatesAt(save, scene, who)) {
+    if (!pass && gateEnforced(gate, who)) return { gate, need: GATES[gate], scene };
+  }
+  return null;
 }

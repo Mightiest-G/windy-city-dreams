@@ -44,6 +44,7 @@ import {
 import { REFUSE_LEDGER_KEY, SAVE_BACKUP_KEY, SAVE_VERSION } from "./endings.data";
 import { attendScene, countLeave, reconcileManualLoad, refuseAlexa, sacrificeAlexa } from "./endings";
 import { grokScene } from "./scenes";
+import { gateTurnAway } from "./affinity";
 
 let liveSession = false;
 
@@ -319,6 +320,11 @@ export const useGame = create<State>()(
         const id = aliasNode(node, get().save);
         if (!resolveLine(id, get().save)) return;
         const who = talker(id);
+        const turned = gateTurnAway(get().save, id, who);
+        if (turned && who) {
+          set({ mode: "play", node: null, banner: `She turns you away. Bond ${turned.need}+ needed first.` });
+          return;
+        }
         const token = (get().emote?.token ?? 0) + 1;
         // Talking to her in person is meeting her (tally.firstMet order).
         const met = who ? attendScene(get().save, null, [who]) : get().save;

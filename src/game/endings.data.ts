@@ -25,26 +25,11 @@ export const LEGACY_RANGE = { min: -20, max: 100 } as const;
  * - "keep" (default): the same points, clamped. Grok's points came from Grok's own authored effects (dates +8..+16,
  *   rank beats +4/+8, quests +5, misses -6), not from v2 wheel scores, and Grok's rank gates (links.ts NEED 0..78)
  *   read the same points, so keeping them leaves every rank / promise exactly where the player left it.
- * - "scale": the local build's v1 -> v2 rule (clamp to the legacy range, x her multiplier m, clamp ±500).
+ * - "scale": the local build's v1 -> v2 rule (clamp to the legacy range, clamp ±500).
  */
 export const LEGACY_MIGRATION: "keep" | "scale" = "keep";
 
-/**
- * §7.1(c1) L221-234 (MR scaling, primary): m = 380 / (10 x her beats).
- * Wheel scores stay +10/+7/+4/0/-4/-7/-10 BEFORE m (§4.1 L135, §7.1(b) L219 "unchanged", (c1) L223).
- */
-export const MULTIPLIER: Readonly<Record<CharacterId, number>> = {
-  riley: 0.667,
-  amber: 0.776,
-  lily: 0.76,
-  anya: 0.76,
-  jess: 0.844,
-  sarah: 0.809,
-  olivia: 0.905,
-};
-
-/** §7.1(c1) L234: pop-ups count half before m (Stay +2.5, Help +5, Leave -7.5). Raw values stay in dialogue.ts. */
-export const POPUP_FACTOR = 0.5;
+/** Standing lock (bots, Dec 2026): NO per-woman multiplier and NO pop-up halving - affinity deltas apply raw. */
 
 /**
  * No-show -15 (§4.1 L137). (c1) never scales it (MR "No-show not applied", notes.md L554 / GDD L238) and §7.1(b) L219
@@ -112,8 +97,7 @@ export const GATE_SCENES: Readonly<Record<GateId, Readonly<Record<CharacterId, n
 export type ExtraId = "boundary" | "justify" | "nightmareReject" | "rileyVideo" | "gift";
 
 /**
- * LOCKED event deltas (user, Oct 18, 2026, via Game Master; GDD §7.1(i) items 3-6, Canon §6 L197-203, L211): raw value
- * x the woman's m, not halved, no canon bonus, then clamp ±500. `once`: how often it can fire (per-woman / per-act
+ * LOCKED event deltas (user, Oct 18, 2026, via Game Master; GDD §7.1(i) items 3-6, Canon §6 L197-203, L211): raw value, no canon bonus, then clamp ±500. `once`: how often it can fire (per-woman / per-act
  * limits for the nightmare and Gift are the canon / GDD-author wording, not part of the user's ruling). `who`: women it
  * applies to (null = any). `scenes`: where v2 / canon places it (none is in the 1-77 build).
  */
@@ -247,9 +231,13 @@ export const REFUSE_LEDGER_KEY = "wcd-refuse-ledger-v1";
  * Gates the game actually checks before it lets the scene play (per gate, the women whose gate is enforced). A gate
  * row reads "in build" only when it is listed here, not when its scene number is mapped: e.g. Anya's home gate
  * (scene 52, >= +20) is mapped through anya_room, but anya_room opens from her text at any affinity (Game Master rev 2
- * probe: entered at +14). Nothing is enforced in this build; the port does not add enforcement.
+ * probe: entered at +14). Standing lock: all gates enforced for all women (turn-away below gate).
  */
-export const GATES_ENFORCED: Readonly<Partial<Record<GateId, readonly CharacterId[]>>> = {};
+export const GATES_ENFORCED: Readonly<Partial<Record<GateId, readonly CharacterId[]>>> = {
+  secondDate: WOMEN,
+  home: WOMEN,
+  actVIIIRepair: WOMEN,
+};
 
 /**
  * Proposal (Bug Triage), pending user: repeatable no-cost affinity sources (Grok's tone talk "Leave it there", the
