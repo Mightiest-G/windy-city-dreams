@@ -16,6 +16,7 @@ import { DISTRICT_STREETS, uniqueMarks } from "./neighborhoods";
 import { sim } from "./input";
 import { KitBoundary } from "./optional-kit";
 import { optionalKitSize } from "./storefront-assets";
+import { assetUrl } from "./asset-url";
 
 const MARKS = uniqueMarks();
 const LOTS = cityLots();
@@ -28,10 +29,11 @@ const GROUND_FAR = 200 * GRID_SCALE;
 type Place = { x: number; z: number; yaw: number; scale?: number; y?: number };
 
 function InstancedKit({ url, places }: { url: string; places: Place[] }) {
-  const gltf = useGLTF(url);
+  const resolved = assetUrl(url);
+  const gltf = useGLTF(resolved);
   const parts = useMemo(() => {
     capTextures(gltf.scene);
-    trackGltf(url, gltf.scene);
+    trackGltf(resolved, gltf.scene);
     gltf.scene.updateMatrixWorld(true);
     const found: { geometry: THREE.BufferGeometry; material: THREE.Material | THREE.Material[] }[] =
       [];
@@ -52,7 +54,7 @@ function InstancedKit({ url, places }: { url: string; places: Place[] }) {
       found.push({ geometry, material });
     });
     return found;
-  }, [gltf, url]);
+  }, [gltf, resolved]);
   // rc5-bal8c: these geometry / material clones are passed as props, which R3F never disposes; each visit to the city
   // left a full copy of every kit on the GPU. (Textures are shared with the cached model and are freed by its release.)
   useEffect(
@@ -124,8 +126,8 @@ function Kit({ url, places }: { url: string; places: Place[] }) {
 }
 
 function useCar(name: string) {
-  const materials = useLoader(MTLLoader, `/models/cars/${name}.mtl`);
-  return useLoader(OBJLoader, `/models/cars/${name}.obj`, (loader) => {
+  const materials = useLoader(MTLLoader, assetUrl(`/models/cars/${name}.mtl`));
+  return useLoader(OBJLoader, assetUrl(`/models/cars/${name}.obj`), (loader) => {
     materials.preload();
     loader.setMaterials(materials);
   });
@@ -289,7 +291,7 @@ export function CityStreets() {
 
 // Alex first (rc4 PF pass 2): these module-scope preloads queue ~120 city GLBs at page load, and Alex's 11.6 MB
 // model used to wait behind them, so a reload + Continue in a non-city scene showed the proxy capsule for ~30 s+.
-useGLTF.preload("/models/alex.glb");
+useGLTF.preload(assetUrl("/models/alex.glb"));
 // rc5-bal8c: the ~125 city / pedestrian GLBs are no longer queued at import (every scene paid for them, the dungeon
 // too). world.tsx warms this list in small batches while a non-dream scene is up, and releases it on a dream scene.
 // (The list itself is built below, after PED_IDS.)
@@ -361,10 +363,11 @@ function pedSpots() {
 const PED_SPOTS = pedSpots();
 
 function Ped({ url, walk, height }: { url: string; walk: boolean; height: number }) {
-  const gltf = useGLTF(url);
+  const resolved = assetUrl(url);
+  const gltf = useGLTF(resolved);
   const fitted = useMemo(() => {
     capTextures(gltf.scene);
-    trackGltf(url, gltf.scene);
+    trackGltf(resolved, gltf.scene);
     const body = cloneSkeleton(gltf.scene);
     body.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(body);

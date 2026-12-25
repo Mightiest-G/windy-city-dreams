@@ -17,6 +17,7 @@ import {
   parseStage,
   type StageQuery,
 } from "./bronzeville-stage";
+import { assetUrl } from "./asset-url";
 
 declare global {
   interface Window {
@@ -302,14 +303,14 @@ export function BronzevilleStageView() {
     };
     window.__bronzeville = { ...base };
     let tFetched = 0;
-    fetch(SET_URL[s.set])
+    fetch(assetUrl(SET_URL[s.set]))
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.arrayBuffer();
       })
       .then((buf) => {
         tFetched = performance.now() - t0;
-        return new GLTFLoader().parseAsync(buf, SET_URL[s.set].replace(/[^/]+$/, ""));
+        return new GLTFLoader().parseAsync(buf, assetUrl(SET_URL[s.set]).replace(/[^/]+$/, ""));
       })
       .then((gltf) => {
         if (!alive) return;

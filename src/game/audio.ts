@@ -1,4 +1,5 @@
 import { AMBIENT_LOOP } from "./story-packs";
+import { assetUrl } from "./asset-url";
 let ambientEl: HTMLAudioElement | null = null;
 let ctx: AudioContext | null = null;
 let timer = 0;
@@ -13,7 +14,7 @@ export function unlockAudio() {
 export function setMusic(next: "off" | "street" | "dream") {
   kind = next;
   if (typeof window === "undefined") return;
-  if (!ambientEl) { ambientEl = new Audio(AMBIENT_LOOP.file); ambientEl.loop = AMBIENT_LOOP.loop; ambientEl.volume = 0.18; }
+  if (!ambientEl) { ambientEl = new Audio(assetUrl(AMBIENT_LOOP.file)); ambientEl.loop = AMBIENT_LOOP.loop; ambientEl.volume = 0.18; }
   if (next === "off") ambientEl.pause(); else void ambientEl.play().catch(() => {});
 }
 

@@ -1,0 +1,12 @@
+{
+  "name": "Windy City Dreams",
+  "short_name": "WCD",
+  "description": "A narrative RPG in a compressed Chicago. Walk Bronzeville as Alex, answer seven matches, and fight the story the dream factory tells about you.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#141820",
+  "theme_color": "#141820",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

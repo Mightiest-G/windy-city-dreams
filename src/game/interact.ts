@@ -5,6 +5,7 @@ import { nearest } from "./logic";
 import { HOODS, NINE } from "./neighborhoods";
 import { unlockAudio } from "./audio";
 import { useGame } from "./store";
+import { assetUrl } from "./asset-url";
 import type { Save } from "./types";
 
 /**
@@ -34,7 +35,7 @@ export const PRELOAD_ART: readonly string[] = [
   "/art/districts/city.jpg",
   ...NINE.map((d) => d.img),
   ...CAST.map((c) => `/art/avatars/${c.id}.jpg`),
-];
+].map(assetUrl);
 
 /** On the L, name the stop the rider picked (the far-north ward is called "Argyle"; the stop was Uptown). */
 export function trainStopName(save: Pick<Save, "ward" | "mark">): string {

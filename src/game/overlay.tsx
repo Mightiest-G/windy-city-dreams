@@ -52,6 +52,7 @@ import { AFFINITY_RANGE, BANDS, ENDINGS_CONFIG, TRUE_RULE } from "./endings.data
 import { endingChecks, selectEnding } from "./endings";
 import { unlockAudio } from "./audio";
 import { useGame } from "./store";
+import { assetUrl } from "./asset-url";
 import {
   PLACE_LABEL as SCENE_LABEL,
   isNarration,
@@ -770,7 +771,7 @@ function PhonePanel() {
                       className="flex min-h-11 w-full items-center gap-3 rounded-card border border-line bg-panel p-2 text-left"
                     >
                       <img
-                        src={`/art/avatars/${c.id}.jpg`}
+                        src={assetUrl(`/art/avatars/${c.id}.jpg`)}
                         alt=""
                         className="h-12 w-12 rounded-card object-cover"
                       />
@@ -940,7 +941,7 @@ function MapPanel() {
         {!picked && (
           <>
             <img
-              src="/art/districts/city.jpg"
+              src={assetUrl("/art/districts/city.jpg")}
               alt="Compressed Chicago, nine sides around the river bend"
               className="h-36 w-full rounded-card object-cover"
             />
@@ -959,7 +960,7 @@ function MapPanel() {
                     onClick={() => setDistrict(d.id)}
                     className="w-full overflow-hidden rounded-card border border-line bg-panel text-left"
                   >
-                    <img src={d.img} alt="" className="h-28 w-full object-cover" />
+                    <img src={assetUrl(d.img)} alt="" className="h-28 w-full object-cover" />
                     <span className="block px-3 py-3">
                       <span className="block text-sm font-medium">
                         {d.name} · {d.area}
@@ -1047,7 +1048,7 @@ function JournalPanel() {
           onClick={() => setSheetFull(null)}
         >
           <img
-            src={`/art/sheets/${sheetFull}.png`}
+            src={assetUrl(`/art/sheets/${sheetFull}.png`)}
             alt="Design sheet, full screen"
             className="max-h-full max-w-full rounded-card object-contain"
           />
@@ -1104,7 +1105,7 @@ function JournalPanel() {
                 <li key={c.id} className="rounded-card border border-line bg-panel p-3">
                   <div className="flex gap-3">
                     <img
-                      src={`/art/avatars/${c.id}.jpg`}
+                      src={assetUrl(`/art/avatars/${c.id}.jpg`)}
                       alt=""
                       className="h-16 w-16 rounded-card object-cover"
                     />
@@ -1144,7 +1145,7 @@ function JournalPanel() {
                       onClick={() => setSheetFull(c.id)}
                     >
                       <img
-                        src={`/art/sheets/${c.id}.png`}
+                        src={assetUrl(`/art/sheets/${c.id}.png`)}
                         alt={`${c.name} design sheet`}
                         className="w-full rounded-card"
                       />

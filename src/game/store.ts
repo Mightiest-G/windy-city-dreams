@@ -243,7 +243,7 @@ function wheelOpen(s: State): boolean {
 }
 
 /** Grok's choice handling (was the body of pickChoice); `score` adds the v2 wheel scoring before the outcome lands. */
-function runChoice(get: Get, set: Set, node: string, choice: Choice, score?: (s: Save) => Scored) {
+function runChoice(get: Get, set: Set, node: string, choice: Choice, score?: (s: Save) => Scored, deferShown = false) {
   const save = get().save;
   const applied = applyEffects(save, choice.effects ?? [], node);
   let toast: Toast | null = null;
@@ -291,20 +291,32 @@ function runChoice(get: Get, set: Set, node: string, choice: Choice, score?: (s:
     banner,
     entryFrom: sceneChanged ? save.scene : get().entryFrom,
     hop: sceneChanged || shifted ? get().hop + 1 : get().hop,
+    // Log-on-display: the destination line is logged as it appears, not when it is left.
+    // A pop-up defers it to popupChoose/popupDismiss; pickFlavor defers it behind postWheel.
+    ...(nextNode && !popup && !deferShown ? { log: appendShown(get().log, nextNode, applied.save) } : {}),
   });
 }
 
-/** Conversation Log append (advanceLine / pickChoice / pickFlavor / pop-up): the line just played. */
-function logLine(get: Get, set: Set, node: string, line: Line) {
-  set({
-    log: appendLog(get().log, {
-      kind: "line",
-      speaker: line.speaker,
-      text: line.text,
-      scene: line.wheel?.scene ?? grokScene(node),
-      place: get().save.scene,
-    }),
+/**
+ * Conversation Log append-on-display: a line is recorded when it appears (openTalk, advance to
+ * the next node, a choice/flavor destination, postWheel once the pop-up clears), never when it
+ * is left — so opening the log on a scene's first line already shows that line, and leaving a
+ * line never duplicates it.
+ */
+function appendShown(log: LogEntry[], node: string, save: Save): LogEntry[] {
+  const line = resolveLine(node, save);
+  if (!line) return log;
+  return appendLog(log, {
+    kind: "line",
+    speaker: line.speaker,
+    text: line.text,
+    scene: line.wheel?.scene ?? grokScene(node),
+    place: save.scene,
   });
+}
+
+function appendPostWheel(log: LogEntry[], pw: NonNullable<State["postWheel"]>, save: Save): LogEntry[] {
+  return appendLog(log, { kind: "line", speaker: pw.speaker, text: pw.text, scene: pw.scene ?? null, place: save.scene });
 }
 
 export const useGame = create<State>()(
@@ -378,6 +390,7 @@ export const useGame = create<State>()(
         set({
           save: met,
           mode: "dialogue",
+          log: appendShown(get().log, id, met),
           node: id,
           emote: who ? { id: who, clip: GREET_CLIP[who], token } : get().emote,
         });
@@ -387,7 +400,7 @@ export const useGame = create<State>()(
         const pw = get().postWheel;
         if (pw) {
           set({
-            log: appendLog(get().log, { kind: "line", speaker: pw.speaker, text: pw.text, scene: pw.scene ?? null, place: get().save.scene }),
+            ...(pw.next ? { log: appendShown(get().log, pw.next, get().save) } : {}),
             postWheel: null,
             mode: pw.next ? "dialogue" : "play",
             node: pw.next,
@@ -397,7 +410,6 @@ export const useGame = create<State>()(
         const { node, save } = get();
         if (!node) return;
         const line = resolveLine(node, save);
-        if (line) logLine(get, set, node, line);
         if (!line?.next) {
           set({ mode: "play", node: null });
           return;
@@ -407,6 +419,7 @@ export const useGame = create<State>()(
         const token = (get().emote?.token ?? 0) + 1;
         set({
           node: next,
+          log: appendShown(get().log, next, save),
           emote: who ? { id: who, clip: token % 2 === 0 ? "Nod" : "Talk", token } : get().emote,
         });
       },
@@ -420,7 +433,6 @@ export const useGame = create<State>()(
         const choice = line?.choices?.find((c) => c.label === label);
         if (!choice) return;
         if (choice.need && checkStat(save, choice.need.stat) < choice.need.min) return;
-        if (line) logLine(get, set, node, line);
         const deltas = (choice.effects ?? [])
           .filter((e) => e.op === "affinity")
           .map((e) => deltaText(e.n, personName(e.id)));
@@ -465,8 +477,7 @@ export const useGame = create<State>()(
             : null;
           return { save: out, toast, popup };
         };
-        logLine(get, set, node, line);
-        runChoice(get, set, node, choice, score);
+        runChoice(get, set, node, choice, score, true);
         // Post-wheel playback in dialogue (not banner): chosen wheel line -> reaction -> post.
         // Queued behind the affinity popup when one opens; Continue then goes to next/play.
         const parts = sceneLocParts(line.wheel.scene);
@@ -486,7 +497,11 @@ export const useGame = create<State>()(
         const st = get();
         if (text && st.mode !== "combat") {
           const next = st.popup ? st.popup.next : st.mode === "dialogue" ? st.node : null;
-          set({ postWheel: { speaker: line.speaker, text, next, scene: line.wheel.scene }, ...(st.popup ? {} : { mode: "dialogue" as const, node }) });
+          const pw = { speaker: line.speaker, text, next, scene: line.wheel.scene };
+          // Behind a pop-up the postWheel text is not on screen yet; popupChoose/Dismiss logs it then.
+          set({ postWheel: pw, ...(st.popup ? {} : { mode: "dialogue" as const, node, log: appendPostWheel(get().log, pw, get().save) }) });
+        } else if (!st.popup && st.mode === "dialogue" && st.node) {
+          set({ log: appendShown(get().log, st.node, get().save) });
         }
       },
       popupChoose: (option) => {
@@ -506,19 +521,23 @@ export const useGame = create<State>()(
           next = applyAnyaRoomPopupResolution(next, lastFlavor ?? "", option) as Save;
           if (option === "leave") { const flags = { ...next.flags }; delete flags.anya_setlist; delete flags.anya_played; next = { ...next, flags }; }
         }
+        const pw = get().postWheel;
+        let log = appendLog(get().log, {
+          kind: "choice",
+          label,
+          delta: deltaText(r.score, personName(popup.target)),
+          scene: popup.scene,
+          place: save.scene,
+        });
+        // What the pop-up was covering appears now: postWheel text, else the next node.
+        log = pw ? appendPostWheel(log, pw, next) : popup.next ? appendShown(log, popup.next, next) : log;
         set({
           save: next,
           popup: null,
           toast: toastFor(popup.target, r.score, r.value, label),
-          mode: get().postWheel || popup.next ? "dialogue" : "play",
+          mode: pw || popup.next ? "dialogue" : "play",
           node: popup.next,
-          log: appendLog(get().log, {
-            kind: "choice",
-            label,
-            delta: deltaText(r.score, personName(popup.target)),
-            scene: popup.scene,
-            place: save.scene,
-          }),
+          log,
         });
       },
       popupDismiss: () => {
@@ -526,7 +545,9 @@ export const useGame = create<State>()(
         const { popup, save } = get();
         if (!popup?.ready) return;
         const next = popup.target === "anya" && popup.scene === 52 ? (applyAnyaRoomPopupResolution(save, lastFlavor ?? "", "dismiss") as Save) : save;
-        set({ save: next, popup: null, mode: get().postWheel || popup.next ? "dialogue" : "play", node: popup.next });
+        const pw = get().postWheel;
+        const log = pw ? appendPostWheel(get().log, pw, next) : popup.next ? appendShown(get().log, popup.next, next) : get().log;
+        set({ save: next, popup: null, mode: pw || popup.next ? "dialogue" : "play", node: popup.next, log });
       },
       clearToast: () => {
         const { popup } = get();

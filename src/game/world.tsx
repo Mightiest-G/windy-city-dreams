@@ -41,6 +41,7 @@ import { DungeonFloor } from "./dungeon-view";
 import { npcVisible } from "./content";
 import { useGame } from "./store";
 import { SKY_PATH } from "./story-packs";
+import { assetUrl } from "./asset-url";
 import type { CharacterId, SceneId } from "./types";
 import { followPose } from "./camera"; // rc5-bal9 (kept off the long ./camera line above so the jiggle patch context still matches)
 
@@ -159,7 +160,7 @@ function Fitted({
   /** Yaw that turns the model file's own front to the actor's local +Z. */
   facing?: number;
 }) {
-  const gltf = useGLTF(url);
+  const gltf = useGLTF(assetUrl(url));
   const group = useRef<THREE.Group>(null);
   const playing = useRef<THREE.AnimationAction | null>(null);
   const oneshot = useRef(false);
@@ -420,10 +421,11 @@ function Kit({
   position: [number, number, number];
   rotation?: [number, number, number];
 }) {
-  const gltf = useGLTF(url);
+  const resolved = assetUrl(url);
+  const gltf = useGLTF(resolved);
   const object = useMemo(() => {
     capTextures(gltf.scene);
-    trackGltf(url, gltf.scene);
+    trackGltf(resolved, gltf.scene);
     const o = gltf.scene.clone(true);
     o.traverse((child) => {
       const mesh = child as THREE.Mesh;
@@ -433,7 +435,7 @@ function Kit({
       }
     });
     return o;
-  }, [gltf.scene, url]);
+  }, [gltf.scene, resolved]);
   return <primitive object={object} position={position} rotation={rotation} />;
 }
 
@@ -1337,7 +1339,7 @@ function Cast() {
 const NIGHT_AMBIENT_MIN = 1.0;
 
 function SkyDome() {
-  const tex = useMemo(() => { const t = new THREE.TextureLoader().load(SKY_PATH); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; return t; }, []);
+  const tex = useMemo(() => { const t = new THREE.TextureLoader().load(assetUrl(SKY_PATH)); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; return t; }, []);
   return <mesh scale={[-1,1,1]}><sphereGeometry args={[160,32,16]} /><meshBasicMaterial map={tex} side={THREE.BackSide} fog={false} /></mesh>;
 }
 function Lights() {
@@ -1434,7 +1436,7 @@ function ReadyProvider({ children }: { children: ReactNode }) {
     const tick = async () => {
       let ok = false;
       try {
-        const res = await fetch(`/models/ready.json?ts=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`${assetUrl("/models/ready.json")}?ts=${Date.now()}`, { cache: "no-store" });
         const type = res.headers.get("content-type") ?? "";
         if (res.ok && type.includes("json")) {
           const data = (await res.json()) as unknown;
@@ -1460,7 +1462,7 @@ function ReadyProvider({ children }: { children: ReactNode }) {
   return <ReadyCtx.Provider value={ids}>{children}</ReadyCtx.Provider>;
 }
 
-const cityWarmer = createWarmer(CITY_PRELOAD_URLS, (u) => useGLTF.preload(u));
+const cityWarmer = createWarmer(CITY_PRELOAD_URLS, (u) => useGLTF.preload(assetUrl(u)));
 
 /** rc5-bal8c: warm the city kits only while a non-dream scene is up; a dream scene releases them (see assets.ts). */
 function AssetBudget() {

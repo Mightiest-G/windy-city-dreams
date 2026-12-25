@@ -68,19 +68,34 @@ test("controller: View opens/closes, B closes, A ignored while open", () => {
   assert.equal(CL.logPadAction(CL.PAD_B, false, "dialogue"), null);
 });
 
-test("append in advanceLine: played line logged, dialogue ends after", () => {
-  reset({ mode: "dialogue", node: "computer_back" });
-  useGame.getState().advanceLine();
-  const st = useGame.getState();
-  assert.equal(st.mode, "play");
-  assert.equal(st.log.length, 1);
+test("log-on-display: first line is in the log before any advance; leaving never duplicates", () => {
+  reset();
+  useGame.getState().openTalk("computer_back");
+  let st = useGame.getState();
+  assert.equal(st.mode, "dialogue");
+  assert.equal(st.log.length, 1, "line 1 logged on display, log never shows 'Nothing has been said yet.' here");
   assert.equal(st.log[0].kind, "line");
   assert.equal(st.log[0].speaker, "Alex");
   assert.match(st.log[0].text, /Same seven threads/);
+  useGame.getState().openLog();
+  assert.equal(useGame.getState().log.length, 1);
+  useGame.getState().closeLog();
+  useGame.getState().advanceLine();
+  st = useGame.getState();
+  assert.equal(st.mode, "play");
+  assert.equal(st.log.length, 1, "no duplicate on leave");
 });
 
-test("append in pickChoice: line + choice with affinity delta text", () => {
-  reset({ mode: "dialogue", node: "computer" });
+test("log-on-display: advance appends the next line as it appears, once", () => {
+  reset();
+  useGame.getState().openTalk("computer");
+  assert.equal(useGame.getState().log.length, 1);
+  assert.match(useGame.getState().log[0].text, /Flirt Frenzy/);
+});
+
+test("append in pickChoice: line (on display) + choice with affinity delta text", () => {
+  reset();
+  useGame.getState().openTalk("computer");
   useGame.getState().pickChoice("Keep the phone on");
   let st = useGame.getState();
   assert.equal(st.log.length, 2);
@@ -89,8 +104,9 @@ test("append in pickChoice: line + choice with affinity delta text", () => {
   assert.equal(st.log[1].delta, undefined);
 });
 
-test("append in pickFlavor: line + flavor chip + outcome + delta, postWheel line on advance", () => {
-  reset({ save: mk({ anya_met: true, anya_room: true }, { anya: 25 }), mode: "dialogue", node: "anya_room" });
+test("append in pickFlavor: line (on display) + flavor chip + outcome + delta, postWheel logged when it appears", () => {
+  reset({ save: mk({ anya_met: true, anya_room: true }, { anya: 25 }) });
+  useGame.getState().openTalk("anya_room");
   useGame.getState().pickFlavor("direct");
   let st = useGame.getState();
   const choice = st.log.find((e) => e.kind === "choice");
@@ -107,18 +123,22 @@ test("append in pickFlavor: line + flavor chip + outcome + delta, postWheel line
   const popupChoice = st.log.filter((e) => e.kind === "choice").at(-1);
   assert.equal(popupChoice.label, "Leave");
   assert.match(popupChoice.delta ?? "", /▼ .* Anya/);
+  // postWheel text was logged when the pop-up cleared and it appeared, not on advance.
+  assert.equal(st.log.at(-1).kind, "line");
+  assert.equal(st.log.at(-1).scene, 52);
   if (st.postWheel) {
     const before = st.log.length;
     useGame.getState().advanceLine();
     st = useGame.getState();
-    assert.equal(st.log.length, before + 1);
-    assert.equal(st.log.at(-1).kind, "line");
-    assert.equal(st.log.at(-1).scene, 52);
+    assert.ok(st.log.length === before || st.log.length === before + 1, "advance adds at most the destination line");
+    assert.notEqual(st.log.filter((e) => e.kind === "line" && e.scene === 52).length, 0);
   }
 });
 
 test("L1 pause: nothing advances behind the log; close returns exact line/pop-up", () => {
-  reset({ save: mk({ anya_met: true, anya_room: true }, { anya: 25 }), mode: "dialogue", node: "anya_room" });
+  reset({ save: mk({ anya_met: true, anya_room: true }, { anya: 25 }) });
+  useGame.getState().openTalk("anya_room");
+  assert.equal(useGame.getState().log.length, 1, "first line already logged");
   useGame.getState().openLog();
   useGame.getState().pickFlavor("direct");
   useGame.getState().advanceLine();
@@ -127,7 +147,7 @@ test("L1 pause: nothing advances behind the log; close returns exact line/pop-up
   let st = useGame.getState();
   assert.equal(st.mode, "dialogue");
   assert.equal(st.node, "anya_room");
-  assert.equal(st.log.length, 0);
+  assert.equal(st.log.length, 1, "nothing appended behind the open log");
   useGame.getState().closeLog();
   st = useGame.getState();
   assert.equal(st.mode, "dialogue");
