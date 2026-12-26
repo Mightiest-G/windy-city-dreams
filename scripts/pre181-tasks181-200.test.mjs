@@ -35,7 +35,8 @@ test("pre181 home_played not room_done; act9 entry; quiet mirror", () => {
   const fx = term.choices[0].effects.map(e=>e.id);
   assert.ok(fx.includes("jess_home_played") && !fx.includes("jess_room_done"));
   const live = (scene,save,id) => L.interacts(scene).find(i=>i.id===id)?.when(save);
-  assert.equal(live("basement", mk({jess_home_done:true}), "act9-entry"), true);
+  assert.equal(live("basement", mk({jess_home_done:true}), "act9-entry"), false); // GM261: Act IX after 189/190, not Jess
+  assert.equal(live("basement", mk({act7_s189_done:true}), "act9-entry"), true);
   assert.equal(live("basement", mk({}), "act9-entry"), false);
   assert.equal(live("factory", mk({act2_s044_done:true}), "quiet"), false);
   assert.equal(live("factory", mk({act2_s044_done:true, mirror_dead:true}), "quiet"), true);
@@ -95,5 +96,5 @@ test("190 real hood names, no invented Ave/St", () => {
 });
 test("197 build tag", async () => {
   const { BUILD_TAG } = await import("../src/game/build.ts");
-  assert.equal(BUILD_TAG, "rc20-tasks241-260");
+  assert.equal(BUILD_TAG, "rc21-tasks261-280");
 });

@@ -231,3 +231,65 @@ Status counts across 77 scenes: adapted ×3, summary-only ×3, verbatim ×71.
   share prose L3737-L3767 with no marked 89/90 split: left unsplit/unwired
   (no duplicated lines) until Story Editor rules. Scene 88 wired from its
   assigned L3707-L3734 only; scene 91 follows 88 in play.
+
+## Act IV/V approximate splits (GM 241-260, logged GM 261-280)
+
+Shared sections were cut at paragraph boundaries where the second scene's
+title beat starts; the cuts are approximate, every wired line is verbatim
+canon prose, and no prose line is duplicated across scenes (0 duplicates,
+asserted in tests). Story review: confirm or move each cut.
+
+- Scenes 101/102 share L4046-L4073: cut 101 L4046-4064 / 102 L4067-4073.
+- Scenes 103/104 share L4079-L4100: cut 103 L4079-4088 / 104 L4091-4100.
+- Scenes 105-109 share L4106-L4211: ranges-doc sub-ranges wired as-is
+  (105 L4106-4121, 106 L4124-4139, 107 L4142-4169, 108 L4172-4190,
+  109 L4193-4211); internal splits approximate.
+- Scenes 110-112 share L4217-L4280: 110 L4217-4238, 111 L4241-4271,
+  112 L4274-4280; splits approximate.
+- Scenes 116-119 share L4364-L4523: 116 L4364-4424, 117 L4427-4502,
+  118 L4505-4514, 119 L4517-4523; splits approximate (113-115 likewise:
+  113 L4286-4298, 114 L4301-4307, 115 L4310-4358).
+- Scenes 126/127 share L4712-L4802: cut 126 L4712-4751 / 127 L4754-4802,
+  approximate.
+
+## Act V remainder / Acts VI-VII (GM 261-280)
+
+Wired verbatim (`src/game/act5-7.gen.ts`, 45 chains / 584 lines, scenes
+136-189; 166 is the `jess_home` gate). Scenes 136-137 (tasks 257/259) were
+missed by the 241-260 slice and are wired here, pass-only after Lily 134,
+so 138 follows 137 on a pass and opens straight after a 134 turn-away with
+approved bridge `LOC_S138_LILY_BRIDGE_01` replacing the L5246 opening.
+
+- Scene 139 prose order vs scene order: wired in prose order, its two
+  sections L5417-L5441 (Lily in the basement) then L5447-L5459 (Alexa at
+  night), playing after 138 in scene-number order. The prose between 138
+  and 139 (L5282-L5414, Lily cleaning / Amber investor beats) is assigned
+  to no scene in the ranges doc and stays unwired. Story review.
+- Scenes 156-157 (L5690-L5807) sit in the prose before water-tower scenes
+  146-149 (L5813-L5897); triggers keep scene-number order (156 after 155)
+  unless Story Editor rules otherwise.
+- Scenes 160/161 (160 L6203-6224, 161 L6227-6242) and 162-164
+  (162 L6248-6266, 163 L6269-6308, 164 L6311-6320): ranges-doc sub-ranges
+  wired as-is, splits approximate. Story review.
+- Shared unmarked sections are ONE chain mapped to the first scene (GAP:
+  the second scene has no node, flag, journal note, or duplicated lines)
+  until Story Editor marks a split:
+  - 150/151 share L5903-L5963 (chain `act5_s150`; 151 GAP).
+  - 153/154 share L6029-L6086 (chain `act5_s153`; 154 GAP; 152 wired
+    separately from L5969-L6026).
+  - 170-172 compressed into L6557-L6569 (chain `act6_s170`; 171 and 172
+    have no separate prose passage, GAP).
+  - 178/179 share L6770-L6797 (chain `act7_s178`; 179 GAP).
+  - Nightmares: 182/183 share L6890-L6944 (chain `act7_s182`; 183 GAP),
+    185/186 share L6989-L7043 (chain `act7_s185`; 186 GAP), 187/188 share
+    L7049-L7112 (chain `act7_s187`; 188 GAP), 189/190 share L7118-L7184
+    (chain `act7_s189`; 190 GAP). Scene 184 stays Lily's nightmare
+    (L6947-L6983), wired separately between the 182 and 185 chains.
+- Jess 166 turn-away skips 167-172 (v4.3.3 skip set): 167-170 chains are
+  pass-only, and 173 opens after the 170 chain or after a Jess turn-away
+  past scene 165. Scene 165 (park, L6326-L6395) is separate from the 166
+  apartment gate and chains into it; the old direct-after-Lily Jess
+  trigger is removed.
+- Act IX entry now opens after the 189/190 nightmare chain instead of
+  after Jess 166; Act VIII scenes 191-216 remain unwired (slice 5), so
+  217 currently follows 190 in play.

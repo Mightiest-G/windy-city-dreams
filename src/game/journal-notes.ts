@@ -75,6 +75,16 @@ const SCENE_WHO: Record<number, CharacterId[]> = {
   120: ["anya"], 121: ["anya"], 122: ["anya"], 123: ["olivia"], 124: ["olivia"],
   125: ["olivia"], 126: ["olivia"], 127: ["olivia"], 130: ["amber"], 131: ["amber"],
   132: ["lily"], 133: ["lily"], 135: ["lily"],
+  // Act V remainder / VI / VII focus (GM 261-280); nightmare forms belong to
+  // their woman, 139/148/174/176/177/178 have no single bond owner.
+  136: ["lily"], 137: ["lily"], 138: ["lily"], 140: ["lily"], 141: ["olivia"],
+  142: ["olivia"], 143: ["lily"], 144: ["lily"], 145: ["amber"], 146: ["riley"],
+  147: ["riley"], 149: ["riley"], 150: ["riley"], 152: ["riley"], 153: ["riley"],
+  155: ["riley"], 156: ["amber"], 157: ["riley"], 158: ["anya"], 159: ["anya"],
+  160: ["anya"], 161: ["anya"], 162: ["anya"], 163: ["anya"], 164: ["anya"],
+  165: ["jess"], 167: ["jess"], 168: ["jess"], 169: ["jess"], 170: ["jess"],
+  173: ["sarah"], 175: ["sarah"], 180: ["riley"], 181: ["anya"], 182: ["amber"],
+  184: ["lily"], 185: ["jess"], 187: ["sarah"], 189: ["olivia"],
 };
 
 export const JOURNAL_NOTE_SCENES: readonly number[] = [...new Set([
@@ -83,6 +93,11 @@ export const JOURNAL_NOTE_SCENES: readonly number[] = [...new Set([
   ...Array.from({ length: 100 - 78 + 1 }, (_, i) => 78 + i).filter((n) => n !== 89 && n !== 90),
   // Act IV 101-119 + Act V 120-135 (GM 241-260; 134 home gate via HOME_GATE).
   ...Array.from({ length: 135 - 101 + 1 }, (_, i) => 101 + i),
+  // Act V 136-164 + Act VI 165-170 + Act VII 173-189 (GM 261-280); shared
+  // unmarked GAP scenes 151/154/171/172/179/183/186/188/190 have no
+  // node/flag, like 89/90; 166 home gate via HOME_GATE.
+  ...Array.from({ length: 189 - 136 + 1 }, (_, i) => 136 + i)
+    .filter((n) => ![151, 154, 166, 171, 172, 179, 183, 186, 188, 190].includes(n)),
   ...Object.keys(HOME_GATE).map(Number),
 ])];
 
@@ -122,7 +137,7 @@ export function sceneResolution(save: Save, n: number): SceneResolution | null {
     if (f[`${existing}_missed`]) return "missed";
     return null;
   }
-  const base = `${n >= 120 ? "act5" : n >= 101 ? "act4" : n >= 78 ? "act3" : "act2"}_s${String(n).padStart(3, "0")}`;
+  const base = `${n >= 173 ? "act7" : n >= 165 ? "act6" : n >= 120 ? "act5" : n >= 101 ? "act4" : n >= 78 ? "act3" : "act2"}_s${String(n).padStart(3, "0")}`;
   if (f[`${base}_done`]) return "done";
   if (f[`${base}_skipped`]) return "skipped";
   if (f[`${base}_missed`]) return "missed";

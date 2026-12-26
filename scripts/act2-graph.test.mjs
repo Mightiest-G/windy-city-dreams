@@ -237,8 +237,9 @@ test("GM5 home triggers: locations, story-order gating, resolved closes", () => 
   assert.equal(at("laundry","lily-home",{sarah_home_done:true}),false); // pre-241: 134 held until scene 133
   assert.equal(at("laundry","lily-home",{act5_s133_done:true}),true);
   assert.equal(at("track","jess-home",{sarah_home_done:true}),false);
-  assert.equal(at("track","jess-home",{lily_home_done:true}),true);
-  assert.equal(at("track","jess-home",{lily_home_done:true,jess_home_done:true}),false);
+  assert.equal(at("track","jess-home",{lily_home_done:true}),false); // GM261: 166 held until scene 165
+  assert.equal(at("track","jess-home",{act6_s165_done:true}),true);
+  assert.equal(at("track","jess-home",{act6_s165_done:true,jess_home_done:true}),false);
   // invite flag alone opens (old save), node targets are the home nodes
   assert.equal(at("cafe","amber-home",{amber_home:true}),true);
   for (const [scene,id,node] of [["cafe","amber-home","amber_home"],["wells","sarah-home","sarah_home"],["laundry","lily-home","lily_home"],["track","jess-home","jess_home"]])

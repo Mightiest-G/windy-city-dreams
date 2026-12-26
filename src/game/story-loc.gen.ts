@@ -417,6 +417,7 @@ export const LOC_STRINGS: Record<string,string> = {
   "LOC_S134_LILY_TURNAWAY_01": "Sorry, I— no. I'm not sorry. I just can't tonight.",
   "LOC_S134_LILY_TURNAWAY_02": "It's not you. Okay, it's a little you. Sorry.",
   "LOC_S134_ALEX_TURNAWAY_03": "She apologized twice more through the door before she stopped.",
+  "LOC_S138_LILY_BRIDGE_01": "I know I said I couldn't the other night. I just needed to see you anyway. Being alone is...",
   "LOC_S166_JESS_TURNAWAY_01": "I'm not doing sympathy. I'm doing this alone.",
   "LOC_S166_JESS_TURNAWAY_02": "Somebody put that stuff in my locker. Until I know who, nobody comes in.",
   "LOC_S166_ALEX_TURNAWAY_03": "She shut the door like it was the last rep of a set.",

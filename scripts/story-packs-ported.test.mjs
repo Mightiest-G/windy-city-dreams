@@ -52,4 +52,4 @@ test("riley turnaway loc",()=>assert.match(LOC.turnawayText("riley"),/./));
 test("riley mandatory never expire",()=>{const s=P.expirePackNodes(mk({riley_helipad:true,riley_heli:true,riley_landing:true},99),99);assert.ok(s.flags.riley_helipad&&s.flags.riley_heli&&s.flags.riley_landing)});
 test("riley legacy removed list",()=>assert.deepEqual([...P.RILEY_LEGACY_REMOVED],["riley_2_true","riley_2_bit","riley_2_bail","riley_return"]));
 test("riley home gate 20",()=>assert.equal(P.RILEY_HOME_GATE,20));
-test("loc total 621 (621 + 12 v4.3.3 later-gate turnaways)",()=>assert.equal(LOC.LOC_COUNT,621)); // 37
+test("loc total 622 (621 + 12 v4.3.3 later-gate turnaways + GM261 S138 bridge)",()=>assert.equal(LOC.LOC_COUNT,622)); // 37

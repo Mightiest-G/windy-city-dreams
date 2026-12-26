@@ -8,6 +8,7 @@ import { loc, sceneLocParts, turnawayText } from "./story-loc.gen";
 import { ACT2_SCENES } from "./act2.gen";
 import { buildAct3Lines } from "./act3.gen";
 import { buildAct45Lines } from "./act4-5.gen";
+import { buildAct57Lines } from "./act5-7.gen";
 import { ACT9_10_LINES, resolveAct910Line } from "./act9-10-nodes";
 import { SAVE_VERSION, START_AFFINITY } from "./endings.data";
 import type {
@@ -573,6 +574,9 @@ export const LINES: Record<string, Line> = {
   ...buildAct3Lines(),
   // Act IV 101-119 + Act V 120-133,135 verbatim chains, GM 241-260 (act4-5.gen.ts).
   ...buildAct45Lines(),
+  // Act V 136-164 + Act VI 165,167-170 + Act VII 173-189 verbatim chains,
+  // GM 261-280 (act5-7.gen.ts; 166 is the jess_home gate below).
+  ...buildAct57Lines(),
   // Acts IX-X verbatim chains, tasks 163-171 (act9-10-nodes.ts): 217 -> 293,
   // Alexa branch at 254, finale 288-293 feeding playEnding via store.ts.
   ...ACT9_10_LINES,
@@ -2478,6 +2482,11 @@ export function resolveLine(node: string, save: Save): Line | undefined {
   const base = LINES[node] ?? LINK_LINES[node] ?? (chained?LINES[chained[1]]:undefined);
   if (!base) return base;
   const f = save.flags;
+  // GM 261: scene 138 on a Lily 134 turn-away opens with the approved
+  // bridge LOC_S138_LILY_BRIDGE_01 in place of the canon L5246 opening
+  // (the canon line does not also play); verbatim otherwise.
+  if (node.startsWith("act5_s138") && f.lily_home_turnaway && base.text.includes("I just needed to see you. Being alone is"))
+    return { ...base, speaker: "Lily", text: loc("LOC_S138_LILY_BRIDGE_01") };
   // Scene 66 variants: ADAPTED shorter opener when 57/64/65 not attended (pending Gabriel);
   // no chocolate beat if it was already offered (doc Act II rule).
   if (node === "lily_bench") {

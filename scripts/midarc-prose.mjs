@@ -47,7 +47,9 @@ const RANGES_URL = new URL("../docs/story/wcd_home_and_midarc_prose_ranges.md", 
 const PROSE_URL = new URL("../docs/story/WCD_Story_Prose.txt", import.meta.url);
 
 // Scenes whose non-Alex speaker the v2 focus column does not name.
-export const SCENE_OTHER = { 81: "Alexa", 82: "Mom", 131: "Alexa" };
+export const SCENE_OTHER = { 81: "Alexa", 82: "Mom", 131: "Alexa",
+  // GM 261-280 nightmare forms (focus column is blank for 180-190).
+  180: "Riley", 181: "Anya", 182: "Amber", 184: "Lily", 185: "Jess", 187: "Sarah", 189: "Olivia" };
 
 // srcLine -> speaker, context-pinned (see header). 81 L3515: "her response" (L3521)
 // is Alexa, the voice of the surrounding nights; 82 L3530 "your fan club" is Alexa
@@ -84,6 +86,46 @@ export const SPEAKER_OVERRIDES = {
   130: { 4889: "Alex", 4898: "Amber", 4901: "Alex", 4907: "Amber", 4910: "Alex", 4916: "Amber", 4922: "Alex", 4925: "Amber", 4931: "Alex", 4937: "Amber", 4940: "Alex", 4946: "Amber", 4952: "Alex", 4958: "Amber", 4961: "Alex", 4967: "Amber", 4973: "Alex" },
   131: { 4991: "Alexa", 5000: "Alex", 5003: "Alexa", 5009: "Alex", 5012: "Alexa", 5015: "Alex", 5018: "Alexa" },
   132: { 5027: "Lily", 5033: "Alex", 5039: "Lily", 5042: "Alex", 5045: "Lily", 5051: "Alex", 5060: "Alex", 5066: "Lily" },
+  // GM 261-280 context pins: narration+quote paragraphs whose dialogue tag
+  // names the speaker (Lily/Olivia/man/Mom in 139-145, guards, Stefan, coach,
+  // receptionist, message senders in 177, Alexa interjections in nightmares).
+  138: { 5273: "Lily" },
+  139: { 5420: "Lily", 5429: "Lily", 5435: "Lily", 5441: "Alex", 5450: "Alexa" },
+  141: { 5489: "Lily", 5498: "Alex", 5513: "Man", 5516: "Olivia" },
+  142: { 5519: "Alex", 5525: "Olivia", 5528: "Alex", 5531: "Olivia", 5543: "Man", 5552: "Lily", 5558: "Lily", 5564: "Lily", 5570: "Lily", 5576: "Lily", 5582: "Lily", 5591: "Lily", 5597: "Mom", 5603: "Mom", 5609: "Lily" },
+  143: { 5624: "Alex", 5636: "Lily" },
+  145: { 5687: "Amber" },
+  146: { 5828: "Guard", 5834: "Alex", 5846: "Riley" },
+  147: { 5861: "Guard" },
+  149: { 5888: "Riley", 5894: "Riley" },
+  150: { 5912: "Riley", 5921: "Alex", 5924: "Riley", 5930: "Alex", 5951: "Riley", 5963: "Riley" },
+  152: { 5984: "Riley", 5987: "Alex", 5990: "Riley", 5996: "Riley", 6014: "Mom", 6020: "Mom" },
+  153: { 6038: "Riley", 6050: "Riley", 6056: "Riley", 6059: "Alex", 6062: "Riley", 6068: "Riley", 6074: "Riley", 6080: "Alex", 6083: "Riley" },
+  155: { 6122: "Riley" },
+  156: { 5690: "Amber", 5696: "Amber", 5702: "Amber", 5705: "Alex", 5711: "Amber", 5714: "Alex", 5717: "Amber", 5729: "Amber", 5741: "Amber", 5747: "Amber", 5753: "Amber", 5765: "Amber", 5771: "Riley", 5777: "Amber" },
+  158: { 6140: "Anya", 6146: "Anya" },
+  159: { 6158: "Anya", 6167: "Anya", 6170: "Alex", 6173: "Anya", 6182: "Stefan", 6188: "Stefan", 6191: "Anya", 6197: "Stefan" },
+  160: { 6215: "Anya", 6221: "Anya", 6224: "Alex" },
+  161: { 6227: "Anya" },
+  162: { 6257: "Alex", 6260: "Anya" },
+  163: { 6272: "Anya", 6278: "Anya", 6281: "Alex", 6284: "Anya", 6305: "Anya", 6308: "Alex" },
+  165: { 6332: "Jess", 6338: "Jess", 6341: "Alex", 6344: "Jess", 6350: "Jess", 6356: "Jess", 6362: "Jess", 6368: "Jess", 6374: "Jess", 6380: "Jess", 6386: "Jess", 6392: "Jess" },
+  167: { 6470: "Receptionist", 6476: "Receptionist" },
+  168: { 6494: "Jess", 6500: "Jess", 6506: "Jess", 6512: "Jess", 6518: "Jess", 6524: "Jess" },
+  169: { 6533: "Coach", 6536: "Jess", 6545: "Coach", 6551: "Coach", 6554: "Jess" },
+  170: { 6566: "Jess" },
+  173: { 6596: "Sarah", 6602: "Sarah", 6605: "Sarah", 6611: "Sarah", 6614: "Sarah", 6620: "Sarah", 6626: "Sarah", 6632: "Sarah" },
+  175: { 6662: "Sarah", 6668: "Sarah" },
+  176: { 6683: "Sarah", 6692: "Alex", 6695: "Sarah", 6701: "Sarah", 6713: "Sarah" },
+  177: { 6740: "Riley", 6749: "Anya", 6758: "Sarah" },
+  178: { 6785: "Alexa" },
+  180: { 6806: "Alexa", 6824: "Riley", 6836: "Riley", 6842: "Alexa" },
+  181: { 6857: "Anya", 6866: "Anya", 6872: "Alexa", 6881: "Alexa" },
+  182: { 6893: "Amber", 6896: "Amber", 6902: "Amber", 6911: "Amber", 6917: "Alexa", 6923: "Amber", 6929: "Amber", 6938: "Amber" },
+  184: { 6953: "Lily", 6959: "Lily", 6965: "Lily", 6971: "Lily", 6977: "Lily" },
+  185: { 6992: "Jess", 6998: "Jess", 7004: "Jess", 7016: "Alexa", 7025: "Jess", 7034: "Jess", 7040: "Jess" },
+  187: { 7052: "Sarah", 7061: "Sarah", 7067: "Sarah", 7070: "Alex", 7073: "Sarah", 7082: "Sarah", 7085: "Alex", 7088: "Sarah", 7094: "Sarah", 7097: "Alex", 7106: "Sarah" },
+  189: { 7118: "Alexa", 7124: "Olivia", 7130: "Olivia", 7133: "Alex", 7136: "Olivia", 7145: "Olivia", 7148: "Alex", 7151: "Olivia", 7154: "Alex", 7157: "Olivia", 7160: "Alex", 7163: "Olivia", 7169: "Alex", 7175: "Olivia", 7181: "Alexa" },
 };
 
 // Home-gate scenes (Part 3) and their wired content.ts chain node ids.
