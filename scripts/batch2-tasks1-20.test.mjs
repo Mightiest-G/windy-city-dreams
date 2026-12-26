@@ -80,7 +80,7 @@ test("task 4 post-wheel scroll cue present in overlay", () => {
 });
 
 test("task 5 BUILD_TAG is current, not stale rc7-diner-mall", () => {
-  assert.equal(BUILD_TAG, "rc9-tasks21-40");
+  assert.equal(BUILD_TAG, "rc10-tasks41-60");
 });
 
 test("task 6 server installs ProgressEvent polyfill before importing Nitro build", () => {
@@ -105,9 +105,9 @@ test("task 8 deltaText uses true minus U+2212", () => {
 
 test("task 9 conversation log footer hints rendered", () => {
   const o = src("overlay.tsx");
-  assert.match(o, /K \/ Esc · close/);
-  assert.match(o, /PgUp \/ PgDn · page/);
-  assert.match(o, /D-pad \/ right stick · scroll/);
+  assert.ok(o.includes("↑ ↓ Scroll · K Close · Esc Close"));
+  assert.ok(o.includes("Newest line at the bottom · dialogue waits until you close the log"));
+  assert.ok(o.includes("Swipe or drag to scroll"));
 });
 
 test("task 10 gamepad D-pad + right stick scroll the open log", () => {
@@ -154,7 +154,7 @@ test("tasks 16-18 slots: empty/used/damaged, header, negative affinity preserved
   assert.equal(used.state, "used");
   assert.equal(used.record.save.affinity.riley, -123, "legal negative affinity preserved");
   assert.equal(used.record.save.day, 9);
-  assert.match(SLOTS.slotHeader(used.record), /Scene \d+\/293 · Day 9/);
+  assert.match(SLOTS.slotHeader(used.record), /Day 9 \w+ · .* · Scene \d+\/293/);
   assert.match(SLOTS.slotHeader(used.record), /1h 01m/);
   // Separate records: writing slot 2 / auto does not touch slot 1.
   SLOTS.writeSlot(2, { ...save, day: 10 });

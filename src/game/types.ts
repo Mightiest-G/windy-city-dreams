@@ -236,6 +236,8 @@ export type Save = {
   avoidCount: number;
   /** Accumulated play time in seconds (slot header, task 18). Absent on old saves = 0. */
   play_seconds?: number;
+  /** Fog of war (task 43): hood ids whose collectors Alex has walked. */
+  walkedCollectors?: string[];
   /** Ending inputs (save v2). Old saves get an empty tally on load. */
   tally: Tally;
 };

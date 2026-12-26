@@ -41,6 +41,9 @@ export type Settings = {
     confirmQuit: boolean;
     /** Affinity/outcome toasts after scored scenes. */
     showToasts: boolean;
+    confirmLeave: boolean;
+    romanceFraming: boolean;
+    difficulty: "story" | "normal";
   };
   // Controls (§4.3, task 22)
   controls: {
@@ -56,7 +59,7 @@ export const DEFAULT_SETTINGS: Settings = {
   textScale: 100,
   reduceMotion: false,
   highDistinction: false,
-  gameplay: { objectiveHints: true, autosave: true, confirmQuit: true, showToasts: true },
+  gameplay: { objectiveHints: true, autosave: true, confirmQuit: true, showToasts: true, confirmLeave: true, romanceFraming: true, difficulty: "normal" },
   controls: { binds: { ...DEFAULT_BINDS }, joystickSide: "left" },
   audio: { master: 100, music: 100, sfx: 100, muted: false },
 };
@@ -98,6 +101,11 @@ const clampVolume = (n: unknown) => {
 };
 const bool = (v: unknown, fallback: boolean) => (typeof v === "boolean" ? v : fallback);
 
+export function prefersReducedMotion(): boolean {
+  try { return typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; }
+}
+/** Scaled pt size for dialogue/log text (task 20): base pt at 100%, grows with text scale. */
+export function scaledPt(basePt: number, scale: TextScale): number { return Math.round(basePt * scale) / 100; }
 export function normalizeSettings(x: unknown): Settings {
   const s = (x && typeof x === "object" ? x : {}) as Partial<Settings>;
   const g = (s.gameplay ?? {}) as Partial<Settings["gameplay"]>;
@@ -105,13 +113,16 @@ export function normalizeSettings(x: unknown): Settings {
   const a = (s.audio ?? {}) as Partial<Settings["audio"]>;
   return {
     textScale: TEXT_SCALES.includes(s.textScale as TextScale) ? (s.textScale as TextScale) : 100,
-    reduceMotion: Boolean(s.reduceMotion),
+    reduceMotion: typeof s.reduceMotion === "boolean" ? s.reduceMotion : prefersReducedMotion(),
     highDistinction: Boolean(s.highDistinction),
     gameplay: {
       objectiveHints: bool(g.objectiveHints, true),
       autosave: bool(g.autosave, true),
       confirmQuit: bool(g.confirmQuit, true),
       showToasts: bool(g.showToasts, true),
+      confirmLeave: bool(g.confirmLeave, true),
+      romanceFraming: bool(g.romanceFraming, true),
+      difficulty: g.difficulty === "story" ? "story" : "normal",
     },
     controls: {
       binds: normalizeBinds(c.binds),

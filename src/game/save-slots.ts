@@ -51,7 +51,7 @@ export function storySceneIndex(save: Save): number {
   let best = 1;
   for (const n of save.tally?.skippableAttended ?? []) if (Number.isFinite(n)) best = Math.max(best, n);
   for (const [node, n] of Object.entries(GROK_SCENES)) {
-    if (save.flags?.[`${node}_done`] || save.flags?.[node]) best = Math.max(best, n);
+    if (save.flags?.[`${node}_done`]) best = Math.max(best, n);
   }
   return Math.max(1, Math.min(SCENE_COUNT, Math.round(best)));
 }
@@ -163,7 +163,21 @@ export function formatPlayTime(play_seconds: number): string {
   return h > 0 ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m ${String(s % 60).padStart(2, "0")}s`;
 }
 
-/** Slot header line (task 18): timestamp · play time · story scene. */
+const SCENE_LABEL: Record<string,string> = {bronzeville:"Bronzeville",basement:"Basement",store:"Store",theater:"Theater",laundry:"Laundromat",cafe:"Café",argyle:"Argyle",track:"Track",wells:"Wells",edgewater:"Edgewater",crossroads:"Crossroads",factory:"Dream Factory",city:"City",train:"L train",dungeon:"Dream floor"};
+const SLOT_LABEL: Record<string,string> = {early:"Early",morning:"Morning",afternoon:"Afternoon",evening:"Evening",night:"Night",late:"Late night"};
+export function slotLocation(save: Save): string { return SCENE_LABEL[save.scene] ?? save.scene; }
+/** Slot action policy (task 17): autosave is read-only (no delete/overwrite confirm bypass). */
+export function slotActions(slot: SlotState, kind: "save"|"load") {
+  const auto = slot.id === "auto";
+  return {
+    canSave: kind==="save" && !auto,
+    canLoad: kind==="load" && slot.state==="used",
+    canDelete: !auto && slot.state!=="empty",
+    needsOverwriteConfirm: kind==="save" && !auto && slot.state!=="empty",
+    readOnly: auto,
+  };
+}
+/** Slot header line (task 18): location · time of day · timestamp · play time · story scene. */
 export function slotHeader(record: SlotRecord): string {
   const when = new Date(record.savedAt).toLocaleString(undefined, {
     month: "short",
@@ -171,5 +185,5 @@ export function slotHeader(record: SlotRecord): string {
     hour: "numeric",
     minute: "2-digit",
   });
-  return `${when} · ${formatPlayTime(record.play_seconds)} · Scene ${record.sceneIndex}/${SCENE_COUNT} · Day ${record.save.day}`;
+  return `${slotLocation(record.save)} · Day ${record.save.day} ${SLOT_LABEL[record.save.slot] ?? record.save.slot} · ${when} · ${formatPlayTime(record.play_seconds)} · Scene ${record.sceneIndex}/${SCENE_COUNT}`;
 }

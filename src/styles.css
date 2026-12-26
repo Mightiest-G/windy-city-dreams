@@ -12,6 +12,13 @@
   --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
   --font-sans: "Outfit", "Avenir Next", system-ui, sans-serif;
   --radius-card: 1rem;
+  --color-mute-strong:#b8afa1; --color-line-strong:#5d6f86; --color-brick-hi:#e8765f;
+  --color-hp:#e8765f; --color-hp-track:#3a1f1c; --color-de:#72b8f0; --color-de-track:#18293b;
+  --color-good:#9bd67f; --color-dream:#b4a6f5; --color-scrim:rgb(20 24 32 / .78);
+  --color-flavor-direct:#abdfff; --color-flavor-witty:#f2cf5b; --color-flavor-flirt:#f98aaa;
+  --color-flavor-aggressive:#ff7046; --color-flavor-sigma:#b6a4f3; --color-flavor-deflect:#5fd0c0;
+  --color-flavor-empathetic:#bde39f;
+  --radius-pill:999px; --radius-chip:.5rem;
 }
 
 @layer base {
@@ -62,3 +69,16 @@ html[data-high-distinction="1"] .game-root [tabindex]:focus-visible {
   outline: 3px solid var(--color-amber);
   outline-offset: 2px;
 }
+
+/* Style tokens §5: focus ring in every theme (task 49). */
+.game-root :where(button, [role="button"], [role="radio"], a, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-amber); outline-offset: 2px; box-shadow: 0 0 0 5px var(--color-ink);
+}
+/* High-distinction pattern rims (task 20): dashed/double borders, not colour alone. */
+html[data-high-distinction="1"] .game-root [role="radio"] { border-style: dashed !important; }
+html[data-high-distinction="1"] .game-root [role="radio"][aria-checked="true"] { border-style: double !important; border-width: 4px !important; }
+html[data-high-distinction="1"] .game-root section { border-style: solid; outline: 1px dashed var(--color-paper); outline-offset: -4px; }
+/* Safe-area utility (task 50): all four insets on edge-anchored UI. */
+.safe-pad { padding-top: max(0.75rem, env(safe-area-inset-top)); padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); padding-left: max(0.75rem, env(safe-area-inset-left)); padding-right: max(0.75rem, env(safe-area-inset-right)); }
+.safe-x { padding-left: max(0.75rem, env(safe-area-inset-left)); padding-right: max(0.75rem, env(safe-area-inset-right)); }
+.tabular { font-variant-numeric: tabular-nums; }

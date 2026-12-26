@@ -116,7 +116,7 @@ export function migrateAffinity(who: string, v: unknown, mode: "keep" | "scale" 
 /** Display: at most one decimal, no trailing ".0". */
 export function fmtAffinity(n: number): string {
   const r = Math.round(n * 10) / 10;
-  return Number.isInteger(r) ? String(r) : r.toFixed(1);
+  const out = Number.isInteger(r) ? String(r) : r.toFixed(1); return out.replace("-", "−");
 }
 
 /** HUD bond label on -500..+500: the GDD band (endings.data.ts BOND_LABELS; replaces Grok's 70/45/25/10/-5 labels). */

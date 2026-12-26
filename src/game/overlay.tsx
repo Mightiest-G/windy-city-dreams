@@ -63,8 +63,12 @@ import {
   type LogEntry,
 } from "./conversation-log";
 import { BUILD_TAG } from "./build";
-import { listSlots, newestSlot, slotHeader, saveSlotLabel, type SlotId, type SlotState } from "./save-slots";
-import { BIND_ACTIONS, DEFAULT_BINDS, TEXT_SCALES, applySettings, bindLabel, isBindableCode, panelKeyAction, rebind, type BindAction } from "./settings";
+import { listSlots, newestSlot, slotHeader, saveSlotLabel, slotActions, type SlotId, type SlotState } from "./save-slots";
+import { PANEL_TABS, panelTabKey, signedAffinity, bondPct, BOND_TICKS, bondUnlocks, nextBondGate, bondHistory, type PanelTabId } from "./bonds";
+import { districtLock, districtPins, isFogged, travelOptions, zoomBack, type MapZoom } from "./city-map";
+import { gridMenu, weaveRows, itemRows, GRID_REGIONS } from "./grid-ui";
+import type { GridAct } from "./dungeon";
+import { BIND_ACTIONS, DEFAULT_BINDS, TEXT_SCALES, applySettings, bindLabel, isBindableCode, panelKeyAction, rebind, scaledPt, type BindAction } from "./settings";
 import { journalBadge, levelUpLines } from "./results";
 import { useProgress } from "@react-three/drei";
 import { LOAD_STALL_MS, cityLoading, loadPercent, loadStalled, useCityLoading } from "./loading";
@@ -137,7 +141,7 @@ function Btn({
     tone === "solid"
       ? "bg-amber text-ink"
       : tone === "danger"
-        ? "bg-brick text-paper"
+        ? "bg-brick-hi text-ink"
         : "border border-line bg-panel text-paper";
   return (
     <button
@@ -157,27 +161,63 @@ function Btn({
  * portrait (bottom sheet) and phone landscape (capped height, own scroll).
  */
 function PanelShell({
-  eyebrow, title, onClose, closeLabel = "Close", headerRight, wide = false, children,
+  eyebrow, title, onClose, closeLabel = "Close", headerRight, wide = false, tab, children,
 }: {
   eyebrow: string; title: string; onClose: () => void; closeLabel?: string;
-  headerRight?: ReactNode; wide?: boolean; children: ReactNode;
+  headerRight?: ReactNode; wide?: boolean; tab?: PanelTabId; children: ReactNode;
 }) {
+  const setMode = useGame((s) => s.setMode);
+  const sectionRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    titleRef.current?.focus();
+    return () => prev?.focus?.();
+  }, []);
+  useEffect(() => {
+    if (!tab) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "Tab") {
+        const els = sectionRef.current?.querySelectorAll<HTMLElement>("button:not(:disabled), [tabindex]");
+        if (!els?.length) return;
+        e.preventDefault();
+        const list = [...els]; const i = list.indexOf(document.activeElement as HTMLElement);
+        list[(i + (e.shiftKey ? list.length - 1 : 1)) % list.length]?.focus();
+        return;
+      }
+      const next = panelTabKey(e.code, tab, e.ctrlKey || e.metaKey || e.altKey);
+      if (next && next !== tab) { e.preventDefault(); setMode(next); }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [tab, setMode]);
   return (
-    <div className="pointer-events-auto absolute inset-0 flex items-end justify-center bg-ink/70 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:items-center sm:p-3" data-panel-shell>
-      <section
-        role="dialog" aria-modal="true" aria-label={title}
-        className={`flex max-h-[94dvh] w-full flex-col rounded-card border border-line bg-ink-2 ${wide ? "max-w-5xl" : "max-w-3xl"}`}
+    <div className="safe-pad pointer-events-auto absolute inset-0 flex items-end justify-center bg-scrim sm:items-center" data-panel-shell>
+      <section ref={sectionRef}
+        role="dialog" aria-modal="true" aria-labelledby="panel-title"
+        className={`flex max-h-[94dvh] w-full flex-col rounded-card border border-line-strong bg-ink-2 ${wide ? "max-w-5xl" : "max-w-3xl"}`}
       >
         <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <div className="min-w-0">
             <p className="text-xs tracking-widest text-amber uppercase">{eyebrow}</p>
-            <h2 className="truncate font-display text-2xl">{title}</h2>
+            <h2 id="panel-title" ref={titleRef} tabIndex={-1} className="truncate font-display text-2xl">{title}</h2>
           </div>
           <div className="flex shrink-0 gap-2">
             {headerRight}
             <Btn onClick={onClose}>{closeLabel}</Btn>
           </div>
         </header>
+        {tab && (
+          <nav role="tablist" aria-label="Panels" className="flex gap-1 border-b border-line px-3 py-2">
+            {PANEL_TABS.map((t) => (
+              <button key={t.id} type="button" role="tab" aria-selected={t.id === tab}
+                onClick={() => setMode(t.id)}
+                className={`min-h-11 flex-1 rounded-chip px-2 text-sm ${t.id === tab ? "bg-amber font-medium text-ink" : "bg-panel text-paper"}`}>
+                {t.label} <span className="text-xs opacity-70">{t.key}</span>
+              </button>
+            ))}
+          </nav>
+        )}
         <div className="min-h-0 flex-1 overflow-y-auto p-3">{children}</div>
       </section>
     </div>
@@ -325,7 +365,8 @@ function Title({ started }: { started: boolean }) {
   const newGame = useGame((s) => s.newGame);
   const continueGame = useGame((s) => s.continueGame);
   const save = useGame((s) => s.save);
-  const [view, setView] = useState<"press" | "menu" | "new" | "load" | "settings" | "credits">("press");
+  const titleAtMenu = useGame((s) => s.titleAtMenu);
+  const [view, setView] = useState<"press" | "menu" | "new" | "load" | "settings" | "credits">(titleAtMenu ? "menu" : "press");
   const [slots, setSlots] = useState<SlotState[]>(() => listSlots());
   const [confirmSlot, setConfirmSlot] = useState<SlotState | null>(null);
   useEffect(() => { if (view !== "press") setSlots(listSlots()); }, [view]);
@@ -367,7 +408,7 @@ function Title({ started }: { started: boolean }) {
             <Btn tone="solid" disabled={!continueSummary} onClick={() => { unlockAudio(); continueGame(); }}>
               Continue{continueSummary ? <span className="block text-xs font-normal opacity-80">{continueSummary}</span> : null}
             </Btn>
-            <Btn onClick={() => setView("new")}>New game</Btn>
+            <Btn onClick={() => (hasSaves ? setView("new") : newGame())}>New game</Btn>
             <Btn disabled={!hasSaves} onClick={() => setView("load")}>
               Load{!hasSaves ? <span className="block text-xs font-normal text-mute">No saves yet</span> : null}
             </Btn>
@@ -378,7 +419,7 @@ function Title({ started }: { started: boolean }) {
         {view === "new" && (
           <div className="mt-5 flex flex-col gap-2">
             <p className="text-sm text-mute">New game in which slot?</p>
-            {slots.filter((x) => x.id !== "auto").map((slot) => (
+            {slots.map((slot) => (
               <div key={String(slot.id)} className="rounded-card border border-line bg-panel p-3">
                 <p className="text-sm font-medium text-paper">{saveSlotLabel(slot.id)}</p>
                 <p className="mt-0.5 text-xs text-mute">
@@ -386,22 +427,24 @@ function Title({ started }: { started: boolean }) {
                   {slot.state === "damaged" && "Damaged save"}
                   {slot.state === "used" && slotHeader(slot.record)}
                 </p>
+                {slot.id === "auto" ? (
+                  <p className="mt-2 text-xs text-amber">Read-only. A new run replaces this autosave at its first checkpoint.</p>
+                ) : (
                 <div className="mt-2">
                   <Btn tone="solid" onClick={() => (slot.state === "empty" ? newGame(slot.id) : setConfirmSlot(slot))}>
                     {slot.state === "empty" ? "Start here" : "Replace…"}
                   </Btn>
-                </div>
+                </div>)}
               </div>
             ))}
             {confirmSlot && (
               <div className="rounded-card border border-amber bg-panel p-3" role="alertdialog" aria-label="Confirm overwrite">
                 <p className="text-sm text-paper">
-                  Replace {saveSlotLabel(confirmSlot.id)}?{" "}
-                  {confirmSlot.state === "used" ? `The saved progress there (${slotHeader(confirmSlot.record)}) will be lost.` : "The damaged save there will be cleared."}
+                  Start a new game in {saveSlotLabel(confirmSlot.id)}?{" "}
+                  {confirmSlot.state === "used" ? `The save in ${saveSlotLabel(confirmSlot.id)} (${slotHeader(confirmSlot.record)}) will be replaced by the new game. This cannot be undone.` : "The damaged save there will be replaced. This cannot be undone."}
                 </p>
                 <div className="mt-2 flex gap-2">
-                  <Btn tone="danger" onClick={() => newGame(confirmSlot.id)}>Replace and start</Btn>
-                  <Btn onClick={() => setConfirmSlot(null)}>Cancel</Btn>
+                  <Btn onClick={() => setConfirmSlot(null)}>Cancel</Btn><Btn tone="danger" onClick={() => newGame(confirmSlot.id)}>Overwrite and start</Btn>
                 </div>
               </div>
             )}
@@ -501,12 +544,12 @@ function FlavorWheel({ scene }: { scene?: number }) {
         const id = WHEEL[n - 1]!.id;
         if (focus === id) pick(id);
         else setFocus(id);
-      } else if ((e.code === "Enter" || e.code === "Space") && focus) {
+      } else if ((e.code === "Enter" || e.code === "Space" || e.code === "KeyE") && focus) {
         e.preventDefault();
         pick(focus);
-      } else if (e.code === "ArrowRight" || e.code === "ArrowLeft") {
+      } else if (["ArrowRight","ArrowLeft","ArrowDown","ArrowUp"].includes(e.code)) {
         const i = focus ? WHEEL.findIndex((w) => w.id === focus) : -1;
-        const step = e.code === "ArrowRight" ? 1 : WHEEL.length - 1;
+        const step = e.code === "ArrowRight" || e.code === "ArrowDown" ? 1 : WHEEL.length - 1;
         setFocus(WHEEL[(i + step + (i < 0 ? 1 : 0)) % WHEEL.length]!.id);
       }
     };
@@ -516,7 +559,7 @@ function FlavorWheel({ scene }: { scene?: number }) {
   const focused = WHEEL.find((w) => w.id === focus);
   return (
     <div className="mt-3 flex flex-col items-center gap-3">
-      <div role="radiogroup" aria-label="Dialogue tone" className="relative h-64 w-64">
+      <div role="radiogroup" aria-label="Dialogue tone" className="relative h-56 w-56 landscape:h-52 landscape:w-52 sm:h-80 sm:w-80">
         {WHEEL.map((w, i) => {
           const a = (i / WHEEL.length) * Math.PI * 2;
           return (
@@ -526,18 +569,18 @@ function FlavorWheel({ scene }: { scene?: number }) {
               role="radio"
               aria-checked={focus === w.id}
               aria-label={`${w.label}, ${i + 1}${parts?.wheel[w.id] ? `: ${parts.wheel[w.id]}` : ""}`}
-              onClick={() => choose(w.id)}
-              style={{ left: `${50 + Math.sin(a) * 40}%`, top: `${50 - Math.cos(a) * 40}%` }}
-              className={`absolute min-h-11 min-w-20 -translate-x-1/2 -translate-y-1/2 rounded-card border-2 px-2 py-1 text-xs font-medium ${
-                focus === w.id ? "scale-110 border-amber bg-amber text-ink" : "border-line bg-panel text-paper"
+              onClick={() => choose(w.id)} onMouseEnter={() => setFocus(w.id)}
+              style={{ left: `${50 + Math.sin(a) * 40}%`, top: `${50 - Math.cos(a) * 40}%`, borderColor: `var(--color-flavor-${w.id})` }}
+              className={`absolute min-h-14 min-w-20 -translate-x-1/2 -translate-y-1/2 rounded-card border-2 px-2 py-1 text-sm font-medium ${
+                focus === w.id ? "scale-[1.08] bg-amber text-ink" : "bg-panel text-paper"
               }`}
             >
-              <span className="mr-1 text-mute">{i + 1}</span>
-              {w.label}
+              <span className="mr-1 hidden sm:inline" aria-hidden>{i + 1}</span>
+              <span aria-hidden>{["◎","☺","♥","♨","⚓","↪","✋"][i]} </span>{w.label}
             </button>
           );
         })}
-        <p className="absolute inset-x-14 top-1/2 -translate-y-1/2 text-center text-xs text-mute">
+        <p className="absolute inset-x-14 top-1/2 -translate-y-1/2 text-center text-sm text-mute-strong">
           {focused ? (parts?.wheel[focused.id] ?? focused.hint) : "Pick a tone"}
         </p>
       </div>
@@ -553,6 +596,25 @@ function AffinityPopup() {
   const popup = useGame((s) => s.popup);
   const choose = useGame((s) => s.popupChoose);
   const dismiss = useGame((s) => s.popupDismiss);
+  const confirmLeave = useGame((s) => s.settings.gameplay.confirmLeave);
+  const [focusIdx, setFocusIdx] = useState(0);
+  useEffect(() => { setFocusIdx(0); }, [popup?.scene, popup?.ready]);
+  useEffect(() => {
+    if (!popup?.ready) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "Escape") { e.preventDefault(); e.stopPropagation(); dismiss(); }
+      else if (e.code === "ArrowDown" || e.code === "ArrowUp") {
+        e.preventDefault();
+        setFocusIdx((i) => (i + (e.code === "ArrowDown" ? 1 : popup.options.length - 1)) % popup.options.length);
+      } else if (["Digit1","Digit2","Digit3"].includes(e.code)) {
+        const o = popup.options[Number(e.code.slice(-1)) - 1]; if (o) choose(o);
+      } else if (e.code === "Enter" || e.code === "Space") {
+        const o = popup.options[focusIdx]; if (o) { e.preventDefault(); choose(o); }
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [popup, focusIdx, choose, dismiss]);
   if (!popup?.ready) return null;
   const who = personName(popup.target);
   const label = { stay: "Stay", help: "Help", leave: "Leave" } as const;
@@ -562,8 +624,8 @@ function AffinityPopup() {
     leave: "Go now.",
   } as const;
   return (
-    <div className="pointer-events-auto absolute inset-0 flex items-end justify-center bg-ink/55 p-3 sm:items-center">
-      <section role="dialog" aria-label="Optional affinity choice" className="w-full max-w-xl rounded-card border border-amber bg-ink p-5">
+    <div className="safe-pad pointer-events-auto absolute inset-0 flex items-end justify-center bg-scrim sm:items-center" onClick={(e) => { if (e.target === e.currentTarget) dismiss(); }}>
+      <section role="dialog" aria-label="Optional affinity choice" className="max-h-[94dvh] w-full max-w-xl overflow-y-auto rounded-card border border-amber bg-ink p-5 landscape:max-w-3xl">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs tracking-widest text-amber uppercase">Optional · not part of the tone wheel</p>
@@ -571,18 +633,22 @@ function AffinityPopup() {
           </div>
           <LogButton />
         </div>
-        <div role="radiogroup" className="mt-4 flex flex-col gap-2">
+        <div role="radiogroup" aria-label="Stay, help, or leave" className="mt-4 grid gap-2 landscape:grid-cols-3">
           {popup.options.map((o) => {
             // What the pick actually moves: v2 value, half before m (GDD §7.1(c1)); shown to one decimal.
             const d = scaleDelta(popup.target, o, POPUP_DELTA[o]);
             const shown = fmtAffinity(d);
             const armed = o === "leave" && popup.armed;
+            const idx = popup.options.indexOf(o);
             return (
-              <Btn key={o} tone={o === "leave" ? "danger" : "ghost"} onClick={() => choose(o)}>
-                {armed
-                  ? `Press again to leave · ${shown} ${who}`
-                  : `${label[o]} · ${what[o]} ${d > 0 ? "▲ +" : "▼ "}${shown} ${who}`}
-              </Btn>
+              <button key={o} type="button" role="radio" aria-checked={focusIdx === idx}
+                onMouseEnter={() => setFocusIdx(idx)} onClick={() => choose(o)}
+                className={`min-h-16 rounded-card border-2 px-3 py-2 text-left text-sm font-medium landscape:min-h-14 ${o === "leave" ? "bg-brick-hi text-ink" : "bg-panel text-paper"} ${focusIdx === idx ? "border-amber" : "border-line-strong"}`}>
+                <span aria-hidden>{o === "stay" ? "🪑 " : o === "help" ? "🛟 " : "🚪 "}</span>
+                {armed || (o === "leave" && !confirmLeave)
+                  ? `${label[o]} · ${what[o]} ${d > 0 ? "▲ +" : "▼ "}${shown} ${who}`
+                  : o === "leave" ? `Leave · press again to confirm · ▼ ${shown} ${who}` : `${label[o]} · ${what[o]} ${d > 0 ? "▲ +" : "▼ "}${shown} ${who}`}
+              </button>
             );
           })}
         </div>
@@ -618,12 +684,12 @@ function ToastView() {
     };
   }, [toast, clear, logOpen]);
   if (!toast || !showToasts) return null;
-  const rim = toast.tone === "up" ? "border-amber" : toast.tone === "down" ? "border-dashed border-brick" : "border-line";
+  const rim = toast.tone === "up" ? "border-good" : toast.tone === "down" ? "border-dashed border-brick-hi" : "border-line-strong";
   return (
-    <div className="absolute inset-x-0 top-3 z-40 flex justify-center px-3">
+    <div className="safe-x absolute inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-40 flex justify-center">
       <button type="button" role="status" onClick={clear} className={`pointer-events-auto rounded-card border-2 bg-ink px-4 py-2 text-left ${rim}`}>
-        <span className="block text-sm font-medium">{toast.text}</span>
-        <span className="block text-xs text-mute">{toast.sub}</span>
+        <span className="block text-sm font-medium">{toast.tone === "up" ? "↗ " : toast.tone === "down" ? "↘ " : "− "}{toast.text}</span>
+        <span className="block text-sm text-mute-strong">{toast.sub}</span>
       </button>
     </div>
   );
@@ -782,12 +848,11 @@ function ConversationLog() {
             </ol>
           )}
         </div>
-        <footer className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-xs text-mute">
-          <span>K / Esc · close</span>
-          <span>↑ ↓ · scroll</span>
-          <span>PgUp / PgDn · page</span>
-          <span>Home / End · oldest / newest</span>
-          <span>Controller: View / B · close · D-pad / right stick · scroll</span>
+        <footer className="border-t border-line px-4 py-2 text-sm text-mute-strong">
+          <p className="hidden sm:block">↑ ↓ Scroll · K Close · Esc Close</p>
+          <p className="hidden sm:block">Newest line at the bottom · dialogue waits until you close the log</p>
+          <p className="sm:hidden">Swipe or drag to scroll</p>
+          <p className="sm:hidden">Newest at the bottom · dialogue waits until you close</p>
         </footer>
       </section>
     </div>
@@ -828,14 +893,15 @@ function PostWheelText({ text }: { text: string }) {
 }
 
 function Dialogue() {
+  const textScale = useGame((s) => s.settings.textScale);
   const node = useGame((s) => s.node);
   const save = useGame((s) => s.save);
   const pick = useGame((s) => s.pickChoice);
   const advance = useGame((s) => s.advanceLine);
   const postWheel = useGame((s) => s.postWheel);
   if (postWheel) return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3">
-      <section className="pointer-events-auto mx-auto max-w-2xl rounded-card border border-line bg-ink p-4">
+    <div className="safe-pad pointer-events-none absolute inset-x-0 bottom-0">
+      <section className="pointer-events-auto mx-auto max-h-[92dvh] max-w-2xl overflow-y-auto rounded-card border border-line bg-ink p-4">
         <div className="flex items-start justify-between gap-3">
           <p className="font-display text-lg text-amber">{postWheel.speaker}</p>
           <LogButton />
@@ -856,7 +922,7 @@ function Dialogue() {
           <p className="font-display text-lg text-amber">{line.speaker}</p>
           <LogButton />
         </div>
-        <p className="mt-1 text-sm leading-relaxed text-paper">{line.text}</p>
+        <p className="mt-1 leading-relaxed text-paper" style={{ fontSize: `${scaledPt(12, textScale)}pt` }}>{line.text}</p>
         {line.wheel ? (
           <FlavorWheel scene={line.wheel.scene} />
         ) : (
@@ -886,7 +952,7 @@ function PhonePanel() {
   const thread = THREADS.find((t) => t.id === who);
   const person = CAST.find((c) => c.id === who);
   return (
-    <PanelShell eyebrow="Flirt Frenzy" title={person ? person.name : "Messages"} onClose={() => (who ? setWho(null) : close())} closeLabel={who ? "Back" : "Close"}>
+    <PanelShell tab="phone" eyebrow="Flirt Frenzy" title={person ? person.name : "Messages"} onClose={() => (who ? setWho(null) : close())} closeLabel={who ? "Back" : "Close"}>
           {!save.flags.saw_computer && (
             <p className="text-sm text-mute">
               The app is still on the basement computer. Go turn it into a phone.
@@ -1040,91 +1106,153 @@ function MapPanel() {
       </PanelShell>
     );
   }
-  const picked = NINE.find((d) => d.id === district) ?? null;
+  const [zoom, setZoom] = useState<MapZoom>(0);
+  const [selected, setSelected] = useState<DistrictId>("south");
+  const [hoodId, setHoodId] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<{ hood: Hood; how: "walk"|"ride"|"bus"|"taxi"; label: string; cost: number } | null>(null);
+  const picked = NINE.find((d) => d.id === selected)!;
+  const lock = districtLock(selected, save);
   const origin = save.scene === "city" ? { x: sim.x, z: sim.z } : wardById(save.ward);
+  const hereHood = hoodAt(origin.x, origin.z);
+  const hood = hoodsIn(selected).find((h) => h.id === hoodId) ?? hoodsIn(selected)[0]!;
+  const back = () => { if (confirm) setConfirm(null); else if (zoom > 0) setZoom(zoomBack(zoom)); else close(); };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "Escape") { e.preventDefault(); e.stopPropagation(); back(); }
+      if (zoom === 0 && (e.code.startsWith("Arrow"))) {
+        const i = NINE.findIndex((d) => d.id === selected);
+        const step = e.code === "ArrowRight" || e.code === "ArrowDown" ? 1 : NINE.length - 1;
+        setSelected(NINE[(i + step) % NINE.length]!.id);
+      }
+      if (e.code === "Enter" && zoom === 0 && !lock.locked) setZoom(1);
+      if ((e.code === "Equal" || e.code === "NumpadAdd") && zoom < 2) setZoom((zoom + 1) as MapZoom);
+      if ((e.code === "Minus" || e.code === "NumpadSubtract") && zoom > 0) setZoom(zoomBack(zoom));
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  });
+  const travelBtns = (h: Hood) => (
+    <div className="mt-2 flex flex-wrap gap-2">
+      {travelOptions(save, h, origin).map((o) => (
+        <Btn key={o.label} tone={o.how === "ride" ? "solid" : "ghost"} disabled={o.disabled}
+          onClick={() => setConfirm({ hood: h, how: o.how, label: o.label, cost: o.cost })}>{o.label}</Btn>
+      ))}
+    </div>
+  );
   return (
-    <PanelShell
-      wide eyebrow={picked ? picked.name : "Nine sides"} title={picked ? picked.area : "Pick a district"}
-      onClose={close} headerRight={picked ? <Btn onClick={() => setDistrict(null)}>Back</Btn> : undefined}
-    >
+    <PanelShell tab="map" wide eyebrow="L map" title={zoom === 0 ? "City map" : zoom === 1 ? `${picked.name} · ${picked.area}` : hood.name}
+      onClose={close} headerRight={zoom > 0 ? <Btn onClick={back}>Back</Btn> : undefined}>
       <div className="flex flex-col gap-3">
-        {!picked && (
-          <>
-            <img
-              src={assetUrl("/art/districts/city.jpg")}
-              alt="Compressed Chicago, nine sides around the river bend"
-              className="h-36 w-full rounded-card object-cover"
-            />
-            <p className="text-sm text-mute">
-              Nine districts, each with its own hours. One hundred and eighty neighborhoods.
-              Forty-five are their own place. Thirty-five keep a landmark. A hundred keep that
-              side's street. Walk is free. The L drops you on the block. The bus is five dollars,
-              and only where a woman or an event is waiting. A taxi starts at thirty and climbs with
-              the distance. Amber and Olivia notice the receipt.
-            </p>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {NINE.map((d) => (
-                <li key={d.id}>
-                  <button
-                    type="button"
-                    onClick={() => setDistrict(d.id)}
-                    className="w-full overflow-hidden rounded-card border border-line bg-panel text-left"
-                  >
-                    <img src={assetUrl(d.img)} alt="" className="h-28 w-full object-cover" />
-                    <span className="block px-3 py-3">
-                      <span className="block text-sm font-medium">
-                        {d.name} · {d.area}
-                      </span>
-                      <span className="mt-1 block text-xs leading-relaxed text-mute">
-                        {d.blurb}
-                      </span>
-                      <span className="mt-1 block text-xs leading-relaxed text-mute">
-                        {d.hours} {d.ground}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
+        {zoom === 0 && (
+          <div className="grid gap-3 lg:grid-cols-[1.5fr_1fr]">
+            <div>
+              <div className="relative h-[280px] overflow-hidden rounded-card border border-line-strong sm:h-96" role="group" aria-label="Nine sides map">
+                <img src={assetUrl("/art/districts/city.jpg")} alt="Compressed Chicago, nine sides around the river bend" className="h-full w-full object-cover" />
+                {NINE.map((d, i) => {
+                  const dlock = districtLock(d.id, save);
+                  return (
+                    <button key={d.id} type="button" aria-pressed={d.id === selected}
+                      onClick={() => setSelected(d.id)} onDoubleClick={() => !dlock.locked && setZoom(1)}
+                      className={`absolute min-h-11 -translate-x-1/2 -translate-y-1/2 rounded-chip border-2 px-2 py-1 text-sm ${d.id === selected ? "border-amber bg-amber font-medium text-ink" : "border-paper bg-ink/85 text-paper"}`}
+                      style={{ left: `${18 + (i % 3) * 32}%`, top: `${18 + Math.floor(i / 3) * 32}%` }}>
+                      {d.name}{dlock.locked ? " 🔒 Locked" : ""}
+                    </button>
+                  );
+                })}
+                <span className="absolute rounded-chip bg-ink px-2 py-1 text-sm text-amber" style={{ left: "46%", top: "78%" }}>▲ You{hereHood ? ` · ${hereHood.name}` : ""}</span>
+              </div>
+              <p className="mt-1 text-sm text-mute-strong">Stand-in art: painted labels are not approved geography. Arrows move · Enter opens · − / + zooms.</p>
+              <ul className="mt-2 flex max-h-48 flex-col gap-1 overflow-y-auto sm:hidden">
+                {NINE.map((d) => (
+                  <li key={d.id}><Btn tone={d.id === selected ? "solid" : "ghost"} onClick={() => setSelected(d.id)}>{d.name} · {d.area}{districtLock(d.id, save).locked ? " · Locked" : ""}</Btn></li>
+                ))}
+              </ul>
+            </div>
+            <article className="rounded-card border border-line bg-panel p-3">
+              <img src={assetUrl(picked.img)} alt="" className="h-36 w-full rounded-card object-cover" />
+              <p className="mt-2 font-display text-2xl">{picked.name} · {picked.area}</p>
+              <p className="mt-1 text-sm text-mute-strong">{picked.blurb}</p>
+              <p className="mt-1 text-sm text-mute-strong">{picked.hours} {picked.ground}</p>
+              <p className="mt-1 text-sm">Bus $3 · L free · Taxi from $30 · Uses a time slot · slots per method placeholder</p>
+              <ul className="mt-2 flex flex-col gap-1 text-sm">
+                {districtPins(selected).map((pin) => <li key={pin.label}>{pin.icon} {pin.label}</li>)}
+              </ul>
+              {lock.locked ? (
+                <p className="mt-3 rounded-chip border border-amber px-3 py-2 text-sm">🔒 Locked — {lock.reason}</p>
+              ) : (
+                <>
+                  {travelBtns(hoodsIn(selected)[0]!)}
+                  <div className="mt-2"><Btn tone="solid" onClick={() => setZoom(1)}>Open district</Btn></div>
+                </>
+              )}
+            </article>
+          </div>
         )}
-        {picked && (
+        {zoom === 1 && (
           <ul className="flex flex-col gap-2">
-            {hoodsIn(picked.id).map((hood) => {
-              const fare = taxiFare(origin.x, origin.z, hood);
-              const bus = busOk(hood);
-              return (
-                <li key={hood.id} className="rounded-card border border-line bg-panel p-3">
-                  <p className="font-medium">
-                    {hood.name}
-                    {hood.who ? " · her block" : hood.kind === "unique" ? " · its own block" : ""}
-                    {hood.kind === "notable" ? " · landmark" : ""}
-                    {hood.event ? " · event" : ""}
-                    {hood.job ? " · shift" : ""}
-                    {hood.quest ? " · errand" : ""}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-mute">{hood.blurb}</p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <Btn onClick={() => goHood(hood.id, "walk")}>Walk</Btn>
-                    <Btn tone="solid" onClick={() => goHood(hood.id, "ride")}>
-                      L
-                    </Btn>
-                    {bus && (
-                      <Btn disabled={save.money < 5} onClick={() => goHood(hood.id, "bus")}>
-                        Bus $5
-                      </Btn>
-                    )}
-                    <Btn disabled={save.money < fare} onClick={() => goHood(hood.id, "taxi")}>
-                      Taxi ${fare}
-                    </Btn>
-                  </div>
-                </li>
-              );
-            })}
+            {hoodsIn(selected).map((h) => (
+              <li key={h.id} className={`rounded-card border border-line bg-panel p-3 ${isFogged(save, h.id) ? "bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(243,234,220,0.08)_6px,rgba(243,234,220,0.08)_12px)]" : ""}`}>
+                <button type="button" className="min-h-11 w-full text-left" onClick={() => { setHoodId(h.id); setZoom(2); }}>
+                  <span className="font-medium">{h.name}</span>
+                  {h.who ? " · ★ her block" : h.kind === "unique" ? " · ● its own block" : h.kind === "notable" ? " · landmark" : ""}
+                  {h.event ? " · ◆ event" : ""}{h.job ? " · shift" : ""}{h.quest ? " · errand" : ""}
+                  {isFogged(save, h.id) ? " · fog" : ""}
+                  <span className="block text-sm text-mute-strong">{isFogged(save, h.id) ? "Fog — walk its collector to clear." : h.blurb}</span>
+                </button>
+                {travelBtns(h)}
+              </li>
+            ))}
           </ul>
+        )}
+        {zoom === 2 && (
+          <article className="rounded-card border border-line bg-panel p-4">
+            <p className="font-display text-2xl">{hood.name}</p>
+            <p className="mt-1 text-sm text-mute-strong">{hood.blurb}</p>
+            <p className="mt-2 text-sm">{isFogged(save, hood.id) ? "Fogged — streets clear after you walk the collector." : "Collector walked — streets clear."}</p>
+            <ul className="mt-2 text-sm">{districtPins(selected).filter((pin) => pin.hoodId === hood.id).map((pin) => <li key={pin.label}>{pin.icon} {pin.label}</li>)}</ul>
+            {travelBtns(hood)}
+          </article>
+        )}
+        <footer className="text-sm text-mute-strong">⌂ house · ★ her block · ◆ event · ● place · 🚆 station · ▲ You</footer>
+        {confirm && (
+          <div role="alertdialog" aria-label="Travel confirm" className="rounded-card border border-amber bg-panel p-4">
+            <p className="font-display text-xl">{confirm.hood.name}</p>
+            <p className="mt-1 text-sm">{confirm.label}{confirm.cost ? ` · $${confirm.cost}` : ""} · Uses a time slot · slots per method placeholder. Nothing moves until you confirm.</p>
+            <div className="mt-3 flex gap-2">
+              <Btn onClick={() => setConfirm(null)}>Cancel</Btn>
+              <Btn tone="solid" onClick={() => { const c = confirm; setConfirm(null); goHood(c.hood.id, c.how); }}>Confirm travel</Btn>
+            </div>
+          </div>
         )}
       </div>
     </PanelShell>
+  );
+}
+
+/** Waking HUD minimap (task 44): north-up, one neighborhood, N pip, place label, fog. */
+function WakingMinimap({ hood }: { hood: string }) {
+  const save = useGame((s) => s.save);
+  const setMode = useGame((s) => s.setMode);
+  if (save.scene !== "city" && save.scene !== "bronzeville") return null;
+  const fogged = HOODS.filter((h) => isFogged(save, h.id)).length;
+  return (
+    <button type="button" onClick={() => setMode("map")} aria-label={`Minimap, ${hood}. Open city map`}
+      className="pointer-events-auto relative h-28 w-28 shrink-0 overflow-hidden rounded-card border border-line-strong bg-ink/95 text-left sm:h-[200px] sm:w-[200px]">
+      <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden>
+        <rect width="100" height="100" fill="#1c2430" />
+        <path d="M0 50 H100 M50 0 V100 M0 25 H100 M0 75 H100" stroke="#5d6f86" strokeWidth="2" />
+        <path d="M20 100 C35 60 65 40 80 0" stroke="#72b8f0" strokeWidth="3" fill="none" />
+        {HOODS.slice(0, 40).map((h, i) => (
+          <circle key={h.id} cx={10 + (i % 8) * 11} cy={12 + Math.floor(i / 8) * 18} r="2"
+            fill={isFogged(save, h.id) ? "#9c9386" : "#e2a04a"} opacity={isFogged(save, h.id) ? 0.4 : 1} />
+        ))}
+        <path d="M50 42 L56 58 L50 54 L44 58 Z" fill="#e2a04a" stroke="#141820" />
+      </svg>
+      <span className="absolute top-1 right-2 text-sm font-bold text-paper">N ↑</span>
+      <span className="absolute bottom-1 left-2 rounded-chip bg-ink/85 px-1 text-sm text-paper">{hood}</span>
+      <span className="absolute right-1 bottom-1 rounded-chip bg-amber px-1 text-xs font-medium text-ink">Map ⤢</span>
+      <span className="sr-only">{fogged} neighborhoods fogged</span>
+    </button>
   );
 }
 
@@ -1132,11 +1260,11 @@ function JournalPanel() {
   const save = useGame((s) => s.save);
   const close = useGame((s) => s.closePanels);
   const spend = useGame((s) => s.spend);
-  const [tab, setTab] = useState<"notes" | "stats" | "book" | "endings">("notes");
+  const [tab, setTab] = useState<"notes" | "stats" | "book" | "endings" | "dream">("notes");
   const stats = sheet(save);
   const badge = journalBadge(stats.points);
   return (
-    <PanelShell eyebrow="Notebook" title="What you kept" onClose={close}
+    <PanelShell tab="journal" eyebrow="Notebook" title="What you kept" onClose={close}
       headerRight={badge ? <span className="rounded-full bg-amber px-2 py-1 text-xs font-medium text-ink">{badge} to spend</span> : undefined}>
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-2">
@@ -1152,8 +1280,25 @@ function JournalPanel() {
           <Btn tone={tab === "endings" ? "solid" : "ghost"} onClick={() => setTab("endings")}>
             Endings
           </Btn>
+          <Btn tone={tab === "dream" ? "solid" : "ghost"} onClick={() => setTab("dream")}>
+            Dream log
+          </Btn>
         </div>
         {tab === "endings" && <EndingsPanel save={save} />}
+        {tab === "dream" && (
+          <div className="flex flex-col gap-2">
+            {(save.dreamRun?.log?.length ? save.dreamRun.log : []).map((line, i) => (
+              <p key={i} className="rounded-card border border-line bg-panel p-3 text-sm text-mute-strong">{line}</p>
+            ))}
+            {!save.dreamRun?.log?.length && <p className="text-sm text-mute-strong">No dream log yet. Sleep, and the floor writes here.</p>}
+            {save.journal.filter((j) => /dream|hall|factory|palace|labyrinth|nightmare/i.test(`${j.title} ${j.body}`)).map((j) => (
+              <article key={j.id} className="rounded-card border border-line bg-panel p-3">
+                <p className="font-display text-lg">{j.title}</p>
+                <p className="mt-1 text-sm text-mute-strong">{j.body}</p>
+              </article>
+            ))}
+          </div>
+        )}
         {tab === "notes" && save.journal.length === 0 && (
           <p className="text-sm text-mute">Nothing kept yet. The city writes the first page.</p>
         )}
@@ -1285,88 +1430,74 @@ function JournalPanel() {
 function BondsPanel() {
   const save = useGame((s) => s.save);
   const close = useGame((s) => s.closePanels);
-  const [sheetId, setSheetId] = useState<string | null>(null);
-  const [sheetFull, setSheetFull] = useState<string | null>(null);
-  useEffect(() => {
-    if (!sheetFull) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.stopImmediatePropagation();
-      setSheetFull(null);
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [sheetFull]);
-  return (
-    <PanelShell wide eyebrow="Relationships" title="Bonds" onClose={close}>
-      {sheetFull && (
-        <div role="dialog" aria-modal="true" aria-label="Design sheet"
-          className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/90 p-2"
-          onClick={() => setSheetFull(null)}>
-          <img src={assetUrl(`/art/sheets/${sheetFull}.png`)} alt="Design sheet, full screen"
-            className="max-h-full max-w-full rounded-card object-contain" />
-          <button type="button" className="absolute top-3 right-3 min-h-11 rounded-card bg-panel px-3 py-1 text-sm"
-            onClick={() => setSheetFull(null)}>Close</button>
+  const romance = useGame((s) => s.settings.gameplay.romanceFraming);
+  const [selected, setSelected] = useState<string>(CAST[0]!.id);
+  const [pushed, setPushed] = useState(false);
+  const c = CAST.find((x) => x.id === selected) ?? CAST[0]!;
+  const value = save.affinity[c.id];
+  const arc = arcVoice(c.id, save);
+  const next = nextBondGate(value);
+  const bar = (v: number) => (
+    <div className="relative h-3 rounded-full bg-panel" aria-label={`Affinity ${signedAffinity(v)} of 500`}>
+      <div className={`absolute top-0 h-full rounded-full ${v >= 0 ? "bg-good" : "bg-brick-hi"}`}
+        style={v >= 0 ? { left: "50%", width: `${bondPct(v) - 50}%` } : { left: `${bondPct(v)}%`, width: `${50 - bondPct(v)}%` }} />
+      {BOND_TICKS.map((t) => (
+        <span key={t} className="absolute top-[-2px] h-4 w-px bg-paper" style={{ left: `${bondPct(t)}%` }} title={String(t)} />
+      ))}
+      <span className="absolute top-[-3px] h-[18px] w-[3px] rounded bg-amber" style={{ left: `calc(${bondPct(v)}% - 1px)` }} />
+    </div>
+  );
+  const detail = (
+    <article className="rounded-card border border-line bg-panel p-4">
+      {pushed && <div className="mb-2 sm:hidden"><Btn onClick={() => setPushed(false)}>Back</Btn></div>}
+      <div className="flex gap-3">
+        <img src={assetUrl(`/art/avatars/${c.id}.jpg`)} alt="" className="h-24 w-24 rounded-card object-cover" />
+        <div>
+          <p className="font-display text-2xl">{c.name}</p>
+          <p className="text-sm text-mute-strong">{c.sign} · {c.role} · {arc.stage}</p>
+          <p className="tabular mt-1 text-xl font-medium">{signedAffinity(value)}</p>
+          <p className="text-sm text-mute-strong">{c.place}</p>
         </div>
-      )}
-      <ul className="grid gap-3 sm:grid-cols-2 landscape:grid-cols-2">
-            {CAST.map((c) => {
-              const arc = arcVoice(c.id, save);
-              return (
-                <li key={c.id} className="rounded-card border border-line bg-panel p-3">
-                  <div className="flex gap-3">
-                    <img
-                      src={assetUrl(`/art/avatars/${c.id}.jpg`)}
-                      alt=""
-                      className="h-16 w-16 rounded-card object-cover"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="font-display text-xl">{c.name}</p>
-                      <p className="text-xs text-mute">
-                        {c.sign} · {c.role} · {arc.stage} · rank {rankOf(save, c.id)}/10 ·{" "}
-                        {bondLabel(save.affinity[c.id])}
-                        {save.promises[c.id] ? ` · promised day ${save.promises[c.id]}` : ""}
-                      </p>
-                      <div className="mt-2">
-                        <Bar
-                          value={save.affinity[c.id] - AFFINITY_RANGE.min}
-                          max={AFFINITY_RANGE.max - AFFINITY_RANGE.min}
-                          tone="amber"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <AffinityBreakdown who={c.id} save={save} />
-                  <p className="mt-2 text-sm">{arc.line}</p>
-                  <p className="mt-1 text-xs text-mute">At the start: {c.line}</p>
-                  <p className="text-xs text-mute">{phaseBlurb(c.id, save)}</p>
-                  <p className="text-xs text-mute">{c.place}</p>
-                  <button
-                    type="button"
-                    className="mt-2 text-xs text-amber"
-                    onClick={() => setSheetId(sheetId === c.id ? null : c.id)}
-                  >
-                    {sheetId === c.id ? "Hide sheet" : "Design sheet"}
-                  </button>
-                  {sheetId === c.id && (
-                    <button
-                      type="button"
-                      className="mt-2 block w-full cursor-zoom-in"
-                      aria-label={`Open ${c.name} design sheet full screen`}
-                      onClick={() => setSheetFull(c.id)}
-                    >
-                      <img
-                        src={assetUrl(`/art/sheets/${c.id}.png`)}
-                        alt={`${c.name} design sheet`}
-                        className="w-full rounded-card"
-                      />
-                      <span className="mt-1 block text-xs text-mute">Tap to enlarge</span>
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+      </div>
+      <div className="mt-3">{bar(value)}</div>
+      <p className="mt-1 flex justify-between text-xs text-mute-strong"><span>−150 Bad</span><span>0</span><span>+20</span><span>+40</span><span>+290</span></p>
+      {next && <p className="mt-2 text-sm">{next.toGo} to go · {signedAffinity(next.at)} opens {next.label.toLowerCase()}</p>}
+      <ul className="mt-3 flex flex-col gap-1">
+        {bondUnlocks(value).map((g) => (
+          <li key={g.at} className="flex justify-between rounded-chip border border-line px-3 py-2 text-sm">
+            <span>{g.unlocked ? "✓" : "🔒"} {g.label}</span><span className="tabular">{signedAffinity(g.at)}</span>
+          </li>
+        ))}
+      </ul>
+      <AffinityBreakdown who={c.id} save={save} />
+      {romance && <p className="mt-2 text-sm">{arc.line}</p>}
+      <p className="mt-2 text-sm font-medium">What happened</p>
+      <ul className="mt-1 flex flex-col gap-1 text-sm text-mute-strong">
+        {bondHistory(save, c.name).map((h, i) => <li key={i}>{h}</li>)}
+        {bondHistory(save, c.name).length === 0 && <li>Nothing yet.</li>}
+      </ul>
+    </article>
+  );
+  return (
+    <PanelShell tab="bonds" wide eyebrow="Relationships" title="Bonds" onClose={close}>
+      <div className="grid gap-3 sm:grid-cols-[1fr_1.2fr] landscape:grid-cols-[1fr_1.2fr]">
+        <ul className={`flex flex-col gap-2 ${pushed ? "hidden sm:flex" : ""}`}>
+          {CAST.map((x) => (
+            <li key={x.id}>
+              <button type="button" aria-pressed={x.id === selected}
+                onClick={() => { setSelected(x.id); setPushed(true); }}
+                className={`min-h-11 w-full rounded-card border-2 p-3 text-left ${x.id === selected ? "border-amber bg-panel" : "border-line bg-panel"}`}>
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-medium">{x.name} <span className="text-sm text-mute-strong">{x.sign} · {x.role}</span></span>
+                  <span className="tabular font-medium">{signedAffinity(save.affinity[x.id])}</span>
+                </span>
+                <span className="mt-2 block">{bar(save.affinity[x.id])}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className={pushed ? "" : "hidden sm:block"}>{detail}</div>
+      </div>
     </PanelShell>
   );
 }
@@ -1515,12 +1646,14 @@ function DreamBar() {
   const act = useGame((s) => s.gridAct);
   const equip = useGame((s) => s.equip);
   const [drawer, setDrawer] = useState<"pack" | "chart" | null>(null);
+  const [sub, setSub] = useState<"weave" | "item" | null>(null);
+  const [more, setMore] = useState(false);
   const pack = drawer === "pack";
   const chart = drawer === "chart";
   const run = save.dreamRun;
   // rc5-bal7 (PF: the Pack stayed open over the log): any press (step, turn, action) closes the drawer.
   const pressNo = run?.pressNo ?? 0;
-  useEffect(() => setDrawer(null), [pressNo]);
+  useEffect(() => { setDrawer(null); setSub(null); }, [pressNo]);
   // RG7: level-up notice is the store banner only; no duplicate dream-panel HP note.
   if (!run || save.scene !== "dungeon") return null;
   const stats = sheet(save);
@@ -1541,16 +1674,19 @@ function DreamBar() {
   const pool = Math.min(stats.de, run.de + 4);
   const ahead = aheadName(save, stats.range);
   return (
-    <div data-hud="dream-panel" className="pointer-events-auto max-h-[42dvh] w-full max-w-xl overflow-y-auto rounded-card border border-line bg-ink/95 p-2 sm:max-h-[60vh] sm:p-3">
-      <p className="text-xs text-mute">
-        T {run.turnNo ?? 1} · HP {run.hp}/{stats.hp} · DE {run.de}/{stats.de} · DH {run.dh}/{stats.dhMax} · MV {run.moves}
-        /{stats.mov}
-      </p>
+    <div data-hud="dream-panel" data-regions={GRID_REGIONS.join(" ")} className="pointer-events-auto max-h-[42dvh] w-full max-w-xl overflow-y-auto rounded-card border border-line bg-ink/95 p-2 sm:max-h-[60vh] sm:p-3">
+      <p data-region="turn-banner" className="text-sm font-medium text-amber">{run.turn === "enemy" ? "Enemy turn" : "Your turn"} · Turn {run.turnNo ?? 1}</p>
+      <div data-region="alex-plate" className="mt-1">
+        <p className="text-sm font-medium">Alex</p>
+        <div className="mt-1 h-2 rounded-full bg-panel" aria-label={`HP ${run.hp} of ${stats.hp}`}><div className="h-full rounded-full bg-hp" style={{ width: `${Math.max(0, Math.min(100, (run.hp / stats.hp) * 100))}%` }} /></div>
+        <div className="mt-1 h-2 rounded-full bg-panel" aria-label={`DE ${run.de} of ${stats.de}`}><div className="h-full rounded-full bg-de" style={{ width: `${Math.max(0, Math.min(100, (run.de / stats.de) * 100))}%` }} /></div>
+        <p className="tabular mt-1 text-sm text-mute-strong">HP {run.hp}/{stats.hp} · DE {run.de}/{stats.de} · DH {run.dh}/{stats.dhMax} · Moves {run.moves}/{stats.mov}</p>
+      </div>
       <p className="text-xs text-mute">
         STR {stats.atk} · DEF {stats.def} · INT {stats.intAtk} · Willpower {stats.willpower} · HIT {stats.hit} ·
         SPD {stats.spd} · {stats.element}
       </p>
-      {ahead && <p className="text-xs text-mute">In front · {ahead}</p>}
+      <div data-region="foe-stack">{ahead && <p className="text-sm text-paper">Foe in reach · {ahead}</p>}</div>
       {threat && (
         <p className="mt-1 text-xs text-red-300" data-testid="threat-chip">
           ⚠ {threat}
@@ -1559,7 +1695,7 @@ function DreamBar() {
       {run.log.length > 0 && (
         // Last three lines (rc4 PF pass 3): the enemy phase's fear lines ("It's already on you.", "Alex shakes
         // off the fear.") land just before the next turn's "Fear takes the action", so one line hid them.
-        <div className="mt-1 text-xs text-mute">
+        <div data-region="log" aria-label="Combat log" className="mt-1 text-sm text-mute-strong">
           {/* rc5-bal5: the whole last press (player line first), not the last three lines of the buffer. */}
           {/* rc5-bal7: the last press's lines, cleared PRESS_LOG_PRESSES presses later (no stale "The floor is clear"). */}
           {(run.pressLog ? shownPressLog(run) : run.log.slice(-3)).map((line, i) => (
@@ -1614,38 +1750,58 @@ function DreamBar() {
           )}
         </ul>
       )}
-      <div className="mt-2 flex flex-wrap gap-2">
-        <Btn onClick={() => act("strike")}>Strike</Btn>
-        <Btn disabled={pool < 4} onClick={() => act("focus")}>
-          Focus
-        </Btn>
-        <Btn disabled={pool < stats.weaveCost} onClick={() => act("weave")}>
-          Weave · {stats.weaveCost}
-        </Btn>
-        <Btn onClick={() => act("guard")}>Guard</Btn>
-        <Btn disabled={pool < 2} onClick={() => act("reject")}>
-          Reject
-        </Btn>
-        <Btn disabled={packCounts(save).stones <= 0} onClick={() => act("stone")}>
-          Stone · {packCounts(save).stones}
-        </Btn>
-        <Btn disabled={!ready} tone={ready ? "solid" : "ghost"} onClick={() => act("soul")}>
-          {gate}
-        </Btn>
-        <Btn disabled={food <= 0} onClick={() => act("food")}>
-          Food · {food}
-        </Btn>
-        <Btn disabled={packCounts(save).dreamStones <= 0} onClick={() => act("dreamstone")}>
-          Dreamstone DE · {packCounts(save).dreamStones}
-        </Btn>
-        <Btn onClick={() => act("end")}>End</Btn>
-        <Btn tone={pack ? "solid" : "ghost"} onClick={() => setDrawer(pack ? null : "pack")}>
-          Pack
-        </Btn>
-        <Btn tone={chart ? "solid" : "ghost"} onClick={() => setDrawer(chart ? null : "chart")}>
-          Chart
-        </Btn>
+      <div data-region="confirm-bar" className="mt-2 text-sm text-mute-strong" aria-live="polite">
+        {sub === "weave" ? "Weave — pick a weave, or Back." : sub === "item" ? "Item — pick an item, or Back." : ahead ? `Attack ${ahead}?` : "Pick an action. Move with the stick or WASD."}
       </div>
+      <nav data-region="action-menu" aria-label="Combat actions" className="mt-2 grid grid-cols-2 gap-2 landscape:grid-cols-4 sm:grid-cols-4">
+        {gridMenu({ foeInReach: Boolean(ahead), weaveCost: stats.weaveCost, de: pool, stones: packCounts(save).stones, food, dreamStones: packCounts(save).dreamStones, soulReady: ready, soulLabel: gate, mov: stats.mov, movesLeft: run.moves })
+          .filter((row) => row.group === "core" || more)
+          .map((row) => (
+            <button key={row.id} type="button" disabled={row.disabled} title={row.reason}
+              onClick={() => {
+                if (row.id === "weave-menu") setSub(sub === "weave" ? null : "weave");
+                else if (row.id === "item-menu") setSub(sub === "item" ? null : "item");
+                else if (row.id === "move") setSub(null);
+                else act(row.id as GridAct);
+              }}
+              className="min-h-14 rounded-card border-2 border-line-strong bg-panel px-3 py-2 text-left text-sm font-medium text-paper disabled:opacity-50">
+              <span aria-hidden>{row.key} </span>{row.label}{row.sub ? ` · ${row.sub}` : ""}
+              {row.reason && <span className="block text-sm font-normal text-mute-strong">{row.reason}</span>}
+            </button>
+          ))}
+        <button type="button" aria-expanded={more} onClick={() => setMore(!more)}
+          className="min-h-14 rounded-card border-2 border-line-strong bg-panel px-3 py-2 text-left text-sm font-medium">
+          {more ? "Less ▴" : "MORE ▾"}
+        </button>
+        <Btn tone={pack ? "solid" : "ghost"} onClick={() => setDrawer(pack ? null : "pack")}>Pack</Btn>
+        <Btn tone={chart ? "solid" : "ghost"} onClick={() => setDrawer(chart ? null : "chart")}>Chart</Btn>
+      </nav>
+      {sub === "weave" && (
+        <ul className="mt-2 flex flex-col gap-2" aria-label="Weave submenu">
+          {weaveRows({ de: pool, weaveCost: stats.weaveCost, foeInReach: Boolean(ahead), focusReach: Boolean(aheadName(save, 2)) }).map((row) => (
+            <li key={row.id}>
+              <button type="button" disabled={row.disabled} onClick={() => act(row.id as GridAct)}
+                className="min-h-14 w-full rounded-card border border-line-strong bg-panel px-3 py-2 text-left text-sm disabled:opacity-50">
+                {row.label} · {row.cost} DE · {row.reach}{row.reason ? ` · ${row.reason}` : ""}
+              </button>
+            </li>
+          ))}
+          <li><Btn onClick={() => setSub(null)}>Back</Btn></li>
+        </ul>
+      )}
+      {sub === "item" && (
+        <ul className="mt-2 flex flex-col gap-2" aria-label="Item submenu">
+          {itemRows({ stones: packCounts(save).stones, food, dreamStones: packCounts(save).dreamStones, hpFull: run.hp >= stats.hp, deFull: run.de >= stats.de, spotted: Boolean(threat) }).map((row) => (
+            <li key={row.id}>
+              <button type="button" disabled={row.disabled} onClick={() => act((row.id === "exit" ? "dreamstone" : row.id) as GridAct)}
+                className="min-h-14 w-full rounded-card border border-line-strong bg-panel px-3 py-2 text-left text-sm disabled:opacity-50">
+                {row.label} · {row.effect}{row.reason ? ` · ${row.reason}` : ""}
+              </button>
+            </li>
+          ))}
+          <li><Btn onClick={() => setSub(null)}>Back</Btn></li>
+        </ul>
+      )}
     </div>
   );
 }
@@ -1692,14 +1848,19 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
   const [slots, setSlots] = useState<SlotState[]>(() => listSlots());
   const [confirm, setConfirm] = useState<{ action: "overwrite" | "delete" | "load"; id: SlotId } | null>(null);
   const refresh = () => setSlots(listSlots());
+  useEffect(() => {
+    if (!confirm) return;
+    const onKey = (e: KeyboardEvent) => { if (e.code === "Escape") { e.preventDefault(); e.stopPropagation(); setConfirm(null); } };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [confirm]);
   const act = (slot: SlotState) => {
+    const policy = slotActions(slot, kind);
     if (kind === "save") {
-      if (slot.id === "auto") return;
-      if (slot.state === "used") setConfirm({ action: "overwrite", id: slot.id });
+      if (!policy.canSave) return;
+      if (policy.needsOverwriteConfirm) setConfirm({ action: "overwrite", id: slot.id });
       else if (saveToSlot(slot.id)) refresh();
-    } else if (slot.state === "used") {
-      setConfirm({ action: "load", id: slot.id });
-    }
+    } else if (policy.canLoad) setConfirm({ action: "load", id: slot.id });
   };
   return (
     <section className="flex w-full max-w-md flex-col gap-2 rounded-card border border-line bg-ink-2 p-4" role="dialog" aria-label={kind === "save" ? "Save game" : "Load game"}>
@@ -1707,7 +1868,7 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
       {slots.map((slot) => (
         <div key={String(slot.id)} className="rounded-card border border-line bg-panel p-3">
           <p className="text-sm font-medium text-paper">{saveSlotLabel(slot.id)}</p>
-          <p className="mt-0.5 text-xs text-mute">
+          <p className="mt-0.5 text-sm text-mute-strong">
             {slot.state === "empty" && "Empty"}
             {slot.state === "damaged" && "Damaged save — cannot be loaded. Saving over it or deleting it clears it."}
             {slot.state === "used" && slotHeader(slot.record)}
@@ -1719,9 +1880,10 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
             {kind === "load" && (
               <Btn tone="solid" disabled={slot.state !== "used"} onClick={() => act(slot)}>Load</Btn>
             )}
-            {slot.state !== "empty" && (
+            {slotActions(slot, kind).canDelete && (
               <Btn tone="danger" onClick={() => setConfirm({ action: "delete", id: slot.id })}>Delete</Btn>
             )}
+            {slot.id === "auto" && <span className="text-xs text-mute-strong">Autosave · read-only</span>}
           </div>
         </div>
       ))}
@@ -1733,6 +1895,7 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
             {confirm.action === "load" && `Load ${saveSlotLabel(confirm.id)}? Unsaved progress will be lost.`}
           </p>
           <div className="mt-2 flex gap-2">
+            <Btn onClick={() => setConfirm(null)}>Cancel</Btn>
             <Btn
               tone="danger"
               onClick={() => {
@@ -1745,7 +1908,6 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
             >
               {confirm.action === "overwrite" ? "Overwrite" : confirm.action === "delete" ? "Delete" : "Load"}
             </Btn>
-            <Btn onClick={() => setConfirm(null)}>Cancel</Btn>
           </div>
         </div>
       )}
@@ -1812,6 +1974,19 @@ function SettingsPanel({ back }: { back: () => void }) {
       )}
       {tab === "gameplay" && (
         <>
+          {toggle("Confirm Leave", settings.gameplay.confirmLeave, () => setSettings({ gameplay: { ...settings.gameplay, confirmLeave: !settings.gameplay.confirmLeave } }))}
+          {toggle("Romance framing", settings.gameplay.romanceFraming, () => setSettings({ gameplay: { ...settings.gameplay, romanceFraming: !settings.gameplay.romanceFraming } }))}
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-paper">Difficulty</p>
+            <div className="flex gap-2">
+              {(["story", "normal"] as const).map((d) => (
+                <Btn key={d} tone={settings.gameplay.difficulty === d ? "solid" : "ghost"}
+                  onClick={() => setSettings({ gameplay: { ...settings.gameplay, difficulty: d } })}>
+                  {d === "story" ? "Story" : "Normal"}
+                </Btn>
+              ))}
+            </div>
+          </div>
           {toggle("Objective hints", settings.gameplay.objectiveHints, () => setSettings({ gameplay: { ...settings.gameplay, objectiveHints: !settings.gameplay.objectiveHints } }))}
           {toggle("Autosave (day + floor checkpoint)", settings.gameplay.autosave, () => setSettings({ gameplay: { ...settings.gameplay, autosave: !settings.gameplay.autosave } }))}
           {toggle("Confirm before quitting", settings.gameplay.confirmQuit, () => setSettings({ gameplay: { ...settings.gameplay, confirmQuit: !settings.gameplay.confirmQuit } }))}
@@ -1871,13 +2046,20 @@ function ResultsPanel() {
   useEffect(() => { btnRef.current?.focus(); }, []);
   if (!results) return null;
   const badge = results.levelUp ? journalBadge(results.levelUp.points) : null;
+  const setMode = useGame((s) => s.setMode);
+  const [showLog, setShowLog] = useState(false);
   return (
     <div className="pointer-events-auto absolute inset-0 z-30 flex items-end justify-center bg-ink/70 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center" data-results={results.kind}>
       <section role="dialog" aria-modal="true" aria-label={results.title} className="flex max-h-[92dvh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-card border border-line bg-ink-2 p-5">
         <div>
           <p className="text-xs tracking-widest text-amber uppercase">{results.kind === "victory" ? "Victory" : "Defeat"}</p>
           <h2 className="mt-1 font-display text-3xl">{results.title}</h2>
-          {results.subtitle && <p className="mt-1 text-sm leading-relaxed text-mute">{results.subtitle}</p>}
+          {results.header && <p className="mt-1 text-sm font-medium text-paper">{results.header}</p>}
+          {results.statusLine && <p className="mt-1 text-sm leading-relaxed text-mute-strong">{results.statusLine}</p>}
+          {results.subtitle && results.subtitle !== results.statusLine && <p className="mt-1 text-sm leading-relaxed text-mute">{results.subtitle}</p>}
+          {results.foesBroken && results.foesBroken.length > 0 && (
+            <p className="mt-1 text-sm text-mute-strong">Foes broken: {results.foesBroken.join(" ")}</p>
+          )}
         </div>
         {results.rows.length > 0 && (
           <dl className="flex flex-col gap-1">
@@ -1889,6 +2071,19 @@ function ResultsPanel() {
             ))}
           </dl>
         )}
+        {results.thisFloor && results.thisFloor.length > 0 && (
+          <div>
+            <p className="text-sm font-medium text-paper">This floor</p>
+            <dl className="mt-1 flex flex-col gap-1">
+              {results.thisFloor.map((row) => (
+                <div key={row.label} className="flex justify-between rounded-card border border-line bg-panel px-3 py-2 text-sm">
+                  <dt className="text-mute-strong">{row.label}</dt><dd className="tabular font-medium">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+        {results.checkpointSaved && results.kind === "victory" && <p className="text-sm text-good">Checkpoint saved</p>}
         {results.levelUp && (
           <div className="rounded-card border border-amber bg-panel p-3" data-level-up>
             {levelUpLines(results.levelUp).map((line) => (
@@ -1899,6 +2094,14 @@ function ResultsPanel() {
         )}
         {results.kind === "defeat" && (
           <>
+            {results.table && results.table.length > 0 && (
+              <table className="w-full text-sm">
+                <thead><tr className="text-left text-mute-strong"><th>Item</th><th>Before</th><th>After</th><th>Lost</th></tr></thead>
+                <tbody>{results.table.map((r) => (
+                  <tr key={r.label} className="border-t border-line"><td>{r.label}</td><td className="tabular">{r.before}</td><td className="tabular">{r.after}</td><td className="tabular">{r.lost}</td></tr>
+                ))}</tbody>
+              </table>
+            )}
             <div>
               <p className="text-sm font-medium text-paper">Lost</p>
               <ul className="mt-1 flex flex-col gap-1 text-sm text-mute">
@@ -1918,6 +2121,17 @@ function ResultsPanel() {
             )}
           </>
         )}
+        {showLog && results.log.length > 0 && (
+          <div className="rounded-card border border-line bg-panel p-3" aria-label="Review log">
+            {results.log.map((line, i) => <p key={i} className="text-sm text-mute-strong">{line}</p>)}
+          </div>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {results.log.length > 0 && <Btn onClick={() => setShowLog(!showLog)}>Review log</Btn>}
+          {results.kind === "victory" && (
+            <Btn onClick={() => setMode("journal")}>Journal{badge ? ` · ${badge}` : ""}</Btn>
+          )}
+        </div>
         <button
           ref={btnRef} type="button" onClick={close}
           className="min-h-11 rounded-card bg-amber px-3 py-2 text-left text-sm font-medium text-ink"
@@ -2171,6 +2385,10 @@ export function Overlay() {
               </div>
               {/* rc5-bal7: dream energy carried into the next run (chocolate fills this, not Energy).
                   rc5-bal8b: a bar under Energy (it was a text line only), so +5 shows as the bar moving. */}
+              <div className="mt-2 flex gap-2 sm:hidden">
+                <Btn onClick={() => setMode("pause")}>Menu</Btn>
+                <Btn onClick={passHour}>Pass hour</Btn>
+              </div>
               <div className="mt-2 hidden sm:block" title="Dream energy. Lily's chocolate, food and Dreamstones refill it; the dream spends it.">
                 <p className="mb-1 flex justify-between text-[10px] tracking-widest text-mute uppercase" data-testid="carried-de">
                   <span>Dream energy</span>
@@ -2229,14 +2447,17 @@ export function Overlay() {
                 <Joystick />
               </div>
             ) : (
-              <Joystick />
+              <div className="flex flex-col items-start gap-2">
+                <WakingMinimap hood={hood} />
+                <Joystick />
+              </div>
             )}
             <div className="pointer-events-none flex flex-1 flex-col items-stretch gap-3 sm:items-center [&>*]:pointer-events-auto">
               {shownPrompt && (
                 <button
                   type="button"
                   onClick={() => interactNearest()}
-                  className="rounded-card bg-amber px-3 py-2 text-center text-sm text-ink"
+                  className="min-h-14 rounded-card bg-amber px-3 py-2 text-center text-base font-medium text-ink sm:min-h-11 sm:text-sm" data-hud="context"
                 >
                   {shownPrompt}
                 </button>
@@ -2245,7 +2466,7 @@ export function Overlay() {
                 <p className="pointer-events-none text-center text-xs text-mute">{SLEEP_HINT}</p>
               )}
               <div
-                className="flex flex-nowrap justify-start gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center sm:overflow-visible" data-hud="actions"
+                className="hidden flex-nowrap justify-start gap-2 overflow-x-auto pb-1 sm:flex sm:flex-wrap sm:justify-center sm:overflow-visible" data-hud="actions"
                 onClickCapture={(e) => {
                   if (rowSettling()) {
                     e.stopPropagation();
@@ -2324,9 +2545,15 @@ export function Overlay() {
                 <Btn onClick={() => setMode("pause")}>Pause</Btn>
               </div>
             </div>
-            {/* Right stick: bottom-right beside the bar, mirroring the move stick, so it never covers the
-                NPC in the middle of the screen (fix11 #1). */}
-            <LookStick />
+            <div className="flex flex-col items-end gap-2">
+              <nav aria-label="Panels" className="pointer-events-auto flex flex-col gap-2 sm:hidden" data-hud="right-rail">
+                <Btn onClick={() => setMode("phone")}>Phone{unread ? " · new" : ""}</Btn>
+                <Btn onClick={() => setMode("map")}>Map</Btn>
+                <Btn onClick={() => setMode("journal")}>Journal</Btn>
+                <Btn onClick={() => setMode("bonds")}>Bonds</Btn>
+              </nav>
+              <LookStick />
+            </div>
           </div>
           </div>
         </>

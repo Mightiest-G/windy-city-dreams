@@ -32,6 +32,9 @@ export type ResultsData = {
   log: string[];
   levelUp: LevelUpBlock | null;
   continueLabel: string;
+  header?: string; statusLine?: string; foesBroken?: string[];
+  thisFloor?: ResultsRow[]; checkpointSaved?: boolean;
+  table?: {label:string;before:number;after:number;lost:number}[]; fallLine?: string;
 };
 
 /** RG7 B/C/D gate: only a Victory that actually crossed a level gets the block. */
@@ -68,6 +71,8 @@ export function victoryResults(opts: {
   points: number;
   coinsGained?: number;
   stonesGained?: number;
+  hallName?: string; floor?: number; foesBroken?: string[]; statusLine?: string;
+  thisFloor?: ResultsRow[]; checkpointSaved?: boolean; log?: string[];
   continueLabel?: string;
 }): ResultsData {
   const xpGained = Math.max(0, opts.save.xp - opts.prevXp);
@@ -86,7 +91,12 @@ export function victoryResults(opts: {
     rows,
     lost: [],
     kept: [],
-    log: [],
+    log: opts.log ?? [],
+    header: opts.hallName && opts.floor ? `${opts.hallName} · Floor ${opts.floor} of 5` : undefined,
+    statusLine: opts.statusLine ?? "The floor's bosses are down. The stairs open.",
+    foesBroken: opts.foesBroken ?? [],
+    thisFloor: opts.thisFloor ?? [],
+    checkpointSaved: opts.checkpointSaved ?? true,
     levelUp: levelUpBlock("victory", opts.prevXp, opts.save, opts.maxHpBefore, opts.maxHpAfter, opts.points),
     continueLabel: opts.continueLabel ?? "Continue",
   };
@@ -120,8 +130,12 @@ export function defeatResults(before: Save, after: Save, log: readonly string[] 
   }
   if ((before.money ?? 0) > 0) kept.push(`Waking money $${before.money}`);
   kept.push("Affinity and gear stay whole");
+  const table = stacks(before).filter(x=>x.qty>0).map(x=>{const afterQty=afterByLabel.get(x.label)??0;return{label:x.label,before:x.qty,after:afterQty,lost:Math.max(0,x.qty-afterQty)};});
   return {
     kind: "defeat",
+    table,
+    fallLine: "You fall through. Half of what you carried is gone. You land whole.",
+    statusLine: "You fall through. Half of what you carried is gone. You land whole.",
     title: "The dream lets go",
     subtitle: opts.subtitle ?? "Half of what you carried stays down there. You land whole.",
     rows: [],

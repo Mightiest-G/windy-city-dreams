@@ -1,0 +1,42 @@
+/** Bonds helpers (task 38, hud-panels §6): bipolar -500..+500 bar, gates, history. */
+import type { Save } from "./types";
+export const BOND_TICKS = [-150, 0, 20, 40, 290] as const;
+export const BOND_GATES = [
+  { at: 0, label: "Second date" },
+  { at: 20, label: "Home interior scene" },
+  { at: 40, label: "Act VIII repair scene" },
+  { at: 290, label: "Her ending slide (Good band)" },
+] as const;
+export const signedAffinity = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
+/** Percent across the bipolar bar; 0 sits at 50%. */
+export const bondPct = (n: number) => ((Math.max(-500, Math.min(500, n)) + 500) / 1000) * 100;
+export function bondUnlocks(value: number) {
+  return BOND_GATES.map((g) => ({ ...g, unlocked: value >= g.at, toGo: Math.max(0, g.at - value) }));
+}
+export function nextBondGate(value: number) {
+  return bondUnlocks(value).find((g) => !g.unlocked) ?? null;
+}
+/** "What happened": journal entries naming her, newest first. */
+export function bondHistory(save: Save, name: string): string[] {
+  return [...(save.journal ?? [])]
+    .reverse()
+    .filter((j) => `${j.title} ${j.body}`.includes(name))
+    .map((j) => `${j.title} — ${j.body}`);
+}
+export const PANEL_TABS = [
+  { id: "phone", label: "Phone", key: "P" },
+  { id: "map", label: "L map", key: "M" },
+  { id: "journal", label: "Journal", key: "J" },
+  { id: "bonds", label: "Bonds", key: "B" },
+] as const;
+export type PanelTabId = (typeof PANEL_TABS)[number]["id"];
+/** Q/E (and LB/RB) cycle; P/M/J/B jump. Returns null for other keys / modifiers. */
+export function panelTabKey(code: string, current: PanelTabId, mods = false): PanelTabId | null {
+  if (mods) return null;
+  const jump = PANEL_TABS.find((t) => `Key${t.key}` === code);
+  if (jump) return jump.id;
+  const i = PANEL_TABS.findIndex((t) => t.id === current);
+  if (code === "KeyE") return PANEL_TABS[(i + 1) % PANEL_TABS.length]!.id;
+  if (code === "KeyQ") return PANEL_TABS[(i + PANEL_TABS.length - 1) % PANEL_TABS.length]!.id;
+  return null;
+}

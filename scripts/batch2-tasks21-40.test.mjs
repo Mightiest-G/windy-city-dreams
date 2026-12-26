@@ -117,7 +117,7 @@ test("tasks 25-28 title press-start, menu, load disabled state, credits, no cont
     assert.ok(title.includes(label), label);
   }
   assert.ok(!title.includes("W walks"), "controls paragraph dropped");
-  assert.ok(title.includes("Replace and start"), "overwrite confirm (task 27)");
+  assert.ok(title.includes("Overwrite and start"), "overwrite confirm (task 27)");
   assert.ok(title.includes("Placeholder roll"), "credits placeholder (task 28)");
 });
 
@@ -234,8 +234,8 @@ test("tasks 37-40 shared PanelShell for Phone/Map/Journal/Bonds", () => {
   }
   const bonds = overlay.slice(overlay.indexOf("function BondsPanel"), overlay.indexOf("function CombatPanel"));
   assert.ok(bonds.includes('eyebrow="Relationships"'));
-  assert.ok(bonds.includes("landscape:grid-cols-2"), "phone landscape two columns");
-  assert.ok(bonds.includes("sm:grid-cols-2"), "desktop two columns");
+  assert.ok(bonds.includes("landscape:grid-cols-[1fr_1.2fr]"), "phone landscape two columns");
+  assert.ok(bonds.includes("sm:grid-cols-[1fr_1.2fr]"), "desktop two columns");
   const journal = overlay.slice(overlay.indexOf("function JournalPanel"), overlay.indexOf("function BondsPanel"));
   assert.ok(journal.includes("to spend"), "journal point badge (RG7 B)");
   assert.ok(journal.includes("Nothing kept yet"), "journal empty state");

@@ -2472,6 +2472,7 @@ export function freshSave(): Save {
     combat: null,
     avoidCount: 0,
     play_seconds: 0,
+    walkedCollectors: ["south-0"],
     tally: emptyTally(),
   };
 }

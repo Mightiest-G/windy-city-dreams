@@ -294,6 +294,7 @@ export function normalizeSave(save: Save): Save {
     bag,
     dreamPool,
     play_seconds: Math.max(0, Math.floor(save.play_seconds ?? 0)),
+    walkedCollectors: Array.isArray(save.walkedCollectors) && save.walkedCollectors.length ? save.walkedCollectors.filter((x) => typeof x === "string") : ["south-0"],
   };
   const hadHp = typeof save.dreamRun?.hp === "number" && save.dreamRun.hp > 0;
   if (dreamRun && !hadHp) {

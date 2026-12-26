@@ -106,14 +106,12 @@ export function toastFor(who: string, delta: number, value: number, label: strin
   const d = fmtAffinity(delta);
   const sign = delta > 0 ? `▲ +${d}` : delta < 0 ? `▼ ${d}` : "0";
   const next = TOAST_MILESTONES.find((t) => t.at > value);
-  const edge = value <= AFFINITY_RANGE.min && delta <= 0 ? " (floor)" : value >= AFFINITY_RANGE.max && delta >= 0 ? " (cap)" : "";
+  const edge = value <= AFFINITY_RANGE.min && delta <= 0 ? " (floor)" : value >= AFFINITY_RANGE.max && delta >= 0 ? " (ceiling)" : "";
   const v = fmtAffinity(value);
   const b = band(value);
   return {
     text: `${sign} ${name(who)} · ${label}`,
-    sub: `Affinity ${value > 0 ? `+${v}` : v} / ±${AFFINITY_RANGE.max}${edge} · ${b[0]!.toUpperCase()}${b.slice(1)}${
-      next ? ` · next ${next.label} ${next.at > 0 ? "+" : ""}${next.at}` : ""
-    }`,
+    sub: `Affinity ${value > 0 ? `+${v}` : v}${edge} · ${b[0]!.toUpperCase()}${b.slice(1)}${next ? ` · ${next.at > 0 ? "+" : ""}${next.at} opens ${next.label}` : ""}`,
     tone: delta > 0 ? "up" : delta < 0 ? "down" : "flat",
   };
 }

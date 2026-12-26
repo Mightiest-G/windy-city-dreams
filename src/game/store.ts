@@ -199,7 +199,19 @@ export function gridResults(prev: Save, next: Save, banner: string | null): Resu
     points: sheet(next).points,
     coinsGained: Math.max(0, next.dreamCoins - prev.dreamCoins),
     stonesGained: Math.max(0, next.stones - prev.stones),
-    continueLabel: hallEnd ? "Wake at the crossroads" : "Continue",
+    continueLabel: hallEnd ? "Return to the crossroads" : "Continue",
+    hallName: HALL_NAME[run.dungeon], floor: run.floor,
+    foesBroken: (next.dreamRun?.log ?? run.log ?? []).filter((l:string)=>/breaks\./.test(l)),
+    statusLine: hallEnd ? (banner ?? "") : "The floor's bosses are down. The stairs open.",
+    thisFloor: [
+      {label:"Foes broken", value:String(next.dreamRun?.kills ?? run.kills ?? 0)},
+      {label:"Turns", value:String(next.dreamRun?.turnNo ?? run.turnNo ?? 1)},
+      {label:"HP left", value:`${next.dreamRun?.hp ?? run.hp} / ${sheet(next).hp}`},
+      {label:"DE left", value:`${next.dreamRun?.de ?? run.de} / ${sheet(next).de}`},
+      {label:"Stairs", value: hallEnd ? "Hall cleared" : "Open"},
+    ],
+    checkpointSaved: true,
+    log: [...(next.dreamRun?.log ?? run.log ?? [])],
   });
 }
 
@@ -315,6 +327,8 @@ type State = {
   closeResults: () => void;
   /** Panel opened from Pause returns to Pause on close (Journal/Bonds). */
   panelReturn: Mode | null;
+  /** Quit-to-title lands on the menu, not press-start (task 25). */
+  titleAtMenu: boolean;
   saveToSlot: (id: SlotId) => boolean;
   loadFromSlot: (id: SlotId) => boolean;
   deleteSlot: (id: SlotId) => boolean;
@@ -454,6 +468,7 @@ export const useGame = create<State>()(
       dirtySinceSave: false,
       results: null,
       panelReturn: null,
+      titleAtMenu: false,
       settings: loadSettings(),
       setSettings: (next) => {
         const cur = get().settings;
@@ -533,7 +548,7 @@ export const useGame = create<State>()(
         snap = next;
         set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, panelReturn: null });
       },
-      toTitle: () => set({ mode: "title", node: null, popup: null, postWheel: null, log: [], logOpen: false, results: null, panelReturn: null }),
+      toTitle: () => set({ mode: "title", titleAtMenu: true, node: null, popup: null, postWheel: null, log: [], logOpen: false, results: null, panelReturn: null }),
       // Task 29: Results owns UI input; Continue is the only way out, and it leaves
       // no level-up banner behind (RG7 B/D).
       closeResults: () => {
@@ -544,8 +559,9 @@ export const useGame = create<State>()(
         // The wheel has no cancel and the pop-up resolves through its own buttons (Dialogue spec §6, §7).
         // Conversation Log open pauses dialogue (L1): no panel/mode change behind it.
         // Results (task 29) owns input until Continue.
-        if (get().logOpen || wheelOpen(get()) || get().mode === "popup" || get().mode === "results") return;
-        set({ mode, node: null, panelReturn: get().mode === "pause" && (mode === "journal" || mode === "bonds") ? "pause" : get().panelReturn });
+        if (get().logOpen || wheelOpen(get()) || get().mode === "popup") return;
+        if (get().mode === "results" && mode !== "journal") return;
+        set({ mode, node: null, panelReturn: get().mode === "results" ? "results" : get().mode === "pause" && (mode === "journal" || mode === "bonds") ? "pause" : get().panelReturn });
       },
       clearBanner: () => set({ banner: null }),
       openTalk: (node) => {
@@ -738,7 +754,8 @@ export const useGame = create<State>()(
         set({ toast: null, popup: popup && !popup.ready ? { ...popup, ready: true } : popup });
       },
       closePanels: () => {
-        if (get().logOpen || wheelOpen(get()) || get().mode === "popup" || get().postWheel || get().mode === "results") return;
+        if (get().logOpen || wheelOpen(get()) || get().mode === "popup" || get().postWheel) return;
+        if (get().mode === "results" && get().panelReturn !== "results") return;
         const back = get().panelReturn;
         set({ mode: back ?? "play", node: null, panelReturn: null });
       },
@@ -875,8 +892,7 @@ export const useGame = create<State>()(
           return;
         }
         const origin = save.scene === "city" ? { x: sim.x, z: sim.z } : wardById(save.ward);
-        const fare = how === "bus" ? 5 : how === "taxi" ? taxiFare(origin.x, origin.z, hood) : 0;
-        if (how === "bus" && !busOk(hood)) return;
+        const fare = how === "bus" ? 3 : how === "taxi" ? taxiFare(origin.x, origin.z, hood) : 0;
         if (fare > 0 && save.money < fare) return;
         const bump = how === "taxi" ? taxiBump(save, hood.who) : null;
         const next = {
@@ -889,13 +905,14 @@ export const useGame = create<State>()(
           ward,
           mark,
           drive: null,
+          walkedCollectors: how === "walk" ? [...new Set([...(save.walkedCollectors ?? ["south-0"]), hood.id])] : save.walkedCollectors,
         };
         playSfx(how === "bus" ? "bus-brakes-hiss" : how === "taxi" ? "taxi-door-slam" : "footsteps-concrete", 0.35, 2);
         place("city", from, ward, undefined, mark);
         const banner =
           bump?.note ??
           (how === "bus"
-            ? `The five-dollar bus. ${hood.name}.`
+            ? `The three-dollar bus. ${hood.name}.`
             : how === "taxi"
               ? `Taxi to ${hood.name}. $${fare}.`
               : `${hood.name}.`);
