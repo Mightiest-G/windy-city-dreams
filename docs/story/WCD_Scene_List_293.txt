@@ -1,0 +1,299 @@
+WINDY CITY DREAMS — 293-SCENE LIST (derived file; do not treat as a replacement for WCD_Story_Beats.txt)
+Built 2026-10-18 from WCD_Scene_List_292.txt plus one insert: new scene 192, 'Street — Jess's call: cleared' (user decision, Oct 18, 2026). Scenes 1-191 are unchanged (Lily's nightmare stays 184); old 292-list scenes 192-292 shift +1. WCD_Scene_List_292.txt is kept unchanged for reference.
+Act ranges: I 1-37, II 38-77, III 78-100, IV 101-119, V 120-164, VI 165-172, VII 173-190, VIII 191-216, IX 217-255, X 256-293.
+Beats file (WCD_Story_Beats.txt, renumbered Oct 18, 2026; 292 beats): beat n = scene n for n ≤ 183; beat n = scene n+1 for n ≥ 184 (scene 184, Lily's nightmare, has no beat). The Jess call is beat 191 = scene 192.
+
+new	s292	act	heading
+1	1	I	Alex's parents' basement — The starting point
+2	2	I	Abandoned theater — Riley's ghost hunt
+3	3	I	Lily's apartment — First visit
+4	4	I	West Side bar — Anya's "gig"
+5	5	I	Track — Jess's first workout
+6	6	I	Hot-wing challenge location — Riley's food vlog
+7	7	I	Downtown café — Amber's business discussion
+8	8	I	Lily's apartment — Rom-com night
+9	9	I	Lakefront — Anya's relaxed hangout
+10	10	I	Community meeting — Sarah's political world
+11	11	I	Parking-garage rooftop — Riley's rooftop challenge
+12	12	I	Fancy restaurant — Amber's investor dinner
+13	13	I	Lily's apartment — Another chaotic visit
+14	14	I	Lakefront art session — Anya's "paint the universe" idea
+15	15	I	Jess's training area — Preparing for the 5K
+16	16	I	Wrigley Field — Riley's nighttime break-in
+17	17	I	Amber's product-testing meeting
+18	18	I	Outside Lily's apartment — Locked out again
+19	19	I	Inside Lily's apartment — After the lockout
+20	20	I	Sound-healing venue — Anya's sound bath
+21	21	I	Hill-training area — Jess's hill sprints
+22	22	I	City Hall — Sarah's protest
+23	23	I	VIP nightclub — Riley's infiltration
+24	24	I	Alex's basement — Amber research
+25	25	I	Park — Jess's military-style boot camp
+26	26	I	Lily's apartment — The broken sink
+27	27	I	Police station — Sarah's reform meeting
+28	28	I	Amber's investor meeting — Business pressure
+29	29	I	Indie bar — Anya's open-mic performance
+30	30	I	Alex's home — Waiting for Riley / Olivia's call
+31	31	I	Helicopter pad — Riley's next adventure
+32	32	I	Helicopter — Chicago from above
+33	33	I	Helicopter landing area — After the flight
+34	34	I	Car ride with Riley — Returning home
+35	35	I	Parents' house — Returning home
+36	36	I	Park — Jess's hill workout
+37	37	I	Alex's basement bedroom — Exhausted reflection
+38	38	II	Dream World crossroads — Entering the dream
+39	39	II	Path toward the Dream Factory — Approaching the structure
+40	40	II	Dream Factory entrance — Entering the factory
+41	41	II	Dream Factory hallway — The machinery
+42	42	II	Mirror chamber — The many versions of Alex
+43	43	II	Mirror chamber — Fight with the "Real Alex"
+44	44	II	Dream Factory corridor — The Reality door
+45	45	II	White-light threshold — Leaving the factory
+46	46	II	Parents' basement — Awakening
+47	47	II	Parents' kitchen — Dinner with his parents
+48	48	II	Basement desk — Working on Sarah's speech
+49	49	II	Bus — Rushing downtown
+50	50	II	Downtown café — Amber's meeting
+51	51	II	Bus — Traveling toward Anya's apartment
+52	52	II	Anya's apartment — Private performance
+53	53	II	Anya's apartment — Talking about dreams
+54	54	II	Bus — Returning home
+55	55	II	Parents' house — Returning from the bus
+56	56	II	Basement — Processing the day's events
+57	57	II	Amber's investor meeting — The failed pitch
+58	58	II	Bus — Returning after the failure
+59	59	II	Basement — Collapsing under pressure
+60	60	II	Upstairs/front door — Jess arrives
+61	61	II	Basement — After Jess leaves
+62	62	II	Bedroom — The next morning
+63	63	II	Kitchen — Conversation with Mom
+64	64	II	Sarah's campaign office — Unfinished flyers
+65	65	II	Riley's place — The unfinished video
+66	66	II	Coffee-shop bench — Lily finds Alex
+67	67	II	Alex's bedroom — Olivia's criticism
+68	68	II	Dream World crossroads — Returning to the dream
+69	69	II	Memory Palace exterior — Approaching the palace
+70	70	II	Memory Palace entrance — Entering the Hall of Memories
+71	71	II	Memory chamber — The first memories
+72	72	II	Deeper Memory Palace corridor — The forgotten memories
+73	73	II	Puppetmaster chamber — Meeting the Puppetmaster
+74	74	II	Puppetmaster chamber — Alex refuses to surrender
+75	75	II	Puppetmaster chamber — Lily's appearance
+76	76	II	Puppetmaster chamber — Defeating the Puppetmaster
+77	77	II	Alex's bedroom — Awakening
+78	78	III	Downtown café — Helping Amber
+79	79	III	Sarah's office — Improving her campaign speech
+80	80	III	Track — Supporting Jess
+81	81	III	Alex's bedroom — Another exhausted night
+82	82	III	Kitchen — Morning with Mom
+83	83	III	Amber's studio apartment — Pitch preparation
+84	84	III	Community center — Sarah's speech
+85	85	III	Anya's rehearsal space — Filming her music
+86	86	III	Alex's bedroom — Falling asleep
+87	87	III	Riley's place — Reviewing her vlog
+88	88	III	Amber's place — Product review
+89	89	III	Lily's apartment — Movie night
+90	90	III	Lily's apartment — Growing emotional closeness
+91	91	III	Jess's Olympic tryout venue — Jess competes
+92	92	III	Outside the arena — Jess celebrates
+93	93	III	Sarah's house — Celebration
+94	94	III	Sarah's bedroom — Sarah reveals her past
+95	95	III	Street near the park — Alex encounters Olivia
+96	96	III	Olivia's front steps — Walking her home
+97	97	III	Alex's basement — Preparing for Amber
+98	98	III	Amber's investor meeting — Her breakthrough
+99	99	III	Riley's living room — Riley celebrates
+100	100	III	Alex's bedroom — Lily's interview
+101	101	IV	Dream World crossroads — Entering another dream
+102	102	IV	Path to the labyrinth — Approaching
+103	103	IV	Conscious Labyrinth — Entering the maze
+104	104	IV	Labyrinth corridor — High-school memories
+105	105	IV	Central chamber — The conscious core
+106	106	IV	Room of Regrets — Entering the sphere
+107	107	IV	CEO reality — Successful Alex
+108	108	IV	Musician reality — Famous Alex
+109	109	IV	Love reality — Perfect relationship
+110	110	IV	Labyrinth — Reality choices collapse
+111	111	IV	Plain door — Choosing uncertainty
+112	112	IV	Field of stars — Emerging from the labyrinth
+113	113	IV	Parents' basement — False awakening
+114	114	IV	Bathroom — The wrong reflection
+115	115	IV	Kitchen — The false version of Mom
+116	116	IV	Basement — Other Alex returns
+117	117	IV	Basement — Confrontation with Other Alex
+118	118	IV	Basement — Alex breaks the illusion
+119	119	IV	Parents' basement — Genuine awakening
+120	120	V	The Rusty Note — Anya performs
+121	121	V	The Rusty Note backstage — Anya opens up
+122	122	V	Outside The Rusty Note — The warning
+123	123	V	Lincoln Park — Olivia's father-related threat
+124	124	V	Lincoln Park — Alex intervenes
+125	125	V	Lincoln Park — Drive-by attack
+126	126	V	Lincoln Park — Aftermath
+127	127	V	Lincoln Park — Olivia explains her situation
+128	128	V	Walk home — Alex reflects
+129	129	V	Parents' basement — Returning home
+130	130	V	Downtown café — Amber's investor ultimatum
+131	131	V	Street outside café — Alex leaves Amber
+132	132	V	Street — Lily finds him
+133	133	V	Lily's apartment living room — Dancing
+134	134	V	Lily's bedroom — Lily's emotional confession
+135	135	V	Lily's bedroom — Morning aftermath
+136	136	V	Lily's bathroom — Lily's crisis
+137	137	V	Lily's bedroom — Recovery conversation
+138	138	V	Lily's apartment — Boundary confrontation
+139	139	V	Alex's bedroom — Another period of exhaustion
+140	140	V	Kitchen — Lily's disastrous breakfast
+141	141	V	Park — Olivia with another man
+142	142	V	Park — Alex confronts Olivia
+143	143	V	Alex's bedroom — Lily's morning goodbye
+144	144	V	Lily's apartment — Settling Lily back in
+145	145	V	Outside Lily's apartment — Amber confronts Alex
+146	146	V	Water-tower site — Riley's dangerous stunt
+147	147	V	Ground beneath the water tower — Alex takes responsibility
+148	148	V	Police station — Alex is detained
+149	149	V	Riley's driveway — Riley apologizes
+150	150	V	Riley's apartment — Riley tries to apologize
+151	151	V	Riley's living room — Riley's apology
+152	152	V	Alex's bedroom — Viral-video humiliation
+153	153	V	Alex's living room — Riley apologizes in person
+154	154	V	Alex's living room — Rebuilding trust
+155	155	V	Alex's living room — Gaming with Riley
+156	156	V	Amber's house — Business brainstorming
+157	157	V	Riley's place — Filming preparation
+158	158	V	Downtown club entrance — Alex finds Anya
+159	159	V	Club lounge — Anya performs privately
+160	160	V	Recording studio — Anya's controlled career
+161	161	V	Studio hallway — Anya reveals the abuse
+162	162	V	Club performance venue — Anya performs under pressure
+163	163	V	Club backstage — Alex confronts the situation
+164	164	V	Club lounge — Alex talks privately with Anya
+165	165	VI	Park — Alex finds Jess
+166	166	VI	Jess's apartment — Investigating the doping accusation
+167	167	VI	Training facility — Security-footage search
+168	168	VI	Jess's apartment — Reviewing the evidence
+169	169	VI	Training facility coach's office — Confronting the coach
+170	170	VI	Jess's apartment — Relief
+171	171	VI	Training facility — Continued investigation
+172	172	VI	Jess's apartment — Preparing for the review
+173	173	VII	Sarah's café meeting — Political pressure
+174	174	VII	Alex's basement — Sarah's necklace
+175	175	VII	Sarah's car — Leaving Alex's home
+176	176	VII	Alex's basement — Alex processes the gift
+177	177	VII	Alex's basement — Messages arrive
+178	178	VII	Nightmare Realm crossroads — Entering the nightmare
+179	179	VII	Nightmare Realm — Approaching the volcano
+180	180	VII	Volcanic coliseum — Riley's nightmare
+181	181	VII	Volcanic coliseum — Anya's nightmare
+182	182	VII	Volcanic coliseum — Amber's nightmare
+183	183	VII	Volcanic coliseum — Amber's confrontation
+184	184	VII	String arena — Lily's nightmare boss form
+185	185	VII	Olympic stadium — Jess's nightmare
+186	186	VII	Olympic stadium — Fighting Jess's nightmare
+187	187	VII	Paper-storm arena — Sarah's nightmare
+188	188	VII	Paper-storm arena — Confronting Sarah's nightmare
+189	189	VII	Nightmare coliseum — Olivia's nightmare
+190	190	VII	Nightmare coliseum — Facing Olivia's trauma
+191	191	VIII	Alex's basement — Waking from the nightmare
+192	new	VIII	Street — Jess's call: cleared
+193	192	VIII	Riley's apartment — Riley is struggling
+194	193	VIII	Riley's living room — Alex comforts her
+195	194	VIII	Sarah's house — Sarah's blackmail crisis
+196	195	VIII	Sarah's living room — Alex confronts Sarah
+197	196	VIII	Street — Olivia on the bench
+198	197	VIII	Bench — Olivia opens up
+199	198	VIII	Street — Olivia chooses herself
+200	199	VIII	Alex's home — Returning after Olivia
+201	200	VIII	Amber's apartment — Amber's illicit plan
+202	201	VIII	Amber's apartment — Alex confronts Amber
+203	202	VIII	Riley's apartment — Business collaboration
+204	203	VIII	Amber's house — Amber and Riley agree
+205	204	VIII	Olivia's new home — Alex offers help
+206	205	VIII	Olivia's home — Olivia accepts the opportunity
+207	206	VIII	Street — Alex walks home
+208	207	VIII	Anya's apartment — Alex proposes a new plan
+209	208	VIII	Outside Anya's apartment — Leaving together
+210	209	VIII	Riley's driveway — Arriving with Anya
+211	210	VIII	Riley's living room — Music collaboration
+212	211	VIII	Street — Alex walks home
+213	212	VIII	Alex's hideout/basement — Gaming and messages
+214	213	VIII	Lily's apartment — Thank-you dinner
+215	214	VIII	Lily's bedroom — Overnight stay
+216	215	VIII	Lily's bedroom — Morning
+217	216	IX	Alex's home — Riley's outing arrives
+218	217	IX	Sarah's SUV — Leaving home
+219	218	IX	Arcade — Group outing
+220	219	IX	Bowling alley — Competition
+221	220	IX	Diner — Anya's bizarre milkshake
+222	221	IX	Sarah's SUV — Driving home
+223	222	IX	Sarah's SUV — Olivia appears
+224	223	IX	Roadside — Sarah pulls over
+225	224	IX	Roadside — Alex confronts Olivia's car
+226	225	IX	Roadside — Alex protects Lily
+227	226	IX	Roadside — Immediate aftermath
+228	227	IX	Hospital — Alex's first recovery
+229	228	IX	Nightmare Realm — Returning after the accident
+230	229	IX	Graveyard — Death's realm
+231	230	IX	Graveyard — First confrontation with Death
+232	231	IX	Graveyard — Spectral wolves
+233	232	IX	Graveyard — The first brazier
+234	233	IX	Graveyard — Lighting the braziers
+235	234	IX	Graveyard — Destroying Death's scythe
+236	235	IX	Graveyard — Death's second form
+237	236	IX	River of regrets — Entering the second trial
+238	237	IX	Ghostly barge — Confronting Death as ferryman
+239	238	IX	River/barge — The accusing reflections
+240	239	IX	River/barge — Accepting his mistakes
+241	240	IX	River/barge — Destroying the chains
+242	241	IX	River/barge — Defeating the Alex-mimic
+243	242	IX	Solid ground — The river disappears
+244	243	IX	Celestial courtroom — Judgment Day
+245	244	IX	Judgment arena — Alex's failures on trial
+246	245	IX	Judgment arena — Fighting the accusations
+247	246	IX	Judgment arena — Breaking the scales
+248	247	IX	Cosmic void — Death's final form
+249	248	IX	Cosmic void — Fighting Death
+250	249	IX	Cosmic void — Recovering his memories
+251	250	IX	Cosmic void — Destroying the cosmic scythe
+252	251	IX	Cosmic void — Death's glowing heart
+253	252	IX	Cosmic void — Alexa reveals the sacrifice
+254	253	IX	Cosmic void — Alexa's farewell
+255	254	IX	Cosmic void — Alexa enters Death's heart
+256	255	X	Hospital — Alex wakes
+257	256	X	Hospital — The group reunites
+258	257	X	Hospital — Recovery period
+259	258	X	Hospital exit — Cleared to leave
+260	259	X	Hospital exterior — Amber picks him up
+261	260	X	Amber's car — Discussion about Olivia
+262	261	X	Olivia's new apartment — Offering Olivia a career
+263	262	X	Amber's car — Leaving Olivia
+264	263	X	Parents' house — Alex is locked out
+265	264	X	Sarah's car — Taking Alex in
+266	265	X	Sarah's living room — Sarah wins the mayoral election
+267	266	X	Sarah's bedroom — Sarah and Alex become intimate
+268	267	X	Sarah's bathroom — Morning together
+269	268	X	Sarah's car — Taking Alex to Amber
+270	269	X	Amber's house — The surprise outfit
+271	270	X	Amber's house — The group celebrates Alex
+272	271	X	Amber's house — Morning after
+273	272	X	Amber's house — Breakfast
+274	273	X	Amber's house — Lily arrives
+275	274	X	Amber's house — The group accepts Lily
+276	275	X	Olympic travel — Heading to Jess's event
+277	276	X	Olympic stadium — Entering the stadium
+278	277	X	Olympic stadium seating — Watching Jess compete
+279	278	X	Olympic stadium — Jess wins bronze
+280	279	X	Olympic stadium — Group celebration
+281	280	X	Lily's car — Beginning the final tour
+282	281	X	Sarah's mayoral office — Visiting Sarah
+283	282	X	Amber's design studio — Visiting Amber
+284	283	X	Riley's gym — Visiting Riley
+285	284	X	Jess's location — Visiting Jess
+286	285	X	Olivia's place — Visiting Olivia
+287	286	X	Anya's place — Visiting Anya
+288	287	X	New house exterior — The final surprise
+289	288	X	New house front door — Alex receives the key
+290	289	X	New house interior — Entering his new home
+291	290	X	New house living room — Everyone explains their contribution
+292	291	X	New house living room — The final celebration
+293	292	X	New house living room — Alex's new family

@@ -1,0 +1,2263 @@
+{
+ "package": "muse_story_pack_v1/04_amber_pre83_cleanup",
+ "game": "Windy City Dreams",
+ "repo_commit": "e0deed0ad070c01a47498d65953392c499b62b60",
+ "repo_state": {
+  "live_numbered_amber_scenes": {
+   "7": "amber_date (+ amber_after), Dialogue v2 wheel wired (content.ts L492-549)"
+  },
+  "missing_pre83": [
+   12,
+   17,
+   28,
+   50,
+   57,
+   78
+  ],
+  "gate_scene_83": "missing (not in repo)",
+  "legacy_padding": {
+   "phone_beats": [
+    {
+     "id": "amber_2_stood",
+     "deltas": [
+      8,
+      -6
+     ]
+    },
+    {
+     "id": "amber_2_flirt",
+     "deltas": [
+      6,
+      -4
+     ]
+    },
+    {
+     "id": "amber_2_person",
+     "deltas": [
+      8
+     ]
+    }
+   ],
+   "node": {
+    "amber_return": {
+     "lines": "content.ts L701",
+     "deltas": [
+      14,
+      -4
+     ]
+    },
+    "amber_later": {
+     "lines": "content.ts L744",
+     "deltas": [
+      0
+     ]
+    }
+   },
+   "max_legacy_add": 22,
+   "note": "Only one amber_2_* branch opens per save. Legacy points can carry Amber past the scene-12 second-date gate and pad the scene-83 home gate."
+  },
+  "gates_enforced": "none in repo (endings.data.ts GATES_ENFORCED = {})",
+  "amber_arrival_today": {
+   "min": -10,
+   "canon": 4,
+   "max": 10
+  }
+ },
+ "ledger_before_83": [
+  {
+   "scene": 7,
+   "act": 1,
+   "title": "Downtown café — Amber's business discussion",
+   "mandatory": true,
+   "attend": "-",
+   "canon_flavor": "deflect",
+   "canon_popup": "-",
+   "delta": {
+    "min": -10,
+    "canon": 4,
+    "max": 10
+   },
+   "cumulative_after": {
+    "min": -10,
+    "canon": 4,
+    "max": 10
+   },
+   "repo_status": "live",
+   "script_source": null
+  },
+  {
+   "scene": 12,
+   "act": 1,
+   "title": "Fancy restaurant — Amber's investor dinner",
+   "mandatory": false,
+   "attend": "date",
+   "canon_flavor": "deflect",
+   "canon_popup": "-",
+   "delta": {
+    "min": -15,
+    "canon": 4,
+    "max": 10
+   },
+   "cumulative_after": {
+    "min": -25,
+    "canon": 8,
+    "max": 20
+   },
+   "repo_status": "missing",
+   "script_source": "v4.2b"
+  },
+  {
+   "scene": 17,
+   "act": 1,
+   "title": "Amber's product-testing meeting",
+   "mandatory": false,
+   "attend": "promised",
+   "canon_flavor": "witty",
+   "canon_popup": "-",
+   "delta": {
+    "min": -10,
+    "canon": -7,
+    "max": 10
+   },
+   "cumulative_after": {
+    "min": -35,
+    "canon": 1,
+    "max": 30
+   },
+   "repo_status": "missing",
+   "script_source": "v4.2b"
+  },
+  {
+   "scene": 28,
+   "act": 1,
+   "title": "Amber's investor meeting — Business pressure",
+   "mandatory": false,
+   "attend": "promised",
+   "canon_flavor": "witty",
+   "canon_popup": "Help",
+   "delta": {
+    "min": -25,
+    "canon": 6,
+    "max": 20
+   },
+   "cumulative_after": {
+    "min": -60,
+    "canon": 7,
+    "max": 50
+   },
+   "repo_status": "missing",
+   "script_source": "v4.2b"
+  },
+  {
+   "scene": 50,
+   "act": 2,
+   "title": "Downtown café — Amber's meeting",
+   "mandatory": false,
+   "attend": "promised",
+   "canon_flavor": "direct",
+   "canon_popup": "Help",
+   "delta": {
+    "min": -25,
+    "canon": 20,
+    "max": 20
+   },
+   "cumulative_after": {
+    "min": -85,
+    "canon": 27,
+    "max": 70
+   },
+   "repo_status": "missing",
+   "script_source": "act2_v1_1b"
+  },
+  {
+   "scene": 57,
+   "act": 2,
+   "title": "Amber's investor meeting — The failed pitch",
+   "mandatory": false,
+   "attend": "promised",
+   "canon_flavor": "deflect",
+   "canon_popup": "Help",
+   "delta": {
+    "min": -25,
+    "canon": 3,
+    "max": 20
+   },
+   "cumulative_after": {
+    "min": -110,
+    "canon": 30,
+    "max": 90
+   },
+   "repo_status": "missing",
+   "script_source": "act2_v1_1b"
+  },
+  {
+   "scene": 78,
+   "act": 3,
+   "title": "Downtown café — Helping Amber",
+   "mandatory": false,
+   "attend": "-",
+   "canon_flavor": "direct",
+   "canon_popup": "Help",
+   "delta": {
+    "min": -25,
+    "canon": 20,
+    "max": 20
+   },
+   "cumulative_after": {
+    "min": -135,
+    "canon": 50,
+    "max": 110
+   },
+   "repo_status": "missing",
+   "script_source": "this pack (new)"
+  }
+ ],
+ "arrival_at_83": {
+  "min": -135,
+  "canon": 50,
+  "max": 110
+ },
+ "audit_arrival_at_83": {
+  "min": -135,
+  "canon": 50,
+  "max": 110
+ },
+ "arrival_today_numbered": {
+  "min": -10,
+  "canon": 4,
+  "max": 10
+ },
+ "decisions": {
+  "old_save_policy": {
+   "value": "turnaway",
+   "pending_user": false,
+   "source": "user, Dec 19, 2026, card t79s354: \"Let the turn-away stand on old saves globally across Anya, Riley, and future women\"",
+   "detect": "build marker amber_pre83_build, never day number",
+   "stored_affinity": "kept as stored, including legacy points already earned; nothing subtracted"
+  },
+  "deadlines": {
+   "status": "PENDING USER CONFIRMATION",
+   "proposal": {
+    "amber_dinner": 14,
+    "amber_testing": 20,
+    "amber_pressure": 32,
+    "amber_lookbook": 56,
+    "amber_failed": 64
+   },
+   "basis": "Same spacing as the user-approved estimates: each optional scene is due 1-2 days after its scene number in Act I (Anya 4/9/14/20 -> 5/12/18/25; Riley 6/11/16/23 -> 7/13/19/27), widening to about +6/+7 in Act II (Anya 29 -> 37).",
+   "scene_78": "skippable, not date/promised: no deadline proposed; it resolves by story order.",
+   "sleep_expiry": "proposed on for the five optional nodes, as Riley; expire-on-sleep would be new behavior scoped to these Amber nodes only",
+   "mandatory": "scene 7 never expires"
+  },
+  "legacy_strip": {
+   "status": "PENDING USER",
+   "proposal": "Strip amber_2_stood, amber_2_flirt, amber_2_person and amber_return when the canonical pre-83 scenes ship (same clashes as Riley: legacy day-2 return repeats the cafe; legacy negative replies set amber_closed / amber_sold; +22 max padding). Keep amber_later only if it gives no affinity.",
+   "precedent": "Riley: user reversed to \"Yeah get rid of the legacy beats\" (Dec 19, 2026, 2:39 PM CT)."
+  }
+ },
+ "missed_rules": {
+  "12": "date: accepted then missed = -15 no-show once; below 0 at expiry = gate skip, 0 (R2 pattern)",
+  "17,28,50,57": "promised: missed = 0 affinity, not a no-show",
+  "78": "optional, 0",
+  "never_accepted": "costs nothing, never expires (UQ-1, UQ-3)"
+ },
+ "grokScene_patterns": {
+  "amber_dinner": "/^amber_dinner(_\\d+)?$/",
+  "amber_testing": "/^amber_testing(_\\d+)?$/",
+  "amber_pressure": "/^amber_pressure(_\\d+)?$/",
+  "amber_lookbook": "/^amber_lookbook(_\\d+)?$/",
+  "amber_failed": "/^amber_failed(_\\d+)?$/",
+  "amber_strategy": "/^amber_strategy(_\\d+)?$/"
+ },
+ "grokScene_must_be_null": [
+  "amber_dinner_invite",
+  "amber_testing_invite",
+  "amber_pressure_invite",
+  "amber_lookbook_invite",
+  "amber_failed_invite",
+  "amber_strategy_invite",
+  "amber_return",
+  "amber_later",
+  "amber_2_stood",
+  "amber_2_flirt",
+  "amber_2_person"
+ ],
+ "locks": [
+  "293 canon scenes total (Lily's nightmare = scene 184 with no beat; Jess's 'I've been cleared' call = scene 192; who planted the steroids stays a mystery). The beats file has 292 beats (291 originally).",
+  "Affinity starts at 0, range -500..+500. Gates: second date >= 0, home >= +20, Act VIII >= +40. Bad <= -150, Good >= +290 (locked), TRUE >= +320.",
+  "Wheel +10/+7/+4/0/-4/-7/-10 at raw value. Pop-ups Stay +5, Help +10, Leave -15 at raw value. No per-woman multiplier (user, Nov 15, 2026). Riley +1.5 on canon picks. Gift +5.",
+  "Turn-away rule (user, Nov 22, 2026): below threshold the woman turns Alex away, the phase skips as if the event occurred, no reopen, no make-up, skipped scenes score nobody.",
+  "Global old-save policy (user, Dec 19, 2026): let the turn-away stand on old saves across Anya, Riley and future women; detect old saves by a build marker, never by day number.",
+  "Dec 19 combat/dream locks (reaffirmed Dec 24): 200 HP, floor enemies, softer Mirror reflect; spear and gloves stay Body; live 2-phase fear shield; round half up default (defeat-loss and Guard round down); small T2 armor (+1 per piece) after a full-run sim; Confusion on 1 of 3 Mirror Selves after a sim.",
+  "grokScene matches only <node> and <node>_<digits>, never phone invite beats.",
+  "Never invent dialogue silently: use verbatim prose/beats where they exist; every newly drafted invite/bridge/wheel line is ADAPTED and pending user approval.",
+  "Diner: 'Diner - Anya's bizarre milkshake' is beat 220 = scene 221 in the 293 list (scene 220 is 'Bowling alley - Competition')."
+ ],
+ "scenes": [
+  {
+   "scene": 12,
+   "heading": "Fancy restaurant — Amber's investor dinner",
+   "mandatory": false,
+   "attend_flag": "date",
+   "beat": "Alex accompanies Amber to a dinner with a potential investor. Amber presents him as part of her team, forcing Alex to improvise his way through an unfamiliar business environment.",
+   "lines": [
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "Amber kept me on my toes in a different way. She messaged me about a potential investor meeting she had lined up for her eco-friendly lingerie.",
+     "src": "PROSE L472",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Amber",
+     "text": "I need you to come with me to this dinner. It’s important. I need someone to back me up.",
+     "src": "PROSE L475",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "What exactly am I supposed to say? I don’t know much about lingerie or business.",
+     "src": "PROSE L478",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Amber",
+     "text": "Just don’t say anything stupid.",
+     "src": "PROSE L481",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "Great. No pressure.",
+     "src": "PROSE L484",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "I showed up to the fancy restaurant, way out of my element in my ill-fitting blazer, and Amber looked like she was ready to conquer the world. The investor was this middle-aged guy who seemed more interested in Amber than her business, which didn’t sit right with me.",
+     "src": "PROSE L487",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Investor",
+     "text": "You’ve got big dreams, Amber. But I’m not sure it’s realistic for someone like you to pull this off alone.",
+     "src": "PROSE L490 (edited excerpt: comma before tag changed to period)",
+     "prov": "edited_excerpt"
+    },
+    {
+     "part": "pre",
+     "speaker": "Amber",
+     "text": "That’s why I’ve got a team.",
+     "src": "PROSE L493",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Investor",
+     "text": "Oh? Who’s your team?",
+     "src": "PROSE L496",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Amber",
+     "text": "Alex, tell him about our partnership.",
+     "src": "PROSE L499",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "I nearly choked on my water.",
+     "src": "PROSE L502",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post",
+     "speaker": "Alex",
+     "text": "I was pretty sure I was just there to make her look good. And honestly? I didn’t mind.",
+     "src": "PROSE L511",
+     "prov": "verbatim"
+    }
+   ],
+   "wheel": {
+    "woman": "amber",
+    "canon_flavor": "deflect",
+    "options": [
+     {
+      "flavor": "direct",
+      "raw": 10,
+      "canon": false,
+      "alex_says": "Amber built this from nothing. I help where she needs me. The designs are hers.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "And they're good. Let me show you.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "sigma",
+      "raw": 7,
+      "canon": false,
+      "alex_says": "She doesn't have to pull it off alone. That's what a team is for.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "Exactly.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "deflect",
+      "raw": 4,
+      "canon": true,
+      "alex_says": "Uh, yeah… we’re definitely a team. Very… uh, eco-friendly.",
+      "src": "PROSE L505 (edited excerpt: comma before tag changed to period)",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "We’ve got some groundbreaking designs lined up.",
+        "src": "PROSE L508 (edited excerpt: comma before tag changed to period)"
+       }
+      ]
+     },
+     {
+      "flavor": "empathetic",
+      "raw": 0,
+      "canon": false,
+      "alex_says": "Honestly, I'm just here because I believe in her.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Investor",
+        "text": "Sweet.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       },
+       {
+        "speaker": "Amber",
+        "text": "Thank you, Alex. Moving on.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "witty",
+      "raw": -4,
+      "canon": false,
+      "alex_says": "Our partnership? Bamboo-based. Very sustainable.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "(under her breath) Not now.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "flirt",
+      "raw": -7,
+      "canon": false,
+      "alex_says": "Partnership's a strong word. I mostly just like watching her work.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "He's joking. Let's talk numbers.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "aggressive",
+      "raw": -10,
+      "canon": false,
+      "alex_says": "Someone like her? What's that supposed to mean?",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "Alex. Stop. You're not helping.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     }
+    ]
+   },
+   "gate": {
+    "gate": "secondDate",
+    "woman": "amber",
+    "need": ">= 0, read just BEFORE the scene",
+    "status": "value LOCKED (user, Oct 18); scene id = Game Master ruling Oct 18 (user may override); GATES_ENFORCED is empty in build",
+    "on_fail": {
+     "action": "skip",
+     "decision": "USER DECISION Nov 15, 2026: a failed second-date gate skips that date.",
+     "route": "junction j012: edge GATEFAIL_12 (need amber_affinity < 0) goes straight to j013; ATTEND_12 and SKIP_12 need amber_affinity >= 0",
+     "no_show_penalty": false,
+     "offscreen_text": null,
+     "invite_sent": false,
+     "counts_as_skipped": true,
+     "count_leave": false,
+     "implementation_rules_status": "Story Editor implementation detail under the user decision (not separately user-ruled): she does not invite Alex, so no no-show -15 and no skip-table offscreen line (those lines assume Alex declined); the scene is not added to tally.skippableAttended, so continuity variants keyed to skipped scenes still fire; it is not a Leave, so countLeave is not called."
+    }
+   },
+   "no_show": {
+    "applies": true,
+    "raw": -15,
+    "v2_line": 133,
+    "note": "raw -15, not scaled (endings.data.ts NO_SHOW_SCALED=false)"
+   },
+   "notes": [
+    "L511 ('I was pretty sure I was just there to make her look good. And honestly? I didn't mind.') is kept for every pick; on Aggressive it reads as irony. Review."
+   ],
+   "provenance": {
+    "scene_list": "WCD_Scene_List_293.txt row 12",
+    "beats": "WCD_Story_Beats.txt L70",
+    "v2": "v2 L126",
+    "prose": "WCD_Story_Prose.txt L472-511",
+    "skip_table": "wcd-scene-skip-table.md row 12"
+   },
+   "live_node": "amber_dinner",
+   "invite": {
+    "beat": "amber_dinner_invite",
+    "incoming": {
+     "speaker": "Amber",
+     "text": "I need you to come with me to this dinner. It’s important. I need someone to back me up.",
+     "src": "PROSE L475",
+     "prov": "verbatim"
+    },
+    "accept": {
+     "speaker": "Alex",
+     "text": "What exactly am I supposed to say? I don’t know much about lingerie or business.",
+     "src": "PROSE L478",
+     "prov": "verbatim"
+    },
+    "decline": {
+     "speaker": "Alex",
+     "text": "I can't make the dinner.",
+     "src": "ADAPTED",
+     "prov": "adapted",
+     "approval": "PENDING USER APPROVAL",
+     "approval_status": "PENDING USER APPROVAL",
+     "pending_user_approval": true
+    },
+    "gate": "secondDate >= 0 read on entry; fail = gate skip, no -15"
+   },
+   "wheel_line_counts": {
+    "options": 7,
+    "options_verbatim": 1,
+    "options_adapted": 6,
+    "reactions": 8,
+    "reactions_adapted": 7
+   }
+  },
+  {
+   "scene": 17,
+   "heading": "Amber's product-testing meeting",
+   "mandatory": false,
+   "attend_flag": "promised",
+   "beat": "Alex meets Amber to test an eco-friendly shirt and gives her honest feedback about its uncomfortable material. Amber remains focused on durability and sustainability.",
+   "lines": [
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "Amber was a different kind of intensity. She texted me about some new eco-friendly fabric she was obsessed with.",
+     "src": "PROSE L646",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Amber",
+     "text": "I need you to test this for me. Wear it for a day and let me know how it feels.",
+     "src": "PROSE L649",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "You want me to test lingerie? Amber, I’m not exactly your target market.",
+     "src": "PROSE L652",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Amber",
+     "text": "It’s not lingerie, it’s a t-shirt made from recycled materials. Just wear it.",
+     "src": "PROSE L655",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "The next day, I was rocking this weird, stiff t-shirt made from something that felt like a mix of cardboard and tree bark. Amber, of course, was all business when I met her to discuss it.",
+     "src": "PROSE L658",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Amber",
+     "text": "So, how’s it feel?",
+     "src": "PROSE L661",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post",
+     "speaker": "Alex",
+     "text": "I had to admire her dedication, but I wasn’t convinced people would buy a t-shirt that felt like a punishment to wear. Still, she was driven, and I couldn’t help but respect that—even if she was slowly turning me into her personal guinea pig.",
+     "src": "PROSE L670",
+     "prov": "verbatim"
+    }
+   ],
+   "wheel": {
+    "woman": "amber",
+    "canon_flavor": "witty",
+    "options": [
+     {
+      "flavor": "direct",
+      "raw": 10,
+      "canon": false,
+      "alex_says": "Honestly? Stiff and scratchy. Durable, sure, but people won't wear it if it hurts.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "Durable and eco-friendly come first. But... noted.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "sigma",
+      "raw": 7,
+      "canon": false,
+      "alex_says": "I'll tell you straight: it's not comfortable. Take it or leave it.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "I'll take it. Write it down for me.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "flirt",
+      "raw": 4,
+      "canon": false,
+      "alex_says": "Looks better on me than it feels, at least.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "It does look good. Focus, though.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "deflect",
+      "raw": 0,
+      "canon": false,
+      "alex_says": "It's... definitely a shirt.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "That's not feedback, Alex.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "empathetic",
+      "raw": -4,
+      "canon": false,
+      "alex_says": "I can tell how much you've put into this.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "I didn't ask how I feel. I asked how it feels.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "witty",
+      "raw": -7,
+      "canon": true,
+      "alex_says": "Like I’m wearing a paper bag. Does it soften up after a while?",
+      "src": "PROSE L664",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "It’s supposed to be durable and eco-friendly. Comfort comes second.",
+        "src": "PROSE L667"
+       }
+      ]
+     },
+     {
+      "flavor": "aggressive",
+      "raw": -10,
+      "canon": false,
+      "alex_says": "Nobody's gonna buy this. It's garbage.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "Then give it back. I'll find someone useful.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     }
+    ]
+   },
+   "notes": [
+    "The canon pick (Witty L664) scores -7 in v2 L170. Canon path as recorded."
+   ],
+   "provenance": {
+    "scene_list": "WCD_Scene_List_293.txt row 17",
+    "beats": "WCD_Story_Beats.txt L100",
+    "v2": "v2 L166",
+    "prose": "WCD_Story_Prose.txt L646-670",
+    "skip_table": "wcd-scene-skip-table.md row 17"
+   },
+   "live_node": "amber_testing",
+   "invite": {
+    "beat": "amber_testing_invite",
+    "incoming": {
+     "speaker": "Amber",
+     "text": "I need you to test this for me. Wear it for a day and let me know how it feels.",
+     "src": "PROSE L649",
+     "prov": "verbatim"
+    },
+    "accept": {
+     "speaker": "Alex",
+     "text": "I'll wear it.",
+     "src": "ADAPTED",
+     "prov": "adapted",
+     "approval": "PENDING USER APPROVAL",
+     "approval_status": "PENDING USER APPROVAL",
+     "pending_user_approval": true
+    },
+    "decline": {
+     "speaker": "Alex",
+     "text": "I'll pass on the shirt.",
+     "src": "ADAPTED",
+     "prov": "adapted",
+     "approval": "PENDING USER APPROVAL",
+     "approval_status": "PENDING USER APPROVAL",
+     "pending_user_approval": true
+    }
+   },
+   "wheel_line_counts": {
+    "options": 7,
+    "options_verbatim": 1,
+    "options_adapted": 6,
+    "reactions": 7,
+    "reactions_adapted": 6
+   }
+  },
+  {
+   "scene": 28,
+   "heading": "Amber's investor meeting — Business pressure",
+   "mandatory": false,
+   "attend_flag": "promised",
+   "beat": "Alex joins Amber for another investor presentation. He provides moral support while Amber attempts to convince investors that her eco-friendly company deserves funding.",
+   "lines": [
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "Waking up the next morning felt like I’d been hit by a truck. My body was sore from Jess’s boot camp, my brain was fried from Sarah’s intense political meetings, and emotionally, I was still recovering from the chaos that was Lily’s leaky faucet. I groaned, rolling over in bed, when my phone buzzed. Of course, it did.",
+     "src": "PROSE L1030",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "Amber’s message was the first one I saw.",
+     "src": "PROSE L1033",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Amber",
+     "text": "Investor meeting at noon. Don’t be late.",
+     "src": "PROSE L1036",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "Investor meeting? What investor meeting?",
+     "src": "PROSE L1039",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Amber",
+     "text": "The one I just scheduled. Be ready.",
+     "src": "PROSE L1042",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "I didn’t even ask what I was supposed to be ready for. I just dragged myself out of bed and tried to pull it together. Amber had this way of keeping me on my toes, and if I wasn’t careful, I’d end up in the middle of another one of her eco-lingerie presentations without warning.",
+     "src": "PROSE L1045",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "By noon, I found myself sitting across from some old guy in a suit while Amber confidently pitched her business idea. She was all fire and passion, talking about eco-friendly fabrics, sustainability, and “disrupting the lingerie industry.”",
+     "src": "PROSE L1048",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Investor",
+     "text": "So, what exactly is your role in this, Alex?",
+     "src": "PROSE L1051",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "I nearly choked on my soda.",
+     "src": "PROSE L1054",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post",
+     "speaker": "Alex",
+     "text": "I shot Amber a look. Research and product testing? I wasn’t even sure if I’d fully recovered from the last t-shirt experiment. Still, the meeting seemed to be going well, and Amber had this unstoppable energy that was hard to deny. When we left, she was practically glowing with excitement.",
+     "src": "PROSE L1066",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post2",
+     "speaker": "Amber",
+     "text": "See? I told you I could do this.",
+     "src": "PROSE L1069",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post2",
+     "speaker": "Alex",
+     "text": "Yeah, but what was I doing there?",
+     "src": "PROSE L1072",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post2",
+     "speaker": "Amber",
+     "text": "You were my lucky charm, obviously.",
+     "src": "PROSE L1075",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post2",
+     "speaker": "Alex",
+     "text": "She winked at me before walking off, leaving me standing in the middle of downtown Chicago, wondering how she always managed to drag me into these things.",
+     "src": "PROSE L1078",
+     "prov": "verbatim"
+    }
+   ],
+   "wheel": {
+    "woman": "amber",
+    "canon_flavor": "witty",
+    "options": [
+     {
+      "flavor": "direct",
+      "raw": 10,
+      "canon": false,
+      "alex_says": "I help Amber with research and testing. The vision's hers.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "Exactly. And he's honest, which helps.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "sigma",
+      "raw": 7,
+      "canon": false,
+      "alex_says": "I'm the guy who tells her when something doesn't work. She doesn't need a yes-man.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Investor",
+        "text": "Interesting.",
+        "src": "PROSE L1063"
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "deflect",
+      "raw": 4,
+      "canon": false,
+      "alex_says": "I'm more behind the scenes. Amber's the one to ask.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "He's being modest. He helps with research and product testing.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "empathetic",
+      "raw": 0,
+      "canon": false,
+      "alex_says": "Honestly? I'm here because I believe in her.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Investor",
+        "text": "That's sweet.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       },
+       {
+        "speaker": "Amber",
+        "text": "Thank you. Now, back to the numbers.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "witty",
+      "raw": -4,
+      "canon": true,
+      "alex_says": "Uh… moral support?",
+      "src": "PROSE L1057",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "He’s helping with research and product testing.",
+        "src": "PROSE L1060 (edited excerpt: comma before tag changed to period)"
+       },
+       {
+        "speaker": "Investor",
+        "text": "Interesting.",
+        "src": "PROSE L1063"
+       }
+      ]
+     },
+     {
+      "flavor": "flirt",
+      "raw": -7,
+      "canon": false,
+      "alex_says": "Officially? Eye candy.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "(tight smile) He's joking. Let's keep going.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "aggressive",
+      "raw": -10,
+      "canon": false,
+      "alex_says": "Does it matter? Judge the business, not me.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "Alex. Enough.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     }
+    ]
+   },
+   "popup": {
+    "placement": "mid2",
+    "options": [
+     {
+      "id": "help",
+      "label": "Help Amber close the pitch",
+      "raw": 10,
+      "label_src": "ADAPTED",
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "id": "leave",
+      "label": "Leave",
+      "raw": -15,
+      "label_src": "ADAPTED",
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     }
+    ],
+    "dismiss": "no change",
+    "canon_path": "Help"
+   },
+   "branches": [
+    {
+     "id": "s028_continuity_L1030",
+     "kind": "scene_skipped",
+     "status": "PROPOSED (Story Editor); ADAPTED replacement text",
+     "predicate": {
+      "any_scene_skipped": [
+       25,
+       26,
+       27
+      ]
+     },
+     "source_predicate": "skippable scenes [25, 26, 27] not in tally.skippableAttended (endings.ts L163)",
+     "then_replace": "PROSE L1030",
+     "with_text": "Waking up the next morning felt like I'd been hit by a truck. I groaned, rolling over in bed, when my phone buzzed. Of course, it did.",
+     "else_play": "PROSE L1030",
+     "why": "if 25, 26 or 27 was skipped"
+    },
+    {
+     "id": "s028_continuity_L1066",
+     "kind": "scene_skipped",
+     "status": "PROPOSED (Story Editor); ADAPTED replacement text",
+     "predicate": {
+      "any_scene_skipped": [
+       17
+      ]
+     },
+     "source_predicate": "skippable scenes [17] not in tally.skippableAttended (endings.ts L163)",
+     "then_replace": "PROSE L1066",
+     "with_text": "I shot Amber a look. Research and product testing? Still, the meeting seemed to be going well, and Amber had this unstoppable energy that was hard to deny. When we left, she was practically glowing with excitement.",
+     "else_play": "PROSE L1066",
+     "why": "if scene 17 was skipped (prose mentions 'the last t-shirt experiment')"
+    }
+   ],
+   "continuity_variants": [
+    {
+     "replaces": "PROSE L1030",
+     "when": "if 25, 26 or 27 was skipped",
+     "text": "Waking up the next morning felt like I'd been hit by a truck. I groaned, rolling over in bed, when my phone buzzed. Of course, it did.",
+     "src": "ADAPTED",
+     "approval_status": "PENDING USER APPROVAL",
+     "pending_user_approval": true
+    },
+    {
+     "replaces": "PROSE L1066",
+     "when": "if scene 17 was skipped (prose mentions 'the last t-shirt experiment')",
+     "text": "I shot Amber a look. Research and product testing? Still, the meeting seemed to be going well, and Amber had this unstoppable energy that was hard to deny. When we left, she was practically glowing with excitement.",
+     "src": "ADAPTED",
+     "approval_status": "PENDING USER APPROVAL",
+     "pending_user_approval": true
+    }
+   ],
+   "notes": [
+    "Canon Witty L1057 scores -4 (v2 L256). L1066 says the meeting 'seemed to be going well'; the beats keep Amber's real funding at 98, so 28 shouldn't be treated as a win."
+   ],
+   "provenance": {
+    "scene_list": "WCD_Scene_List_293.txt row 28",
+    "beats": "WCD_Story_Beats.txt L166",
+    "v2": "v2 L252",
+    "prose": "WCD_Story_Prose.txt L1030-1078",
+    "skip_table": "wcd-scene-skip-table.md row 28"
+   },
+   "live_node": "amber_pressure",
+   "invite": {
+    "beat": "amber_pressure_invite",
+    "incoming": {
+     "speaker": "Amber",
+     "text": "Investor meeting at noon. Don’t be late.",
+     "src": "PROSE L1036",
+     "prov": "verbatim"
+    },
+    "accept": {
+     "speaker": "Alex",
+     "text": "I'll be there.",
+     "src": "ADAPTED",
+     "prov": "adapted",
+     "approval": "PENDING USER APPROVAL",
+     "approval_status": "PENDING USER APPROVAL",
+     "pending_user_approval": true
+    },
+    "decline": {
+     "speaker": "Alex",
+     "text": "I can't make noon.",
+     "src": "ADAPTED",
+     "prov": "adapted",
+     "approval": "PENDING USER APPROVAL",
+     "approval_status": "PENDING USER APPROVAL",
+     "pending_user_approval": true
+    }
+   },
+   "wheel_line_counts": {
+    "options": 7,
+    "options_verbatim": 1,
+    "options_adapted": 6,
+    "reactions": 9,
+    "reactions_adapted": 6
+   }
+  },
+  {
+   "scene": 50,
+   "heading": "Downtown café — Amber's meeting",
+   "mandatory": false,
+   "attend_flag": "promised",
+   "beat": "Alex joins Amber for another investor discussion and presents the lookbook from her photoshoot. The investors are interested but don't commit, and he helps as much as he can while Amber continues trying to establish her business.",
+   "lines": [
+    {
+     "part": "body",
+     "speaker": "narr",
+     "text": "By the time I made it to the downtown café where Amber’s meeting was, I was five minutes late. She was already sitting at a corner table, her laptop open and her foot tapping impatiently.",
+     "src": "PROSE L2119",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "amber",
+     "text": "You’re late.",
+     "src": "PROSE L2122",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "narr",
+     "text": "The meeting went... okay. I slid the lookbook across the table, and Amber pitched her eco-friendly lingerie idea with all the fiery passion of an Aries. The investors flipped through the photos, nodding, and while they didn’t jump at it, they didn’t completely shut her down either.",
+     "src": "PROSE L2128",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "narr",
+     "text": "As we left the café, my phone buzzed. It was a text from Anya:",
+     "src": "PROSE L2131",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "anya",
+     "text": "Hey, Alex. You free tonight? Got something I want to show you.",
+     "src": "PROSE L2134",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "narr",
+     "text": "I stared at the screen, my heart pounding for reasons I didn’t entirely understand.",
+     "src": "PROSE L2137",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "alexa",
+     "text": "Ooh, mysterious. You gonna go?",
+     "src": "PROSE L2140",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "alex",
+     "text": "Guess I don’t have a choice, do I?",
+     "src": "PROSE L2143",
+     "prov": "verbatim"
+    }
+   ],
+   "wheel": {
+    "woman": "amber",
+    "canon_flavor": "direct",
+    "options": [
+     {
+      "flavor": "flirt",
+      "raw": -7,
+      "canon": false,
+      "alex_says": "You look amazing when you're annoyed. Let's crush this.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "amber",
+        "text": "Save it. The investors are here.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "sigma",
+      "raw": 7,
+      "canon": false,
+      "alex_says": "I'm here. Let's get to work.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "amber",
+        "text": "Good. Keep that energy.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "direct",
+      "raw": 10,
+      "canon": true,
+      "alex_says": "Sorry! Got caught up. Let’s do this.",
+      "src": "PROSE L2125",
+      "reaction": [
+       {
+        "speaker": "narr",
+        "text": "The meeting went... okay. I slid the lookbook across the table, and Amber pitched her eco-friendly lingerie idea with all the fiery passion of an Aries. The investors flipped through the photos, nodding, and while they didn’t jump at it, they didn’t completely shut her down either.",
+        "src": "PROSE L2128"
+       }
+      ]
+     },
+     {
+      "flavor": "deflect",
+      "raw": 4,
+      "canon": false,
+      "alex_says": "Traffic. You know how it is.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "amber",
+        "text": "Just sit down and be useful.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "witty",
+      "raw": -4,
+      "canon": false,
+      "alex_says": "Fashionably late. That's a look, right?",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "amber",
+        "text": "This isn't a bit, Alex. Sit down.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "aggressive",
+      "raw": -10,
+      "canon": false,
+      "alex_says": "You could've started without me.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "amber",
+        "text": "Wow. Thanks for the support.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "empathetic",
+      "raw": 0,
+      "canon": false,
+      "alex_says": "I know this matters. I'm here now — walk me through where you are.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "amber",
+        "text": "Then keep up. They're already waiting.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     }
+    ]
+   },
+   "popup": {
+    "placement": "mid",
+    "options": [
+     {
+      "id": "help",
+      "label": "Stay and help Amber present the lookbook",
+      "raw": 10,
+      "label_src": "ADAPTED",
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "id": "leave",
+      "label": "Leave the meeting",
+      "raw": -15,
+      "label_src": "ADAPTED",
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     }
+    ],
+    "dismiss": "no change",
+    "canon_path": "Help"
+   },
+   "live_node": "amber_lookbook",
+   "invite": {
+    "beat": null,
+    "incoming": null,
+    "note": "No invite text in the prose: scene 49 narration only says \"Amber's investor meeting was in twenty minutes\" (L2092). Proposal: open scene 50 in person / by story order with no phone beat, so no new line is needed. If Muse needs a phone beat, its text must be drafted and approved by the user."
+   },
+   "wheel_line_counts": {
+    "options": 7,
+    "options_verbatim": 1,
+    "options_adapted": 6,
+    "reactions": 7,
+    "reactions_adapted": 6
+   }
+  },
+  {
+   "scene": 57,
+   "heading": "Amber's investor meeting — The failed pitch",
+   "mandatory": false,
+   "attend_flag": "promised",
+   "beat": "Alex arrives late and unprepared for Amber's investor follow-up, her most important presentation yet. His poor performance contributes to a disastrous meeting and leaves Amber furious.",
+   "lines": [
+    {
+     "part": "body",
+     "speaker": "narr",
+     "text": "The next morning hit me like a brick wall. My alarm blared, and I groaned, fumbling for my phone. I’d overslept. Amber’s investor follow-up meeting was in less than an hour, and I hadn’t even reviewed the presentation she’d emailed me last night.",
+     "src": "PROSE L2494",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "alex",
+     "text": "Crap, crap, crap!",
+     "src": "PROSE L2497",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "narr",
+     "text": "I scrambled out of bed, throwing on the first semi-decent shirt I could find. My pants were wrinkled, my hair was a mess, and Alexa was already in my pocket, ready to chime in.",
+     "src": "PROSE L2500",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "alexa",
+     "text": "You know, you’d have a lot more time if you didn’t spend half the night texting your harem.",
+     "src": "PROSE L2503",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "alex",
+     "text": "Not now, Alexa.",
+     "src": "PROSE L2506",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "narr",
+     "text": "I bolted upstairs, grabbing a slice of cold lasagna from the fridge on my way out. The bus ride to the meeting was a nightmare. My mind raced, trying to remember what Amber had said about her pitch. Something about “sustainable fabrics” and “empowering women.” I was so distracted I didn’t notice the guy behind me spilling coffee on my shirt until it was too late.",
+     "src": "PROSE L2509",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "alex",
+     "text": "Oh, come on!",
+     "src": "PROSE L2512",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "alexa",
+     "text": "Perfect. Now you look as put-together as you feel.",
+     "src": "PROSE L2515",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "narr",
+     "text": "By the time I made it to the meeting, Amber was pacing outside the conference room, her arms crossed and her jaw tight.",
+     "src": "PROSE L2518",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "amber",
+     "text": "You’re late. And what happened to your shirt?!",
+     "src": "PROSE L2521",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "amber",
+     "text": "No, because I was waiting for you to pull your weight! You did review the notes, right?",
+     "src": "PROSE L2527",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "narr",
+     "text": "Her glare cut through me.",
+     "src": "PROSE L2530",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "alex",
+     "text": "I skimmed them...",
+     "src": "PROSE L2533",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "narr",
+     "text": "Amber groaned, dragging a hand down her face.",
+     "src": "PROSE L2536",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "amber",
+     "text": "You skimmed them?! Alex, I needed you to have this locked down! Investors hate half-assed pitches!",
+     "src": "PROSE L2539",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "narr",
+     "text": "I opened my mouth to respond, but she stormed into the room before I could say anything. I followed her in, feeling like a kid who forgot his homework.",
+     "src": "PROSE L2542",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "narr",
+     "text": "The presentation was... rough. Amber kept throwing me looks to jump in, and I stumbled over my words every time. The investors didn’t seem impressed, and by the end, Amber looked ready to throttle me.",
+     "src": "PROSE L2545",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "investor",
+     "text": "Thank you for your time. We’ll be in touch",
+     "src": "PROSE L2548",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "narr",
+     "text": "As soon as they left, Amber rounded on me.",
+     "src": "PROSE L2551",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "amber",
+     "text": "What the hell, Alex? I’m trying to build something here, and you treat it like a joke!",
+     "src": "PROSE L2554",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "alex",
+     "text": "I’m sorry, I—",
+     "src": "PROSE L2557",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "amber",
+     "text": "Sorry doesn’t cut it! Maybe I should’ve handled this alone.",
+     "src": "PROSE L2560",
+     "prov": "verbatim"
+    },
+    {
+     "part": "body",
+     "speaker": "narr",
+     "text": "Her words stung more than I wanted to admit.",
+     "src": "PROSE L2563",
+     "prov": "verbatim"
+    }
+   ],
+   "wheel": {
+    "woman": "amber",
+    "canon_flavor": "deflect",
+    "options": [
+     {
+      "flavor": "flirt",
+      "raw": -4,
+      "canon": false,
+      "alex_says": "You still look great. We'll recover.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "amber",
+        "text": "Don't. Just tell me you reviewed the notes.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "sigma",
+      "raw": 0,
+      "canon": false,
+      "alex_says": "We'll handle it. Go in.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "amber",
+        "text": "We? You skimmed the notes.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "direct",
+      "raw": 7,
+      "canon": false,
+      "alex_says": "I know. I messed this up. I'm here now.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "amber",
+        "text": "Being here late isn't the same as being ready.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "deflect",
+      "raw": -7,
+      "canon": true,
+      "alex_says": "Long story. Did you start without me?",
+      "src": "PROSE L2524",
+      "reaction": [
+       {
+        "speaker": "amber",
+        "text": "No, because I was waiting for you to pull your weight! You did review the notes, right?",
+        "src": "PROSE L2527"
+       }
+      ]
+     },
+     {
+      "flavor": "witty",
+      "raw": 4,
+      "canon": false,
+      "alex_says": "The shirt's a new sustainable look. Let's go in.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "amber",
+        "text": "This isn't funny, Alex.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "aggressive",
+      "raw": -10,
+      "canon": false,
+      "alex_says": "You could have started. I got here as fast as I could.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "amber",
+        "text": "I was waiting for you to pull your weight.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "empathetic",
+      "raw": 10,
+      "canon": false,
+      "alex_says": "I'm sorry. I overslept, and I wasn't ready. That's on me.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "amber",
+        "text": "Then I hope 'sorry' can sell this, because they are already inside.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     }
+    ]
+   },
+   "popup": {
+    "placement": "mid",
+    "options": [
+     {
+      "id": "help",
+      "label": "Go in with her and try to help with the pitch",
+      "raw": 10,
+      "label_src": "ADAPTED",
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "id": "leave",
+      "label": "Leave her to handle the investors alone",
+      "raw": -15,
+      "label_src": "ADAPTED",
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     }
+    ],
+    "dismiss": "no change",
+    "canon_path": "Help"
+   },
+   "notes": [
+    "The coffee spill from beat 49 appears here as narration at L2509 (v1.1 F2). Canon flavor (Deflect, L2524) disagrees with v2 recommended Empathetic. Help stays +10 (GM ruling (b)); it does not prevent the pitch from failing. If 50 was skipped, Amber's pitch-fail variant (skip-table design text) is deferred: see VARIANTS."
+   ],
+   "live_node": "amber_failed",
+   "invite": {
+    "beat": "amber_failed_invite",
+    "incoming": {
+     "speaker": "Amber",
+     "text": "Update: I need your help tomorrow. Investor follow-up meeting, 3 p.m. BE THERE.",
+     "src": "PROSE L2338 (scene 53 setup text)",
+     "prov": "verbatim"
+    },
+    "accept": {
+     "speaker": "Alex",
+     "text": "I'll be there.",
+     "src": "ADAPTED",
+     "prov": "adapted",
+     "approval": "PENDING USER APPROVAL",
+     "approval_status": "PENDING USER APPROVAL",
+     "pending_user_approval": true
+    },
+    "note": "Act II setup amber_3pm_s53: this text still arrives before 57 even if 53 was skipped or turned away."
+   },
+   "wheel_line_counts": {
+    "options": 7,
+    "options_verbatim": 1,
+    "options_adapted": 6,
+    "reactions": 7,
+    "reactions_adapted": 6
+   }
+  },
+  {
+   "scene": 78,
+   "heading": "Downtown café — Helping Amber",
+   "mandatory": false,
+   "attend_flag": null,
+   "beat": "Alex meets Amber and helps rethink her struggling business strategy. He begins demonstrating that he can actually contribute something valuable.",
+   "provenance": {
+    "beats": "WCD_Story_Beats.txt L485",
+    "prose": "WCD_Story_Prose.txt L3452-3467",
+    "skip_table": "wcd-scene-skip-table.md row 78"
+   },
+   "lines": [
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "By mid-afternoon, I was knee-deep in trying to salvage Amber’s pitch for her eco-friendly lingerie line. We sat in a bustling café, her sketches spread across the table.",
+     "src": "PROSE L3452",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Amber",
+     "text": "I just don’t get it. Investors love the concept, but they keep saying it’s ‘too niche.’ It’s like they want me to compromise the entire vision.",
+     "src": "PROSE L3455",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post",
+     "speaker": "Alex",
+     "text": "I nodded, though my brain was already moving onto the next thing: Sarah’s campaign speech.",
+     "src": "PROSE L3467",
+     "prov": "verbatim"
+    }
+   ],
+   "wheel": {
+    "woman": "amber",
+    "canon_flavor": null,
+    "canon_note": "No canon pick recorded for scene 78 in the TRUE-path doc rows used by earlier packages; v2 recommends Direct.",
+    "options": [
+     {
+      "flavor": "direct",
+      "raw": 10,
+      "canon": false,
+      "alex_says": "Maybe we lean into the niche instead of shying away. Play up the exclusivity, make it feel like they’re investing in something groundbreaking.",
+      "src": "PROSE L3458",
+      "reaction": [
+       {
+        "speaker": "narr",
+        "text": "Her eyes lit up, and for a moment, I felt a flicker of pride.",
+        "src": "PROSE L3461"
+       },
+       {
+        "speaker": "Amber",
+        "text": "You know, that’s… actually not a bad idea, Alex.",
+        "src": "PROSE L3464"
+       }
+      ]
+     },
+     {
+      "flavor": "sigma",
+      "raw": 4,
+      "canon": false,
+      "alex_says": "Lean into it. Make the niche the whole pitch: exclusive, groundbreaking, not for everyone.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "Exclusive. I like how that sounds.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "aggressive",
+      "raw": 7,
+      "canon": false,
+      "alex_says": "Then stop chasing what they want. It's your vision, not theirs.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "Finally, someone who gets it. Fine. We do it my way.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "flirt",
+      "raw": 0,
+      "canon": false,
+      "alex_says": "Too niche? Have they looked at the designer lately?",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "Focus, Alex. Investors.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "deflect",
+      "raw": -4,
+      "canon": false,
+      "alex_says": "Niche isn't always bad. Maybe they'll come around.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "Maybe isn't a strategy.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "empathetic",
+      "raw": -7,
+      "canon": false,
+      "alex_says": "That sounds exhausting. You've worked so hard on this.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "I don't need sympathy. I need a fix.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "witty",
+      "raw": -10,
+      "canon": false,
+      "alex_says": "Too niche? Tell them niche is the new mainstream.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Amber",
+        "text": "That's a slogan, not a plan.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     }
+    ]
+   },
+   "popup": {
+    "placement": "end",
+    "options": [
+     {
+      "id": "help",
+      "label": "Help Amber rework the pitch around the niche",
+      "raw": 10,
+      "label_src": "ADAPTED",
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "id": "leave",
+      "label": "Leave",
+      "raw": -15,
+      "label_src": "ADAPTED",
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     }
+    ],
+    "dismiss": "no change",
+    "canon_path": null
+   },
+   "status": "NEW SCRIPT (Story Editor draft v1; ADAPTED lines pending user approval)",
+   "live_node": "amber_strategy",
+   "invite": {
+    "beat": null,
+    "incoming": null,
+    "note": "No invite in the prose; scene 78 opens on narration (L3452). Proposal: story-order opening, no phone beat, no new line."
+   },
+   "wheel_line_counts": {
+    "options": 7,
+    "options_verbatim": 1,
+    "options_adapted": 6,
+    "reactions": 8,
+    "reactions_adapted": 6
+   }
+  }
+ ],
+ "scene_7_live": {
+  "scene": 7,
+  "heading": "Downtown café — Amber's business discussion",
+  "mandatory": true,
+  "attend_flag": null,
+  "beat": "Amber meets Alex to discuss her struggling eco-friendly lingerie company and demands that he support her ambitions. Alex realizes that her expectations extend well beyond casual dating.",
+  "lines": [
+   {
+    "part": "pre",
+    "speaker": "Alex",
+    "text": "Then there was Amber. She wasn’t into games or wasting time, which made her texts hit different.",
+    "src": "PROSE L307",
+    "prov": "verbatim"
+   },
+   {
+    "part": "pre",
+    "speaker": "Amber",
+    "text": "We need to talk. Meet me at that café downtown tomorrow. 10 AM. Don’t be late.",
+    "src": "PROSE L310",
+    "prov": "verbatim"
+   },
+   {
+    "part": "pre",
+    "speaker": "Alex",
+    "text": "Damn, alright. Business or…?",
+    "src": "PROSE L313",
+    "prov": "verbatim"
+   },
+   {
+    "part": "pre",
+    "speaker": "Amber",
+    "text": "Both.",
+    "src": "PROSE L316",
+    "prov": "verbatim"
+   },
+   {
+    "part": "pre",
+    "speaker": "Alex",
+    "text": "When I showed up, she was already seated, looking all boss-like with her eco-friendly planner spread out in front of her. She barely let me sit down before she started.",
+    "src": "PROSE L319",
+    "prov": "verbatim"
+   },
+   {
+    "part": "pre",
+    "speaker": "Amber",
+    "text": "Alex, we need to be real. I don’t have time for small talk. My business is struggling, and I need someone who’s going to support me. Can you handle that?",
+    "src": "PROSE L322",
+    "prov": "verbatim"
+   },
+   {
+    "part": "pre",
+    "speaker": "Alex",
+    "text": "Support you, like emotionally or…?",
+    "src": "PROSE L325",
+    "prov": "verbatim"
+   },
+   {
+    "part": "pre",
+    "speaker": "Amber",
+    "text": "Financially.",
+    "src": "PROSE L328",
+    "prov": "verbatim"
+   },
+   {
+    "part": "pre",
+    "speaker": "Alex",
+    "text": "I blinked. Financially? I didn’t even have my own finances in order.",
+    "src": "PROSE L331",
+    "prov": "verbatim"
+   }
+  ],
+  "wheel": {
+   "woman": "amber",
+   "canon_flavor": "deflect",
+   "options": [
+    {
+     "flavor": "direct",
+     "raw": 10,
+     "canon": false,
+     "alex_says": "I can't put money in. I'm broke. But I can give you honest feedback on the business.",
+     "src": "ADAPTED",
+     "reaction": [
+      {
+       "speaker": "Amber",
+       "text": "Hm. Honest is a start. Don't waste it.",
+       "src": "ADAPTED",
+       "approval_status": "PENDING USER APPROVAL",
+       "pending_user_approval": true
+      }
+     ],
+     "approval_status": "PENDING USER APPROVAL",
+     "pending_user_approval": true
+    },
+    {
+     "flavor": "sigma",
+     "raw": 7,
+     "canon": false,
+     "alex_says": "I'm not your bank. But if the business is good, I'll back it in other ways.",
+     "src": "ADAPTED",
+     "reaction": [
+      {
+       "speaker": "Amber",
+       "text": "Confident. I can work with confident.",
+       "src": "ADAPTED",
+       "approval_status": "PENDING USER APPROVAL",
+       "pending_user_approval": true
+      }
+     ],
+     "approval_status": "PENDING USER APPROVAL",
+     "pending_user_approval": true
+    },
+    {
+     "flavor": "deflect",
+     "raw": 4,
+     "canon": true,
+     "alex_says": "Uh… not sure I’m your guy for that.",
+     "src": "PROSE L334",
+     "reaction": [
+      {
+       "speaker": "Amber",
+       "text": "Typical. Men love a strong woman, but when it’s time to step up—",
+       "src": "PROSE L337"
+      },
+      {
+       "speaker": "Alex",
+       "text": "She trailed off, sipping her eco-friendly iced coffee, leaving me to feel like a total loser.",
+       "src": "PROSE L340"
+      }
+     ]
+    },
+    {
+     "flavor": "empathetic",
+     "raw": 0,
+     "canon": false,
+     "alex_says": "That sounds like a lot of pressure. You doing okay?",
+     "src": "ADAPTED",
+     "reaction": [
+      {
+       "speaker": "Amber",
+       "text": "I don't need a hug, Alex. I need a plan.",
+       "src": "ADAPTED",
+       "approval_status": "PENDING USER APPROVAL",
+       "pending_user_approval": true
+      }
+     ],
+     "approval_status": "PENDING USER APPROVAL",
+     "pending_user_approval": true
+    },
+    {
+     "flavor": "witty",
+     "raw": -4,
+     "canon": false,
+     "alex_says": "Financially? I live in a basement.",
+     "src": "ADAPTED",
+     "reaction": [
+      {
+       "speaker": "Amber",
+       "text": "Cute. Not helpful.",
+       "src": "ADAPTED",
+       "approval_status": "PENDING USER APPROVAL",
+       "pending_user_approval": true
+      }
+     ],
+     "approval_status": "PENDING USER APPROVAL",
+     "pending_user_approval": true
+    },
+    {
+     "flavor": "flirt",
+     "raw": -7,
+     "canon": false,
+     "alex_says": "Forget the money. Let's talk about how good you look running a meeting.",
+     "src": "ADAPTED",
+     "reaction": [
+      {
+       "speaker": "Amber",
+       "text": "Focus. I'm not here to be flirted at.",
+       "src": "ADAPTED",
+       "approval_status": "PENDING USER APPROVAL",
+       "pending_user_approval": true
+      }
+     ],
+     "approval_status": "PENDING USER APPROVAL",
+     "pending_user_approval": true
+    },
+    {
+     "flavor": "aggressive",
+     "raw": -10,
+     "canon": false,
+     "alex_says": "You just met me and you want my money? Seriously?",
+     "src": "ADAPTED",
+     "reaction": [
+      {
+       "speaker": "Amber",
+       "text": "Wow. Okay. Good to know where you stand.",
+       "src": "ADAPTED",
+       "approval_status": "PENDING USER APPROVAL",
+       "pending_user_approval": true
+      }
+     ],
+     "approval_status": "PENDING USER APPROVAL",
+     "pending_user_approval": true
+    }
+   ]
+  },
+  "notes": [
+   "Canon pick Deflect L334; Amber's L337 is her answer to that line only."
+  ],
+  "provenance": {
+   "scene_list": "WCD_Scene_List_293.txt row 7",
+   "beats": "WCD_Story_Beats.txt L40",
+   "v2": "v2 L82",
+   "prose": "WCD_Story_Prose.txt L307-340",
+   "skip_table": "wcd-scene-skip-table.md row 7"
+  }
+ },
+ "scene_83_gate_anchor": {
+  "scene": 83,
+  "heading": "Amber's studio apartment — Pitch preparation",
+  "mandatory": false,
+  "attend_flag": "promised",
+  "beat": "Alex and Amber refine her presentation. Amber begins recognizing that Alex has a surprisingly useful instinct for presentation and strategy.",
+  "provenance": {
+   "beats": "WCD_Story_Beats.txt",
+   "prose": "WCD_Story_Prose.txt L3575-3593"
+  },
+  "gate": {
+   "gate": "home",
+   "need": ">= +20, read just BEFORE the scene",
+   "on_fail": "turn-away (user, Nov 22, 2026): phase skips as if it occurred, no reopen, no make-up, scores nobody"
+  },
+  "lines": [
+   {
+    "part": "pre",
+    "speaker": "Alex",
+    "text": "By late morning, I was at Amber’s studio apartment, sitting cross-legged on her floor while we fine-tuned her presentation slides.",
+    "src": "PROSE L3575",
+    "prov": "verbatim"
+   },
+   {
+    "part": "pre",
+    "speaker": "Amber",
+    "text": "Do you think the green tones are too much? Maybe I should go for something neutral.",
+    "src": "PROSE L3578",
+    "prov": "verbatim"
+   }
+  ],
+  "wheel": {
+   "woman": "amber",
+   "canon_flavor": null,
+   "options": [
+    {
+     "flavor": "direct",
+     "raw": 10,
+     "canon": false,
+     "alex_says": "Stick with the green. It ties into your eco-friendly brand. Plus, it makes you stand out.",
+     "src": "PROSE L3581",
+     "reaction": [
+      {
+       "speaker": "narr",
+       "text": "She stopped pacing and gave me a genuine smile, her usual fiery energy softening.",
+       "src": "PROSE L3584"
+      },
+      {
+       "speaker": "Amber",
+       "text": "You know, for a guy who lives in his parents’ basement, you’re surprisingly insightful.",
+       "src": "PROSE L3587"
+      }
+     ]
+    }
+   ]
+  },
+  "note": "Scene 83 is the gate scene itself, not a pre-gate scene. Its full script and turn-away lines belong to the later-gates package (v4.3.3). Only its prose anchor and Direct option are given here; the other six options are NOT drafted in this pack.",
+  "live_node": null,
+  "wheel_line_counts": {
+   "options": 1,
+   "options_verbatim": 1,
+   "options_adapted": 0,
+   "reactions": 2,
+   "reactions_adapted": 0
+  }
+ },
+ "open_user_decisions": [
+  "Approve or edit the ADAPTED wheel option and reaction lines for Amber scenes 12, 17, 28, 50, 57 and 78.",
+  "Approve or edit the ADAPTED Amber invite replies: scene 12 decline (\"I can't make the dinner.\"), scene 17 accept/decline, scene 28 accept/decline, scene 57 accept.",
+  "Approve or edit the ADAPTED pop-up labels on Amber scenes 28, 50, 57 and 78.",
+  "Approve or edit the two ADAPTED scene-28 continuity variants: the replacement for PROSE L1030 (if 25, 26 or 27 was skipped) and the replacement for PROSE L1066 (if scene 17 was skipped).",
+  "Amber legacy beats (amber_2_stood, amber_2_flirt, amber_2_person, amber_return): strip or keep (Riley precedent: strip).",
+  "Amber finish-by days: 12 by day 14, 17 by 20, 28 by 32, 50 by 56, 57 by 64, with sleep-expiry."
+ ]
+}

@@ -1,0 +1,509 @@
+{
+ "summary": {
+  "batch": "WCD Act II (scenes 38-77) v1.1a DRAFT FOR REVIEW ONLY",
+  "scenes": 40,
+  "wheels": 9,
+  "no_wheel": [
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   51,
+   54,
+   55,
+   56,
+   58,
+   59,
+   61,
+   62,
+   63,
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77
+  ],
+  "options": 63,
+  "options_prose": 9,
+  "options_adapted": 54,
+  "canon_options_adapted": [],
+  "reaction_lines": 66,
+  "reaction_lines_adapted": 54,
+  "scene_lines_prose": 609,
+  "scene_lines_adapted": 0,
+  "popups": [
+   48,
+   50,
+   52,
+   53,
+   57,
+   65
+  ],
+  "no_show_scenes": [
+   52,
+   53,
+   65
+  ],
+  "home_gates": [
+   52,
+   65
+  ],
+  "live_nodes": {
+   "38": "alexa_intro",
+   "42": "mirror_gate",
+   "52": "anya_room"
+  },
+  "chocolate_scene": 66,
+  "v2_truepath_disagreements": [
+   53,
+   57,
+   60,
+   66,
+   67
+  ]
+ },
+ "errors": [],
+ "warnings": [],
+ "checks": [
+  [
+   "home gate anya before 52 >= 20 on canon path (Act I end raw)",
+   true,
+   48.0
+  ],
+  [
+   "home gate riley before 65 >= 20 on canon path (Act I end raw)",
+   true,
+   47.5
+  ],
+  [
+   "scene 66 chocolate accept +5 / restores 25% of max DE (single-use story item) / does not clear Shaken",
+   true,
+   "ruling Oct 25, 2026; mapped to live lily_chocolate"
+  ],
+  [
+   "canon Riley end is 69.0 (Empathetic +10, Help +10, canon bonus +1.5)",
+   true,
+   69.0
+  ],
+  [
+   "other six canon end values unchanged vs GM-corrected table",
+   true,
+   {
+    "amber": 30.0,
+    "lily": 93.0,
+    "anya": 72.0,
+    "jess": 20.0,
+    "sarah": 50.0,
+    "olivia": 8.0
+   }
+  ],
+  [
+   "9 scored wheels (50,52,53,57,60,64,65,66,67)",
+   true,
+   [
+    50,
+    52,
+    53,
+    57,
+    60,
+    64,
+    65,
+    66,
+    67
+   ]
+  ],
+  [
+   "31 no-wheel scenes",
+   true,
+   [
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    51,
+    54,
+    55,
+    56,
+    58,
+    59,
+    61,
+    62,
+    63,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77
+   ]
+  ],
+  [
+   "every wheel has 7 flavors",
+   true,
+   []
+  ],
+  [
+   "every scene has at least one line",
+   true,
+   []
+  ],
+  [
+   "40 Act II scenes (38-77)",
+   true,
+   40
+  ],
+  [
+   "live nodes flagged: 38, 42, 52",
+   true,
+   true
+  ],
+  [
+   "mandatory_only skips the waking mid-act (47-67)",
+   true,
+   [
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77
+   ]
+  ],
+  [
+   "canon_all_attend visits all 40 scenes",
+   true,
+   40
+  ],
+  [
+   "canon end affinity matches hand total",
+   true,
+   {
+    "riley": 69.0,
+    "amber": 30.0,
+    "lily": 93.0,
+    "anya": 72.0,
+    "jess": 20.0,
+    "sarah": 50.0,
+    "olivia": 8.0
+   }
+  ],
+  [
+   "anya home-gate fail playthrough skips 52 and 53",
+   true,
+   [
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77
+   ]
+  ],
+  [
+   "speaker TSV: all 61 audited lines now match should_be",
+   true,
+   "ok=61 bad=0 n=61"
+  ],
+  [
+   "text-message lines credited to the sender",
+   true,
+   "ok"
+  ],
+  [
+   "L2509 is full coffee-spill narration in scene 57",
+   true,
+   true
+  ],
+  [
+   "L3014 in scene 69 is Alexa (re-keyed LOC)",
+   true,
+   "LOC_S069_ALEXA_LINE_08"
+  ],
+  [
+   "widened vocative check: no self-address in lines, options, reactions, chocolate, or variants",
+   true,
+   "ok"
+  ],
+  [
+   "mixed lines L2089/L2341/L2434/L3089/L3173 emit narration plus a quote",
+   true,
+   "ok"
+  ],
+  [
+   "dangling said-tag commas stripped from spoken lines (count=19)",
+   true,
+   19
+  ],
+  [
+   "combat hooks: 42=mirror, 43=real-alex",
+   true,
+   true
+  ],
+  [
+   "scene 66 maps to live lily_chocolate, not new content",
+   true,
+   true
+  ],
+  [
+   "no-second-no-show rule documented",
+   true,
+   "GM ruling, accepted in the v1 review (mandatory-only end, Anya 33)."
+  ],
+  [
+   "route_graph.py check",
+   true,
+   "ok"
+  ],
+  [
+   "loc_keys.py check (loc file only)",
+   true,
+   "756 keys, 0 issues"
+  ],
+  [
+   "route coverage: acyclic, all edges on a start→end path",
+   true,
+   {
+    "nodes": 84,
+    "edges": 109,
+    "acyclic": true,
+    "start_to_end_paths": 15925248,
+    "edges_not_on_a_complete_path": 0
+   }
+  ]
+ ],
+ "end": {
+  "riley": 69.0,
+  "amber": 30.0,
+  "lily": 93.0,
+  "anya": 72.0,
+  "jess": 20.0,
+  "sarah": 50.0,
+  "olivia": 8.0
+ },
+ "expected_end": {
+  "riley": 69.0,
+  "amber": 30.0,
+  "lily": 93.0,
+  "anya": 72.0,
+  "jess": 20.0,
+  "sarah": 50.0,
+  "olivia": 8.0
+ },
+ "route_check": "ok",
+ "loc_check": "756 keys, 0 issues",
+ "route_coverage": {
+  "nodes": 84,
+  "edges": 109,
+  "acyclic": true,
+  "start_to_end_paths": 15925248,
+  "edges_not_on_a_complete_path": 0
+ },
+ "playthroughs": {
+  "canon_all_attend": {
+   "end": {
+    "riley": 69.0,
+    "amber": 30.0,
+    "lily": 93.0,
+    "anya": 72.0,
+    "jess": 20.0,
+    "sarah": 50.0,
+    "olivia": 8.0
+   },
+   "attended": [
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77
+   ]
+  },
+  "mandatory_only": {
+   "end": {
+    "riley": 32.5,
+    "amber": 7.0,
+    "lily": 88.0,
+    "anya": 33.0,
+    "jess": 24.0,
+    "sarah": 30.0,
+    "olivia": 4.0
+   },
+   "attended": [
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77
+   ]
+  },
+  "anya_home_gate_fail": {
+   "end": {
+    "riley": 69.0,
+    "amber": 30.0,
+    "lily": 93.0,
+    "anya": 10,
+    "jess": 20.0,
+    "sarah": 50.0,
+    "olivia": 8.0
+   },
+   "attended": [
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77
+   ]
+  }
+ }
+}

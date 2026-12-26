@@ -1,0 +1,196 @@
+JSON diff: later_gates.v4_3_3.json  (handoff vs original v4.3.3)
+
+[APPROVAL removed] checks/pending_lines_flagged_in_json
+  old: true
+  new: null
+
+[APPROVAL added] checks/approved_lines_flagged_in_json
+  old: null
+  new: true
+
+[APPROVAL added] checks/user_approved_count
+  old: null
+  new: true
+
+[APPROVAL added] checks/user_approved_keys
+  old: null
+  new: ["LOC_S138_LILY_BRIDGE_01", "LOC_S286_OLIVIA_AFTER_TURNAWAY_01", "LOC_S052_ANYA_LATER_AFTER_TURNAWAY_01", "LOC_S214_LILY_TURNAWAY_02", "LOC_S054_ALEXA_AFTER_TURNAWAY_01"]
+
+[APPROVAL type_or_value] checks/pending_user_okay_count
+  old: true
+  new: 0
+
+[APPROVAL list_len] checks/pending_user_okay_keys
+  old: "len 5"
+  new: "len 0"
+
+[APPROVAL added] gates/0/fail/still_play_variants/0/approved_by
+  old: null
+  new: "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'"
+
+[APPROVAL added] gates/0/fail/still_play_variants/0/status
+  old: null
+  new: "user_approved"
+
+[APPROVAL changed] gates/0/fail/still_play_variants/0/needs_user_signoff
+  old: true
+  new: false
+
+[APPROVAL added] gates/0/later_talk_variant/approved_by
+  old: null
+  new: "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'"
+
+[APPROVAL changed] gates/0/later_talk_variant/needs_user_signoff
+  old: true
+  new: false
+
+[APPROVAL changed] gates/0/later_talk_variant/status
+  old: "pending_user_okay"
+  new: "user_approved"
+
+[APPROVAL added] gates/4/fail/still_play_bridge/approved_by
+  old: null
+  new: "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'"
+
+[APPROVAL changed] gates/4/fail/still_play_bridge/needs_user_signoff
+  old: true
+  new: false
+
+[APPROVAL changed] gates/4/fail/still_play_bridge/status
+  old: "pending_user_okay"
+  new: "user_approved"
+
+[APPROVAL added] gates/11/later_variants/0/approved_by
+  old: null
+  new: "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'"
+
+[APPROVAL changed] gates/11/later_variants/0/needs_user_signoff
+  old: true
+  new: false
+
+[APPROVAL changed] gates/11/later_variants/0/status
+  old: "pending_user_okay"
+  new: "user_approved"
+
+[APPROVAL added] gates/13/fail/lines/1/approved_by
+  old: null
+  new: "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'"
+
+[APPROVAL changed] gates/13/fail/lines/1/needs_user_signoff
+  old: true
+  new: false
+
+[APPROVAL changed] gates/13/fail/lines/1/status
+  old: "pending_user_okay"
+  new: "user_approved"
+
+[APPROVAL added] phase/anya_home_052/later_talk_variant/approved_by
+  old: null
+  new: "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'"
+
+[APPROVAL changed] phase/anya_home_052/later_talk_variant/needs_user_signoff
+  old: true
+  new: false
+
+[APPROVAL changed] phase/anya_home_052/later_talk_variant/status
+  old: "pending_user_okay"
+  new: "user_approved"
+
+[APPROVAL added] phase/anya_home_052/still_play_variants/0/approved_by
+  old: null
+  new: "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'"
+
+[APPROVAL added] phase/anya_home_052/still_play_variants/0/status
+  old: null
+  new: "user_approved"
+
+[APPROVAL changed] phase/anya_home_052/still_play_variants/0/needs_user_signoff
+  old: true
+  new: false
+
+[APPROVAL added] phase/lily_home_134/still_play_bridge/approved_by
+  old: null
+  new: "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'"
+
+[APPROVAL changed] phase/lily_home_134/still_play_bridge/needs_user_signoff
+  old: true
+  new: false
+
+[APPROVAL changed] phase/lily_home_134/still_play_bridge/status
+  old: "pending_user_okay"
+  new: "user_approved"
+
+[APPROVAL added] phase/olivia_home_205/later_variants/0/approved_by
+  old: null
+  new: "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'"
+
+[APPROVAL changed] phase/olivia_home_205/later_variants/0/needs_user_signoff
+  old: true
+  new: false
+
+[APPROVAL changed] phase/olivia_home_205/later_variants/0/status
+  old: "pending_user_okay"
+  new: "user_approved"
+
+[APPROVAL added] rules/open_for_user/0/approved_by
+  old: null
+  new: "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'"
+
+[APPROVAL added] rules/open_for_user/0/needs_user_signoff
+  old: null
+  new: false
+
+[APPROVAL changed] rules/open_for_user/0/status
+  old: "pending_user_okay"
+  new: "user_approved"
+
+[APPROVAL added] rules/open_for_user/1/approved_by
+  old: null
+  new: "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'"
+
+[APPROVAL added] rules/open_for_user/1/needs_user_signoff
+  old: null
+  new: false
+
+[APPROVAL changed] rules/open_for_user/1/status
+  old: "pending_user_okay"
+  new: "user_approved"
+
+[APPROVAL added] rules/open_for_user/2/approved_by
+  old: null
+  new: "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'"
+
+[APPROVAL added] rules/open_for_user/2/needs_user_signoff
+  old: null
+  new: false
+
+[APPROVAL changed] rules/open_for_user/2/status
+  old: "pending_user_okay"
+  new: "user_approved"
+
+[APPROVAL added] rules/open_for_user/3/approved_by
+  old: null
+  new: "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'"
+
+[APPROVAL added] rules/open_for_user/3/needs_user_signoff
+  old: null
+  new: false
+
+[APPROVAL changed] rules/open_for_user/3/status
+  old: "pending_user_okay"
+  new: "user_approved"
+
+[APPROVAL added] rules/open_for_user/4/approved_by
+  old: null
+  new: "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'"
+
+[APPROVAL added] rules/open_for_user/4/needs_user_signoff
+  old: null
+  new: false
+
+[APPROVAL changed] rules/open_for_user/4/status
+  old: "pending_user_okay"
+  new: "user_approved"
+
+Total diffs: 48. Non-approval diffs: 0.
+loc, route, reachability, and route_coverage files are byte-identical to v4.3.3.

@@ -1,0 +1,11 @@
+# Act II v1.1b (Nov 29, 2026)
+- Scene 65 canon_path "Help + Stay" -> "Help" in the main script JSON (GM request; handoff copy already had it).
+- Scene 52 rulings for the live anya_room build (Story Editor / GM N5):
+  - Leave sets NO outcome flag on any path, including Direct + Leave. On Leave, anya_played and anya_setlist are both off. Direct + Leave therefore shows no "Stalled".
+  - Keep anya_room_done, anya_room off, clearDate, and the slot on every path (Stay, dismiss, or Leave).
+  - Empathetic + Leave: keep cha +1, xp 16, energy -10 (earned by the answer; Leave's -15 is the penalty).
+  - Journals anya_wrong and anya_single are written only on Stay/dismiss, not on Leave. Do NOT write anya_wrong on Leave (its body assumes she played). No replacement journal on Leave.
+  - Simplest build: move anya_played and the anya_wrong journal off the wheel choices onto the Stay path (after the pop-up resolves Stay or dismiss). On Leave, leave anya_played and anya_setlist off.
+  - anya_single journal (Direct / "Make it pay", Stay/dismiss only), id and title "A product" kept; new body (ADAPTED): "I told her to make it pay. She heard a hobby. She finished the song like a sales pitch. There is no one else to blame."
+  - N5 supersedes the earlier R6 ruling (anya_setlist now off on Leave). The approved Act II build still sets anya_setlist on Direct + Leave; that behaviour is dormant while scene 52 is on hold, and is to be fixed in the future 52 build.
+  - (GM N6: the anya_later turn-away variant is handled in later-gates v4.3.3, not in this Act II script package.)

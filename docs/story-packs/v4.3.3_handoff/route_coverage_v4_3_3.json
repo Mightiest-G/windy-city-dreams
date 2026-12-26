@@ -1,0 +1,37 @@
+{
+ "wcd_later_gates_route.v4_3_3.json": {
+  "nodes": 93,
+  "edges": 106,
+  "acyclic": true,
+  "start_to_end_paths": 16384,
+  "edges_not_on_a_complete_path": 0,
+  "turnaway_reaches_done": {
+   "anya_home_052": true,
+   "riley_home_065": true,
+   "amber_home_083": true,
+   "sarah_home_093": true,
+   "lily_home_134": true,
+   "jess_home_166": true,
+   "jess_repair_192": true,
+   "riley_repair_193": true,
+   "sarah_repair_195": true,
+   "olivia_repair_197": true,
+   "amber_repair_201": true,
+   "olivia_home_205": true,
+   "anya_repair_208": true,
+   "lily_repair_214": true
+  },
+  "all_turnaways_reach_done": true,
+  "route_graph_check": "ok",
+  "route_graph_ok": true,
+  "cover_routes_exit": 0,
+  "cover_routes": {
+   "errors": [],
+   "ends_reached": [
+    "later_end"
+   ],
+   "playthrough_steps": 54
+  },
+  "cover_routes_ok": true
+ }
+}

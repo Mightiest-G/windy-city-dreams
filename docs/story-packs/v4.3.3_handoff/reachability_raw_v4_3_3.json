@@ -1,0 +1,1355 @@
+{
+ "basis": "raw; pop-ups face value; chocolate +5 included; Riley canon bonus +1.5 kept; v4.3.3 turn-away skips the phase, no reopen",
+ "rule": "user Nov 22 2026 1:58 PM CT",
+ "group_scenes": [
+  204,
+  210,
+  211,
+  219,
+  220,
+  221,
+  222,
+  224,
+  225,
+  226,
+  227,
+  257,
+  258,
+  271,
+  272,
+  273,
+  274,
+  275,
+  276,
+  277,
+  278,
+  279,
+  280,
+  281,
+  288,
+  289,
+  290,
+  291,
+  292,
+  293
+ ],
+ "policies": {
+  "best_ind": {
+   "gates": {
+    "riley": {
+     "second": 11.5,
+     "home": 104.5,
+     "repair": 308.5
+    },
+    "amber": {
+     "second": 10.0,
+     "home": 110.0,
+     "repair": 238.0
+    },
+    "lily": {
+     "second": 15.0,
+     "home": 175.0,
+     "repair": 303.0
+    },
+    "anya": {
+     "second": 10.0,
+     "home": 60.0,
+     "repair": 243.0
+    },
+    "jess": {
+     "second": 10.0,
+     "home": 115.0,
+     "repair": 263.0
+    },
+    "sarah": {
+     "second": 10.0,
+     "home": 90.0,
+     "repair": 173.0
+    },
+    "olivia": {
+     "second": 30.0,
+     "home": 183.0,
+     "repair": 148.0
+    }
+   },
+   "end": {
+    "riley": 500,
+    "amber": 500,
+    "lily": 500,
+    "anya": 500,
+    "jess": 500,
+    "sarah": 500,
+    "olivia": 500
+   },
+   "bands": {
+    "riley": "good",
+    "amber": "good",
+    "lily": "good",
+    "anya": "good",
+    "jess": "good",
+    "sarah": "good",
+    "olivia": "good"
+   },
+   "turnaways": [],
+   "missed": [],
+   "skipped_followons": []
+  },
+  "second_ind": {
+   "gates": {
+    "riley": {
+     "second": 7.0,
+     "home": 63.0,
+     "repair": 168.5
+    },
+    "amber": {
+     "second": 7.0,
+     "home": 49.0,
+     "repair": 106.0
+    },
+    "lily": {
+     "second": 7.0,
+     "home": 89.0,
+     "repair": 158.0
+    },
+    "anya": {
+     "second": 7.0,
+     "home": 35.0,
+     "repair": 134.0
+    },
+    "jess": {
+     "second": 7.0,
+     "home": 70.0,
+     "repair": 127.0
+    },
+    "sarah": {
+     "second": 7.0,
+     "home": 42.0,
+     "repair": 85.0
+    },
+    "olivia": {
+     "second": 21.0,
+     "home": 106.0,
+     "repair": 85.0
+    }
+   },
+   "end": {
+    "riley": 413.5,
+    "amber": 351.0,
+    "lily": 368.0,
+    "anya": 358.0,
+    "jess": 330.0,
+    "sarah": 337.0,
+    "olivia": 302.0
+   },
+   "bands": {
+    "riley": "good",
+    "amber": "good",
+    "lily": "good",
+    "anya": "good",
+    "jess": "good",
+    "sarah": "good",
+    "olivia": "good"
+   },
+   "turnaways": [],
+   "missed": [],
+   "skipped_followons": []
+  },
+  "canon_ind": {
+   "gates": {
+    "riley": {
+     "second": 11.5,
+     "home": 47.5,
+     "repair": 147.0
+    },
+    "amber": {
+     "second": 4.0,
+     "home": 50.0,
+     "repair": 151.0
+    },
+    "lily": {
+     "second": 12.0,
+     "home": 131.0,
+     "repair": 239.0
+    },
+    "anya": {
+     "second": 10.0,
+     "home": 48.0,
+     "repair": 215.0
+    },
+    "jess": {
+     "second": 7.0,
+     "home": 44.0,
+     "repair": 173.0
+    },
+    "sarah": {
+     "second": 0.0,
+     "home": 80.0,
+     "repair": 146.0
+    },
+    "olivia": {
+     "second": 12.0,
+     "home": 104.0,
+     "repair": 72.0
+    }
+   },
+   "end": {
+    "riley": 500,
+    "amber": 500,
+    "lily": 500,
+    "anya": 500,
+    "jess": 500,
+    "sarah": 500,
+    "olivia": 500
+   },
+   "bands": {
+    "riley": "good",
+    "amber": "good",
+    "lily": "good",
+    "anya": "good",
+    "jess": "good",
+    "sarah": "good",
+    "olivia": "good"
+   },
+   "turnaways": [],
+   "missed": [],
+   "skipped_followons": []
+  },
+  "worst_ind": {
+   "gates": {
+    "riley": {
+     "second": -10.0,
+     "home": -110.0,
+     "repair": -337.0
+    },
+    "amber": {
+     "second": -10.0,
+     "home": -120.0,
+     "repair": -255.0
+    },
+    "lily": {
+     "second": -25.0,
+     "home": -225.0,
+     "repair": -280.0
+    },
+    "anya": {
+     "second": -10.0,
+     "home": -55.0,
+     "repair": -225.0
+    },
+    "jess": {
+     "second": -10.0,
+     "home": -120.0,
+     "repair": -120.0
+    },
+    "sarah": {
+     "second": -10.0,
+     "home": -95.0,
+     "repair": -165.0
+    },
+    "olivia": {
+     "second": -30.0,
+     "home": -145.0,
+     "repair": -145.0
+    }
+   },
+   "end": {
+    "riley": -500,
+    "amber": -500,
+    "lily": -500,
+    "anya": -500,
+    "jess": -500,
+    "sarah": -500,
+    "olivia": -500
+   },
+   "bands": {
+    "riley": "bad",
+    "amber": "bad",
+    "lily": "bad",
+    "anya": "bad",
+    "jess": "bad",
+    "sarah": "bad",
+    "olivia": "bad"
+   },
+   "turnaways": [
+    {
+     "woman": "anya",
+     "gate": "home",
+     "gate_scene": 52,
+     "turned_away_at": -55.0
+    },
+    {
+     "woman": "riley",
+     "gate": "home",
+     "gate_scene": 65,
+     "turned_away_at": -110.0
+    },
+    {
+     "woman": "amber",
+     "gate": "home",
+     "gate_scene": 83,
+     "turned_away_at": -120.0
+    },
+    {
+     "woman": "sarah",
+     "gate": "home",
+     "gate_scene": 93,
+     "turned_away_at": -95.0
+    },
+    {
+     "woman": "lily",
+     "gate": "home",
+     "gate_scene": 134,
+     "turned_away_at": -225.0
+    },
+    {
+     "woman": "jess",
+     "gate": "home",
+     "gate_scene": 166,
+     "turned_away_at": -120.0
+    },
+    {
+     "woman": "jess",
+     "gate": "repair",
+     "gate_scene": 192,
+     "turned_away_at": -120.0
+    },
+    {
+     "woman": "riley",
+     "gate": "repair",
+     "gate_scene": 193,
+     "turned_away_at": -337.0
+    },
+    {
+     "woman": "sarah",
+     "gate": "repair",
+     "gate_scene": 195,
+     "turned_away_at": -165.0
+    },
+    {
+     "woman": "olivia",
+     "gate": "repair",
+     "gate_scene": 197,
+     "turned_away_at": -145.0
+    },
+    {
+     "woman": "amber",
+     "gate": "repair",
+     "gate_scene": 201,
+     "turned_away_at": -255.0
+    },
+    {
+     "woman": "olivia",
+     "gate": "home",
+     "gate_scene": 205,
+     "turned_away_at": -145.0
+    },
+    {
+     "woman": "anya",
+     "gate": "repair",
+     "gate_scene": 208,
+     "turned_away_at": -225.0
+    },
+    {
+     "woman": "lily",
+     "gate": "repair",
+     "gate_scene": 214,
+     "turned_away_at": -280.0
+    }
+   ],
+   "missed": [
+    "amber@201",
+    "amber@83",
+    "anya@208",
+    "anya@52",
+    "jess@166",
+    "jess@192",
+    "lily@134",
+    "lily@214",
+    "olivia@197",
+    "olivia@205",
+    "riley@193",
+    "riley@65",
+    "sarah@195",
+    "sarah@93"
+   ],
+   "skipped_followons": [
+    "s135 (gate 134 lily)",
+    "s136 (gate 134 lily)",
+    "s137 (gate 134 lily)",
+    "s167 (gate 166 jess)",
+    "s168 (gate 166 jess)",
+    "s169 (gate 166 jess)",
+    "s170 (gate 166 jess)",
+    "s171 (gate 166 jess)",
+    "s172 (gate 166 jess)",
+    "s194 (gate 193 riley)",
+    "s196 (gate 195 sarah)",
+    "s198 (gate 197 olivia)",
+    "s199 (gate 197 olivia)",
+    "s202 (gate 201 amber)",
+    "s203 (gate 201 amber)",
+    "s204 (gate 201 amber)",
+    "s206 (gate 205 olivia)",
+    "s209 (gate 208 anya)",
+    "s210 (gate 208 anya)",
+    "s211 (gate 208 anya)",
+    "s215 (gate 214 lily)",
+    "s216 (gate 214 lily)",
+    "s53 (gate 52 anya)",
+    "s94 (gate 93 sarah)"
+   ]
+  },
+  "canon_shared_lead": {
+   "gates": {
+    "riley": {
+     "second": 11.5,
+     "home": 47.5,
+     "repair": 147.0
+    },
+    "amber": {
+     "second": 4.0,
+     "home": 50.0,
+     "repair": 151.0
+    },
+    "lily": {
+     "second": 12.0,
+     "home": 131.0,
+     "repair": 239.0
+    },
+    "anya": {
+     "second": 10.0,
+     "home": 48.0,
+     "repair": 215.0
+    },
+    "jess": {
+     "second": 7.0,
+     "home": 44.0,
+     "repair": 173.0
+    },
+    "sarah": {
+     "second": 0.0,
+     "home": 80.0,
+     "repair": 146.0
+    },
+    "olivia": {
+     "second": 12.0,
+     "home": 104.0,
+     "repair": 72.0
+    }
+   },
+   "end": {
+    "riley": 500,
+    "amber": 452.0,
+    "lily": 467.0,
+    "anya": 500,
+    "jess": 331.0,
+    "sarah": 403.0,
+    "olivia": 312.0
+   },
+   "bands": {
+    "riley": "good",
+    "amber": "good",
+    "lily": "good",
+    "anya": "good",
+    "jess": "good",
+    "sarah": "good",
+    "olivia": "good"
+   },
+   "turnaways": [],
+   "missed": [],
+   "skipped_followons": []
+  },
+  "canon_shared_maxmin": {
+   "gates": {
+    "riley": {
+     "second": 11.5,
+     "home": 47.5,
+     "repair": 147.0
+    },
+    "amber": {
+     "second": 4.0,
+     "home": 50.0,
+     "repair": 151.0
+    },
+    "lily": {
+     "second": 12.0,
+     "home": 131.0,
+     "repair": 239.0
+    },
+    "anya": {
+     "second": 10.0,
+     "home": 48.0,
+     "repair": 215.0
+    },
+    "jess": {
+     "second": 7.0,
+     "home": 44.0,
+     "repair": 173.0
+    },
+    "sarah": {
+     "second": 0.0,
+     "home": 80.0,
+     "repair": 146.0
+    },
+    "olivia": {
+     "second": 12.0,
+     "home": 104.0,
+     "repair": 72.0
+    }
+   },
+   "end": {
+    "riley": 459.5,
+    "amber": 500,
+    "lily": 389.0,
+    "anya": 392.0,
+    "jess": 500,
+    "sarah": 500,
+    "olivia": 383.0
+   },
+   "bands": {
+    "riley": "good",
+    "amber": "good",
+    "lily": "good",
+    "anya": "good",
+    "jess": "good",
+    "sarah": "good",
+    "olivia": "good"
+   },
+   "turnaways": [],
+   "missed": [],
+   "skipped_followons": []
+  }
+ },
+ "pursued": {
+  "second_shared": {
+   "riley": {
+    "pursued_end": 413.5,
+    "pursued_band": "good",
+    "others": {
+     "amber": 273.0,
+     "lily": 193.0,
+     "anya": 169.0,
+     "jess": -20.0,
+     "sarah": 198.0,
+     "olivia": 302.0
+    },
+    "pursued_gates": {
+     "second": 7.0,
+     "home": 63.0,
+     "repair": 168.5
+    },
+    "turnaways": 0
+   },
+   "amber": {
+    "pursued_end": 351.0,
+    "pursued_band": "good",
+    "others": {
+     "riley": 287.5,
+     "lily": 54.0,
+     "anya": 30.0,
+     "jess": 345.0,
+     "sarah": 296.0,
+     "olivia": 199.0
+    },
+    "pursued_gates": {
+     "second": 7.0,
+     "home": 49.0,
+     "repair": 106.0
+    },
+    "turnaways": 0
+   },
+   "lily": {
+    "pursued_end": 368.0,
+    "pursued_band": "good",
+    "others": {
+     "riley": 135.5,
+     "amber": 176.0,
+     "anya": 389.0,
+     "jess": 255.0,
+     "sarah": 94.0,
+     "olivia": 75.0
+    },
+    "pursued_gates": {
+     "second": 7.0,
+     "home": 89.0,
+     "repair": 158.0
+    },
+    "turnaways": 0
+   },
+   "anya": {
+    "pursued_end": 358.0,
+    "pursued_band": "good",
+    "others": {
+     "riley": 361.5,
+     "amber": 71.0,
+     "lily": 323.0,
+     "jess": 45.0,
+     "sarah": 21.0,
+     "olivia": 39.0
+    },
+    "pursued_gates": {
+     "second": 7.0,
+     "home": 35.0,
+     "repair": 134.0
+    },
+    "turnaways": 0
+   },
+   "jess": {
+    "pursued_end": 330.0,
+    "pursued_band": "good",
+    "others": {
+     "riley": 299.5,
+     "amber": 366.0,
+     "lily": 45.0,
+     "anya": 21.0,
+     "sarah": 265.0,
+     "olivia": 215.0
+    },
+    "pursued_gates": {
+     "second": 7.0,
+     "home": 70.0,
+     "repair": 127.0
+    },
+    "turnaways": 0
+   },
+   "sarah": {
+    "pursued_end": 337.0,
+    "pursued_band": "good",
+    "others": {
+     "riley": 95.5,
+     "amber": 140.0,
+     "lily": 373.0,
+     "anya": 235.0,
+     "jess": 122.0,
+     "olivia": 315.0
+    },
+    "pursued_gates": {
+     "second": 7.0,
+     "home": 42.0,
+     "repair": 85.0
+    },
+    "turnaways": 0
+   },
+   "olivia": {
+    "pursued_end": 302.0,
+    "pursued_band": "good",
+    "others": {
+     "riley": 396.5,
+     "amber": 268.0,
+     "lily": 203.0,
+     "anya": 173.0,
+     "jess": -17.0,
+     "sarah": 209.0
+    },
+    "pursued_gates": {
+     "second": 21.0,
+     "home": 106.0,
+     "repair": 85.0
+    },
+    "turnaways": 0
+   }
+  },
+  "best_shared": {
+   "riley": {
+    "pursued_end": 500,
+    "pursued_band": "good",
+    "others": {
+     "amber": 341.0,
+     "lily": 500,
+     "anya": 500,
+     "jess": 198.0,
+     "sarah": 288.0,
+     "olivia": 284.0
+    },
+    "pursued_gates": {
+     "second": 11.5,
+     "home": 104.5,
+     "repair": 308.5
+    },
+    "turnaways": 0
+   },
+   "amber": {
+    "pursued_end": 500,
+    "pursued_band": "good",
+    "others": {
+     "riley": 500,
+     "lily": 378.0,
+     "anya": 345.0,
+     "jess": 500,
+     "sarah": 500,
+     "olivia": 473.0
+    },
+    "pursued_gates": {
+     "second": 10.0,
+     "home": 110.0,
+     "repair": 238.0
+    },
+    "turnaways": 0
+   },
+   "lily": {
+    "pursued_end": 500,
+    "pursued_band": "good",
+    "others": {
+     "riley": 409.0,
+     "amber": 439.0,
+     "anya": 500,
+     "jess": 360.0,
+     "sarah": 500,
+     "olivia": 500
+    },
+    "pursued_gates": {
+     "second": 15.0,
+     "home": 175.0,
+     "repair": 303.0
+    },
+    "turnaways": 0
+   },
+   "anya": {
+    "pursued_end": 500,
+    "pursued_band": "good",
+    "others": {
+     "riley": 498,
+     "amber": 481.0,
+     "lily": 500,
+     "jess": 442.0,
+     "sarah": 429.0,
+     "olivia": 391.0
+    },
+    "pursued_gates": {
+     "second": 10.0,
+     "home": 60.0,
+     "repair": 243.0
+    },
+    "turnaways": 0
+   },
+   "jess": {
+    "pursued_end": 500,
+    "pursued_band": "good",
+    "others": {
+     "riley": 500,
+     "amber": 500,
+     "lily": 387.0,
+     "anya": 354.0,
+     "sarah": 500,
+     "olivia": 457.0
+    },
+    "pursued_gates": {
+     "second": 10.0,
+     "home": 115.0,
+     "repair": 263.0
+    },
+    "turnaways": 0
+   },
+   "sarah": {
+    "pursued_end": 500,
+    "pursued_band": "good",
+    "others": {
+     "riley": 500,
+     "amber": 500,
+     "lily": 484.0,
+     "anya": 433.0,
+     "jess": 500,
+     "olivia": 483.0
+    },
+    "pursued_gates": {
+     "second": 10.0,
+     "home": 90.0,
+     "repair": 173.0
+    },
+    "turnaways": 0
+   },
+   "olivia": {
+    "pursued_end": 500,
+    "pursued_band": "good",
+    "others": {
+     "riley": 471.5,
+     "amber": 444.0,
+     "lily": 500,
+     "anya": 500,
+     "jess": 356.0,
+     "sarah": 500
+    },
+    "pursued_gates": {
+     "second": 30.0,
+     "home": 183.0,
+     "repair": 148.0
+    },
+    "turnaways": 0
+   }
+  }
+ },
+ "random_shared_pct": {
+  "riley": {
+   "second": 57.3,
+   "home": 15.2,
+   "repair": 8.2,
+   "bad": 10.3,
+   "good": 0.0,
+   "mean": -60.1,
+   "p05": -182.5,
+   "p95": 57.0
+  },
+  "amber": {
+   "second": 58.8,
+   "home": 16.9,
+   "repair": 8.2,
+   "bad": 13.0,
+   "good": 0.0,
+   "mean": -64.7,
+   "p05": -189.0,
+   "p95": 59.0
+  },
+  "lily": {
+   "second": 43.6,
+   "home": 10.3,
+   "repair": 3.7,
+   "bad": 12.3,
+   "good": 0.0,
+   "mean": -72.6,
+   "p05": -186.0,
+   "p95": 37.0
+  },
+  "anya": {
+   "second": 57.6,
+   "home": 8.0,
+   "repair": 6.0,
+   "bad": 10.8,
+   "good": 0.0,
+   "mean": -64.2,
+   "p05": -173.0,
+   "p95": 52.0
+  },
+  "jess": {
+   "second": 56.6,
+   "home": 19.0,
+   "repair": 5.0,
+   "bad": 7.2,
+   "good": 0.0,
+   "mean": -53.7,
+   "p05": -160.0,
+   "p95": 52.0
+  },
+  "sarah": {
+   "second": 56.1,
+   "home": 15.2,
+   "repair": 5.0,
+   "bad": 9.1,
+   "good": 0.0,
+   "mean": -59.6,
+   "p05": -170.0,
+   "p95": 50.0
+  },
+  "olivia": {
+   "second": 53.2,
+   "home": 20.8,
+   "repair": 6.5,
+   "bad": 8.0,
+   "good": 0.0,
+   "mean": -55.1,
+   "p05": -166.0,
+   "p95": 56.0
+  }
+ },
+ "skip_headroom": {
+  "riley_home_065": {
+   "skip": [],
+   "focus_scenes_after_excluding_skip": 47,
+   "max_gain_after_excluding_skip": 743,
+   "min_gain_after_excluding_skip": -955,
+   "from_threshold_minus_1_can_reach_good": true,
+   "from_threshold_minus_1_can_reach_bad": true,
+   "narrow_miss": {
+    "value_at_gate": 16.0,
+    "end": 406.5,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": []
+   },
+   "deep_miss": {
+    "value_at_gate": -110.0,
+    "end": 500,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": []
+   },
+   "narrow_plus_max": 500,
+   "deep_plus_max": 500
+  },
+  "riley_repair_193": {
+   "skip": [
+    194
+   ],
+   "focus_scenes_after_excluding_skip": 33,
+   "max_gain_after_excluding_skip": 535,
+   "min_gain_after_excluding_skip": -690,
+   "from_threshold_minus_1_can_reach_good": true,
+   "from_threshold_minus_1_can_reach_bad": true,
+   "narrow_miss": {
+    "value_at_gate": 33.5,
+    "end": 313.0,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": [
+     194
+    ]
+   },
+   "deep_miss": {
+    "value_at_gate": -337.0,
+    "end": 181.5,
+    "end_band": "neutral",
+    "turned_away": true,
+    "skipped": [
+     194
+    ]
+   },
+   "narrow_plus_max": 500,
+   "deep_plus_max": 198.0
+  },
+  "amber_home_083": {
+   "skip": [],
+   "focus_scenes_after_excluding_skip": 41,
+   "max_gain_after_excluding_skip": 693,
+   "min_gain_after_excluding_skip": -890,
+   "from_threshold_minus_1_can_reach_good": true,
+   "from_threshold_minus_1_can_reach_bad": true,
+   "narrow_miss": {
+    "value_at_gate": 7.0,
+    "end": 500,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": []
+   },
+   "deep_miss": {
+    "value_at_gate": -120.0,
+    "end": 500,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": []
+   },
+   "narrow_plus_max": 500,
+   "deep_plus_max": 500
+  },
+  "amber_repair_201": {
+   "skip": [
+    202,
+    203,
+    204
+   ],
+   "focus_scenes_after_excluding_skip": 32,
+   "max_gain_after_excluding_skip": 535,
+   "min_gain_after_excluding_skip": -695,
+   "from_threshold_minus_1_can_reach_good": true,
+   "from_threshold_minus_1_can_reach_bad": true,
+   "narrow_miss": {
+    "value_at_gate": 38.0,
+    "end": 500,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": [
+     202,
+     203,
+     204
+    ]
+   },
+   "deep_miss": {
+    "value_at_gate": -255.0,
+    "end": 280.0,
+    "end_band": "neutral",
+    "turned_away": true,
+    "skipped": [
+     202,
+     203,
+     204
+    ]
+   },
+   "narrow_plus_max": 500,
+   "deep_plus_max": 280.0
+  },
+  "lily_home_134": {
+   "skip": [
+    135,
+    136,
+    137
+   ],
+   "focus_scenes_after_excluding_skip": 34,
+   "max_gain_after_excluding_skip": 553,
+   "min_gain_after_excluding_skip": -715,
+   "from_threshold_minus_1_can_reach_good": true,
+   "from_threshold_minus_1_can_reach_bad": true,
+   "narrow_miss": {
+    "value_at_gate": 3.0,
+    "end": 191.0,
+    "end_band": "neutral",
+    "turned_away": true,
+    "skipped": [
+     135,
+     136,
+     137
+    ]
+   },
+   "deep_miss": {
+    "value_at_gate": -225.0,
+    "end": 278.0,
+    "end_band": "neutral",
+    "turned_away": true,
+    "skipped": [
+     135,
+     136,
+     137
+    ]
+   },
+   "narrow_plus_max": 500,
+   "deep_plus_max": 328.0
+  },
+  "lily_repair_214": {
+   "skip": [
+    215,
+    216
+   ],
+   "focus_scenes_after_excluding_skip": 27,
+   "max_gain_after_excluding_skip": 445,
+   "min_gain_after_excluding_skip": -585,
+   "from_threshold_minus_1_can_reach_good": true,
+   "from_threshold_minus_1_can_reach_bad": true,
+   "narrow_miss": {
+    "value_at_gate": 21.0,
+    "end": 121.0,
+    "end_band": "neutral",
+    "turned_away": true,
+    "skipped": [
+     215,
+     216
+    ]
+   },
+   "deep_miss": {
+    "value_at_gate": -280.0,
+    "end": 165.0,
+    "end_band": "neutral",
+    "turned_away": true,
+    "skipped": [
+     215,
+     216
+    ]
+   },
+   "narrow_plus_max": 466.0,
+   "deep_plus_max": 165.0
+  },
+  "anya_home_052": {
+   "skip": [
+    53
+   ],
+   "focus_scenes_after_excluding_skip": 43,
+   "max_gain_after_excluding_skip": 678,
+   "min_gain_after_excluding_skip": -850,
+   "from_threshold_minus_1_can_reach_good": true,
+   "from_threshold_minus_1_can_reach_bad": true,
+   "narrow_miss": {
+    "value_at_gate": 14.0,
+    "end": 334.0,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": [
+     53
+    ]
+   },
+   "deep_miss": {
+    "value_at_gate": -55.0,
+    "end": 500,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": [
+     53
+    ]
+   },
+   "narrow_plus_max": 500,
+   "deep_plus_max": 500
+  },
+  "anya_repair_208": {
+   "skip": [
+    209,
+    210,
+    211
+   ],
+   "focus_scenes_after_excluding_skip": 28,
+   "max_gain_after_excluding_skip": 465,
+   "min_gain_after_excluding_skip": -610,
+   "from_threshold_minus_1_can_reach_good": true,
+   "from_threshold_minus_1_can_reach_bad": true,
+   "narrow_miss": {
+    "value_at_gate": 25.0,
+    "end": 145.0,
+    "end_band": "neutral",
+    "turned_away": true,
+    "skipped": [
+     209,
+     210,
+     211
+    ]
+   },
+   "deep_miss": {
+    "value_at_gate": -225.0,
+    "end": 240.0,
+    "end_band": "neutral",
+    "turned_away": true,
+    "skipped": [
+     209,
+     210,
+     211
+    ]
+   },
+   "narrow_plus_max": 490.0,
+   "deep_plus_max": 240.0
+  },
+  "jess_home_166": {
+   "skip": [
+    167,
+    168,
+    169,
+    170,
+    171,
+    172
+   ],
+   "focus_scenes_after_excluding_skip": 29,
+   "max_gain_after_excluding_skip": 483,
+   "min_gain_after_excluding_skip": -620,
+   "from_threshold_minus_1_can_reach_good": true,
+   "from_threshold_minus_1_can_reach_bad": true,
+   "narrow_miss": {
+    "value_at_gate": 18.0,
+    "end": 452.0,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": [
+     167,
+     168,
+     169,
+     170,
+     171,
+     172
+    ]
+   },
+   "deep_miss": {
+    "value_at_gate": -120.0,
+    "end": 353.0,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": [
+     167,
+     168,
+     169,
+     170,
+     171,
+     172
+    ]
+   },
+   "narrow_plus_max": 500,
+   "deep_plus_max": 363.0
+  },
+  "jess_repair_192": {
+   "skip": [],
+   "focus_scenes_after_excluding_skip": 28,
+   "max_gain_after_excluding_skip": 465,
+   "min_gain_after_excluding_skip": -610,
+   "from_threshold_minus_1_can_reach_good": true,
+   "from_threshold_minus_1_can_reach_bad": true,
+   "narrow_miss": {
+    "value_at_gate": 32.0,
+    "end": 458.0,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": []
+   },
+   "deep_miss": {
+    "value_at_gate": -120.0,
+    "end": 345.0,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": []
+   },
+   "narrow_plus_max": 497.0,
+   "deep_plus_max": 345.0
+  },
+  "sarah_home_093": {
+   "skip": [
+    94
+   ],
+   "focus_scenes_after_excluding_skip": 39,
+   "max_gain_after_excluding_skip": 638,
+   "min_gain_after_excluding_skip": -820,
+   "from_threshold_minus_1_can_reach_good": true,
+   "from_threshold_minus_1_can_reach_bad": true,
+   "narrow_miss": {
+    "value_at_gate": 0.0,
+    "end": 500,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": [
+     94
+    ]
+   },
+   "deep_miss": {
+    "value_at_gate": -95.0,
+    "end": 500,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": [
+     94
+    ]
+   },
+   "narrow_plus_max": 500,
+   "deep_plus_max": 500
+  },
+  "sarah_repair_195": {
+   "skip": [
+    196
+   ],
+   "focus_scenes_after_excluding_skip": 34,
+   "max_gain_after_excluding_skip": 540,
+   "min_gain_after_excluding_skip": -700,
+   "from_threshold_minus_1_can_reach_good": true,
+   "from_threshold_minus_1_can_reach_bad": true,
+   "narrow_miss": {
+    "value_at_gate": 23.0,
+    "end": 500,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": [
+     196
+    ]
+   },
+   "deep_miss": {
+    "value_at_gate": -165.0,
+    "end": 375.0,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": [
+     196
+    ]
+   },
+   "narrow_plus_max": 500,
+   "deep_plus_max": 375.0
+  },
+  "olivia_home_205": {
+   "skip": [
+    206
+   ],
+   "focus_scenes_after_excluding_skip": 26,
+   "max_gain_after_excluding_skip": 465,
+   "min_gain_after_excluding_skip": -620,
+   "from_threshold_minus_1_can_reach_good": true,
+   "from_threshold_minus_1_can_reach_bad": true,
+   "narrow_miss": {
+    "value_at_gate": 16.0,
+    "end": 265.0,
+    "end_band": "neutral",
+    "turned_away": true,
+    "skipped": [
+     206
+    ]
+   },
+   "deep_miss": {
+    "value_at_gate": -145.0,
+    "end": 320.0,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": [
+     206
+    ]
+   },
+   "narrow_plus_max": 481.0,
+   "deep_plus_max": 320.0
+  },
+  "olivia_repair_197": {
+   "skip": [
+    198,
+    199
+   ],
+   "focus_scenes_after_excluding_skip": 28,
+   "max_gain_after_excluding_skip": 495,
+   "min_gain_after_excluding_skip": -655,
+   "from_threshold_minus_1_can_reach_good": true,
+   "from_threshold_minus_1_can_reach_bad": true,
+   "narrow_miss": {
+    "value_at_gate": 26.0,
+    "end": 305.0,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": [
+     198,
+     199
+    ]
+   },
+   "deep_miss": {
+    "value_at_gate": -145.0,
+    "end": 320.0,
+    "end_band": "good",
+    "turned_away": true,
+    "skipped": [
+     198,
+     199
+    ]
+   },
+   "narrow_plus_max": 500,
+   "deep_plus_max": 350.0
+  }
+ },
+ "reachability_summary": {
+  "good_on_best_ind": true,
+  "good_on_second_ind": true,
+  "good_on_canon_ind": true,
+  "good_on_pursued_best": true,
+  "good_on_pursued_second": true,
+  "bad_on_worst_ind": true,
+  "canon_paths_no_turnaway": true,
+  "worst_ind_all_14_turnaways": true,
+  "true_note": "Canon paths have no turn-aways, so skipped phases never fire on the canon route. TRUE (all seven \u2265 +320 plus the Alexa sacrifice) is unchanged from v4.2a on that path.",
+  "canon_rows_parsed": 341,
+  "good_still_reachable_after_each_narrow_miss": {
+   "riley_home_065": true,
+   "riley_repair_193": true,
+   "amber_home_083": true,
+   "amber_repair_201": true,
+   "lily_home_134": true,
+   "lily_repair_214": true,
+   "anya_home_052": true,
+   "anya_repair_208": true,
+   "jess_home_166": true,
+   "jess_repair_192": true,
+   "sarah_home_093": true,
+   "sarah_repair_195": true,
+   "olivia_home_205": true,
+   "olivia_repair_197": true
+  },
+  "good_still_reachable_after_each_deep_miss": {
+   "riley_home_065": true,
+   "riley_repair_193": false,
+   "amber_home_083": true,
+   "amber_repair_201": false,
+   "lily_home_134": true,
+   "lily_repair_214": false,
+   "anya_home_052": true,
+   "anya_repair_208": false,
+   "jess_home_166": true,
+   "jess_repair_192": true,
+   "sarah_home_093": true,
+   "sarah_repair_195": true,
+   "olivia_home_205": true,
+   "olivia_repair_197": true
+  },
+  "good_from_threshold_minus_1_every_gate": true,
+  "bad_from_threshold_minus_1_every_gate": true,
+  "phase_skip_scores_nobody": true,
+  "lily_134_still_play": [
+   138,
+   139,
+   140,
+   141,
+   142,
+   143,
+   144
+  ],
+  "lily_136_skipped_138_plays": true,
+  "amber_201_skips_203_204_scores_nobody": true,
+  "olivia_197_skips_198_199": true
+ }
+}

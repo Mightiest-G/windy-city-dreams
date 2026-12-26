@@ -1,0 +1,9 @@
+{
+ "/workspace/research/wcd-scenes/act2_v1_1a/wcd_act2_route.v1_1a.json": {
+  "nodes": 84,
+  "edges": 109,
+  "acyclic": true,
+  "start_to_end_paths": 15925248,
+  "edges_not_on_a_complete_path": 0
+ }
+}

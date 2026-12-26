@@ -1,0 +1,1733 @@
+{
+ "rules": {
+  "source": "User, Nov 22, 2026, 1:58 PM CT, in their own words: \"when Alex doesn't reach that threshold the women turn him away and the phase skips as of the event occurred in the story continues onto the next events.\"",
+  "replaces": "GM-relayed Q2 draft (Nov 15, 2026, 12:45 PM CT, via GM) and the v4.2/v4.2a reading that the route stays shut until affinity rises and the owed scene reopens later (including carry-over across act ends and phone-thread make-ups). Those reopen, retry, late-makeup, and owed-follow-on systems are removed.",
+  "thresholds": {
+   "home": 20,
+   "repair": 40,
+   "good": 290,
+   "good_note": "Per-woman Good +290 is a User decision, Oct 18, 2026 (via Game Master), recorded in GDD 7.1(i) and K46. The value is locked.",
+   "bad": -150,
+   "second_date": 0,
+   "affinity_starts": 0,
+   "locked": "Affinity starts at 0. Gates: second date ≥ 0, home ≥ +20, Act VIII ≥ +40, Bad ≤ −150, Good ≥ +290. Locked by the user Oct 18, 2026. Good +290: User decision, Oct 18, 2026 (via Game Master); GDD 7.1(i) and K46."
+  },
+  "second_date_gate": "unchanged: below 0 the second date is skipped (user, Nov 15). Turn-away applies to home and repair gates only. The route graph models only the 14 home and repair gates; the second-date skip is in the reachability sim, not in wcd_later_gates_route.",
+  "template": [
+   "Check: <w>_affinity >= threshold when the gate scene starts. Home is +20, repair is +40. Each gate is checked on her affinity alone. A missed home gate does not auto-fail her repair gate, and the reverse holds too. Olivia's repair (197) comes before her home (205) in canon order.",
+   "Pass: the scene plays in full, with wheel and pop-ups. Same-visit follow-ons play as written. Set <w>_<gate>_done and <w>_<gate>_played.",
+   "Fail = turn-away: a short turn-away version at the same location, three lines (two hers, one Alex narration). No wheel, no pop-up, affinity change 0. It is not a Leave and not a no-show. The time slot is consumed.",
+   "Phase skip: same-visit / same-encounter follow-on scenes listed on the gate are skipped. A skipped scene does not play or score for anyone (not only the woman who turned Alex away). So after Anya's 208 turn-away, Riley also gets nothing at 210-211. Skipped scenes are not owed for later. Travel-home scenes after a turn-away still play (he leaves and goes home). Independently scheduled later scenes still play as written. still_play / skip lists are data-driven on each gate so they can be changed without rewriting the engine.",
+   "Timeline: set <w>_<gate>_done and <w>_<gate>_turnaway. The beat is resolved. The story continues to the next independent events as though the calendar event occurred. No reopen check, no retry phone thread, no make-up visit, no carry-over into a later act, no \"route stays shut until affinity rises.\""
+  ],
+  "scoring_note": "Turn-away itself is 0. A skipped scene awards no wheel, pop-up, or extras to anyone (so Lily's Boundary +5 at 136 is not awarded if 136 is skipped; Riley scores nothing at 210-211 after an Anya 208 turn-away; and Riley scores nothing at 203-204 after an Amber 201 turn-away). Other scenes still play and still score. Gifts +5 per act start, if enabled, are unchanged.",
+  "json_representation": "gates[] in later_gates.v4_3_3.json; route graph wcd_later_gates_route.v4_3_3.json; loc loc/en.later_gates.v4_3_3.json",
+  "confirmed_by_user": [
+   "Turn-away rule for home (+20) and Act VIII repair (+40) gates (user, Nov 22, 2026, 1:58 PM CT).",
+   "When the threshold is missed: she turns him away, the phase skips, and the story continues to the next events as if the event occurred in the timeline.",
+   "Lily 134 (user, Nov 29, 2026, 6:25 PM CT, exact words): \"play 138–144 with a one-line bridge.\" 135–137 stay skipped.",
+   "Olivia 197 (same widget, exact words): \"keep 198–199 skipped.\"",
+   "Amber 201 (same widget, exact words): \"skip 203–204.\" This differs from the v4.3.1 default of playing them.",
+   "Olivia 286 (same widget, exact words): \"soften it after both turn-aways.\""
+  ],
+  "superseded_gm_draft": [
+   "Story Editor reading of \"route stays shut\" and owed scenes carrying across act ends (GM on v4.1, Nov 15, 2026, 1:03 PM CT).",
+   "Late make-ups of 93 and 192, and follow-ons 94 and 196 riding with a late make-up (GM on v4.2/v4.2a, Nov 15, 2026, ~1:15 PM CT). Those make-ups no longer exist."
+  ],
+  "open_for_user": [
+   {
+    "id": "Q_LILY_138_BRIDGE",
+    "gate": "lily_home_134",
+    "key": "LOC_S138_LILY_BRIDGE_01",
+    "status": "user_approved",
+    "needs_user_signoff": false,
+    "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'",
+    "text": "I know I said I couldn't the other night. I just needed to see you anyway. Being alone is...",
+    "question": "GM review L2. Replaces the canon 138 opening (L5246) after a 134 turn-away; the canon line does not also play. Pending user okay."
+   },
+   {
+    "id": "Q_OLIVIA_286",
+    "gate": "olivia_home_205",
+    "key": "LOC_S286_OLIVIA_AFTER_TURNAWAY_01",
+    "status": "user_approved",
+    "needs_user_signoff": false,
+    "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'",
+    "text": "Don't make a thing of it. I told you to go. Twice. You came back anyway. That's… noted.",
+    "question": "GM review L4 alternative (262 still plays after both turn-aways). Used only when both 197 and 205 were turn-aways. Pending user okay."
+   },
+   {
+    "id": "Q_ANYA_LATER_N6",
+    "gate": "anya_home_052",
+    "key": "LOC_S052_ANYA_LATER_AFTER_TURNAWAY_01",
+    "status": "user_approved",
+    "needs_user_signoff": false,
+    "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'",
+    "text": "The song is still unfinished. I didn't let you in last time. The chair can wait.",
+    "question": "GM review L3 / N6. Canon anya_later is kept on the pass path. Pending user okay."
+   },
+   {
+    "id": "Q_LILY_214_LINE2",
+    "gate": "lily_repair_214",
+    "key": "LOC_S214_LILY_TURNAWAY_02",
+    "status": "user_approved",
+    "needs_user_signoff": false,
+    "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'",
+    "text": "Tonight it doesn't feel like a thank-you. It feels like a habit.",
+    "question": "Still unconfirmed by the user. Keep marked pending user okay."
+   },
+   {
+    "id": "Q_SCENE_54_ALEXA",
+    "gate": "anya_home_052",
+    "key": "LOC_S054_ALEXA_AFTER_TURNAWAY_01",
+    "status": "user_approved",
+    "needs_user_signoff": false,
+    "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'",
+    "text": "Don't flatter yourself. I just needed a break from watching you get a door shut in your face. It was nauseating.",
+    "question": "Optional Alexa continuity variant after a 52 turn-away. Canon prose is not edited. Pending user okay."
+   }
+  ],
+  "not_invented": "No off-screen outcomes were written for skipped content (Lily's crisis, Olivia rejecting the older man, Sarah's alliance, Anya's Stefan-escape plan). Later beats that do not name those events still play as written."
+ },
+ "gates": [
+  {
+   "id": "anya_home_052",
+   "woman": "anya",
+   "gate": "home",
+   "scene": 52,
+   "heading": "Anya's apartment: Private performance",
+   "threshold": 20,
+   "check": "anya_affinity >= 20 when scene 52 starts",
+   "fail": {
+    "plays": "turn-away version of scene 52 at the same location; the gated phase is then skipped",
+    "lines": [
+     {
+      "speaker": "Anya",
+      "key": "LOC_S052_ANYA_TURNAWAY_01",
+      "text": "Not tonight. The song isn't in the mood for an audience."
+     },
+     {
+      "speaker": "Anya",
+      "key": "LOC_S052_ANYA_TURNAWAY_02",
+      "text": "Time is a suggestion. Tonight it's suggesting no."
+     },
+     {
+      "speaker": "Alex",
+      "key": "LOC_S052_ALEX_TURNAWAY_03",
+      "text": "A few chords came through the door after it closed. Unfinished, like everything she plays."
+     }
+    ],
+    "wheel": false,
+    "popup": false,
+    "affinity_change": 0,
+    "no_show_penalty": false,
+    "counts_as_leave": false,
+    "time_slot": "consumed",
+    "set_flags": [
+     "anya_home_done",
+     "anya_home_turnaway"
+    ],
+    "skips_scenes": [
+     53
+    ],
+    "skip_why": "Scene 53 is 'After the performance, Alex and Anya discuss…' in the same apartment. Without the performance he is not inside.",
+    "still_play": [
+     54,
+     55
+    ],
+    "still_play_why": "Bus and parents' house: he was turned away and goes home. 'After leaving Anya's apartment' still holds. Scene 54 has an optional, flagged Alexa continuity variant (prose L2407) when 52 was a turn-away; the canon line stays on a pass.",
+    "still_play_headings": null,
+    "still_play_variants": [
+     {
+      "scene": 54,
+      "speaker": "Alexa",
+      "optional": true,
+      "needs_user_signoff": false,
+      "status": "user_approved",
+      "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'",
+      "mark": "ADAPTED",
+      "when": {
+       "flag": "anya_home_turnaway"
+      },
+      "replaces": "Alexa's line at WCD_Story_Prose.txt L2407: \"Don't flatter yourself. I just needed a break from all your heartfelt bonding. It was nauseating.\"",
+      "key": "LOC_S054_ALEXA_AFTER_TURNAWAY_01",
+      "text": "Don't flatter yourself. I just needed a break from watching you get a door shut in your face. It was nauseating.",
+      "note": "Optional continuity variant for after a 52 turn-away. The canon prose is not edited. Pending the user's sign-off. On a pass (anya_home_played) the canon line is kept."
+     }
+    ],
+    "still_play_bridge": null
+   },
+   "no_reopen": {
+    "owed_scene": false,
+    "retry_invite": false,
+    "makeup_visit": false,
+    "route_stays_shut": false,
+    "carry_across_acts": false,
+    "note": "The calendar beat is resolved on the turn-away. The story continues to the next independent events. There is no later re-offer."
+   },
+   "follow_on": {
+    "scenes": [
+     53
+    ],
+    "headings": {
+     "53": "Anya's apartment — Talking about dreams"
+    },
+    "on_time": "plays right after the gate scene, as in canon, when the gate is passed",
+    "on_turnaway": "skipped with the gated phase; does not play, does not score, and is not owed for later"
+   },
+   "pass_live_rules": {
+    "source": "GM Act II review N5, folded here because scene 52 ships with this home gate.",
+    "n5_supersedes_r6": "N5 supersedes the earlier R6 ruling (anya_setlist now off on Leave). The approved Act II build still sets anya_setlist on Direct + Leave; that behaviour is dormant while scene 52 is on hold, and is to be fixed in the future 52 build.",
+    "leave": "Leave sets NO outcome flag on any path. On Leave, anya_played and anya_setlist are both off. Direct + Leave therefore shows no Stalled.",
+    "keep_on_every_path": [
+     "anya_room_done",
+     "anya_room off",
+     "clearDate",
+     "slot"
+    ],
+    "journals": "anya_wrong and anya_single are written only on Stay/dismiss, not on Leave.",
+    "empathetic_leave": "Empathetic + Leave keeps cha +1, xp 16, energy -10.",
+    "anya_single": {
+     "id": "anya_single",
+     "title": "A product",
+     "mark": "ADAPTED",
+     "when": "Stay or dismiss after Direct",
+     "key": "LOC_S052_ALEX_JOURNAL_ANYA_SINGLE_01",
+     "text": "I told her to make it pay. She heard a hobby. She finished the song like a sales pitch. There is no one else to blame."
+    }
+   },
+   "later_talk_variant": {
+    "id": "anya_later",
+    "speaker": "Anya",
+    "mark": "ADAPTED",
+    "when": {
+     "flag": "anya_home_turnaway"
+    },
+    "canon_on_pass": "The chair is still here. The song is still unfinished…",
+    "replaces": "Live anya_later (content.ts): \"The chair is still here. The song is still unfinished…\" implies Alex was inside.",
+    "key": "LOC_S052_ANYA_LATER_AFTER_TURNAWAY_01",
+    "text": "The song is still unfinished. I didn't let you in last time. The chair can wait.",
+    "needs_user_signoff": false,
+    "status": "user_approved",
+    "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'",
+    "note": "GM Act II review N6 / v4.3.3 L3. Canon anya_later is kept on the pass path (anya_home_played). This variant is used after a 52 turn-away. Pending user okay."
+   },
+   "pass": "scene 52 plays in full (wheel + pop-ups), then same-visit follow-ons [53] play as written",
+   "pass_flags": [
+    "anya_home_done",
+    "anya_home_played"
+   ]
+  },
+  {
+   "id": "riley_home_065",
+   "woman": "riley",
+   "gate": "home",
+   "scene": 65,
+   "heading": "Riley's place: The unfinished video",
+   "threshold": 20,
+   "check": "riley_affinity >= 20 when scene 65 starts",
+   "fail": {
+    "plays": "turn-away version of scene 65 at the same location; the gated phase is then skipped",
+    "lines": [
+     {
+      "speaker": "Riley",
+      "key": "LOC_S065_RILEY_TURNAWAY_01",
+      "text": "Not tonight, Alex. You'd just pretend you watched it."
+     },
+     {
+      "speaker": "Riley",
+      "key": "LOC_S065_RILEY_TURNAWAY_02",
+      "text": "I'm editing. Alone. That's how it works now."
+     },
+     {
+      "speaker": "Alex",
+      "key": "LOC_S065_ALEX_TURNAWAY_03",
+      "text": "The door stayed half-open long enough to make the point. Then it closed."
+     }
+    ],
+    "wheel": false,
+    "popup": false,
+    "affinity_change": 0,
+    "no_show_penalty": false,
+    "counts_as_leave": false,
+    "time_slot": "consumed",
+    "set_flags": [
+     "riley_home_done",
+     "riley_home_turnaway"
+    ],
+    "skips_scenes": [],
+    "skip_why": "No same-visit follow-on. Scene 66 is Lily at a coffee shop.",
+    "still_play": [],
+    "still_play_why": null,
+    "still_play_headings": null,
+    "still_play_variants": null,
+    "still_play_bridge": null
+   },
+   "no_reopen": {
+    "owed_scene": false,
+    "retry_invite": false,
+    "makeup_visit": false,
+    "route_stays_shut": false,
+    "carry_across_acts": false,
+    "note": "The calendar beat is resolved on the turn-away. The story continues to the next independent events. There is no later re-offer."
+   },
+   "pass": "scene 65 plays in full (wheel + pop-ups), then same-visit follow-ons none play as written",
+   "pass_flags": [
+    "riley_home_done",
+    "riley_home_played"
+   ]
+  },
+  {
+   "id": "amber_home_083",
+   "woman": "amber",
+   "gate": "home",
+   "scene": 83,
+   "heading": "Amber's studio apartment: Pitch preparation",
+   "threshold": 20,
+   "check": "amber_affinity >= 20 when scene 83 starts",
+   "fail": {
+    "plays": "turn-away version of scene 83 at the same location; the gated phase is then skipped",
+    "lines": [
+     {
+      "speaker": "Amber",
+      "key": "LOC_S083_AMBER_TURNAWAY_01",
+      "text": "I have a pitch in forty-eight hours and zero minutes for whatever this is."
+     },
+     {
+      "speaker": "Amber",
+      "key": "LOC_S083_AMBER_TURNAWAY_02",
+      "text": "I don't have a slot for useful, and I don't have one for you."
+     },
+     {
+      "speaker": "Alex",
+      "key": "LOC_S083_ALEX_TURNAWAY_03",
+      "text": "She was typing again before the door finished shutting."
+     }
+    ],
+    "wheel": false,
+    "popup": false,
+    "affinity_change": 0,
+    "no_show_penalty": false,
+    "counts_as_leave": false,
+    "time_slot": "consumed",
+    "set_flags": [
+     "amber_home_done",
+     "amber_home_turnaway"
+    ],
+    "skips_scenes": [],
+    "skip_why": "No same-visit follow-on. Scene 84 is Sarah's speech.",
+    "still_play": [],
+    "still_play_why": null,
+    "still_play_headings": null,
+    "still_play_variants": null,
+    "still_play_bridge": null
+   },
+   "no_reopen": {
+    "owed_scene": false,
+    "retry_invite": false,
+    "makeup_visit": false,
+    "route_stays_shut": false,
+    "carry_across_acts": false,
+    "note": "The calendar beat is resolved on the turn-away. The story continues to the next independent events. There is no later re-offer."
+   },
+   "pass": "scene 83 plays in full (wheel + pop-ups), then same-visit follow-ons none play as written",
+   "pass_flags": [
+    "amber_home_done",
+    "amber_home_played"
+   ]
+  },
+  {
+   "id": "sarah_home_093",
+   "woman": "sarah",
+   "gate": "home",
+   "scene": 93,
+   "heading": "Sarah's house: Celebration",
+   "threshold": 20,
+   "check": "sarah_affinity >= 20 when scene 93 starts",
+   "fail": {
+    "plays": "turn-away version of scene 93 at the same location; the gated phase is then skipped",
+    "lines": [
+     {
+      "speaker": "Sarah",
+      "key": "LOC_S093_SARAH_TURNAWAY_01",
+      "text": "It's a room full of donors and volunteers, Alex. Tonight isn't about you."
+     },
+     {
+      "speaker": "Sarah",
+      "key": "LOC_S093_SARAH_TURNAWAY_02",
+      "text": "Change doesn't happen without action. Tonight I don't have any more of it to spend on you."
+     },
+     {
+      "speaker": "Alex",
+      "key": "LOC_S093_ALEX_TURNAWAY_03",
+      "text": "Through the window, people were cheering for her. She didn't look back at the porch."
+     }
+    ],
+    "wheel": false,
+    "popup": false,
+    "affinity_change": 0,
+    "no_show_penalty": false,
+    "counts_as_leave": false,
+    "time_slot": "consumed",
+    "set_flags": [
+     "sarah_home_done",
+     "sarah_home_turnaway"
+    ],
+    "skips_scenes": [
+     94
+    ],
+    "skip_why": "Scene 94 is Sarah's bedroom, same night as the party: she reveals regrets from her police years. He never went inside.",
+    "still_play": [],
+    "still_play_why": "Scene 95 is an independent street encounter with Olivia.",
+    "still_play_headings": null,
+    "still_play_variants": null,
+    "still_play_bridge": null
+   },
+   "no_reopen": {
+    "owed_scene": false,
+    "retry_invite": false,
+    "makeup_visit": false,
+    "route_stays_shut": false,
+    "carry_across_acts": false,
+    "note": "The calendar beat is resolved on the turn-away. The story continues to the next independent events. There is no later re-offer."
+   },
+   "follow_on": {
+    "scenes": [
+     94
+    ],
+    "headings": {
+     "94": "Sarah's bedroom — Sarah reveals her past"
+    },
+    "on_time": "plays right after the gate scene, as in canon, when the gate is passed",
+    "on_turnaway": "skipped with the gated phase; does not play, does not score, and is not owed for later"
+   },
+   "later_canon": "No later beat names the police-years regrets. 173 (damaging information), 266 (election win) and 282 (mayoral office) do not depend on 94.",
+   "pass": "scene 93 plays in full (wheel + pop-ups), then same-visit follow-ons [94] play as written",
+   "pass_flags": [
+    "sarah_home_done",
+    "sarah_home_played"
+   ]
+  },
+  {
+   "id": "lily_home_134",
+   "woman": "lily",
+   "gate": "home",
+   "scene": 134,
+   "heading": "Lily's bedroom: Lily's emotional confession",
+   "threshold": 20,
+   "check": "lily_affinity >= 20 when scene 134 starts",
+   "fail": {
+    "plays": "turn-away version of scene 134 at the same location; the gated phase is then skipped",
+    "lines": [
+     {
+      "speaker": "Lily",
+      "key": "LOC_S134_LILY_TURNAWAY_01",
+      "text": "Sorry, I— no. I'm not sorry. I just can't tonight."
+     },
+     {
+      "speaker": "Lily",
+      "key": "LOC_S134_LILY_TURNAWAY_02",
+      "text": "It's not you. Okay, it's a little you. Sorry."
+     },
+     {
+      "speaker": "Alex",
+      "key": "LOC_S134_ALEX_TURNAWAY_03",
+      "text": "She apologized twice more through the door before she stopped."
+     }
+    ],
+    "wheel": false,
+    "popup": false,
+    "affinity_change": 0,
+    "no_show_penalty": false,
+    "counts_as_leave": false,
+    "time_slot": "consumed",
+    "set_flags": [
+     "lily_home_done",
+     "lily_home_turnaway"
+    ],
+    "skips_scenes": [
+     135,
+     136,
+     137
+    ],
+    "skip_why": "135 is the morning aftermath of the intimate night. 136–137 (bathroom crisis; recovery conversation) cannot play as written if Alex left after the turn-away: he would not wake beside her or find her on the bathroom floor. No off-screen or phone-call version of the crisis is written (that would be new canon).",
+    "still_play": [
+     138,
+     139,
+     140,
+     141,
+     142,
+     143,
+     144
+    ],
+    "still_play_why": "User, Nov 29, 2026, 6:25 PM CT: \"play 138–144 with a one-line bridge.\" 135–137 stay skipped. 141–142 play (141 introduces Olivia's older man). 140, 143 and 144 play as written: Lily stays at Alex's after 138 either way (GM review L1). Lily's Boundary +5 at 136 is not awarded if 136 is skipped.",
+    "still_play_headings": {
+     "138": "Lily's apartment — Boundary confrontation",
+     "139": "Alex's bedroom — Another period of exhaustion",
+     "140": "Kitchen — Lily's disastrous breakfast",
+     "141": "Park — Olivia with another man",
+     "142": "Park — Alex confronts Olivia",
+     "143": "Alex's bedroom — Lily's morning goodbye",
+     "144": "Lily's apartment — Settling Lily back in"
+    },
+    "still_play_variants": null,
+    "still_play_bridge": {
+     "scene": 138,
+     "speaker": "Lily",
+     "mark": "ADAPTED",
+     "when": {
+      "flag": "lily_home_turnaway"
+     },
+     "key": "LOC_S138_LILY_BRIDGE_01",
+     "text": "I know I said I couldn't the other night. I just needed to see you anyway. Being alone is...",
+     "replaces": "Canon 138 opening (prose L5246): \"I just needed to see you. Being alone is…\"",
+     "needs_user_signoff": false,
+     "status": "user_approved",
+     "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'",
+     "note": "Replaces the canon opening line when lily_home_turnaway is set; the canon line does not also play. Pending user okay. GM review L2."
+    }
+   },
+   "no_reopen": {
+    "owed_scene": false,
+    "retry_invite": false,
+    "makeup_visit": false,
+    "route_stays_shut": false,
+    "carry_across_acts": false,
+    "note": "The calendar beat is resolved on the turn-away. The story continues to the next independent events. There is no later re-offer."
+   },
+   "follow_on": {
+    "scenes": [
+     135,
+     136,
+     137
+    ],
+    "headings": {
+     "135": "Lily's bedroom — Morning aftermath",
+     "136": "Lily's bathroom — Lily's crisis",
+     "137": "Lily's bedroom — Recovery conversation"
+    },
+    "on_time": "plays right after the gate scene, as in canon, when the gate is passed",
+    "on_turnaway": "skipped with the gated phase; does not play, does not score, and is not owed for later"
+   },
+   "later_canon": "The user asked for a one-line bridge. 140/143/144 play as written after that bridge; Lily stays at Alex's after 138 either way. No 140/143/144 replacement lines. No off-screen overdose was invented.",
+   "user_call": {
+    "id": "Q_LILY_CRISIS",
+    "default": "confirmed_play_138_144_with_bridge",
+    "note": "The user asked for a one-line bridge. 140/143/144 play as written after that bridge; Lily stays at Alex's after 138 either way. No 140/143/144 replacement lines. No off-screen overdose was invented."
+   },
+   "pass": "scene 134 plays in full (wheel + pop-ups), then same-visit follow-ons [135, 136, 137] play as written",
+   "pass_flags": [
+    "lily_home_done",
+    "lily_home_played"
+   ]
+  },
+  {
+   "id": "jess_home_166",
+   "woman": "jess",
+   "gate": "home",
+   "scene": 166,
+   "heading": "Jess's apartment: Investigating the doping accusation",
+   "threshold": 20,
+   "check": "jess_affinity >= 20 when scene 166 starts",
+   "fail": {
+    "plays": "turn-away version of scene 166 at the same location; the gated phase is then skipped",
+    "lines": [
+     {
+      "speaker": "Jess",
+      "key": "LOC_S166_JESS_TURNAWAY_01",
+      "text": "I'm not doing sympathy. I'm doing this alone."
+     },
+     {
+      "speaker": "Jess",
+      "key": "LOC_S166_JESS_TURNAWAY_02",
+      "text": "Somebody put that stuff in my locker. Until I know who, nobody comes in."
+     },
+     {
+      "speaker": "Alex",
+      "key": "LOC_S166_ALEX_TURNAWAY_03",
+      "text": "She shut the door like it was the last rep of a set."
+     }
+    ],
+    "wheel": false,
+    "popup": false,
+    "affinity_change": 0,
+    "no_show_penalty": false,
+    "counts_as_leave": false,
+    "time_slot": "consumed",
+    "set_flags": [
+     "jess_home_done",
+     "jess_home_turnaway"
+    ],
+    "skips_scenes": [
+     167,
+     168,
+     169,
+     170,
+     171,
+     172
+    ],
+    "skip_why": "166 starts the investigation phase (she explains the planted steroids and lets him help). 167–172 are the footage search, evidence review, coach confrontation, relief, continued investigation, and review prep. They cannot play as written if she sent him away and is 'doing this alone.' The turn-away already tells him steroids were planted, so the world fact exists; the investigation with him does not.",
+    "still_play": [],
+    "still_play_why": "192 (Jess's call: cleared) is its own repair gate. Clearance can still happen in the world; the existing 192 turn-away already has her tell him she is cleared.",
+    "still_play_headings": null,
+    "still_play_variants": null,
+    "still_play_bridge": null
+   },
+   "no_reopen": {
+    "owed_scene": false,
+    "retry_invite": false,
+    "makeup_visit": false,
+    "route_stays_shut": false,
+    "carry_across_acts": false,
+    "note": "The calendar beat is resolved on the turn-away. The story continues to the next independent events. There is no later re-offer."
+   },
+   "follow_on": {
+    "scenes": [
+     167,
+     168,
+     169,
+     170,
+     171,
+     172
+    ],
+    "headings": {
+     "167": "Training facility — Security-footage search",
+     "168": "Jess's apartment — Reviewing the evidence",
+     "169": "Training facility coach's office — Confronting the coach",
+     "170": "Jess's apartment — Relief",
+     "171": "Training facility — Continued investigation",
+     "172": "Jess's apartment — Preparing for the review"
+    },
+    "on_time": "plays right after the gate scene, as in canon, when the gate is passed",
+    "on_turnaway": "skipped with the gated phase; does not play, does not score, and is not owed for later"
+   },
+   "later_canon": "192, 276–280 (Olympics) do not require Alex to have run the investigation. Who planted the steroids stays unknown.",
+   "pass": "scene 166 plays in full (wheel + pop-ups), then same-visit follow-ons [167, 168, 169, 170, 171, 172] play as written",
+   "pass_flags": [
+    "jess_home_done",
+    "jess_home_played"
+   ]
+  },
+  {
+   "id": "jess_repair_192",
+   "woman": "jess",
+   "gate": "repair",
+   "scene": 192,
+   "heading": "Street: Jess's call: cleared",
+   "threshold": 40,
+   "check": "jess_affinity >= 40 when scene 192 starts",
+   "fail": {
+    "plays": "turn-away version of scene 192 at the same location; the gated phase is then skipped",
+    "lines": [
+     {
+      "speaker": "Jess",
+      "key": "LOC_S192_JESS_TURNAWAY_01",
+      "text": "Yeah. I'm cleared. Coach told me an hour ago."
+     },
+     {
+      "speaker": "Jess",
+      "key": "LOC_S192_JESS_TURNAWAY_02",
+      "text": "You didn't need to hear it from me. I've got practice."
+     },
+     {
+      "speaker": "Alex",
+      "key": "LOC_S192_ALEX_TURNAWAY_03",
+      "text": "The call ended before I could ask who did it. She probably didn't know either."
+     }
+    ],
+    "wheel": false,
+    "popup": false,
+    "affinity_change": 0,
+    "no_show_penalty": false,
+    "counts_as_leave": false,
+    "time_slot": "consumed",
+    "set_flags": [
+     "jess_repair_done",
+     "jess_repair_turnaway"
+    ],
+    "skips_scenes": [],
+    "skip_why": "Phone call; no follow-on. The turn-away already conveys that she is cleared and is going on (practice / Olympics). Who planted the drugs stays unknown.",
+    "still_play": [],
+    "still_play_why": null,
+    "still_play_headings": null,
+    "still_play_variants": null,
+    "still_play_bridge": null
+   },
+   "no_reopen": {
+    "owed_scene": false,
+    "retry_invite": false,
+    "makeup_visit": false,
+    "route_stays_shut": false,
+    "carry_across_acts": false,
+    "note": "The calendar beat is resolved on the turn-away. The story continues to the next independent events. There is no later re-offer."
+   },
+   "pass": "scene 192 plays in full (wheel + pop-ups), then same-visit follow-ons none play as written",
+   "pass_flags": [
+    "jess_repair_done",
+    "jess_repair_played"
+   ]
+  },
+  {
+   "id": "riley_repair_193",
+   "woman": "riley",
+   "gate": "repair",
+   "scene": 193,
+   "heading": "Riley's apartment: Riley is struggling",
+   "threshold": 40,
+   "check": "riley_affinity >= 40 when scene 193 starts",
+   "fail": {
+    "plays": "turn-away version of scene 193 at the same location; the gated phase is then skipped",
+    "lines": [
+     {
+      "speaker": "Riley",
+      "key": "LOC_S193_RILEY_TURNAWAY_01",
+      "text": "Don't. Everyone online already has an opinion. I don't need one in person."
+     },
+     {
+      "speaker": "Riley",
+      "key": "LOC_S193_RILEY_TURNAWAY_02",
+      "text": "I'm fine. I'm totally fine. Go."
+     },
+     {
+      "speaker": "Alex",
+      "key": "LOC_S193_ALEX_TURNAWAY_03",
+      "text": "Her phone buzzed on the counter the whole time. She didn't look at it, and she didn't look at me."
+     }
+    ],
+    "wheel": false,
+    "popup": false,
+    "affinity_change": 0,
+    "no_show_penalty": false,
+    "counts_as_leave": false,
+    "time_slot": "consumed",
+    "set_flags": [
+     "riley_repair_done",
+     "riley_repair_turnaway"
+    ],
+    "skips_scenes": [
+     194
+    ],
+    "skip_why": "Scene 194 is Riley's living room, same apartment: Alex comforts her. He was sent away at the door.",
+    "still_play": [],
+    "still_play_why": "195 is Sarah's house, an independent next event.",
+    "still_play_headings": null,
+    "still_play_variants": null,
+    "still_play_bridge": null
+   },
+   "no_reopen": {
+    "owed_scene": false,
+    "retry_invite": false,
+    "makeup_visit": false,
+    "route_stays_shut": false,
+    "carry_across_acts": false,
+    "note": "The calendar beat is resolved on the turn-away. The story continues to the next independent events. There is no later re-offer."
+   },
+   "follow_on": {
+    "scenes": [
+     194
+    ],
+    "headings": {
+     "194": "Riley's living room — Alex comforts her"
+    },
+    "on_time": "plays right after the gate scene, as in canon, when the gate is passed",
+    "on_turnaway": "skipped with the gated phase; does not play, does not score, and is not owed for later"
+   },
+   "later_canon": "The viral-video fallout is already established at 152. No later beat requires the 194 comfort conversation.",
+   "pass": "scene 193 plays in full (wheel + pop-ups), then same-visit follow-ons [194] play as written",
+   "pass_flags": [
+    "riley_repair_done",
+    "riley_repair_played"
+   ]
+  },
+  {
+   "id": "sarah_repair_195",
+   "woman": "sarah",
+   "gate": "repair",
+   "scene": 195,
+   "heading": "Sarah's house: Sarah's blackmail crisis",
+   "threshold": 40,
+   "check": "sarah_affinity >= 40 when scene 195 starts",
+   "fail": {
+    "plays": "turn-away version of scene 195 at the same location; the gated phase is then skipped",
+    "lines": [
+     {
+      "speaker": "Sarah",
+      "key": "LOC_S195_SARAH_TURNAWAY_01",
+      "text": "I'm handling it. I don't need a conscience on my porch."
+     },
+     {
+      "speaker": "Sarah",
+      "key": "LOC_S195_SARAH_TURNAWAY_02",
+      "text": "Sometimes the action is ugly. Go home, Alex."
+     },
+     {
+      "speaker": "Alex",
+      "key": "LOC_S195_ALEX_TURNAWAY_03",
+      "text": "She closed the door quietly. That was worse than slamming it."
+     }
+    ],
+    "wheel": false,
+    "popup": false,
+    "affinity_change": 0,
+    "no_show_penalty": false,
+    "counts_as_leave": false,
+    "time_slot": "consumed",
+    "set_flags": [
+     "sarah_repair_done",
+     "sarah_repair_turnaway"
+    ],
+    "skips_scenes": [
+     196
+    ],
+    "skip_why": "Scene 196 is Sarah's living room, immediately after: Alex talks her out of the unethical alliance. He never went inside.",
+    "still_play": [],
+    "still_play_why": "197 is Olivia on the bench, an independent next event.",
+    "still_play_headings": null,
+    "still_play_variants": null,
+    "still_play_bridge": null
+   },
+   "no_reopen": {
+    "owed_scene": false,
+    "retry_invite": false,
+    "makeup_visit": false,
+    "route_stays_shut": false,
+    "carry_across_acts": false,
+    "note": "The calendar beat is resolved on the turn-away. The story continues to the next independent events. There is no later re-offer."
+   },
+   "follow_on": {
+    "scenes": [
+     196
+    ],
+    "headings": {
+     "196": "Sarah's living room — Alex confronts Sarah"
+    },
+    "on_time": "plays right after the gate scene, as in canon, when the gate is passed",
+    "on_turnaway": "skipped with the gated phase; does not play, does not score, and is not owed for later"
+   },
+   "later_canon": "Canon does not later state whether Sarah took the alliance. 266 (election win; she recognizes his role in general) and 282 (mayoral office) do not name it. The moral choice is unresolved off-screen; no later beat strictly breaks. No off-screen outcome was invented.",
+   "pass": "scene 195 plays in full (wheel + pop-ups), then same-visit follow-ons [196] play as written",
+   "pass_flags": [
+    "sarah_repair_done",
+    "sarah_repair_played"
+   ]
+  },
+  {
+   "id": "olivia_repair_197",
+   "woman": "olivia",
+   "gate": "repair",
+   "scene": 197,
+   "heading": "Street: Olivia on the bench",
+   "threshold": 40,
+   "check": "olivia_affinity >= 40 when scene 197 starts",
+   "fail": {
+    "plays": "turn-away version of scene 197 at the same location; the gated phase is then skipped",
+    "lines": [
+     {
+      "speaker": "Olivia",
+      "key": "LOC_S197_OLIVIA_TURNAWAY_01",
+      "text": "Whatever you're about to say, it won't fix anything."
+     },
+     {
+      "speaker": "Olivia",
+      "key": "LOC_S197_OLIVIA_TURNAWAY_02",
+      "text": "Ew. Pity is gross. Leave me alone, Alex."
+     },
+     {
+      "speaker": "Alex",
+      "key": "LOC_S197_ALEX_TURNAWAY_03",
+      "text": "I left her on the bench under the stars. She didn't watch me go."
+     }
+    ],
+    "wheel": false,
+    "popup": false,
+    "affinity_change": 0,
+    "no_show_penalty": false,
+    "counts_as_leave": false,
+    "time_slot": "consumed",
+    "set_flags": [
+     "olivia_repair_done",
+     "olivia_repair_turnaway"
+    ],
+    "skips_scenes": [
+     198,
+     199
+    ],
+    "skip_why": "198–199 are the same bench encounter: she opens up, then rejects the older man. She told him to leave.",
+    "still_play": [
+     200
+    ],
+    "still_play_why": "200 is Alex returning home after the Olivia encounter; that still holds if he was turned away.",
+    "still_play_headings": null,
+    "still_play_variants": null,
+    "still_play_bridge": null
+   },
+   "no_reopen": {
+    "owed_scene": false,
+    "retry_invite": false,
+    "makeup_visit": false,
+    "route_stays_shut": false,
+    "carry_across_acts": false,
+    "note": "The calendar beat is resolved on the turn-away. The story continues to the next independent events. There is no later re-offer."
+   },
+   "follow_on": {
+    "scenes": [
+     198,
+     199
+    ],
+    "headings": {
+     "198": "Bench — Olivia opens up",
+     "199": "Street — Olivia chooses herself"
+    },
+    "on_time": "plays right after the gate scene, as in canon, when the gate is passed",
+    "on_turnaway": "skipped with the gated phase; does not play, does not score, and is not owed for later"
+   },
+   "later_canon": "User, Nov 29, 2026, 6:25 PM CT: \"keep 198–199 skipped.\" Under as-if-it-occurred, her rejection of the older man stands as world state, so 205, 225, 260–262 stay consistent. 286 gets a softened variant when both 197 and 205 were turn-aways (user: \"soften it after both turn-aways\"). 262 remains a later offer, not a repeat of 205.",
+   "user_call": {
+    "id": "Q_OLIVIA_OLDER_MAN",
+    "default": "confirmed_skip_198_199",
+    "note": "User, Nov 29, 2026, 6:25 PM CT: \"keep 198–199 skipped.\" Under as-if-it-occurred, her rejection of the older man stands as world state, so 205, 225, 260–262 stay consistent. 286 gets a softened variant when both 197 and 205 were turn-aways (user: \"soften it after both turn-aways\"). 262 remains a later offer, not a repeat of 205."
+   },
+   "pass": "scene 197 plays in full (wheel + pop-ups), then same-visit follow-ons [198, 199] play as written",
+   "pass_flags": [
+    "olivia_repair_done",
+    "olivia_repair_played"
+   ]
+  },
+  {
+   "id": "amber_repair_201",
+   "woman": "amber",
+   "gate": "repair",
+   "scene": 201,
+   "heading": "Amber's apartment: Amber's illicit plan",
+   "threshold": 40,
+   "check": "amber_affinity >= 40 when scene 201 starts",
+   "fail": {
+    "plays": "turn-away version of scene 201 at the same location; the gated phase is then skipped",
+    "lines": [
+     {
+      "speaker": "Amber",
+      "key": "LOC_S201_AMBER_TURNAWAY_01",
+      "text": "If you're here to tell me what I can't do, the line's long."
+     },
+     {
+      "speaker": "Amber",
+      "key": "LOC_S201_AMBER_TURNAWAY_02",
+      "text": "I'll figure it out. I always do. Without you."
+     },
+     {
+      "speaker": "Alex",
+      "key": "LOC_S201_ALEX_TURNAWAY_03",
+      "text": "Her laptop was open behind her. She angled the screen away before she shut the door."
+     }
+    ],
+    "wheel": false,
+    "popup": false,
+    "affinity_change": 0,
+    "no_show_penalty": false,
+    "counts_as_leave": false,
+    "time_slot": "consumed",
+    "set_flags": [
+     "amber_repair_done",
+     "amber_repair_turnaway"
+    ],
+    "skips_scenes": [
+     202,
+     203,
+     204
+    ],
+    "skip_why": "User, Nov 29, 2026, 6:25 PM CT: \"skip 203–204\" after the 201 turn-away (this differs from the v4.3.1 default, which played them). 202 is the same-apartment confrontation. 203–204 are the immediate brand/platform collaboration outing. A skipped scene scores nobody, including Riley at 203–204.",
+    "still_play": [],
+    "still_play_why": "205 is Olivia's new home, an independent next event.",
+    "still_play_headings": null,
+    "still_play_variants": null,
+    "still_play_bridge": null
+   },
+   "no_reopen": {
+    "owed_scene": false,
+    "retry_invite": false,
+    "makeup_visit": false,
+    "route_stays_shut": false,
+    "carry_across_acts": false,
+    "note": "The calendar beat is resolved on the turn-away. The story continues to the next independent events. There is no later re-offer."
+   },
+   "follow_on": {
+    "scenes": [
+     202,
+     203,
+     204
+    ],
+    "headings": {
+     "202": "Amber's apartment — Alex confronts Amber",
+     "203": "Riley's apartment — Business collaboration",
+     "204": "Amber's house — Amber and Riley agree"
+    },
+    "on_time": "plays right after the gate scene, as in canon, when the gate is passed",
+    "on_turnaway": "skipped with the gated phase; does not play, does not score, and is not owed for later"
+   },
+   "later_canon": "Downstream: 262 (Olivia's later career offer with Amber) does not name 203–204 and still plays. 270 (group outfit: Amber, Riley, and Anya) and 283 (Amber's company has recovered) do not name the 203 collaboration as a prerequisite, so they play as written. No 270/283 variants were invented.",
+   "user_call": {
+    "id": "Q_AMBER_COLLAB",
+    "default": "confirmed_skip_203_204",
+    "note": "Downstream: 262 (Olivia's later career offer with Amber) does not name 203–204 and still plays. 270 (group outfit: Amber, Riley, and Anya) and 283 (Amber's company has recovered) do not name the 203 collaboration as a prerequisite, so they play as written. No 270/283 variants were invented."
+   },
+   "pass": "scene 201 plays in full (wheel + pop-ups), then same-visit follow-ons [202, 203, 204] play as written",
+   "pass_flags": [
+    "amber_repair_done",
+    "amber_repair_played"
+   ]
+  },
+  {
+   "id": "olivia_home_205",
+   "woman": "olivia",
+   "gate": "home",
+   "scene": 205,
+   "heading": "Olivia's new home: Alex offers help",
+   "threshold": 20,
+   "check": "olivia_affinity >= 20 when scene 205 starts",
+   "fail": {
+    "plays": "turn-away version of scene 205 at the same location; the gated phase is then skipped",
+    "lines": [
+     {
+      "speaker": "Olivia",
+      "key": "LOC_S205_OLIVIA_TURNAWAY_01",
+      "text": "Don't look at the boxes. Don't look at anything."
+     },
+     {
+      "speaker": "Olivia",
+      "key": "LOC_S205_OLIVIA_TURNAWAY_02",
+      "text": "I don't need help. I need you to leave before you see more."
+     },
+     {
+      "speaker": "Alex",
+      "key": "LOC_S205_ALEX_TURNAWAY_03",
+      "text": "The new place was smaller than her old foyer. She made sure I only saw the doorway."
+     }
+    ],
+    "wheel": false,
+    "popup": false,
+    "affinity_change": 0,
+    "no_show_penalty": false,
+    "counts_as_leave": false,
+    "time_slot": "consumed",
+    "set_flags": [
+     "olivia_home_done",
+     "olivia_home_turnaway"
+    ],
+    "skips_scenes": [
+     206
+    ],
+    "skip_why": "206 is the same home visit: Olivia accepts the opportunity he offered. She only let him see the doorway.",
+    "still_play": [
+     207
+    ],
+    "still_play_why": "207 is the walk home; he can still reflect after being turned away.",
+    "still_play_headings": null,
+    "still_play_variants": null,
+    "still_play_bridge": null
+   },
+   "no_reopen": {
+    "owed_scene": false,
+    "retry_invite": false,
+    "makeup_visit": false,
+    "route_stays_shut": false,
+    "carry_across_acts": false,
+    "note": "The calendar beat is resolved on the turn-away. The story continues to the next independent events. There is no later re-offer."
+   },
+   "follow_on": {
+    "scenes": [
+     206
+    ],
+    "headings": {
+     "206": "Olivia's home — Olivia accepts the opportunity"
+    },
+    "on_time": "plays right after the gate scene, as in canon, when the gate is passed",
+    "on_turnaway": "skipped with the gated phase; does not play, does not score, and is not owed for later"
+   },
+   "later_variants": [
+    {
+     "scene": 286,
+     "speaker": "Olivia",
+     "mark": "ADAPTED",
+     "optional": false,
+     "when": {
+      "flags": [
+       "olivia_repair_turnaway",
+       "olivia_home_turnaway"
+      ]
+     },
+     "replaces": "Scene 286 beat: \"Olivia sincerely thanks Alex for believing in her and helping her rebuild her life.\"",
+     "key": "LOC_S286_OLIVIA_AFTER_TURNAWAY_01",
+     "text": "Don't make a thing of it. I told you to go. Twice. You came back anyway. That's… noted.",
+     "needs_user_signoff": false,
+     "status": "user_approved",
+     "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'",
+     "note": "User, Nov 29, 2026, 6:25 PM CT: \"soften it after both turn-aways.\" GM review L4 alternative (262 still plays). Used only when both 197 and 205 were turn-aways. Canon 286 stands if either gate was passed. Pending user okay."
+    }
+   ],
+   "later_canon": "262 (Alex and Amber offer her a fashion-consultant role) can still play as a later offer. No canon line says it is a repeat of 205.",
+   "pass": "scene 205 plays in full (wheel + pop-ups), then same-visit follow-ons [206] play as written",
+   "pass_flags": [
+    "olivia_home_done",
+    "olivia_home_played"
+   ]
+  },
+  {
+   "id": "anya_repair_208",
+   "woman": "anya",
+   "gate": "repair",
+   "scene": 208,
+   "heading": "Anya's apartment: Alex proposes a new plan",
+   "threshold": 40,
+   "check": "anya_affinity >= 40 when scene 208 starts",
+   "fail": {
+    "plays": "turn-away version of scene 208 at the same location; the gated phase is then skipped",
+    "lines": [
+     {
+      "speaker": "Anya",
+      "key": "LOC_S208_ANYA_TURNAWAY_01",
+      "text": "Stefan says I don't need anybody else's plans. Maybe he's right."
+     },
+     {
+      "speaker": "Anya",
+      "key": "LOC_S208_ANYA_TURNAWAY_02",
+      "text": "Don't make me pick tonight."
+     },
+     {
+      "speaker": "Alex",
+      "key": "LOC_S208_ALEX_TURNAWAY_03",
+      "text": "She held the door like she might open it again. She didn't."
+     }
+    ],
+    "wheel": false,
+    "popup": false,
+    "affinity_change": 0,
+    "no_show_penalty": false,
+    "counts_as_leave": false,
+    "time_slot": "consumed",
+    "set_flags": [
+     "anya_repair_done",
+     "anya_repair_turnaway"
+    ],
+    "skips_scenes": [
+     209,
+     210,
+     211
+    ],
+    "skip_why": "209–211 are the plan itself: they leave together, arrive at Riley's, and propose Anya's original music for Riley's videos. She would not pick tonight and did not open the door.",
+    "still_play": [
+     212,
+     213
+    ],
+    "still_play_why": "212–213 are the walk home and basement; he can still go home (the 'optimistic about the women helping one another' line in 212 is general enough to stand, or play without inventing a new plan). Because 210–211 are group scenes (Riley + Anya), a 208 turn-away means the whole of 209–211 does not play or score for anyone, including Riley.",
+    "still_play_headings": null,
+    "still_play_variants": null,
+    "still_play_bridge": null
+   },
+   "no_reopen": {
+    "owed_scene": false,
+    "retry_invite": false,
+    "makeup_visit": false,
+    "route_stays_shut": false,
+    "carry_across_acts": false,
+    "note": "The calendar beat is resolved on the turn-away. The story continues to the next independent events. There is no later re-offer."
+   },
+   "follow_on": {
+    "scenes": [
+     209,
+     210,
+     211
+    ],
+    "headings": {
+     "209": "Outside Anya's apartment — Leaving together",
+     "210": "Riley's driveway — Arriving with Anya",
+     "211": "Riley's living room — Music collaboration"
+    },
+    "on_time": "plays right after the gate scene, as in canon, when the gate is passed",
+    "on_turnaway": "skipped with the gated phase; does not play, does not score, and is not owed for later"
+   },
+   "later_canon": "287 (Anya has begun reclaiming her creative independence) does not name the 211 collaboration. Stefan's control is established earlier (159–164). The 208 escape plan is not shown if this gate is missed; no later beat strictly requires it on-screen.",
+   "pass": "scene 208 plays in full (wheel + pop-ups), then same-visit follow-ons [209, 210, 211] play as written",
+   "pass_flags": [
+    "anya_repair_done",
+    "anya_repair_played"
+   ]
+  },
+  {
+   "id": "lily_repair_214",
+   "woman": "lily",
+   "gate": "repair",
+   "scene": 214,
+   "heading": "Lily's apartment: Thank-you dinner",
+   "threshold": 40,
+   "check": "lily_affinity >= 40 when scene 214 starts",
+   "fail": {
+    "plays": "turn-away version of scene 214 at the same location; the gated phase is then skipped",
+    "lines": [
+     {
+      "speaker": "Lily",
+      "key": "LOC_S214_LILY_TURNAWAY_01",
+      "text": "I made too much pasta. I'm going to eat it alone. That's… a choice."
+     },
+     {
+      "speaker": "Lily",
+      "key": "LOC_S214_LILY_TURNAWAY_02",
+      "text": "Tonight it doesn't feel like a thank-you. It feels like a habit.",
+      "needs_user_signoff": false,
+      "status": "user_approved",
+      "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'"
+     },
+     {
+      "speaker": "Alex",
+      "key": "LOC_S214_ALEX_TURNAWAY_03",
+      "text": "It smelled like garlic in the hallway. The door stayed shut."
+     }
+    ],
+    "wheel": false,
+    "popup": false,
+    "affinity_change": 0,
+    "no_show_penalty": false,
+    "counts_as_leave": false,
+    "time_slot": "consumed",
+    "set_flags": [
+     "lily_repair_done",
+     "lily_repair_turnaway"
+    ],
+    "skips_scenes": [
+     215,
+     216
+    ],
+    "skip_why": "215–216 are the overnight stay and morning in her bedroom after the thank-you dinner. The door stayed shut.",
+    "still_play": [],
+    "still_play_why": "217 begins Act IX (group outing), an independent next event.",
+    "still_play_headings": null,
+    "still_play_variants": null,
+    "still_play_bridge": null
+   },
+   "no_reopen": {
+    "owed_scene": false,
+    "retry_invite": false,
+    "makeup_visit": false,
+    "route_stays_shut": false,
+    "carry_across_acts": false,
+    "note": "The calendar beat is resolved on the turn-away. The story continues to the next independent events. There is no later re-offer."
+   },
+   "follow_on": {
+    "scenes": [
+     215,
+     216
+    ],
+    "headings": {
+     "215": "Lily's bedroom — Overnight stay",
+     "216": "Lily's bedroom — Morning"
+    },
+    "on_time": "plays right after the gate scene, as in canon, when the gate is passed",
+    "on_turnaway": "skipped with the gated phase; does not play, does not score, and is not owed for later"
+   },
+   "pass": "scene 214 plays in full (wheel + pop-ups), then same-visit follow-ons [215, 216] play as written",
+   "pass_flags": [
+    "lily_repair_done",
+    "lily_repair_played"
+   ]
+  }
+ ],
+ "checks": {
+  "gates": 14,
+  "act1_gates": 0,
+  "every_gate_has_lines": true,
+  "loc_keys": 47,
+  "loc_all_turnaway_or_continuity": true,
+  "lily_134_still_play_matches_default": true,
+  "lily_134_skip_is_135_137": true,
+  "lily_134_has_bridge": true,
+  "lily_134_no_140_143_144_variants": true,
+  "lily_138_bridge_is_replacement": true,
+  "amber_201_skips_203_204": true,
+  "olivia_197_skips_198_199": true,
+  "olivia_286_variant_needs_both": true,
+  "leave_sets_no_outcome_flag": true,
+  "anya_later_turnaway_variant": true,
+  "skip_and_still_play_disjoint": true,
+  "no_retry_loc": true,
+  "loc_leaks": [],
+  "no_reopen_fields": true,
+  "no_shut_or_retry_flags": true,
+  "flag_leaks": [],
+  "both_branches_reach_done": true,
+  "every_done_reaches_end": true,
+  "follow_on_gates": [
+   "amber_repair_201",
+   "anya_home_052",
+   "anya_repair_208",
+   "jess_home_166",
+   "lily_home_134",
+   "lily_repair_214",
+   "olivia_home_205",
+   "olivia_repair_197",
+   "riley_repair_193",
+   "sarah_home_093",
+   "sarah_repair_195"
+  ],
+  "follow_on_scenes": {
+   "anya_home_052": [
+    53
+   ],
+   "sarah_home_093": [
+    94
+   ],
+   "lily_home_134": [
+    135,
+    136,
+    137
+   ],
+   "jess_home_166": [
+    167,
+    168,
+    169,
+    170,
+    171,
+    172
+   ],
+   "riley_repair_193": [
+    194
+   ],
+   "sarah_repair_195": [
+    196
+   ],
+   "olivia_repair_197": [
+    198,
+    199
+   ],
+   "amber_repair_201": [
+    202,
+    203,
+    204
+   ],
+   "olivia_home_205": [
+    206
+   ],
+   "anya_repair_208": [
+    209,
+    210,
+    211
+   ],
+   "lily_repair_214": [
+    215,
+    216
+   ]
+  },
+  "skip_scenes": {
+   "anya_home_052": [
+    53
+   ],
+   "riley_home_065": [],
+   "amber_home_083": [],
+   "sarah_home_093": [
+    94
+   ],
+   "lily_home_134": [
+    135,
+    136,
+    137
+   ],
+   "jess_home_166": [
+    167,
+    168,
+    169,
+    170,
+    171,
+    172
+   ],
+   "jess_repair_192": [],
+   "riley_repair_193": [
+    194
+   ],
+   "sarah_repair_195": [
+    196
+   ],
+   "olivia_repair_197": [
+    198,
+    199
+   ],
+   "amber_repair_201": [
+    202,
+    203,
+    204
+   ],
+   "olivia_home_205": [
+    206
+   ],
+   "anya_repair_208": [
+    209,
+    210,
+    211
+   ],
+   "lily_repair_214": [
+    215,
+    216
+   ]
+  },
+  "follow_on_after_every_on_time_pass": true,
+  "follow_on_not_on_turnaway_path": true,
+  "skip_on_every_turnaway": true,
+  "skip_not_on_pass_path": true,
+  "turnaway_edge_sets_done_and_turnaway": true,
+  "pass_edge_sets_done_and_played": true,
+  "pending_user_okay_count": 0,
+  "pending_user_okay_keys": [],
+  "user_approved_count": true,
+  "user_approved_keys": [
+   "LOC_S138_LILY_BRIDGE_01",
+   "LOC_S286_OLIVIA_AFTER_TURNAWAY_01",
+   "LOC_S052_ANYA_LATER_AFTER_TURNAWAY_01",
+   "LOC_S214_LILY_TURNAWAY_02",
+   "LOC_S054_ALEXA_AFTER_TURNAWAY_01"
+  ],
+  "approved_lines_flagged_in_json": true,
+  "n5_supersedes_r6": true
+ },
+ "phase": {
+  "anya_home_052": {
+   "skip": [
+    53
+   ],
+   "skip_why": "Scene 53 is 'After the performance, Alex and Anya discuss…' in the same apartment. Without the performance he is not inside.",
+   "still_play": [
+    54,
+    55
+   ],
+   "still_play_why": "Bus and parents' house: he was turned away and goes home. 'After leaving Anya's apartment' still holds. Scene 54 has an optional, flagged Alexa continuity variant (prose L2407) when 52 was a turn-away; the canon line stays on a pass.",
+   "on_pass_follow": [
+    53
+   ],
+   "on_pass_follow_headings": {
+    "53": "Anya's apartment — Talking about dreams"
+   },
+   "still_play_variants": [
+    {
+     "scene": 54,
+     "speaker": "Alexa",
+     "optional": true,
+     "needs_user_signoff": false,
+     "status": "user_approved",
+     "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'",
+     "mark": "ADAPTED",
+     "when": {
+      "flag": "anya_home_turnaway"
+     },
+     "replaces": "Alexa's line at WCD_Story_Prose.txt L2407: \"Don't flatter yourself. I just needed a break from all your heartfelt bonding. It was nauseating.\"",
+     "key": "LOC_S054_ALEXA_AFTER_TURNAWAY_01",
+     "text": "Don't flatter yourself. I just needed a break from watching you get a door shut in your face. It was nauseating.",
+     "note": "Optional continuity variant for after a 52 turn-away. The canon prose is not edited. Pending the user's sign-off. On a pass (anya_home_played) the canon line is kept."
+    }
+   ],
+   "pass_live_rules": {
+    "source": "GM Act II review N5, folded here because scene 52 ships with this home gate.",
+    "n5_supersedes_r6": "N5 supersedes the earlier R6 ruling (anya_setlist now off on Leave). The approved Act II build still sets anya_setlist on Direct + Leave; that behaviour is dormant while scene 52 is on hold, and is to be fixed in the future 52 build.",
+    "leave": "Leave sets NO outcome flag on any path. On Leave, anya_played and anya_setlist are both off. Direct + Leave therefore shows no Stalled.",
+    "keep_on_every_path": [
+     "anya_room_done",
+     "anya_room off",
+     "clearDate",
+     "slot"
+    ],
+    "journals": "anya_wrong and anya_single are written only on Stay/dismiss, not on Leave.",
+    "empathetic_leave": "Empathetic + Leave keeps cha +1, xp 16, energy -10.",
+    "anya_single": {
+     "id": "anya_single",
+     "title": "A product",
+     "mark": "ADAPTED",
+     "when": "Stay or dismiss after Direct",
+     "key": "LOC_S052_ALEX_JOURNAL_ANYA_SINGLE_01",
+     "text": "I told her to make it pay. She heard a hobby. She finished the song like a sales pitch. There is no one else to blame."
+    }
+   },
+   "later_talk_variant": {
+    "id": "anya_later",
+    "speaker": "Anya",
+    "mark": "ADAPTED",
+    "when": {
+     "flag": "anya_home_turnaway"
+    },
+    "canon_on_pass": "The chair is still here. The song is still unfinished…",
+    "replaces": "Live anya_later (content.ts): \"The chair is still here. The song is still unfinished…\" implies Alex was inside.",
+    "key": "LOC_S052_ANYA_LATER_AFTER_TURNAWAY_01",
+    "text": "The song is still unfinished. I didn't let you in last time. The chair can wait.",
+    "needs_user_signoff": false,
+    "status": "user_approved",
+    "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'",
+    "note": "GM Act II review N6 / v4.3.3 L3. Canon anya_later is kept on the pass path (anya_home_played). This variant is used after a 52 turn-away. Pending user okay."
+   }
+  },
+  "riley_home_065": {
+   "skip": [],
+   "skip_why": "No same-visit follow-on. Scene 66 is Lily at a coffee shop.",
+   "still_play": [],
+   "on_pass_follow": []
+  },
+  "amber_home_083": {
+   "skip": [],
+   "skip_why": "No same-visit follow-on. Scene 84 is Sarah's speech.",
+   "still_play": [],
+   "on_pass_follow": []
+  },
+  "sarah_home_093": {
+   "skip": [
+    94
+   ],
+   "skip_why": "Scene 94 is Sarah's bedroom, same night as the party: she reveals regrets from her police years. He never went inside.",
+   "still_play": [],
+   "still_play_why": "Scene 95 is an independent street encounter with Olivia.",
+   "on_pass_follow": [
+    94
+   ],
+   "on_pass_follow_headings": {
+    "94": "Sarah's bedroom — Sarah reveals her past"
+   },
+   "later_canon": "No later beat names the police-years regrets. 173 (damaging information), 266 (election win) and 282 (mayoral office) do not depend on 94."
+  },
+  "lily_home_134": {
+   "skip": [
+    135,
+    136,
+    137
+   ],
+   "skip_why": "135 is the morning aftermath of the intimate night. 136–137 (bathroom crisis; recovery conversation) cannot play as written if Alex left after the turn-away: he would not wake beside her or find her on the bathroom floor. No off-screen or phone-call version of the crisis is written (that would be new canon).",
+   "still_play": [
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144
+   ],
+   "still_play_why": "User, Nov 29, 2026, 6:25 PM CT: \"play 138–144 with a one-line bridge.\" 135–137 stay skipped. 141–142 play (141 introduces Olivia's older man). 140, 143 and 144 play as written: Lily stays at Alex's after 138 either way (GM review L1). Lily's Boundary +5 at 136 is not awarded if 136 is skipped.",
+   "still_play_headings": {
+    "138": "Lily's apartment — Boundary confrontation",
+    "139": "Alex's bedroom — Another period of exhaustion",
+    "140": "Kitchen — Lily's disastrous breakfast",
+    "141": "Park — Olivia with another man",
+    "142": "Park — Alex confronts Olivia",
+    "143": "Alex's bedroom — Lily's morning goodbye",
+    "144": "Lily's apartment — Settling Lily back in"
+   },
+   "on_pass_follow": [
+    135,
+    136,
+    137
+   ],
+   "on_pass_follow_headings": {
+    "135": "Lily's bedroom — Morning aftermath",
+    "136": "Lily's bathroom — Lily's crisis",
+    "137": "Lily's bedroom — Recovery conversation"
+   },
+   "user_call": "confirmed_play_138_144_with_bridge",
+   "user_call_id": "Q_LILY_CRISIS",
+   "later_canon": "The user asked for a one-line bridge. 140/143/144 play as written after that bridge; Lily stays at Alex's after 138 either way. No 140/143/144 replacement lines. No off-screen overdose was invented.",
+   "still_play_bridge": {
+    "scene": 138,
+    "speaker": "Lily",
+    "mark": "ADAPTED",
+    "when": {
+     "flag": "lily_home_turnaway"
+    },
+    "key": "LOC_S138_LILY_BRIDGE_01",
+    "text": "I know I said I couldn't the other night. I just needed to see you anyway. Being alone is...",
+    "replaces": "Canon 138 opening (prose L5246): \"I just needed to see you. Being alone is…\"",
+    "needs_user_signoff": false,
+    "status": "user_approved",
+    "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'",
+    "note": "Replaces the canon opening line when lily_home_turnaway is set; the canon line does not also play. Pending user okay. GM review L2."
+   }
+  },
+  "jess_home_166": {
+   "skip": [
+    167,
+    168,
+    169,
+    170,
+    171,
+    172
+   ],
+   "skip_why": "166 starts the investigation phase (she explains the planted steroids and lets him help). 167–172 are the footage search, evidence review, coach confrontation, relief, continued investigation, and review prep. They cannot play as written if she sent him away and is 'doing this alone.' The turn-away already tells him steroids were planted, so the world fact exists; the investigation with him does not.",
+   "still_play": [],
+   "still_play_why": "192 (Jess's call: cleared) is its own repair gate. Clearance can still happen in the world; the existing 192 turn-away already has her tell him she is cleared.",
+   "on_pass_follow": [
+    167,
+    168,
+    169,
+    170,
+    171,
+    172
+   ],
+   "on_pass_follow_headings": {
+    "167": "Training facility — Security-footage search",
+    "168": "Jess's apartment — Reviewing the evidence",
+    "169": "Training facility coach's office — Confronting the coach",
+    "170": "Jess's apartment — Relief",
+    "171": "Training facility — Continued investigation",
+    "172": "Jess's apartment — Preparing for the review"
+   },
+   "later_canon": "192, 276–280 (Olympics) do not require Alex to have run the investigation. Who planted the steroids stays unknown."
+  },
+  "jess_repair_192": {
+   "skip": [],
+   "skip_why": "Phone call; no follow-on. The turn-away already conveys that she is cleared and is going on (practice / Olympics). Who planted the drugs stays unknown.",
+   "still_play": [],
+   "on_pass_follow": []
+  },
+  "riley_repair_193": {
+   "skip": [
+    194
+   ],
+   "skip_why": "Scene 194 is Riley's living room, same apartment: Alex comforts her. He was sent away at the door.",
+   "still_play": [],
+   "still_play_why": "195 is Sarah's house, an independent next event.",
+   "on_pass_follow": [
+    194
+   ],
+   "on_pass_follow_headings": {
+    "194": "Riley's living room — Alex comforts her"
+   },
+   "later_canon": "The viral-video fallout is already established at 152. No later beat requires the 194 comfort conversation."
+  },
+  "sarah_repair_195": {
+   "skip": [
+    196
+   ],
+   "skip_why": "Scene 196 is Sarah's living room, immediately after: Alex talks her out of the unethical alliance. He never went inside.",
+   "still_play": [],
+   "still_play_why": "197 is Olivia on the bench, an independent next event.",
+   "on_pass_follow": [
+    196
+   ],
+   "on_pass_follow_headings": {
+    "196": "Sarah's living room — Alex confronts Sarah"
+   },
+   "later_canon": "Canon does not later state whether Sarah took the alliance. 266 (election win; she recognizes his role in general) and 282 (mayoral office) do not name it. The moral choice is unresolved off-screen; no later beat strictly breaks. No off-screen outcome was invented."
+  },
+  "olivia_repair_197": {
+   "skip": [
+    198,
+    199
+   ],
+   "skip_why": "198–199 are the same bench encounter: she opens up, then rejects the older man. She told him to leave.",
+   "still_play": [
+    200
+   ],
+   "still_play_why": "200 is Alex returning home after the Olivia encounter; that still holds if he was turned away.",
+   "on_pass_follow": [
+    198,
+    199
+   ],
+   "on_pass_follow_headings": {
+    "198": "Bench — Olivia opens up",
+    "199": "Street — Olivia chooses herself"
+   },
+   "user_call": "confirmed_skip_198_199",
+   "user_call_id": "Q_OLIVIA_OLDER_MAN",
+   "later_canon": "User, Nov 29, 2026, 6:25 PM CT: \"keep 198–199 skipped.\" Under as-if-it-occurred, her rejection of the older man stands as world state, so 205, 225, 260–262 stay consistent. 286 gets a softened variant when both 197 and 205 were turn-aways (user: \"soften it after both turn-aways\"). 262 remains a later offer, not a repeat of 205."
+  },
+  "amber_repair_201": {
+   "skip": [
+    202,
+    203,
+    204
+   ],
+   "skip_why": "User, Nov 29, 2026, 6:25 PM CT: \"skip 203–204\" after the 201 turn-away (this differs from the v4.3.1 default, which played them). 202 is the same-apartment confrontation. 203–204 are the immediate brand/platform collaboration outing. A skipped scene scores nobody, including Riley at 203–204.",
+   "still_play": [],
+   "still_play_why": "205 is Olivia's new home, an independent next event.",
+   "on_pass_follow": [
+    202,
+    203,
+    204
+   ],
+   "on_pass_follow_headings": {
+    "202": "Amber's apartment — Alex confronts Amber",
+    "203": "Riley's apartment — Business collaboration",
+    "204": "Amber's house — Amber and Riley agree"
+   },
+   "user_call": "confirmed_skip_203_204",
+   "user_call_id": "Q_AMBER_COLLAB",
+   "later_canon": "Downstream: 262 (Olivia's later career offer with Amber) does not name 203–204 and still plays. 270 (group outfit: Amber, Riley, and Anya) and 283 (Amber's company has recovered) do not name the 203 collaboration as a prerequisite, so they play as written. No 270/283 variants were invented."
+  },
+  "olivia_home_205": {
+   "skip": [
+    206
+   ],
+   "skip_why": "206 is the same home visit: Olivia accepts the opportunity he offered. She only let him see the doorway.",
+   "still_play": [
+    207
+   ],
+   "still_play_why": "207 is the walk home; he can still reflect after being turned away.",
+   "on_pass_follow": [
+    206
+   ],
+   "on_pass_follow_headings": {
+    "206": "Olivia's home — Olivia accepts the opportunity"
+   },
+   "later_canon": "262 (Alex and Amber offer her a fashion-consultant role) can still play as a later offer. No canon line says it is a repeat of 205.",
+   "later_variants": [
+    {
+     "scene": 286,
+     "speaker": "Olivia",
+     "mark": "ADAPTED",
+     "optional": false,
+     "when": {
+      "flags": [
+       "olivia_repair_turnaway",
+       "olivia_home_turnaway"
+      ]
+     },
+     "replaces": "Scene 286 beat: \"Olivia sincerely thanks Alex for believing in her and helping her rebuild her life.\"",
+     "key": "LOC_S286_OLIVIA_AFTER_TURNAWAY_01",
+     "text": "Don't make a thing of it. I told you to go. Twice. You came back anyway. That's… noted.",
+     "needs_user_signoff": false,
+     "status": "user_approved",
+     "approved_by": "user, card 'Are these five lines okay?', answer 'Approve all five lines as written'",
+     "note": "User, Nov 29, 2026, 6:25 PM CT: \"soften it after both turn-aways.\" GM review L4 alternative (262 still plays). Used only when both 197 and 205 were turn-aways. Canon 286 stands if either gate was passed. Pending user okay."
+    }
+   ]
+  },
+  "anya_repair_208": {
+   "skip": [
+    209,
+    210,
+    211
+   ],
+   "skip_why": "209–211 are the plan itself: they leave together, arrive at Riley's, and propose Anya's original music for Riley's videos. She would not pick tonight and did not open the door.",
+   "still_play": [
+    212,
+    213
+   ],
+   "still_play_why": "212–213 are the walk home and basement; he can still go home (the 'optimistic about the women helping one another' line in 212 is general enough to stand, or play without inventing a new plan). Because 210–211 are group scenes (Riley + Anya), a 208 turn-away means the whole of 209–211 does not play or score for anyone, including Riley.",
+   "on_pass_follow": [
+    209,
+    210,
+    211
+   ],
+   "on_pass_follow_headings": {
+    "209": "Outside Anya's apartment — Leaving together",
+    "210": "Riley's driveway — Arriving with Anya",
+    "211": "Riley's living room — Music collaboration"
+   },
+   "later_canon": "287 (Anya has begun reclaiming her creative independence) does not name the 211 collaboration. Stefan's control is established earlier (159–164). The 208 escape plan is not shown if this gate is missed; no later beat strictly requires it on-screen."
+  },
+  "lily_repair_214": {
+   "skip": [
+    215,
+    216
+   ],
+   "skip_why": "215–216 are the overnight stay and morning in her bedroom after the thank-you dinner. The door stayed shut.",
+   "still_play": [],
+   "still_play_why": "217 begins Act IX (group outing), an independent next event.",
+   "on_pass_follow": [
+    215,
+    216
+   ],
+   "on_pass_follow_headings": {
+    "215": "Lily's bedroom — Overnight stay",
+    "216": "Lily's bedroom — Morning"
+   }
+  }
+ }
+}

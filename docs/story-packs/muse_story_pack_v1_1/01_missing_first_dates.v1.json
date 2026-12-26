@@ -1,0 +1,1154 @@
+{
+ "package": "muse_story_pack_v1/01_missing_first_dates",
+ "game": "Windy City Dreams",
+ "repo": "https://github.com/Mightiest-G/windy-city-dreams",
+ "repo_commit": "e0deed0ad070c01a47498d65953392c499b62b60",
+ "summary": {
+  "anya_4": "missing",
+  "jess_5": "partial",
+  "sarah_10": "partial",
+  "olivia_30": "missing"
+ },
+ "adapted_lines_policy": "ADAPTED lines come from the GM-reviewed Act I v4.2b script. No user approval of these individual wheel lines was found in the record, so they stay PENDING USER APPROVAL before going live.",
+ "locks": [
+  "293 canon scenes total (Lily's nightmare = scene 184 with no beat; Jess's 'I've been cleared' call = scene 192; who planted the steroids stays a mystery). The beats file has 292 beats (291 originally).",
+  "Affinity starts at 0, range -500..+500. Gates: second date >= 0, home >= +20, Act VIII >= +40. Bad <= -150, Good >= +290 (locked), TRUE >= +320.",
+  "Wheel +10/+7/+4/0/-4/-7/-10 at raw value. Pop-ups Stay +5, Help +10, Leave -15 at raw value. No per-woman multiplier (user, Nov 15, 2026). Riley +1.5 on canon picks. Gift +5.",
+  "Turn-away rule (user, Nov 22, 2026): below threshold the woman turns Alex away, the phase skips as if the event occurred, no reopen, no make-up, skipped scenes score nobody.",
+  "Global old-save policy (user, Dec 19, 2026): let the turn-away stand on old saves across Anya, Riley and future women; detect old saves by a build marker, never by day number.",
+  "Dec 19 combat/dream locks (reaffirmed Dec 24): 200 HP, floor enemies, softer Mirror reflect; spear and gloves stay Body; live 2-phase fear shield; round half up default (defeat-loss and Guard round down); small T2 armor (+1 per piece) after a full-run sim; Confusion on 1 of 3 Mirror Selves after a sim.",
+  "grokScene matches only <node> and <node>_<digits>, never phone invite beats.",
+  "Never invent dialogue silently: use verbatim prose/beats where they exist; every newly drafted invite/bridge/wheel line is ADAPTED and pending user approval.",
+  "Diner: 'Diner - Anya's bizarre milkshake' is beat 220 = scene 221 in the 293 list (scene 220 is 'Bowling alley - Competition')."
+ ],
+ "scenes": [
+  {
+   "scene": 4,
+   "heading": "West Side bar — Anya's \"gig\"",
+   "mandatory": true,
+   "attend_flag": null,
+   "beat": "Alex attends Anya's band's loose interpretation of a performance. The musicians spend as much time hanging out and talking astrology as they do actually playing music.",
+   "lines": [
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "Anya was the chillest of them all, and when I say chill, I mean she was too laid-back for her own good. She invited me to one of her band’s \"gigs\" in a dingy bar on the West Side.",
+     "src": "PROSE L211",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Anya",
+     "text": "You comin’ tonight? It’s like, no pressure or anything. We might play. We might not.",
+     "src": "PROSE L214 (edited excerpt: comma before tag changed to period)",
+     "prov": "edited_excerpt"
+    },
+    {
+     "part": "post",
+     "speaker": "Alex",
+     "text": "When I showed up, her band spent more time drinking beer and talking about astrology than actually performing. I just sat there, watching them \"vibe,\" trying to figure out what my role was supposed to be in all this.",
+     "src": "PROSE L223",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post",
+     "speaker": "Alex",
+     "text": "So, when does the music happen?",
+     "src": "PROSE L226",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post",
+     "speaker": "Anya",
+     "text": "Music is happening all the time, Alex. You just gotta feel it.",
+     "src": "PROSE L229",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post",
+     "speaker": "Alex",
+     "text": "Whatever that meant.",
+     "src": "PROSE L232",
+     "prov": "verbatim"
+    }
+   ],
+   "wheel": {
+    "woman": "anya",
+    "canon_flavor": "witty",
+    "options": [
+     {
+      "flavor": "witty",
+      "raw": 10,
+      "canon": true,
+      "alex_says": "Wait, you might not play at your own gig?",
+      "src": "PROSE L217",
+      "reaction": [
+       {
+        "speaker": "Anya",
+        "text": "Yeah, man. Sometimes we just vibe instead.",
+        "src": "PROSE L220"
+       }
+      ]
+     },
+     {
+      "flavor": "deflect",
+      "raw": 7,
+      "canon": false,
+      "alex_says": "No pressure? Say less. I'll be there.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Anya",
+        "text": "Right on. Come as you are, man.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "empathetic",
+      "raw": 4,
+      "canon": false,
+      "alex_says": "I'll come. Sounds like it means a lot to you.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Anya",
+        "text": "It's not about meaning, it's about feeling. But yeah. Thanks.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "flirt",
+      "raw": 0,
+      "canon": false,
+      "alex_says": "I'd come just to watch you not play.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Anya",
+        "text": "Ha. Weird compliment. I'll take it.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "sigma",
+      "raw": -4,
+      "canon": false,
+      "alex_says": "Maybe. I'll see if I'm free.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Anya",
+        "text": "Cool, whatever flows.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "direct",
+      "raw": -7,
+      "canon": false,
+      "alex_says": "So it's more of a hobby thing than an actual band?",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Anya",
+        "text": "...It's a band, man. We just don't do it the boring way.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "aggressive",
+      "raw": -10,
+      "canon": false,
+      "alex_says": "If you're not even gonna play, why waste my night?",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Anya",
+        "text": "Whoa. Bad energy. Come anyway, maybe it'll wash off.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     }
+    ]
+   },
+   "notes": [
+    "Direct is written as calling the band a hobby, the case v2 L67 scores -7."
+   ],
+   "provenance": {
+    "scene_list": "WCD_Scene_List_293.txt row 4",
+    "beats": "WCD_Story_Beats.txt L22",
+    "v2": "v2 L62",
+    "prose": "WCD_Story_Prose.txt L211-232",
+    "skip_table": "wcd-scene-skip-table.md row 4"
+   },
+   "woman": "anya",
+   "canon_first_date": "scene 4 (mandatory)",
+   "repo_state": {
+    "status": "missing",
+    "evidence": [
+     "src/game/scenes.ts GROK_SCENES has no node for scene 4; it maps anya_room: 52 with the comment \"in Grok it is her first meeting (WCD's first is scene 4)\".",
+     "content.ts L748 anya_room is the Argyle walk-up private performance (canon scene 52), opened from phone beat anya_2 (content.ts L1332, dayMin 3) after anya_1 (L1299, dayMin 2).",
+     "content.ts L1912 MEET.anya opens anya_room, not a scene-4 node.",
+     "WINDY_CITY_DREAMS.md lists \"Dates, apartments, and later nights for Anya, Jess, Sarah, and Olivia.\" under What was not finished."
+    ],
+    "legacy_padding": {
+     "phone": {
+      "anya_1": [
+       8,
+       6
+      ],
+      "anya_2": [
+       8,
+       -6
+      ]
+     },
+     "node": "anya_room +14 / -6"
+    }
+   },
+   "live_node": {
+    "id": "anya_gig",
+    "status": "NEW (anya_pre52_v3_3 live_nodes; Scope A approved by GM)",
+    "grokScene": "/^anya_gig(_\\d+)?$/ -> 4",
+    "opens_from": "MEET.anya repointed from anya_room to anya_gig (Act II v1.1a live package ruling)",
+    "sets": [
+     "anya_gig_done",
+     "anya_met: attendScene(save, 4, [\"anya\"])"
+    ],
+    "slot": "consumed"
+   },
+   "invite": {
+    "channel": "MEET hook, in person",
+    "new_lines": [],
+    "note": "Scene 4 opens on her invite inside the scene (prose L211 narration, L214 Anya). No phone text needed (anya_pre52_v3_3 setups.anya_gig_meet)."
+   },
+   "package_ref": "/workspace/research/wcd-scenes/anya_pre52_v3_3/ (GM approved for BT handoff)",
+   "wheel_line_counts": {
+    "options": 7,
+    "options_verbatim": 1,
+    "options_adapted": 6,
+    "reactions": 7,
+    "reactions_adapted": 6
+   },
+   "adapted_lines_status": "PENDING USER APPROVAL"
+  },
+  {
+   "scene": 5,
+   "heading": "Track — Jess's first workout",
+   "mandatory": true,
+   "attend_flag": null,
+   "beat": "Jess forces Alex into an early-morning workout. He struggles badly, while Jess demonstrates the discipline and determination that define her.",
+   "lines": [
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "Jess? Jess wasn’t about that nonsense. She messaged me early one morning, asking if I wanted to meet her at the track for a workout.",
+     "src": "PROSE L235",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Jess",
+     "text": "6 AM. Be there. No excuses.",
+     "src": "PROSE L238",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post_noncanon",
+     "speaker": "Alex",
+     "text": "I showed up, mainly out of fear. She ran laps around me like a machine while I barely kept from passing out. But I couldn’t help but admire her determination. She didn’t care about the messiness of life—she was chasing perfection, no matter what.",
+     "src": "PROSE L247 (from \"I showed up, mainly out of fear.\")",
+     "prov": "verbatim",
+     "only": "non-canon picks"
+    }
+   ],
+   "wheel": {
+    "woman": "jess",
+    "canon_flavor": "witty",
+    "options": [
+     {
+      "flavor": "direct",
+      "raw": 10,
+      "canon": false,
+      "alex_says": "Okay. 6 AM. I'll be there.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Jess",
+        "text": "Good. Wear real shoes.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "witty",
+      "raw": 7,
+      "canon": true,
+      "alex_says": "6 AM? You know people sleep, right?",
+      "src": "PROSE L241",
+      "reaction": [
+       {
+        "speaker": "Jess",
+        "text": "Winners don’t.",
+        "src": "PROSE L244"
+       },
+       {
+        "speaker": "Alex",
+        "text": "I was definitely not a winner, but I showed up, mainly out of fear. She ran laps around me like a machine while I barely kept from passing out. But I couldn’t help but admire her determination. She didn’t care about the messiness of life—she was chasing perfection, no matter what.",
+        "src": "PROSE L247"
+       }
+      ]
+     },
+     {
+      "flavor": "aggressive",
+      "raw": 4,
+      "canon": false,
+      "alex_says": "Fine. Bet I don't quit before you do.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Jess",
+        "text": "Ha. We'll see.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "empathetic",
+      "raw": 0,
+      "canon": false,
+      "alex_says": "You really love this, huh?",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Jess",
+        "text": "It's not about love. It's about showing up.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "flirt",
+      "raw": -4,
+      "canon": false,
+      "alex_says": "Only if you're the one waking me up.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Jess",
+        "text": "Set an alarm, Alex.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "sigma",
+      "raw": -7,
+      "canon": false,
+      "alex_says": "I don't really need a workout, but sure, I'll swing by.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Jess",
+        "text": "Everybody needs one. You especially.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "deflect",
+      "raw": -10,
+      "canon": false,
+      "alex_says": "Can we maybe do this some other week?",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Jess",
+        "text": "No. Tomorrow. 6 AM.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     }
+    ]
+   },
+   "branches": [
+    {
+     "id": "s005_rejoin_noncanon",
+     "kind": "wheel_is_canon",
+     "status": "PROPOSED (Story Editor)",
+     "predicate": {
+      "wheel_is_canon": false
+     },
+     "true_flavors": [
+      "direct",
+      "aggressive",
+      "empathetic",
+      "flirt",
+      "sigma",
+      "deflect"
+     ],
+     "false_flavors": [
+      "witty"
+     ],
+     "then_play": [
+      "LOC_S005_ALEX_PNC_01"
+     ],
+     "else_play": [
+      "(canon reaction already contains the full prose line)"
+     ],
+     "source": "the full prose line answers the canon option only; non-canon picks rejoin at a verbatim tail substring"
+    }
+   ],
+   "notes": [
+    "Canon path L241 is Witty (+7 since the Oct 18 Jess front-load). L247 opens 'I was definitely not a winner', which answers 'Winners don't', so non-canon picks join at 'I showed up...'."
+   ],
+   "provenance": {
+    "scene_list": "WCD_Scene_List_293.txt row 5",
+    "beats": "WCD_Story_Beats.txt L28",
+    "v2": "v2 L69",
+    "prose": "WCD_Story_Prose.txt L235-247",
+    "skip_table": "wcd-scene-skip-table.md row 5"
+   },
+   "woman": "jess",
+   "canon_first_date": "scene 5 (mandatory)",
+   "repo_state": {
+    "status": "partial",
+    "evidence": [
+     "scenes.ts GROK_SCENES jess_room: 5 (medium-high).",
+     "content.ts L795 jess_room: \"Don't narrate it. I missed the split, so I'm running it again.\" Two Grok choices and no Dialogue v2 wheel: \"I'll watch. No speech\" +14, phy +1, xp 16, energy -12; \"You should rest\" -6.",
+     "jess_2_chase / jess_2_walk (dayMin 3) repeat the split premise and lead back to jess_room."
+    ],
+    "legacy_padding": {
+     "phone": {
+      "jess_1": [
+       8,
+       4
+      ],
+      "jess_2_chase": [
+       8,
+       -6
+      ],
+      "jess_2_walk": [
+       6
+      ]
+     },
+     "node": "jess_room +14 / -6 (only if no wheel is wired)"
+    }
+   },
+   "live_node": {
+    "id": "jess_room (keep id)",
+    "status": "RE-TEXT + ADD WHEEL; v4.2b verdict: REPLACE TEXT, KEEP LIVE FLAGS, ADD WHEEL",
+    "wheel_outcome": {
+     "default": "Show up at six",
+     "flirt": "Try to get out of it",
+     "sigma": "Try to get out of it",
+     "deflect": "Try to get out of it"
+    },
+    "choice_mapping": {
+     "I'll watch. No speech": {
+      "new_label": "Show up at six",
+      "flags": [
+       "jess_room_done",
+       "jess_untime"
+      ],
+      "journal": [
+       "jess_lap",
+       "6 AM",
+       "I showed up, mainly out of fear. She ran laps around me and never slowed down. That was the respect."
+      ]
+     },
+     "You should rest": {
+      "new_label": "Try to get out of it",
+      "flags": [
+       "jess_room_done",
+       "jess_timed"
+      ],
+      "journal": [
+       "jess_split",
+       "Some other week",
+       "I tried to bargain my way out of six o'clock. She said tomorrow like it was already decided."
+      ]
+     }
+    },
+    "keep_live": [
+     "flags jess_room_done / jess_untime / jess_timed, journal ids jess_lap / jess_split, clearDate, slot, xp, energy; Taylor Street dawn staging (Bible L111)",
+     "jess_later (unnumbered, scenes.ts:73; compatible)"
+    ]
+   },
+   "invite": {
+    "channel": "phone beat jess_1 opens the meeting (MEET.jess -> jess_room)",
+    "new_lines": [],
+    "note": "Scene 5 pre lines carry her verbatim text \"6 AM. Be there. No excuses.\" (prose L238). No new invite line needed."
+   },
+   "wheel_line_counts": {
+    "options": 7,
+    "options_verbatim": 1,
+    "options_adapted": 6,
+    "reactions": 8,
+    "reactions_adapted": 6
+   },
+   "adapted_lines_status": "PENDING USER APPROVAL"
+  },
+  {
+   "scene": 10,
+   "heading": "Community meeting — Sarah's political world",
+   "mandatory": true,
+   "attend_flag": null,
+   "beat": "Alex attends a community meeting where Sarah discusses police reform and activism. Her intensity makes Alex realize how seriously she takes her ambitions.",
+   "lines": [
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "Sarah was always the most serious. She invited me to a community meeting she was speaking at, talking about police reform and political activism.",
+     "src": "PROSE L394",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Sarah",
+     "text": "You should come. I need more people who believe in the cause.",
+     "src": "PROSE L397 (edited excerpt: comma before tag changed to period)",
+     "prov": "edited_excerpt"
+    },
+    {
+     "part": "post",
+     "speaker": "Alex",
+     "text": "She was intense, and part of me admired that. But another part of me felt like I didn’t belong in her world of power moves and strategic change. I was just trying to figure out my next meal, let alone change the system.",
+     "src": "PROSE L406",
+     "prov": "verbatim"
+    }
+   ],
+   "wheel": {
+    "woman": "sarah",
+    "canon_flavor": "deflect",
+    "options": [
+     {
+      "flavor": "direct",
+      "raw": 10,
+      "canon": false,
+      "alex_says": "I believe in it. Tell me what you need me to do.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Sarah",
+        "text": "Good. Show up early and listen first.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "empathetic",
+      "raw": 7,
+      "canon": false,
+      "alex_says": "This really matters to you. I'll be there.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Sarah",
+        "text": "It matters to a lot of people. Thank you.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "sigma",
+      "raw": 4,
+      "canon": false,
+      "alex_says": "I'll come. I'll make up my own mind about it.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Sarah",
+        "text": "That's fair. Just come with an open one.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "deflect",
+      "raw": 0,
+      "canon": true,
+      "alex_says": "I mean, I believe in it, but do I gotta… do stuff?",
+      "src": "PROSE L400",
+      "reaction": [
+       {
+        "speaker": "Sarah",
+        "text": "Change doesn’t happen without action, Alex.",
+        "src": "PROSE L403"
+       }
+      ]
+     },
+     {
+      "flavor": "flirt",
+      "raw": -4,
+      "canon": false,
+      "alex_says": "I'd show up anywhere you're speaking.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Sarah",
+        "text": "Come for the cause, Alex. Not for me.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "witty",
+      "raw": -7,
+      "canon": false,
+      "alex_says": "Do I at least get a cool sign?",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Sarah",
+        "text": "This isn't a party.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "aggressive",
+      "raw": -10,
+      "canon": false,
+      "alex_says": "Politics is a scam. Why would I waste my time?",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Sarah",
+        "text": "Then sit in the back and watch what you're missing.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     }
+    ]
+   },
+   "provenance": {
+    "scene_list": "WCD_Scene_List_293.txt row 10",
+    "beats": "WCD_Story_Beats.txt L58",
+    "v2": "v2 L113",
+    "prose": "WCD_Story_Prose.txt L394-406",
+    "skip_table": "wcd-scene-skip-table.md row 10"
+   },
+   "stage": "ADAPTED staging: the prose (L394-406) gives only Sarah's invitation and Alex's reflection, with no on-site meeting text. The meeting itself plays as stage direction from Beats L58-62 (Sarah discusses police reform and activism; Alex sees how seriously she takes it).",
+   "woman": "sarah",
+   "canon_first_date": "scene 10 (mandatory)",
+   "repo_state": {
+    "status": "partial",
+    "evidence": [
+     "scenes.ts GROK_SCENES sarah_room: 10 (medium: off-duty corner vs the community meeting).",
+     "content.ts L842 sarah_room: \"Plain clothes. Don't relax, I'm not good at it. Three neighbors and a bad speaker, because I check this corner even off duty.\" Two Grok choices and no wheel: \"Learn their names\" +14, per +1, xp 16, energy -10; \"You should run for it\" -4.",
+     "sarah_2_real / sarah_2_person (dayMin 3) invite Alex to the off-duty Wells corner."
+    ],
+    "legacy_padding": {
+     "phone": {
+      "sarah_1": [
+       10,
+       -4,
+       5
+      ],
+      "sarah_2_real": [
+       8,
+       -6
+      ],
+      "sarah_2_person": [
+       6
+      ]
+     },
+     "node": "sarah_room +14 / -4 (only if no wheel is wired)"
+    }
+   },
+   "live_node": {
+    "id": "sarah_room (keep id)",
+    "status": "RE-TEXT + ADD WHEEL; v4.2b verdict: REPLACE TEXT, KEEP LIVE FLAGS, ADD WHEEL",
+    "wheel_outcome": {
+     "default": "Say you're in",
+     "flirt": "Brush it off",
+     "witty": "Brush it off",
+     "aggressive": "Brush it off"
+    },
+    "choice_mapping": {
+     "Learn their names": {
+      "new_label": "Say you're in",
+      "flags": [
+       "sarah_room_done",
+       "sarah_names"
+      ],
+      "journal": [
+       "sarah_names",
+       "Name on the list",
+       "I said I was in. Whether I'd actually do anything was another question. She wrote my name down anyway."
+      ]
+     },
+     "You should run for it": {
+      "new_label": "Brush it off",
+      "flags": [
+       "sarah_room_done",
+       "sarah_office"
+      ],
+      "journal": [
+       "sarah_run",
+       "Brushed off",
+       "I made it a joke. She said change doesn't happen without action and went back to the room."
+      ]
+     }
+    },
+    "keep_live": [
+     "flags sarah_room_done / sarah_names / sarah_office, journal ids sarah_names / sarah_run, clearDate, slot, xp, energy",
+     "sarah_later id (unnumbered, scenes.ts:73; text re-texted)"
+    ],
+    "gm_note": [
+     "v4.2: canon Deflect now lands on \"Learn their names\" (xp 16, per +1); see wheel_notes"
+    ]
+   },
+   "invite": {
+    "channel": "phone beat sarah_1 opens the meeting (MEET.sarah -> sarah_room)",
+    "new_lines": [],
+    "note": "Scene 10 pre lines carry her verbatim invite \"You should come. I need more people who believe in the cause.\" (prose L397). No new invite line needed."
+   },
+   "wheel_line_counts": {
+    "options": 7,
+    "options_verbatim": 1,
+    "options_adapted": 6,
+    "reactions": 7,
+    "reactions_adapted": 6
+   },
+   "adapted_lines_status": "PENDING USER APPROVAL"
+  },
+  {
+   "scene": 30,
+   "heading": "Alex's home — Waiting for Riley / Olivia's call",
+   "mandatory": true,
+   "attend_flag": null,
+   "beat": "Alex returns home and waits for Riley's next stunt. Olivia calls instead of texting, which means it's serious. She asks when he's getting out of the basement, tells him he's drifting and needs a plan, and says she can't be with a guy who doesn't know where he's going. Alex admits she has a point, and her words stay with him while he waits for Riley.",
+   "lines": [
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "Later that night, as I was heading back to my parents' house, Olivia called. Not texted. Called. Which meant she had something serious on her mind.",
+     "src": "PROSE L1117",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Olivia",
+     "text": "So, when are you getting out of that basement?",
+     "src": "PROSE L1120",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "Nice to hear from you, too, Olivia.",
+     "src": "PROSE L1123",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Olivia",
+     "text": "I’m serious, Alex. You’re better than this.",
+     "src": "PROSE L1126",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "I’m working on it.",
+     "src": "PROSE L1129",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Olivia",
+     "text": "Work faster. You need a plan. You can’t just drift through life hoping something will change.",
+     "src": "PROSE L1132",
+     "prov": "verbatim"
+    },
+    {
+     "part": "pre",
+     "speaker": "Alex",
+     "text": "Her words hit harder than I expected. I knew she wasn’t trying to be cruel—well, maybe a little—but she wasn’t wrong. I was drifting, going from one crazy situation to the next without any real direction. I had been so caught up in everything that I hadn’t even thought about what I wanted.",
+     "src": "PROSE L1135",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post",
+     "speaker": "Olivia",
+     "text": "Good. Because I can’t be with a guy who doesn’t know where he’s going. I have plans, Alex. Big ones.",
+     "src": "PROSE L1141",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post",
+     "speaker": "Alex",
+     "text": "I know. I’m getting there.",
+     "src": "PROSE L1144",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post2",
+     "speaker": "Alex",
+     "text": "Olivia was high-maintenance, no doubt about that. But underneath it all, she wanted stability—something I couldn’t offer right now. As much as I didn’t want to admit it, she had a point. I couldn’t keep living like this forever.",
+     "src": "PROSE L1147",
+     "prov": "verbatim"
+    },
+    {
+     "part": "post2",
+     "speaker": "Alex",
+     "text": "Just as I was processing Olivia’s words, Riley texted.",
+     "src": "PROSE L1150",
+     "prov": "verbatim",
+     "block": "Riley's helicopter text (part of 'waiting for Riley'; no wheel)"
+    },
+    {
+     "part": "post2",
+     "speaker": "Riley",
+     "text": "I have a new idea for the vlog. It involves a helicopter.",
+     "src": "PROSE L1153",
+     "prov": "verbatim",
+     "block": "Riley's helicopter text (part of 'waiting for Riley'; no wheel)"
+    },
+    {
+     "part": "post2",
+     "speaker": "Alex",
+     "text": "Riley, no.",
+     "src": "PROSE L1156",
+     "prov": "verbatim",
+     "block": "Riley's helicopter text (part of 'waiting for Riley'; no wheel)"
+    },
+    {
+     "part": "post2",
+     "speaker": "Riley",
+     "text": "You haven’t even heard the plan yet!",
+     "src": "PROSE L1159",
+     "prov": "verbatim",
+     "block": "Riley's helicopter text (part of 'waiting for Riley'; no wheel)"
+    },
+    {
+     "part": "post2",
+     "speaker": "Alex",
+     "text": "Does it involve breaking any laws?",
+     "src": "PROSE L1162",
+     "prov": "verbatim",
+     "block": "Riley's helicopter text (part of 'waiting for Riley'; no wheel)"
+    },
+    {
+     "part": "post2",
+     "speaker": "Riley",
+     "text": "…Maybe?",
+     "src": "PROSE L1165",
+     "prov": "verbatim",
+     "block": "Riley's helicopter text (part of 'waiting for Riley'; no wheel)"
+    },
+    {
+     "part": "post2",
+     "speaker": "Alex",
+     "text": "I couldn’t help but laugh. Riley was a whirlwind, always thinking of the next wild stunt, but at least she kept things interesting. I didn’t reply right away, still thinking about what Olivia said. As much as I enjoyed the chaos, I couldn’t keep running around without a purpose.",
+     "src": "PROSE L1168",
+     "prov": "verbatim",
+     "block": "Riley's helicopter text (part of 'waiting for Riley'; no wheel)"
+    },
+    {
+     "part": "post2",
+     "speaker": "Alex",
+     "text": "As I lay in bed that night, I realized something had to give. I couldn’t keep bouncing between Jess’s fitness goals, Amber’s business ventures, Sarah’s political fights, and the rest of the madness without figuring out what I wanted out of life. Seven women, seven different worlds—and somewhere in between, I had to find myself.",
+     "src": "PROSE L1171",
+     "prov": "verbatim"
+    }
+   ],
+   "wheel": {
+    "woman": "olivia",
+    "canon_flavor": "empathetic",
+    "options": [
+     {
+      "flavor": "direct",
+      "raw": 10,
+      "canon": false,
+      "alex_says": "You're right. Here's the plan: find work, save up, get out of the basement. Starting now.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Olivia",
+        "text": "Hm. That's the first plan you've said out loud. Keep going.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "sigma",
+      "raw": 7,
+      "canon": false,
+      "alex_says": "I'll get there on my own timeline. But I'll get there.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Olivia",
+        "text": "Confidence. Finally. Don't make me wait too long.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "empathetic",
+      "raw": 4,
+      "canon": true,
+      "alex_says": "You’re right. I do need to figure things out.",
+      "src": "PROSE L1138",
+      "reaction": []
+     },
+     {
+      "flavor": "witty",
+      "raw": 0,
+      "canon": false,
+      "alex_says": "Drifting's underrated. Ask any boat.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Olivia",
+        "text": "Cute. Not an answer.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "deflect",
+      "raw": -4,
+      "canon": false,
+      "alex_says": "Can we talk about something else?",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Olivia",
+        "text": "That's exactly the problem, Alex.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "flirt",
+      "raw": -7,
+      "canon": false,
+      "alex_says": "Maybe you could be my plan.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Olivia",
+        "text": "Ew. No. That's the opposite of a plan.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     },
+     {
+      "flavor": "aggressive",
+      "raw": -10,
+      "canon": false,
+      "alex_says": "You don't get to tell me how to live.",
+      "src": "ADAPTED",
+      "reaction": [
+       {
+        "speaker": "Olivia",
+        "text": "Fine. Then don't expect me to wait around.",
+        "src": "ADAPTED",
+        "approval_status": "PENDING USER APPROVAL",
+        "pending_user_approval": true
+       }
+      ],
+      "approval_status": "PENDING USER APPROVAL",
+      "pending_user_approval": true
+     }
+    ]
+   },
+   "branches": [
+    {
+     "id": "s030_post_if_score",
+     "kind": "wheel_score",
+     "status": "PROPOSED (Story Editor); prose has these lines only after the canon pick",
+     "predicate": {
+      "wheel_raw_gte": 4
+     },
+     "true_flavors": [
+      "direct",
+      "sigma",
+      "empathetic"
+     ],
+     "false_flavors": [
+      "witty",
+      "deflect",
+      "flirt",
+      "aggressive"
+     ],
+     "then_play": [
+      "LOC_S030_OLIVIA_POST_01",
+      "LOC_S030_ALEX_POST_02"
+     ],
+     "else_play": [],
+     "else_goto": "next block (pop-up / post2 / scene end)",
+     "source": "prose L1141-L1144 follow the canon option (empathetic) in WCD_Story_Prose.txt; threshold is a Story Editor proposal"
+    }
+   ],
+   "notes": [
+    "The Olivia call (L1117-1147) is in scene 30 per the Oct fix (v2 L276-279). Olivia's L1141 and Alex's L1144 play after picks scoring +4 or more (canon Empathetic, Direct, Sigma); other picks skip to L1147. Proposal.",
+    "First Olivia meeting = scene 30 (GDD 7.1(d) item 6).",
+    "'Riley, no.' (prose L1156) is fixed Alex text in this scene's Riley phone beat, not a wheel option; the scene-31 canon Direct is anchored at L1186 (see scene 31)."
+   ],
+   "provenance": {
+    "scene_list": "WCD_Scene_List_293.txt row 30",
+    "beats": "WCD_Story_Beats.txt L178",
+    "v2": "v2 L275",
+    "prose": "WCD_Story_Prose.txt L1117-1171",
+    "skip_table": "wcd-scene-skip-table.md row 30"
+   },
+   "woman": "olivia",
+   "canon_first_date": "scene 30 (mandatory phone call; \"First Olivia meeting = scene 30\", GDD 7.1(d) item 6)",
+   "repo_state": {
+    "status": "missing",
+    "evidence": [
+     "scenes.ts lists olivia_room among the unnumbered nodes (\"... and olivia_room\").",
+     "content.ts L889 olivia_room is an in-person twenty-minute meeting at the Edgewater gate, not the scene-30 call. Choices: \"I already have a basement\" +6, willpower +1; \"I can be useful\" +8.",
+     "olivia_1 (dayMin 3) and olivia_2_spine / olivia_2_job (dayMin 4) lead to that gate meeting."
+    ],
+    "legacy_padding": {
+     "phone": {
+      "olivia_1": [
+       3,
+       8
+      ],
+      "olivia_2_spine": [
+       6,
+       -8
+      ],
+      "olivia_2_job": [
+       6,
+       -6
+      ]
+     },
+     "node": "olivia_room +6 / +8"
+    }
+   },
+   "live_node": {
+    "id": "olivia_call",
+    "status": "NEW",
+    "grokScene": "/^olivia_call(_\\d+)?$/ -> 30",
+    "channel": "phone call scene, not an in-person room",
+    "sets": [
+     "olivia_call_done",
+     "olivia_met: attendScene(save, 30, [\"olivia\"])"
+    ],
+    "note": "olivia_room stays unnumbered legacy padding. Whether to strip it is a user decision (six-woman audit D3); the Riley precedent (user, Dec 19, 2:39 PM CT) was to strip."
+   },
+   "invite": {
+    "channel": "the call itself",
+    "new_lines": [],
+    "note": "Olivia places the call (\"Olivia called. Not texted. Called.\", prose L1117). It plays after scene 29 in list order while Alex waits for Riley. No invite line needed."
+   },
+   "wheel_line_counts": {
+    "options": 7,
+    "options_verbatim": 1,
+    "options_adapted": 6,
+    "reactions": 6,
+    "reactions_adapted": 6
+   },
+   "adapted_lines_status": "PENDING USER APPROVAL"
+  }
+ ],
+ "open_user_decisions": [
+  "Approve or edit the ADAPTED wheel option and reaction lines for scenes 4, 5, 10 and 30 (counts in wheel_line_counts).",
+  "Legacy padding for Jess, Sarah and Olivia (jess_2_*, sarah_2_*, olivia_2_* phone beats, olivia_room): strip when each canonical scene ships, as the user chose for Riley, or keep. Needs the user.",
+  "Olivia: keep olivia_room as an unnumbered extra after scene 30, or remove it. Needs the user."
+ ]
+}

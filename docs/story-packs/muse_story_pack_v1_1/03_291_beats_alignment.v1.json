@@ -1,0 +1,3029 @@
+{
+ "package": "muse_story_pack_v1/03_291_beats_alignment",
+ "game": "Windy City Dreams",
+ "repo_commit": "e0deed0ad070c01a47498d65953392c499b62b60",
+ "numbering": {
+  "beats_file_beats": 292,
+  "canon_scenes": 293,
+  "mapping": "beat n = scene n for n <= 183; beat n = scene n+1 for n >= 184 (scene 184, Lily's nightmare, has no beat); Jess's \"I've been cleared\" call = beat 191 = scene 192.",
+  "source": "WCD_Scene_List_293.txt header L5",
+  "why_291": "Older docs (GDD L57, WCD_291_Scene_Dialogue_Assignment) still say 291; that is the pre-Oct-12 count. The game has 293 scenes.",
+  "diner": {
+   "beat": 220,
+   "scene": 221,
+   "title": "Diner — Anya's bizarre milkshake",
+   "scene_220": "Bowling alley — Competition"
+  },
+  "repo_scene_table": "src/game/scenes.gen.ts: 293 rows, generated from WCD_Scene_List_293.txt (127 mandatory, 166 skippable). Table only; it does not play scenes.",
+  "repo_grokScene": "scenes.ts L106-108 exact match only (GROK_SCENES[node]); must become <node> and <node>_<digits>, never phone invites.",
+  "repo_GROK_SCENES": "scenes.ts L75-89: 1, 2, 3, 5, 7, 10, 38, 42, 52."
+ },
+ "definitions": {
+  "live": "canon scene text and wheel play and attendance is recorded under the scene number",
+  "partial": "something of the scene plays (a Grok-authored or relocated version, an item, or combat only) but canon text/wheel is missing or wrong",
+  "stub": "only the scene-table row exists",
+  "missing": "nothing plays and the scene is a known gap with a spec"
+ },
+ "counts": {
+  "partial": 74,
+  "missing": 4,
+  "stub": 215
+ },
+ "counts_by_act": {
+  "I": {
+   "partial": 6,
+   "missing": 2,
+   "stub": 29
+  },
+  "II": {
+   "partial": 17,
+   "missing": 2,
+   "stub": 21
+  },
+  "III": {
+   "stub": 23
+  },
+  "IV": {
+   "stub": 4,
+   "partial": 15
+  },
+  "V": {
+   "stub": 45
+  },
+  "VI": {
+   "stub": 8
+  },
+  "VII": {
+   "stub": 5,
+   "partial": 13
+  },
+  "VIII": {
+   "stub": 26
+  },
+  "IX": {
+   "stub": 16,
+   "partial": 23
+  },
+  "X": {
+   "stub": 38
+  }
+ },
+ "lists": {
+  "partial": [
+   1,
+   2,
+   3,
+   5,
+   7,
+   10,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   46,
+   52,
+   66,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   178,
+   179,
+   180,
+   181,
+   182,
+   183,
+   184,
+   185,
+   186,
+   187,
+   188,
+   189,
+   190,
+   230,
+   231,
+   232,
+   233,
+   234,
+   235,
+   236,
+   237,
+   238,
+   239,
+   240,
+   241,
+   242,
+   243,
+   244,
+   245,
+   246,
+   247,
+   248,
+   249,
+   250,
+   251,
+   252
+  ],
+  "missing": [
+   4,
+   30,
+   44,
+   45
+  ],
+  "stub": [
+   6,
+   8,
+   9,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   47,
+   48,
+   49,
+   50,
+   51,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   67,
+   68,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100,
+   101,
+   111,
+   112,
+   119,
+   120,
+   121,
+   122,
+   123,
+   124,
+   125,
+   126,
+   127,
+   128,
+   129,
+   130,
+   131,
+   132,
+   133,
+   134,
+   135,
+   136,
+   137,
+   138,
+   139,
+   140,
+   141,
+   142,
+   143,
+   144,
+   145,
+   146,
+   147,
+   148,
+   149,
+   150,
+   151,
+   152,
+   153,
+   154,
+   155,
+   156,
+   157,
+   158,
+   159,
+   160,
+   161,
+   162,
+   163,
+   164,
+   165,
+   166,
+   167,
+   168,
+   169,
+   170,
+   171,
+   172,
+   173,
+   174,
+   175,
+   176,
+   177,
+   191,
+   192,
+   193,
+   194,
+   195,
+   196,
+   197,
+   198,
+   199,
+   200,
+   201,
+   202,
+   203,
+   204,
+   205,
+   206,
+   207,
+   208,
+   209,
+   210,
+   211,
+   212,
+   213,
+   214,
+   215,
+   216,
+   217,
+   218,
+   219,
+   220,
+   221,
+   222,
+   223,
+   224,
+   225,
+   226,
+   227,
+   228,
+   229,
+   253,
+   254,
+   255,
+   256,
+   257,
+   258,
+   259,
+   260,
+   261,
+   262,
+   263,
+   264,
+   265,
+   266,
+   267,
+   268,
+   269,
+   270,
+   271,
+   272,
+   273,
+   274,
+   275,
+   276,
+   277,
+   278,
+   279,
+   280,
+   281,
+   282,
+   283,
+   284,
+   285,
+   286,
+   287,
+   288,
+   289,
+   290,
+   291,
+   292,
+   293
+  ]
+ },
+ "scenes": [
+  {
+   "scene": 1,
+   "beat": 1,
+   "act": "I",
+   "title": "Alex's parents' basement — The starting point",
+   "status": "partial",
+   "repo_nodes": "computer / computer_back (mapped 1)",
+   "note": "Grok app opener \"Flirt Frenzy. Seven matches...\" (content.ts L116), not the approved Day-1 prose (Option 2, Nov 22). Replace text, keep flags."
+  },
+  {
+   "scene": 2,
+   "beat": 2,
+   "act": "I",
+   "title": "Abandoned theater — Riley's ghost hunt",
+   "status": "partial",
+   "repo_nodes": "riley_date / riley_after (mapped 2)",
+   "note": "Canon ghost-hunt setting and a 3-outcome wheel mapped from 7 flavors; close but not the canon wheel."
+  },
+  {
+   "scene": 3,
+   "beat": 3,
+   "act": "I",
+   "title": "Lily's apartment — First visit",
+   "status": "partial",
+   "repo_nodes": "lily_date / lily_after (mapped 3)",
+   "note": "Relocated to a laundromat with Grok text; 3 outcomes mapped to 7 flavors (story-health mapping, Oct 18). Canon is her apartment."
+  },
+  {
+   "scene": 4,
+   "beat": 4,
+   "act": "I",
+   "title": "West Side bar — Anya's \"gig\"",
+   "status": "missing",
+   "repo_nodes": null,
+   "note": "Anya first date (item 01); no node, and no scene text."
+  },
+  {
+   "scene": 5,
+   "beat": 5,
+   "act": "I",
+   "title": "Track — Jess's first workout",
+   "status": "partial",
+   "repo_nodes": "jess_room (mapped 5)",
+   "note": "Grok split re-run in her room, Grok +14/-6, no wheel. Canon: track, first workout (see item 01)."
+  },
+  {
+   "scene": 6,
+   "beat": 6,
+   "act": "I",
+   "title": "Hot-wing challenge location — Riley's food vlog",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 7,
+   "beat": 7,
+   "act": "I",
+   "title": "Downtown café — Amber's business discussion",
+   "status": "partial",
+   "repo_nodes": "amber_date / amber_after (mapped 7)",
+   "note": "Canon café setting; 4 Grok outcomes mapped from 7 flavors, Grok raw values (+14 etc.) scaled by m."
+  },
+  {
+   "scene": 8,
+   "beat": 8,
+   "act": "I",
+   "title": "Lily's apartment — Rom-com night",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 9,
+   "beat": 9,
+   "act": "I",
+   "title": "Lakefront — Anya's relaxed hangout",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 10,
+   "beat": 10,
+   "act": "I",
+   "title": "Community meeting — Sarah's political world",
+   "status": "partial",
+   "repo_nodes": "sarah_room (mapped 10)",
+   "note": "Off-duty Wells corner, Grok +14/-4, no wheel. Canon: community meeting (see item 01)."
+  },
+  {
+   "scene": 11,
+   "beat": 11,
+   "act": "I",
+   "title": "Parking-garage rooftop — Riley's rooftop challenge",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 12,
+   "beat": 12,
+   "act": "I",
+   "title": "Fancy restaurant — Amber's investor dinner",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 13,
+   "beat": 13,
+   "act": "I",
+   "title": "Lily's apartment — Another chaotic visit",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 14,
+   "beat": 14,
+   "act": "I",
+   "title": "Lakefront art session — Anya's \"paint the universe\" idea",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 15,
+   "beat": 15,
+   "act": "I",
+   "title": "Jess's training area — Preparing for the 5K",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 16,
+   "beat": 16,
+   "act": "I",
+   "title": "Wrigley Field — Riley's nighttime break-in",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 17,
+   "beat": 17,
+   "act": "I",
+   "title": "Amber's product-testing meeting",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 18,
+   "beat": 18,
+   "act": "I",
+   "title": "Outside Lily's apartment — Locked out again",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 19,
+   "beat": 19,
+   "act": "I",
+   "title": "Inside Lily's apartment — After the lockout",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 20,
+   "beat": 20,
+   "act": "I",
+   "title": "Sound-healing venue — Anya's sound bath",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 21,
+   "beat": 21,
+   "act": "I",
+   "title": "Hill-training area — Jess's hill sprints",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 22,
+   "beat": 22,
+   "act": "I",
+   "title": "City Hall — Sarah's protest",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 23,
+   "beat": 23,
+   "act": "I",
+   "title": "VIP nightclub — Riley's infiltration",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 24,
+   "beat": 24,
+   "act": "I",
+   "title": "Alex's basement — Amber research",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 25,
+   "beat": 25,
+   "act": "I",
+   "title": "Park — Jess's military-style boot camp",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 26,
+   "beat": 26,
+   "act": "I",
+   "title": "Lily's apartment — The broken sink",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 27,
+   "beat": 27,
+   "act": "I",
+   "title": "Police station — Sarah's reform meeting",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 28,
+   "beat": 28,
+   "act": "I",
+   "title": "Amber's investor meeting — Business pressure",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 29,
+   "beat": 29,
+   "act": "I",
+   "title": "Indie bar — Anya's open-mic performance",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 30,
+   "beat": 30,
+   "act": "I",
+   "title": "Alex's home — Waiting for Riley / Olivia's call",
+   "status": "missing",
+   "repo_nodes": null,
+   "note": "Olivia first meeting, mandatory phone call (item 01); no node, and no scene text."
+  },
+  {
+   "scene": 31,
+   "beat": 31,
+   "act": "I",
+   "title": "Helicopter pad — Riley's next adventure",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 32,
+   "beat": 32,
+   "act": "I",
+   "title": "Helicopter — Chicago from above",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 33,
+   "beat": 33,
+   "act": "I",
+   "title": "Helicopter landing area — After the flight",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 34,
+   "beat": 34,
+   "act": "I",
+   "title": "Car ride with Riley — Returning home",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 35,
+   "beat": 35,
+   "act": "I",
+   "title": "Parents' house — Returning home",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 36,
+   "beat": 36,
+   "act": "I",
+   "title": "Park — Jess's hill workout",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 37,
+   "beat": 37,
+   "act": "I",
+   "title": "Alex's basement bedroom — Exhausted reflection",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 38,
+   "beat": 38,
+   "act": "II",
+   "title": "Dream World crossroads — Entering the dream",
+   "status": "partial",
+   "repo_nodes": "alexa_intro (mapped 38)",
+   "note": "Grok-authored guide intro mixed with combat tutorial language; canon crossroads prose not used."
+  },
+  {
+   "scene": 39,
+   "beat": 39,
+   "act": "II",
+   "title": "Path toward the Dream Factory — Approaching the structure",
+   "status": "partial",
+   "repo_nodes": "(Factory F1)",
+   "note": "Played only as a combat floor; no scene text."
+  },
+  {
+   "scene": 40,
+   "beat": 40,
+   "act": "II",
+   "title": "Dream Factory entrance — Entering the factory",
+   "status": "partial",
+   "repo_nodes": "(Factory F2)",
+   "note": "Played only as a combat floor; no scene text."
+  },
+  {
+   "scene": 41,
+   "beat": 41,
+   "act": "II",
+   "title": "Dream Factory hallway — The machinery",
+   "status": "partial",
+   "repo_nodes": "(Factory F3)",
+   "note": "Played only as a combat floor; no scene text."
+  },
+  {
+   "scene": 42,
+   "beat": 42,
+   "act": "II",
+   "title": "Mirror chamber — The many versions of Alex",
+   "status": "partial",
+   "repo_nodes": "mirror_gate (mapped 42) + Factory F4",
+   "note": "Repo F4 has three Mirror Selves (ruled layout), but the mapped node mirror_gate is the old single-Mirror fight on \"Old factory floor\"; the mirror chamber prose is not played."
+  },
+  {
+   "scene": 43,
+   "beat": 43,
+   "act": "II",
+   "title": "Mirror chamber — Fight with the \"Real Alex\"",
+   "status": "partial",
+   "repo_nodes": "(Factory F5 real-alex)",
+   "note": "Real Alex fight exists on F5 but is not attended/mapped as 43 in the repo, and the 32-line prose is absent (see item 05)."
+  },
+  {
+   "scene": 44,
+   "beat": 44,
+   "act": "II",
+   "title": "Dream Factory corridor — The Reality door",
+   "status": "missing",
+   "repo_nodes": null,
+   "note": "Reality door (item 05); no node, and no scene text."
+  },
+  {
+   "scene": 45,
+   "beat": 45,
+   "act": "II",
+   "title": "White-light threshold — Leaving the factory",
+   "status": "missing",
+   "repo_nodes": null,
+   "note": "White-light threshold (item 05); no node, and no scene text."
+  },
+  {
+   "scene": 46,
+   "beat": 46,
+   "act": "II",
+   "title": "Parents' basement — Awakening",
+   "status": "partial",
+   "repo_nodes": "mom_after",
+   "note": "Early version: Mom notices Alex on the stairs; the canon stone awakening prose is not played."
+  },
+  {
+   "scene": 47,
+   "beat": 47,
+   "act": "II",
+   "title": "Parents' kitchen — Dinner with his parents",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 48,
+   "beat": 48,
+   "act": "II",
+   "title": "Basement desk — Working on Sarah's speech",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 49,
+   "beat": 49,
+   "act": "II",
+   "title": "Bus — Rushing downtown",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 50,
+   "beat": 50,
+   "act": "II",
+   "title": "Downtown café — Amber's meeting",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 51,
+   "beat": 51,
+   "act": "II",
+   "title": "Bus — Traveling toward Anya's apartment",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 52,
+   "beat": 52,
+   "act": "II",
+   "title": "Anya's apartment — Private performance",
+   "status": "partial",
+   "repo_nodes": "anya_room (mapped 52)",
+   "note": "Grok private performance used as Anya's first meeting; canon home scene is 52 and her first meeting is 4 (see item 01 and Anya pre-52 v3.3)."
+  },
+  {
+   "scene": 53,
+   "beat": 53,
+   "act": "II",
+   "title": "Anya's apartment — Talking about dreams",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 54,
+   "beat": 54,
+   "act": "II",
+   "title": "Bus — Returning home",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 55,
+   "beat": 55,
+   "act": "II",
+   "title": "Parents' house — Returning from the bus",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 56,
+   "beat": 56,
+   "act": "II",
+   "title": "Basement — Processing the day's events",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 57,
+   "beat": 57,
+   "act": "II",
+   "title": "Amber's investor meeting — The failed pitch",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 58,
+   "beat": 58,
+   "act": "II",
+   "title": "Bus — Returning after the failure",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 59,
+   "beat": 59,
+   "act": "II",
+   "title": "Basement — Collapsing under pressure",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 60,
+   "beat": 60,
+   "act": "II",
+   "title": "Upstairs/front door — Jess arrives",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 61,
+   "beat": 61,
+   "act": "II",
+   "title": "Basement — After Jess leaves",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 62,
+   "beat": 62,
+   "act": "II",
+   "title": "Bedroom — The next morning",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 63,
+   "beat": 63,
+   "act": "II",
+   "title": "Kitchen — Conversation with Mom",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 64,
+   "beat": 64,
+   "act": "II",
+   "title": "Sarah's campaign office — Unfinished flyers",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 65,
+   "beat": 65,
+   "act": "II",
+   "title": "Riley's place — The unfinished video",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 66,
+   "beat": 66,
+   "act": "II",
+   "title": "Coffee-shop bench — Lily finds Alex",
+   "status": "partial",
+   "repo_nodes": "lily_chocolate (not mapped)",
+   "note": "Lily's chocolate item node exists (content.ts L673-695); accept +5 and 25% max DE, refuse -5. Not in GROK_SCENES, so attendance is not recorded as 66. The coffee-shop bench scene text is not played."
+  },
+  {
+   "scene": 67,
+   "beat": 67,
+   "act": "II",
+   "title": "Alex's bedroom — Olivia's criticism",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 68,
+   "beat": 68,
+   "act": "II",
+   "title": "Dream World crossroads — Returning to the dream",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 69,
+   "beat": 69,
+   "act": "II",
+   "title": "Memory Palace exterior — Approaching the palace",
+   "status": "partial",
+   "repo_nodes": "(Memory Palace floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss layout; no scene text."
+  },
+  {
+   "scene": 70,
+   "beat": 70,
+   "act": "II",
+   "title": "Memory Palace entrance — Entering the Hall of Memories",
+   "status": "partial",
+   "repo_nodes": "(Memory Palace floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss layout; no scene text."
+  },
+  {
+   "scene": 71,
+   "beat": 71,
+   "act": "II",
+   "title": "Memory chamber — The first memories",
+   "status": "partial",
+   "repo_nodes": "(Memory Palace floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss layout; no scene text."
+  },
+  {
+   "scene": 72,
+   "beat": 72,
+   "act": "II",
+   "title": "Deeper Memory Palace corridor — The forgotten memories",
+   "status": "partial",
+   "repo_nodes": "(Memory Palace floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss layout; no scene text."
+  },
+  {
+   "scene": 73,
+   "beat": 73,
+   "act": "II",
+   "title": "Puppetmaster chamber — Meeting the Puppetmaster",
+   "status": "partial",
+   "repo_nodes": "(Memory Palace floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss layout; no scene text."
+  },
+  {
+   "scene": 74,
+   "beat": 74,
+   "act": "II",
+   "title": "Puppetmaster chamber — Alex refuses to surrender",
+   "status": "partial",
+   "repo_nodes": "(Memory Palace floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss layout; no scene text."
+  },
+  {
+   "scene": 75,
+   "beat": 75,
+   "act": "II",
+   "title": "Puppetmaster chamber — Lily's appearance",
+   "status": "partial",
+   "repo_nodes": "(Memory Palace floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss layout; no scene text."
+  },
+  {
+   "scene": 76,
+   "beat": 76,
+   "act": "II",
+   "title": "Puppetmaster chamber — Defeating the Puppetmaster",
+   "status": "partial",
+   "repo_nodes": "(Memory Palace floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss layout; no scene text."
+  },
+  {
+   "scene": 77,
+   "beat": 77,
+   "act": "II",
+   "title": "Alex's bedroom — Awakening",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 78,
+   "beat": 78,
+   "act": "III",
+   "title": "Downtown café — Helping Amber",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 79,
+   "beat": 79,
+   "act": "III",
+   "title": "Sarah's office — Improving her campaign speech",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 80,
+   "beat": 80,
+   "act": "III",
+   "title": "Track — Supporting Jess",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 81,
+   "beat": 81,
+   "act": "III",
+   "title": "Alex's bedroom — Another exhausted night",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 82,
+   "beat": 82,
+   "act": "III",
+   "title": "Kitchen — Morning with Mom",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 83,
+   "beat": 83,
+   "act": "III",
+   "title": "Amber's studio apartment — Pitch preparation",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 84,
+   "beat": 84,
+   "act": "III",
+   "title": "Community center — Sarah's speech",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 85,
+   "beat": 85,
+   "act": "III",
+   "title": "Anya's rehearsal space — Filming her music",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 86,
+   "beat": 86,
+   "act": "III",
+   "title": "Alex's bedroom — Falling asleep",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 87,
+   "beat": 87,
+   "act": "III",
+   "title": "Riley's place — Reviewing her vlog",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 88,
+   "beat": 88,
+   "act": "III",
+   "title": "Amber's place — Product review",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 89,
+   "beat": 89,
+   "act": "III",
+   "title": "Lily's apartment — Movie night",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 90,
+   "beat": 90,
+   "act": "III",
+   "title": "Lily's apartment — Growing emotional closeness",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 91,
+   "beat": 91,
+   "act": "III",
+   "title": "Jess's Olympic tryout venue — Jess competes",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 92,
+   "beat": 92,
+   "act": "III",
+   "title": "Outside the arena — Jess celebrates",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 93,
+   "beat": 93,
+   "act": "III",
+   "title": "Sarah's house — Celebration",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 94,
+   "beat": 94,
+   "act": "III",
+   "title": "Sarah's bedroom — Sarah reveals her past",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 95,
+   "beat": 95,
+   "act": "III",
+   "title": "Street near the park — Alex encounters Olivia",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 96,
+   "beat": 96,
+   "act": "III",
+   "title": "Olivia's front steps — Walking her home",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 97,
+   "beat": 97,
+   "act": "III",
+   "title": "Alex's basement — Preparing for Amber",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 98,
+   "beat": 98,
+   "act": "III",
+   "title": "Amber's investor meeting — Her breakthrough",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 99,
+   "beat": 99,
+   "act": "III",
+   "title": "Riley's living room — Riley celebrates",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 100,
+   "beat": 100,
+   "act": "III",
+   "title": "Alex's bedroom — Lily's interview",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 101,
+   "beat": 101,
+   "act": "IV",
+   "title": "Dream World crossroads — Entering another dream",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 102,
+   "beat": 102,
+   "act": "IV",
+   "title": "Path to the labyrinth — Approaching",
+   "status": "partial",
+   "repo_nodes": "(Subconscious Labyrinth floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss order; no scene text."
+  },
+  {
+   "scene": 103,
+   "beat": 103,
+   "act": "IV",
+   "title": "Conscious Labyrinth — Entering the maze",
+   "status": "partial",
+   "repo_nodes": "(Subconscious Labyrinth floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss order; no scene text."
+  },
+  {
+   "scene": 104,
+   "beat": 104,
+   "act": "IV",
+   "title": "Labyrinth corridor — High-school memories",
+   "status": "partial",
+   "repo_nodes": "(Subconscious Labyrinth floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss order; no scene text."
+  },
+  {
+   "scene": 105,
+   "beat": 105,
+   "act": "IV",
+   "title": "Central chamber — The conscious core",
+   "status": "partial",
+   "repo_nodes": "(Subconscious Labyrinth floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss order; no scene text."
+  },
+  {
+   "scene": 106,
+   "beat": 106,
+   "act": "IV",
+   "title": "Room of Regrets — Entering the sphere",
+   "status": "partial",
+   "repo_nodes": "(Subconscious Labyrinth floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss order; no scene text."
+  },
+  {
+   "scene": 107,
+   "beat": 107,
+   "act": "IV",
+   "title": "CEO reality — Successful Alex",
+   "status": "partial",
+   "repo_nodes": "(Subconscious Labyrinth floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss order; no scene text."
+  },
+  {
+   "scene": 108,
+   "beat": 108,
+   "act": "IV",
+   "title": "Musician reality — Famous Alex",
+   "status": "partial",
+   "repo_nodes": "(Subconscious Labyrinth floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss order; no scene text."
+  },
+  {
+   "scene": 109,
+   "beat": 109,
+   "act": "IV",
+   "title": "Love reality — Perfect relationship",
+   "status": "partial",
+   "repo_nodes": "(Subconscious Labyrinth floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss order; no scene text."
+  },
+  {
+   "scene": 110,
+   "beat": 110,
+   "act": "IV",
+   "title": "Labyrinth — Reality choices collapse",
+   "status": "partial",
+   "repo_nodes": "(Subconscious Labyrinth floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss order; no scene text."
+  },
+  {
+   "scene": 111,
+   "beat": 111,
+   "act": "IV",
+   "title": "Plain door — Choosing uncertainty",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 112,
+   "beat": 112,
+   "act": "IV",
+   "title": "Field of stars — Emerging from the labyrinth",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 113,
+   "beat": 113,
+   "act": "IV",
+   "title": "Parents' basement — False awakening",
+   "status": "partial",
+   "repo_nodes": "(Subconscious Labyrinth floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss order; no scene text."
+  },
+  {
+   "scene": 114,
+   "beat": 114,
+   "act": "IV",
+   "title": "Bathroom — The wrong reflection",
+   "status": "partial",
+   "repo_nodes": "(Subconscious Labyrinth floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss order; no scene text."
+  },
+  {
+   "scene": 115,
+   "beat": 115,
+   "act": "IV",
+   "title": "Kitchen — The false version of Mom",
+   "status": "partial",
+   "repo_nodes": "(Subconscious Labyrinth floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss order; no scene text."
+  },
+  {
+   "scene": 116,
+   "beat": 116,
+   "act": "IV",
+   "title": "Basement — Other Alex returns",
+   "status": "partial",
+   "repo_nodes": "(Subconscious Labyrinth floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss order; no scene text."
+  },
+  {
+   "scene": 117,
+   "beat": 117,
+   "act": "IV",
+   "title": "Basement — Confrontation with Other Alex",
+   "status": "partial",
+   "repo_nodes": "(Subconscious Labyrinth floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss order; no scene text."
+  },
+  {
+   "scene": 118,
+   "beat": 118,
+   "act": "IV",
+   "title": "Basement — Alex breaks the illusion",
+   "status": "partial",
+   "repo_nodes": "(Subconscious Labyrinth floors 1-5)",
+   "note": "Played only as combat floors with a non-canon boss order; no scene text."
+  },
+  {
+   "scene": 119,
+   "beat": 119,
+   "act": "IV",
+   "title": "Parents' basement — Genuine awakening",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 120,
+   "beat": 120,
+   "act": "V",
+   "title": "The Rusty Note — Anya performs",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 121,
+   "beat": 121,
+   "act": "V",
+   "title": "The Rusty Note backstage — Anya opens up",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 122,
+   "beat": 122,
+   "act": "V",
+   "title": "Outside The Rusty Note — The warning",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 123,
+   "beat": 123,
+   "act": "V",
+   "title": "Lincoln Park — Olivia's father-related threat",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 124,
+   "beat": 124,
+   "act": "V",
+   "title": "Lincoln Park — Alex intervenes",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 125,
+   "beat": 125,
+   "act": "V",
+   "title": "Lincoln Park — Drive-by attack",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 126,
+   "beat": 126,
+   "act": "V",
+   "title": "Lincoln Park — Aftermath",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 127,
+   "beat": 127,
+   "act": "V",
+   "title": "Lincoln Park — Olivia explains her situation",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 128,
+   "beat": 128,
+   "act": "V",
+   "title": "Walk home — Alex reflects",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 129,
+   "beat": 129,
+   "act": "V",
+   "title": "Parents' basement — Returning home",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 130,
+   "beat": 130,
+   "act": "V",
+   "title": "Downtown café — Amber's investor ultimatum",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 131,
+   "beat": 131,
+   "act": "V",
+   "title": "Street outside café — Alex leaves Amber",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 132,
+   "beat": 132,
+   "act": "V",
+   "title": "Street — Lily finds him",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 133,
+   "beat": 133,
+   "act": "V",
+   "title": "Lily's apartment living room — Dancing",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 134,
+   "beat": 134,
+   "act": "V",
+   "title": "Lily's bedroom — Lily's emotional confession",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 135,
+   "beat": 135,
+   "act": "V",
+   "title": "Lily's bedroom — Morning aftermath",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 136,
+   "beat": 136,
+   "act": "V",
+   "title": "Lily's bathroom — Lily's crisis",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 137,
+   "beat": 137,
+   "act": "V",
+   "title": "Lily's bedroom — Recovery conversation",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 138,
+   "beat": 138,
+   "act": "V",
+   "title": "Lily's apartment — Boundary confrontation",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 139,
+   "beat": 139,
+   "act": "V",
+   "title": "Alex's bedroom — Another period of exhaustion",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 140,
+   "beat": 140,
+   "act": "V",
+   "title": "Kitchen — Lily's disastrous breakfast",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 141,
+   "beat": 141,
+   "act": "V",
+   "title": "Park — Olivia with another man",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 142,
+   "beat": 142,
+   "act": "V",
+   "title": "Park — Alex confronts Olivia",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 143,
+   "beat": 143,
+   "act": "V",
+   "title": "Alex's bedroom — Lily's morning goodbye",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 144,
+   "beat": 144,
+   "act": "V",
+   "title": "Lily's apartment — Settling Lily back in",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 145,
+   "beat": 145,
+   "act": "V",
+   "title": "Outside Lily's apartment — Amber confronts Alex",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 146,
+   "beat": 146,
+   "act": "V",
+   "title": "Water-tower site — Riley's dangerous stunt",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 147,
+   "beat": 147,
+   "act": "V",
+   "title": "Ground beneath the water tower — Alex takes responsibility",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 148,
+   "beat": 148,
+   "act": "V",
+   "title": "Police station — Alex is detained",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 149,
+   "beat": 149,
+   "act": "V",
+   "title": "Riley's driveway — Riley apologizes",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 150,
+   "beat": 150,
+   "act": "V",
+   "title": "Riley's apartment — Riley tries to apologize",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 151,
+   "beat": 151,
+   "act": "V",
+   "title": "Riley's living room — Riley's apology",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 152,
+   "beat": 152,
+   "act": "V",
+   "title": "Alex's bedroom — Viral-video humiliation",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 153,
+   "beat": 153,
+   "act": "V",
+   "title": "Alex's living room — Riley apologizes in person",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 154,
+   "beat": 154,
+   "act": "V",
+   "title": "Alex's living room — Rebuilding trust",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 155,
+   "beat": 155,
+   "act": "V",
+   "title": "Alex's living room — Gaming with Riley",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 156,
+   "beat": 156,
+   "act": "V",
+   "title": "Amber's house — Business brainstorming",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 157,
+   "beat": 157,
+   "act": "V",
+   "title": "Riley's place — Filming preparation",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 158,
+   "beat": 158,
+   "act": "V",
+   "title": "Downtown club entrance — Alex finds Anya",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 159,
+   "beat": 159,
+   "act": "V",
+   "title": "Club lounge — Anya performs privately",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 160,
+   "beat": 160,
+   "act": "V",
+   "title": "Recording studio — Anya's controlled career",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 161,
+   "beat": 161,
+   "act": "V",
+   "title": "Studio hallway — Anya reveals the abuse",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 162,
+   "beat": 162,
+   "act": "V",
+   "title": "Club performance venue — Anya performs under pressure",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 163,
+   "beat": 163,
+   "act": "V",
+   "title": "Club backstage — Alex confronts the situation",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 164,
+   "beat": 164,
+   "act": "V",
+   "title": "Club lounge — Alex talks privately with Anya",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 165,
+   "beat": 165,
+   "act": "VI",
+   "title": "Park — Alex finds Jess",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 166,
+   "beat": 166,
+   "act": "VI",
+   "title": "Jess's apartment — Investigating the doping accusation",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 167,
+   "beat": 167,
+   "act": "VI",
+   "title": "Training facility — Security-footage search",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 168,
+   "beat": 168,
+   "act": "VI",
+   "title": "Jess's apartment — Reviewing the evidence",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 169,
+   "beat": 169,
+   "act": "VI",
+   "title": "Training facility coach's office — Confronting the coach",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 170,
+   "beat": 170,
+   "act": "VI",
+   "title": "Jess's apartment — Relief",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 171,
+   "beat": 171,
+   "act": "VI",
+   "title": "Training facility — Continued investigation",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 172,
+   "beat": 172,
+   "act": "VI",
+   "title": "Jess's apartment — Preparing for the review",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 173,
+   "beat": 173,
+   "act": "VII",
+   "title": "Sarah's café meeting — Political pressure",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 174,
+   "beat": 174,
+   "act": "VII",
+   "title": "Alex's basement — Sarah's necklace",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 175,
+   "beat": 175,
+   "act": "VII",
+   "title": "Sarah's car — Leaving Alex's home",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 176,
+   "beat": 176,
+   "act": "VII",
+   "title": "Alex's basement — Alex processes the gift",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 177,
+   "beat": 177,
+   "act": "VII",
+   "title": "Alex's basement — Messages arrive",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 178,
+   "beat": 178,
+   "act": "VII",
+   "title": "Nightmare Realm crossroads — Entering the nightmare",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floors 1-4)",
+   "note": "Played only as boss fights; the seven women are paired on floors 2-4; no scene text."
+  },
+  {
+   "scene": 179,
+   "beat": 179,
+   "act": "VII",
+   "title": "Nightmare Realm — Approaching the volcano",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floors 1-4)",
+   "note": "Played only as boss fights; the seven women are paired on floors 2-4; no scene text."
+  },
+  {
+   "scene": 180,
+   "beat": 180,
+   "act": "VII",
+   "title": "Volcanic coliseum — Riley's nightmare",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floors 1-4)",
+   "note": "Played only as boss fights; the seven women are paired on floors 2-4; no scene text."
+  },
+  {
+   "scene": 181,
+   "beat": 181,
+   "act": "VII",
+   "title": "Volcanic coliseum — Anya's nightmare",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floors 1-4)",
+   "note": "Played only as boss fights; the seven women are paired on floors 2-4; no scene text."
+  },
+  {
+   "scene": 182,
+   "beat": 182,
+   "act": "VII",
+   "title": "Volcanic coliseum — Amber's nightmare",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floors 1-4)",
+   "note": "Played only as boss fights; the seven women are paired on floors 2-4; no scene text."
+  },
+  {
+   "scene": 183,
+   "beat": 183,
+   "act": "VII",
+   "title": "Volcanic coliseum — Amber's confrontation",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floors 1-4)",
+   "note": "Played only as boss fights; the seven women are paired on floors 2-4; no scene text."
+  },
+  {
+   "scene": 184,
+   "beat": null,
+   "act": "VII",
+   "title": "String arena — Lily's nightmare boss form",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floors 1-4)",
+   "note": "Played only as boss fights; the seven women are paired on floors 2-4; no scene text."
+  },
+  {
+   "scene": 185,
+   "beat": 184,
+   "act": "VII",
+   "title": "Olympic stadium — Jess's nightmare",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floors 1-4)",
+   "note": "Played only as boss fights; the seven women are paired on floors 2-4; no scene text."
+  },
+  {
+   "scene": 186,
+   "beat": 185,
+   "act": "VII",
+   "title": "Olympic stadium — Fighting Jess's nightmare",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floors 1-4)",
+   "note": "Played only as boss fights; the seven women are paired on floors 2-4; no scene text."
+  },
+  {
+   "scene": 187,
+   "beat": 186,
+   "act": "VII",
+   "title": "Paper-storm arena — Sarah's nightmare",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floors 1-4)",
+   "note": "Played only as boss fights; the seven women are paired on floors 2-4; no scene text."
+  },
+  {
+   "scene": 188,
+   "beat": 187,
+   "act": "VII",
+   "title": "Paper-storm arena — Confronting Sarah's nightmare",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floors 1-4)",
+   "note": "Played only as boss fights; the seven women are paired on floors 2-4; no scene text."
+  },
+  {
+   "scene": 189,
+   "beat": 188,
+   "act": "VII",
+   "title": "Nightmare coliseum — Olivia's nightmare",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floors 1-4)",
+   "note": "Played only as boss fights; the seven women are paired on floors 2-4; no scene text."
+  },
+  {
+   "scene": 190,
+   "beat": 189,
+   "act": "VII",
+   "title": "Nightmare coliseum — Facing Olivia's trauma",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floors 1-4)",
+   "note": "Played only as boss fights; the seven women are paired on floors 2-4; no scene text."
+  },
+  {
+   "scene": 191,
+   "beat": 190,
+   "act": "VIII",
+   "title": "Alex's basement — Waking from the nightmare",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 192,
+   "beat": 191,
+   "act": "VIII",
+   "title": "Street — Jess's call: cleared",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 193,
+   "beat": 192,
+   "act": "VIII",
+   "title": "Riley's apartment — Riley is struggling",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 194,
+   "beat": 193,
+   "act": "VIII",
+   "title": "Riley's living room — Alex comforts her",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 195,
+   "beat": 194,
+   "act": "VIII",
+   "title": "Sarah's house — Sarah's blackmail crisis",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 196,
+   "beat": 195,
+   "act": "VIII",
+   "title": "Sarah's living room — Alex confronts Sarah",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 197,
+   "beat": 196,
+   "act": "VIII",
+   "title": "Street — Olivia on the bench",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 198,
+   "beat": 197,
+   "act": "VIII",
+   "title": "Bench — Olivia opens up",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 199,
+   "beat": 198,
+   "act": "VIII",
+   "title": "Street — Olivia chooses herself",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 200,
+   "beat": 199,
+   "act": "VIII",
+   "title": "Alex's home — Returning after Olivia",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 201,
+   "beat": 200,
+   "act": "VIII",
+   "title": "Amber's apartment — Amber's illicit plan",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 202,
+   "beat": 201,
+   "act": "VIII",
+   "title": "Amber's apartment — Alex confronts Amber",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 203,
+   "beat": 202,
+   "act": "VIII",
+   "title": "Riley's apartment — Business collaboration",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 204,
+   "beat": 203,
+   "act": "VIII",
+   "title": "Amber's house — Amber and Riley agree",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 205,
+   "beat": 204,
+   "act": "VIII",
+   "title": "Olivia's new home — Alex offers help",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 206,
+   "beat": 205,
+   "act": "VIII",
+   "title": "Olivia's home — Olivia accepts the opportunity",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 207,
+   "beat": 206,
+   "act": "VIII",
+   "title": "Street — Alex walks home",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 208,
+   "beat": 207,
+   "act": "VIII",
+   "title": "Anya's apartment — Alex proposes a new plan",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 209,
+   "beat": 208,
+   "act": "VIII",
+   "title": "Outside Anya's apartment — Leaving together",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 210,
+   "beat": 209,
+   "act": "VIII",
+   "title": "Riley's driveway — Arriving with Anya",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 211,
+   "beat": 210,
+   "act": "VIII",
+   "title": "Riley's living room — Music collaboration",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 212,
+   "beat": 211,
+   "act": "VIII",
+   "title": "Street — Alex walks home",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 213,
+   "beat": 212,
+   "act": "VIII",
+   "title": "Alex's hideout/basement — Gaming and messages",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 214,
+   "beat": 213,
+   "act": "VIII",
+   "title": "Lily's apartment — Thank-you dinner",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 215,
+   "beat": 214,
+   "act": "VIII",
+   "title": "Lily's bedroom — Overnight stay",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 216,
+   "beat": 215,
+   "act": "VIII",
+   "title": "Lily's bedroom — Morning",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 217,
+   "beat": 216,
+   "act": "IX",
+   "title": "Alex's home — Riley's outing arrives",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 218,
+   "beat": 217,
+   "act": "IX",
+   "title": "Sarah's SUV — Leaving home",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 219,
+   "beat": 218,
+   "act": "IX",
+   "title": "Arcade — Group outing",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 220,
+   "beat": 219,
+   "act": "IX",
+   "title": "Bowling alley — Competition",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 221,
+   "beat": 220,
+   "act": "IX",
+   "title": "Diner — Anya's bizarre milkshake",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 222,
+   "beat": 221,
+   "act": "IX",
+   "title": "Sarah's SUV — Driving home",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 223,
+   "beat": 222,
+   "act": "IX",
+   "title": "Sarah's SUV — Olivia appears",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 224,
+   "beat": 223,
+   "act": "IX",
+   "title": "Roadside — Sarah pulls over",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 225,
+   "beat": 224,
+   "act": "IX",
+   "title": "Roadside — Alex confronts Olivia's car",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 226,
+   "beat": 225,
+   "act": "IX",
+   "title": "Roadside — Alex protects Lily",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 227,
+   "beat": 226,
+   "act": "IX",
+   "title": "Roadside — Immediate aftermath",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 228,
+   "beat": 227,
+   "act": "IX",
+   "title": "Hospital — Alex's first recovery",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 229,
+   "beat": 228,
+   "act": "IX",
+   "title": "Nightmare Realm — Returning after the accident",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 230,
+   "beat": 229,
+   "act": "IX",
+   "title": "Graveyard — Death's realm",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 231,
+   "beat": 230,
+   "act": "IX",
+   "title": "Graveyard — First confrontation with Death",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 232,
+   "beat": 231,
+   "act": "IX",
+   "title": "Graveyard — Spectral wolves",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 233,
+   "beat": 232,
+   "act": "IX",
+   "title": "Graveyard — The first brazier",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 234,
+   "beat": 233,
+   "act": "IX",
+   "title": "Graveyard — Lighting the braziers",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 235,
+   "beat": 234,
+   "act": "IX",
+   "title": "Graveyard — Destroying Death's scythe",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 236,
+   "beat": 235,
+   "act": "IX",
+   "title": "Graveyard — Death's second form",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 237,
+   "beat": 236,
+   "act": "IX",
+   "title": "River of regrets — Entering the second trial",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 238,
+   "beat": 237,
+   "act": "IX",
+   "title": "Ghostly barge — Confronting Death as ferryman",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 239,
+   "beat": 238,
+   "act": "IX",
+   "title": "River/barge — The accusing reflections",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 240,
+   "beat": 239,
+   "act": "IX",
+   "title": "River/barge — Accepting his mistakes",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 241,
+   "beat": 240,
+   "act": "IX",
+   "title": "River/barge — Destroying the chains",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 242,
+   "beat": 241,
+   "act": "IX",
+   "title": "River/barge — Defeating the Alex-mimic",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 243,
+   "beat": 242,
+   "act": "IX",
+   "title": "Solid ground — The river disappears",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 244,
+   "beat": 243,
+   "act": "IX",
+   "title": "Celestial courtroom — Judgment Day",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 245,
+   "beat": 244,
+   "act": "IX",
+   "title": "Judgment arena — Alex's failures on trial",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 246,
+   "beat": 245,
+   "act": "IX",
+   "title": "Judgment arena — Fighting the accusations",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 247,
+   "beat": 246,
+   "act": "IX",
+   "title": "Judgment arena — Breaking the scales",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 248,
+   "beat": 247,
+   "act": "IX",
+   "title": "Cosmic void — Death's final form",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 249,
+   "beat": 248,
+   "act": "IX",
+   "title": "Cosmic void — Fighting Death",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 250,
+   "beat": 249,
+   "act": "IX",
+   "title": "Cosmic void — Recovering his memories",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 251,
+   "beat": 250,
+   "act": "IX",
+   "title": "Cosmic void — Destroying the cosmic scythe",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 252,
+   "beat": 251,
+   "act": "IX",
+   "title": "Cosmic void — Death's glowing heart",
+   "status": "partial",
+   "repo_nodes": "(Nightmare floor 5: death, 4 phases)",
+   "note": "Chain B compressed into one phased Death fight; no scene text."
+  },
+  {
+   "scene": 253,
+   "beat": 252,
+   "act": "IX",
+   "title": "Cosmic void — Alexa reveals the sacrifice",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 254,
+   "beat": 253,
+   "act": "IX",
+   "title": "Cosmic void — Alexa's farewell",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 255,
+   "beat": 254,
+   "act": "IX",
+   "title": "Cosmic void — Alexa enters Death's heart",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 256,
+   "beat": 255,
+   "act": "X",
+   "title": "Hospital — Alex wakes",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 257,
+   "beat": 256,
+   "act": "X",
+   "title": "Hospital — The group reunites",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 258,
+   "beat": 257,
+   "act": "X",
+   "title": "Hospital — Recovery period",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 259,
+   "beat": 258,
+   "act": "X",
+   "title": "Hospital exit — Cleared to leave",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 260,
+   "beat": 259,
+   "act": "X",
+   "title": "Hospital exterior — Amber picks him up",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 261,
+   "beat": 260,
+   "act": "X",
+   "title": "Amber's car — Discussion about Olivia",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 262,
+   "beat": 261,
+   "act": "X",
+   "title": "Olivia's new apartment — Offering Olivia a career",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 263,
+   "beat": 262,
+   "act": "X",
+   "title": "Amber's car — Leaving Olivia",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 264,
+   "beat": 263,
+   "act": "X",
+   "title": "Parents' house — Alex is locked out",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 265,
+   "beat": 264,
+   "act": "X",
+   "title": "Sarah's car — Taking Alex in",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 266,
+   "beat": 265,
+   "act": "X",
+   "title": "Sarah's living room — Sarah wins the mayoral election",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 267,
+   "beat": 266,
+   "act": "X",
+   "title": "Sarah's bedroom — Sarah and Alex become intimate",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 268,
+   "beat": 267,
+   "act": "X",
+   "title": "Sarah's bathroom — Morning together",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 269,
+   "beat": 268,
+   "act": "X",
+   "title": "Sarah's car — Taking Alex to Amber",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 270,
+   "beat": 269,
+   "act": "X",
+   "title": "Amber's house — The surprise outfit",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 271,
+   "beat": 270,
+   "act": "X",
+   "title": "Amber's house — The group celebrates Alex",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 272,
+   "beat": 271,
+   "act": "X",
+   "title": "Amber's house — Morning after",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 273,
+   "beat": 272,
+   "act": "X",
+   "title": "Amber's house — Breakfast",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 274,
+   "beat": 273,
+   "act": "X",
+   "title": "Amber's house — Lily arrives",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 275,
+   "beat": 274,
+   "act": "X",
+   "title": "Amber's house — The group accepts Lily",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 276,
+   "beat": 275,
+   "act": "X",
+   "title": "Olympic travel — Heading to Jess's event",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 277,
+   "beat": 276,
+   "act": "X",
+   "title": "Olympic stadium — Entering the stadium",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 278,
+   "beat": 277,
+   "act": "X",
+   "title": "Olympic stadium seating — Watching Jess compete",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 279,
+   "beat": 278,
+   "act": "X",
+   "title": "Olympic stadium — Jess wins bronze",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 280,
+   "beat": 279,
+   "act": "X",
+   "title": "Olympic stadium — Group celebration",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 281,
+   "beat": 280,
+   "act": "X",
+   "title": "Lily's car — Beginning the final tour",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 282,
+   "beat": 281,
+   "act": "X",
+   "title": "Sarah's mayoral office — Visiting Sarah",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 283,
+   "beat": 282,
+   "act": "X",
+   "title": "Amber's design studio — Visiting Amber",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 284,
+   "beat": 283,
+   "act": "X",
+   "title": "Riley's gym — Visiting Riley",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 285,
+   "beat": 284,
+   "act": "X",
+   "title": "Jess's location — Visiting Jess",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 286,
+   "beat": 285,
+   "act": "X",
+   "title": "Olivia's place — Visiting Olivia",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 287,
+   "beat": 286,
+   "act": "X",
+   "title": "Anya's place — Visiting Anya",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 288,
+   "beat": 287,
+   "act": "X",
+   "title": "New house exterior — The final surprise",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 289,
+   "beat": 288,
+   "act": "X",
+   "title": "New house front door — Alex receives the key",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 290,
+   "beat": 289,
+   "act": "X",
+   "title": "New house interior — Entering his new home",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 291,
+   "beat": 290,
+   "act": "X",
+   "title": "New house living room — Everyone explains their contribution",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 292,
+   "beat": 291,
+   "act": "X",
+   "title": "New house living room — The final celebration",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  },
+  {
+   "scene": 293,
+   "beat": 292,
+   "act": "X",
+   "title": "New house living room — Alex's new family",
+   "status": "stub",
+   "repo_nodes": null,
+   "note": "Listed in scenes.gen.ts (293-scene table) only; no playable node."
+  }
+ ],
+ "alignment_plan": [
+  "Phase 0 (rules first): remove the per-woman MULTIPLIER (endings.data.ts L36) and set POPUP_FACTOR to 1 (L47); make grokScene match <node> and <node>_<digits>; enforce gates (GATES_ENFORCED is empty).",
+  "Phase 1: Act I canon text from v4.2b (scenes 1-37), including first dates 4, 5, 10, 30 (item 01), Anya pre-52 v3.3 and Riley pre-65 v3 (already GM-approved and handed to Bug Triage) and Amber pre-83 (item 04).",
+  "Phase 2: Act II from act2_v1_1b: 38 crossroads prose, 39-42 chamber prose, 43-45 (item 05), 46 awakening, 50-66 story scenes; Memory Palace 68-77.",
+  "Phase 3: Acts III-X (78-293), story text from the beats/prose; dream floors per item 02.",
+  "Legacy padding nodes (riley_return, lily_return, amber_return, *_later, *_room) must not record canon attendance."
+ ],
+ "locks": [
+  "293 canon scenes total (Lily's nightmare = scene 184 with no beat; Jess's 'I've been cleared' call = scene 192; who planted the steroids stays a mystery). The beats file has 292 beats (291 originally).",
+  "Affinity starts at 0, range -500..+500. Gates: second date >= 0, home >= +20, Act VIII >= +40. Bad <= -150, Good >= +290 (locked), TRUE >= +320.",
+  "Wheel +10/+7/+4/0/-4/-7/-10 at raw value. Pop-ups Stay +5, Help +10, Leave -15 at raw value. No per-woman multiplier (user, Nov 15, 2026). Riley +1.5 on canon picks. Gift +5.",
+  "Turn-away rule (user, Nov 22, 2026): below threshold the woman turns Alex away, the phase skips as if the event occurred, no reopen, no make-up, skipped scenes score nobody.",
+  "Global old-save policy (user, Dec 19, 2026): let the turn-away stand on old saves across Anya, Riley and future women; detect old saves by a build marker, never by day number.",
+  "Dec 19 combat/dream locks (reaffirmed Dec 24): 200 HP, floor enemies, softer Mirror reflect; spear and gloves stay Body; live 2-phase fear shield; round half up default (defeat-loss and Guard round down); small T2 armor (+1 per piece) after a full-run sim; Confusion on 1 of 3 Mirror Selves after a sim.",
+  "grokScene matches only <node> and <node>_<digits>, never phone invite beats.",
+  "Never invent dialogue silently: use verbatim prose/beats where they exist; every newly drafted invite/bridge/wheel line is ADAPTED and pending user approval.",
+  "Diner: 'Diner - Anya's bizarre milkshake' is beat 220 = scene 221 in the 293 list (scene 220 is 'Bowling alley - Competition')."
+ ]
+}

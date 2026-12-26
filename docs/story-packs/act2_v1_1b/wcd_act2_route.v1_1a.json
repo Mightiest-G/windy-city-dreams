@@ -1,0 +1,1139 @@
+{
+ "id": "wcd_act2_route.v1_1a",
+ "start": "start",
+ "ends": [
+  "act2_end_handoff_s078"
+ ],
+ "nodes": [
+  {
+   "id": "start",
+   "kind": "scene"
+  },
+  {
+   "id": "j038",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s038",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j039",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s039",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j040",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s040",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j041",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s041",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j042",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s042",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j043",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s043",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j044",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s044",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j045",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s045",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j046",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s046",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j047",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s047",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j048",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s048",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j049",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s049",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j050",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s050",
+   "kind": "scene",
+   "cast": [
+    "amber"
+   ]
+  },
+  {
+   "id": "j051",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s051",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j052",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s052",
+   "kind": "scene",
+   "cast": [
+    "anya"
+   ]
+  },
+  {
+   "id": "act2_s052_turnaway",
+   "kind": "scene"
+  },
+  {
+   "id": "j053",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s053",
+   "kind": "scene",
+   "cast": [
+    "anya"
+   ]
+  },
+  {
+   "id": "j054",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s054",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j055",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s055",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j056",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s056",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j057",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s057",
+   "kind": "scene",
+   "cast": [
+    "amber"
+   ]
+  },
+  {
+   "id": "j058",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s058",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j059",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s059",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j060",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s060",
+   "kind": "scene",
+   "cast": [
+    "jess"
+   ]
+  },
+  {
+   "id": "j061",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s061",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j062",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s062",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j063",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s063",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j064",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s064",
+   "kind": "scene",
+   "cast": [
+    "sarah"
+   ]
+  },
+  {
+   "id": "j065",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s065",
+   "kind": "scene",
+   "cast": [
+    "riley"
+   ]
+  },
+  {
+   "id": "act2_s065_turnaway",
+   "kind": "scene"
+  },
+  {
+   "id": "j066",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s066",
+   "kind": "scene",
+   "cast": [
+    "lily"
+   ]
+  },
+  {
+   "id": "j067",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s067",
+   "kind": "scene",
+   "cast": [
+    "olivia"
+   ]
+  },
+  {
+   "id": "j068",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s068",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j069",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s069",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j070",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s070",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j071",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s071",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j072",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s072",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j073",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s073",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j074",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s074",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j075",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s075",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j076",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s076",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "j077",
+   "kind": "scene"
+  },
+  {
+   "id": "act2_s077",
+   "kind": "scene",
+   "cast": []
+  },
+  {
+   "id": "act2_end_handoff_s078",
+   "kind": "end"
+  }
+ ],
+ "edges": [
+  {
+   "from": "start",
+   "to": "j038"
+  },
+  {
+   "from": "j038",
+   "to": "act2_s038",
+   "choice": "ATTEND_38",
+   "set": {
+    "attended_38": true
+   }
+  },
+  {
+   "from": "act2_s038",
+   "to": "j039"
+  },
+  {
+   "from": "j039",
+   "to": "act2_s039",
+   "choice": "ATTEND_39",
+   "set": {
+    "attended_39": true
+   }
+  },
+  {
+   "from": "act2_s039",
+   "to": "j040"
+  },
+  {
+   "from": "j040",
+   "to": "act2_s040",
+   "choice": "ATTEND_40",
+   "set": {
+    "attended_40": true
+   }
+  },
+  {
+   "from": "act2_s040",
+   "to": "j041"
+  },
+  {
+   "from": "j041",
+   "to": "act2_s041",
+   "choice": "ATTEND_41",
+   "set": {
+    "attended_41": true
+   }
+  },
+  {
+   "from": "act2_s041",
+   "to": "j042"
+  },
+  {
+   "from": "j042",
+   "to": "act2_s042",
+   "choice": "ATTEND_42",
+   "set": {
+    "attended_42": true
+   }
+  },
+  {
+   "from": "act2_s042",
+   "to": "j043"
+  },
+  {
+   "from": "j043",
+   "to": "act2_s043",
+   "choice": "ATTEND_43",
+   "set": {
+    "attended_43": true
+   }
+  },
+  {
+   "from": "act2_s043",
+   "to": "j044"
+  },
+  {
+   "from": "j044",
+   "to": "act2_s044",
+   "choice": "ATTEND_44",
+   "set": {
+    "attended_44": true
+   }
+  },
+  {
+   "from": "act2_s044",
+   "to": "j045"
+  },
+  {
+   "from": "j045",
+   "to": "act2_s045",
+   "choice": "ATTEND_45",
+   "set": {
+    "attended_45": true
+   }
+  },
+  {
+   "from": "act2_s045",
+   "to": "j046"
+  },
+  {
+   "from": "j046",
+   "to": "act2_s046",
+   "choice": "ATTEND_46",
+   "set": {
+    "attended_46": true
+   }
+  },
+  {
+   "from": "act2_s046",
+   "to": "j047"
+  },
+  {
+   "from": "j047",
+   "to": "act2_s047",
+   "choice": "ATTEND_47",
+   "set": {
+    "attended_47": true
+   }
+  },
+  {
+   "from": "j047",
+   "to": "j048",
+   "choice": "SKIP_47",
+   "set": {
+    "attended_47": false
+   }
+  },
+  {
+   "from": "act2_s047",
+   "to": "j048"
+  },
+  {
+   "from": "j048",
+   "to": "act2_s048",
+   "choice": "ATTEND_48",
+   "set": {
+    "attended_48": true
+   }
+  },
+  {
+   "from": "j048",
+   "to": "j049",
+   "choice": "SKIP_48",
+   "set": {
+    "attended_48": false
+   }
+  },
+  {
+   "from": "act2_s048",
+   "to": "j049"
+  },
+  {
+   "from": "j049",
+   "to": "act2_s049",
+   "choice": "ATTEND_49",
+   "set": {
+    "attended_49": true
+   }
+  },
+  {
+   "from": "j049",
+   "to": "j050",
+   "choice": "SKIP_49",
+   "set": {
+    "attended_49": false
+   }
+  },
+  {
+   "from": "act2_s049",
+   "to": "j050"
+  },
+  {
+   "from": "j050",
+   "to": "act2_s050",
+   "choice": "ATTEND_50",
+   "set": {
+    "attended_50": true
+   }
+  },
+  {
+   "from": "j050",
+   "to": "j051",
+   "choice": "SKIP_50",
+   "set": {
+    "attended_50": false
+   }
+  },
+  {
+   "from": "act2_s050",
+   "to": "j051"
+  },
+  {
+   "from": "j051",
+   "to": "act2_s051",
+   "choice": "ATTEND_51",
+   "set": {
+    "attended_51": true
+   }
+  },
+  {
+   "from": "j051",
+   "to": "j052",
+   "choice": "SKIP_51",
+   "set": {
+    "attended_51": false
+   }
+  },
+  {
+   "from": "act2_s051",
+   "to": "j052"
+  },
+  {
+   "from": "j052",
+   "to": "act2_s052",
+   "choice": "ATTEND_52",
+   "need": {
+    "anya_affinity": ">= 20"
+   },
+   "set": {
+    "attended_52": true
+   }
+  },
+  {
+   "from": "j052",
+   "to": "j053",
+   "choice": "SKIP_52",
+   "need": {
+    "anya_affinity": ">= 20"
+   },
+   "set": {
+    "attended_52": false,
+    "anya_affinity": "-15 (noshow)"
+   }
+  },
+  {
+   "from": "j052",
+   "to": "act2_s052_turnaway",
+   "choice": "TURNAWAY_52",
+   "need": {
+    "anya_affinity": "< 20"
+   },
+   "auto": true,
+   "set": {
+    "attended_52": false
+   },
+   "note": "home gate fail: play v4.3 turn-away; no no-show penalty"
+  },
+  {
+   "from": "act2_s052_turnaway",
+   "to": "j053"
+  },
+  {
+   "from": "act2_s052",
+   "to": "j053"
+  },
+  {
+   "from": "j053",
+   "to": "act2_s053",
+   "choice": "ATTEND_53",
+   "need": {
+    "attended_52": true
+   }
+  },
+  {
+   "from": "j053",
+   "to": "j054",
+   "choice": "SKIP_53",
+   "need": {
+    "attended_52": true
+   },
+   "set": {
+    "anya_affinity": "-15 (noshow)"
+   }
+  },
+  {
+   "from": "j053",
+   "to": "j054",
+   "choice": "AUTOSKIP_53",
+   "need": {
+    "attended_52": false
+   },
+   "auto": true,
+   "note": "53 is the after-performance talk in the same visit; it cannot play as written if 52 was skipped or turned away"
+  },
+  {
+   "from": "act2_s053",
+   "to": "j054"
+  },
+  {
+   "from": "j054",
+   "to": "act2_s054",
+   "choice": "ATTEND_54",
+   "set": {
+    "attended_54": true
+   }
+  },
+  {
+   "from": "j054",
+   "to": "j055",
+   "choice": "SKIP_54",
+   "set": {
+    "attended_54": false
+   }
+  },
+  {
+   "from": "act2_s054",
+   "to": "j055"
+  },
+  {
+   "from": "j055",
+   "to": "act2_s055",
+   "choice": "ATTEND_55",
+   "set": {
+    "attended_55": true
+   }
+  },
+  {
+   "from": "j055",
+   "to": "j056",
+   "choice": "SKIP_55",
+   "set": {
+    "attended_55": false
+   }
+  },
+  {
+   "from": "act2_s055",
+   "to": "j056"
+  },
+  {
+   "from": "j056",
+   "to": "act2_s056",
+   "choice": "ATTEND_56",
+   "set": {
+    "attended_56": true
+   }
+  },
+  {
+   "from": "j056",
+   "to": "j057",
+   "choice": "SKIP_56",
+   "set": {
+    "attended_56": false
+   }
+  },
+  {
+   "from": "act2_s056",
+   "to": "j057"
+  },
+  {
+   "from": "j057",
+   "to": "act2_s057",
+   "choice": "ATTEND_57",
+   "set": {
+    "attended_57": true
+   }
+  },
+  {
+   "from": "j057",
+   "to": "j058",
+   "choice": "SKIP_57",
+   "set": {
+    "attended_57": false
+   }
+  },
+  {
+   "from": "act2_s057",
+   "to": "j058"
+  },
+  {
+   "from": "j058",
+   "to": "act2_s058",
+   "choice": "ATTEND_58",
+   "need": {
+    "attended_57": true
+   }
+  },
+  {
+   "from": "j058",
+   "to": "j059",
+   "choice": "SKIP_58",
+   "need": {
+    "attended_57": true
+   }
+  },
+  {
+   "from": "j058",
+   "to": "j059",
+   "choice": "AUTOSKIP_58",
+   "need": {
+    "attended_57": false
+   },
+   "auto": true,
+   "note": "58 is the bus home after the failed pitch; it is skipped if 57 was not attended"
+  },
+  {
+   "from": "act2_s058",
+   "to": "j059"
+  },
+  {
+   "from": "j059",
+   "to": "act2_s059",
+   "choice": "ATTEND_59",
+   "set": {
+    "attended_59": true
+   }
+  },
+  {
+   "from": "j059",
+   "to": "j060",
+   "choice": "SKIP_59",
+   "set": {
+    "attended_59": false
+   }
+  },
+  {
+   "from": "act2_s059",
+   "to": "j060"
+  },
+  {
+   "from": "j060",
+   "to": "act2_s060",
+   "choice": "ATTEND_60",
+   "set": {
+    "attended_60": true
+   }
+  },
+  {
+   "from": "j060",
+   "to": "j061",
+   "choice": "SKIP_60",
+   "set": {
+    "attended_60": false
+   }
+  },
+  {
+   "from": "act2_s060",
+   "to": "j061"
+  },
+  {
+   "from": "j061",
+   "to": "act2_s061",
+   "choice": "ATTEND_61",
+   "need": {
+    "attended_60": true
+   }
+  },
+  {
+   "from": "j061",
+   "to": "j062",
+   "choice": "SKIP_61",
+   "need": {
+    "attended_60": true
+   }
+  },
+  {
+   "from": "j061",
+   "to": "j062",
+   "choice": "AUTOSKIP_61",
+   "need": {
+    "attended_60": false
+   },
+   "auto": true,
+   "note": "61 is the reflection after Jess leaves; it is skipped if she never arrived"
+  },
+  {
+   "from": "act2_s061",
+   "to": "j062"
+  },
+  {
+   "from": "j062",
+   "to": "act2_s062",
+   "choice": "ATTEND_62",
+   "set": {
+    "attended_62": true
+   }
+  },
+  {
+   "from": "j062",
+   "to": "j063",
+   "choice": "SKIP_62",
+   "set": {
+    "attended_62": false
+   }
+  },
+  {
+   "from": "act2_s062",
+   "to": "j063"
+  },
+  {
+   "from": "j063",
+   "to": "act2_s063",
+   "choice": "ATTEND_63",
+   "set": {
+    "attended_63": true
+   }
+  },
+  {
+   "from": "j063",
+   "to": "j064",
+   "choice": "SKIP_63",
+   "set": {
+    "attended_63": false
+   }
+  },
+  {
+   "from": "act2_s063",
+   "to": "j064"
+  },
+  {
+   "from": "j064",
+   "to": "act2_s064",
+   "choice": "ATTEND_64",
+   "set": {
+    "attended_64": true
+   }
+  },
+  {
+   "from": "j064",
+   "to": "j065",
+   "choice": "SKIP_64",
+   "set": {
+    "attended_64": false
+   }
+  },
+  {
+   "from": "act2_s064",
+   "to": "j065"
+  },
+  {
+   "from": "j065",
+   "to": "act2_s065",
+   "choice": "ATTEND_65",
+   "need": {
+    "riley_affinity": ">= 20"
+   },
+   "set": {
+    "attended_65": true
+   }
+  },
+  {
+   "from": "j065",
+   "to": "j066",
+   "choice": "SKIP_65",
+   "need": {
+    "riley_affinity": ">= 20"
+   },
+   "set": {
+    "attended_65": false,
+    "riley_affinity": "-15 (noshow)"
+   }
+  },
+  {
+   "from": "j065",
+   "to": "act2_s065_turnaway",
+   "choice": "TURNAWAY_65",
+   "need": {
+    "riley_affinity": "< 20"
+   },
+   "auto": true,
+   "set": {
+    "attended_65": false
+   },
+   "note": "home gate fail: play v4.3 turn-away; no no-show penalty"
+  },
+  {
+   "from": "act2_s065_turnaway",
+   "to": "j066"
+  },
+  {
+   "from": "act2_s065",
+   "to": "j066"
+  },
+  {
+   "from": "j066",
+   "to": "act2_s066",
+   "choice": "ATTEND_66",
+   "set": {
+    "attended_66": true
+   }
+  },
+  {
+   "from": "j066",
+   "to": "j067",
+   "choice": "SKIP_66",
+   "set": {
+    "attended_66": false
+   }
+  },
+  {
+   "from": "act2_s066",
+   "to": "j067"
+  },
+  {
+   "from": "j067",
+   "to": "act2_s067",
+   "choice": "ATTEND_67",
+   "set": {
+    "attended_67": true
+   }
+  },
+  {
+   "from": "j067",
+   "to": "j068",
+   "choice": "SKIP_67",
+   "set": {
+    "attended_67": false
+   }
+  },
+  {
+   "from": "act2_s067",
+   "to": "j068"
+  },
+  {
+   "from": "j068",
+   "to": "act2_s068",
+   "choice": "ATTEND_68",
+   "set": {
+    "attended_68": true
+   }
+  },
+  {
+   "from": "act2_s068",
+   "to": "j069"
+  },
+  {
+   "from": "j069",
+   "to": "act2_s069",
+   "choice": "ATTEND_69",
+   "set": {
+    "attended_69": true
+   }
+  },
+  {
+   "from": "act2_s069",
+   "to": "j070"
+  },
+  {
+   "from": "j070",
+   "to": "act2_s070",
+   "choice": "ATTEND_70",
+   "set": {
+    "attended_70": true
+   }
+  },
+  {
+   "from": "act2_s070",
+   "to": "j071"
+  },
+  {
+   "from": "j071",
+   "to": "act2_s071",
+   "choice": "ATTEND_71",
+   "set": {
+    "attended_71": true
+   }
+  },
+  {
+   "from": "act2_s071",
+   "to": "j072"
+  },
+  {
+   "from": "j072",
+   "to": "act2_s072",
+   "choice": "ATTEND_72",
+   "set": {
+    "attended_72": true
+   }
+  },
+  {
+   "from": "act2_s072",
+   "to": "j073"
+  },
+  {
+   "from": "j073",
+   "to": "act2_s073",
+   "choice": "ATTEND_73",
+   "set": {
+    "attended_73": true
+   }
+  },
+  {
+   "from": "act2_s073",
+   "to": "j074"
+  },
+  {
+   "from": "j074",
+   "to": "act2_s074",
+   "choice": "ATTEND_74",
+   "set": {
+    "attended_74": true
+   }
+  },
+  {
+   "from": "act2_s074",
+   "to": "j075"
+  },
+  {
+   "from": "j075",
+   "to": "act2_s075",
+   "choice": "ATTEND_75",
+   "set": {
+    "attended_75": true
+   }
+  },
+  {
+   "from": "act2_s075",
+   "to": "j076"
+  },
+  {
+   "from": "j076",
+   "to": "act2_s076",
+   "choice": "ATTEND_76",
+   "set": {
+    "attended_76": true
+   }
+  },
+  {
+   "from": "act2_s076",
+   "to": "j077"
+  },
+  {
+   "from": "j077",
+   "to": "act2_s077",
+   "choice": "ATTEND_77",
+   "set": {
+    "attended_77": true
+   }
+  },
+  {
+   "from": "act2_s077",
+   "to": "act2_end_handoff_s078"
+  }
+ ],
+ "note": "Scene-level attend/skip/home-gate graph for Act II. Wheel flavors are inside scene nodes, not edges."
+}

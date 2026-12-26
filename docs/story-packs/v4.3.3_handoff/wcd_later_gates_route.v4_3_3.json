@@ -1,0 +1,1231 @@
+{
+ "title": "WCD later-act home/repair gates v4.3.3 (user Nov 22: turn-away, phase skips, story continues; no reopen)",
+ "start": "start",
+ "ends": [
+  "later_end"
+ ],
+ "nodes": [
+  {
+   "id": "start",
+   "kind": "scene"
+  },
+  {
+   "id": "j_anya_home_052",
+   "kind": "junction"
+  },
+  {
+   "id": "anya_home_052_scene",
+   "kind": "scene",
+   "scene": 52
+  },
+  {
+   "id": "anya_home_052_turnaway",
+   "kind": "scene",
+   "scene": 52,
+   "variant": "turnaway"
+  },
+  {
+   "id": "anya_home_052_done",
+   "kind": "junction"
+  },
+  {
+   "id": "anya_home_052_follow_53",
+   "kind": "scene",
+   "scene": 53,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "anya_home_052_phase_skip",
+   "kind": "junction",
+   "skips": [
+    53
+   ],
+   "variant": "phase_skip"
+  },
+  {
+   "id": "j_riley_home_065",
+   "kind": "junction"
+  },
+  {
+   "id": "riley_home_065_scene",
+   "kind": "scene",
+   "scene": 65
+  },
+  {
+   "id": "riley_home_065_turnaway",
+   "kind": "scene",
+   "scene": 65,
+   "variant": "turnaway"
+  },
+  {
+   "id": "riley_home_065_done",
+   "kind": "junction"
+  },
+  {
+   "id": "j_amber_home_083",
+   "kind": "junction"
+  },
+  {
+   "id": "amber_home_083_scene",
+   "kind": "scene",
+   "scene": 83
+  },
+  {
+   "id": "amber_home_083_turnaway",
+   "kind": "scene",
+   "scene": 83,
+   "variant": "turnaway"
+  },
+  {
+   "id": "amber_home_083_done",
+   "kind": "junction"
+  },
+  {
+   "id": "j_sarah_home_093",
+   "kind": "junction"
+  },
+  {
+   "id": "sarah_home_093_scene",
+   "kind": "scene",
+   "scene": 93
+  },
+  {
+   "id": "sarah_home_093_turnaway",
+   "kind": "scene",
+   "scene": 93,
+   "variant": "turnaway"
+  },
+  {
+   "id": "sarah_home_093_done",
+   "kind": "junction"
+  },
+  {
+   "id": "sarah_home_093_follow_94",
+   "kind": "scene",
+   "scene": 94,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "sarah_home_093_phase_skip",
+   "kind": "junction",
+   "skips": [
+    94
+   ],
+   "variant": "phase_skip"
+  },
+  {
+   "id": "j_lily_home_134",
+   "kind": "junction"
+  },
+  {
+   "id": "lily_home_134_scene",
+   "kind": "scene",
+   "scene": 134
+  },
+  {
+   "id": "lily_home_134_turnaway",
+   "kind": "scene",
+   "scene": 134,
+   "variant": "turnaway"
+  },
+  {
+   "id": "lily_home_134_done",
+   "kind": "junction"
+  },
+  {
+   "id": "lily_home_134_follow_135",
+   "kind": "scene",
+   "scene": 135,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "lily_home_134_follow_136",
+   "kind": "scene",
+   "scene": 136,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "lily_home_134_follow_137",
+   "kind": "scene",
+   "scene": 137,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "lily_home_134_phase_skip",
+   "kind": "junction",
+   "skips": [
+    135,
+    136,
+    137
+   ],
+   "variant": "phase_skip"
+  },
+  {
+   "id": "j_jess_home_166",
+   "kind": "junction"
+  },
+  {
+   "id": "jess_home_166_scene",
+   "kind": "scene",
+   "scene": 166
+  },
+  {
+   "id": "jess_home_166_turnaway",
+   "kind": "scene",
+   "scene": 166,
+   "variant": "turnaway"
+  },
+  {
+   "id": "jess_home_166_done",
+   "kind": "junction"
+  },
+  {
+   "id": "jess_home_166_follow_167",
+   "kind": "scene",
+   "scene": 167,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "jess_home_166_follow_168",
+   "kind": "scene",
+   "scene": 168,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "jess_home_166_follow_169",
+   "kind": "scene",
+   "scene": 169,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "jess_home_166_follow_170",
+   "kind": "scene",
+   "scene": 170,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "jess_home_166_follow_171",
+   "kind": "scene",
+   "scene": 171,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "jess_home_166_follow_172",
+   "kind": "scene",
+   "scene": 172,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "jess_home_166_phase_skip",
+   "kind": "junction",
+   "skips": [
+    167,
+    168,
+    169,
+    170,
+    171,
+    172
+   ],
+   "variant": "phase_skip"
+  },
+  {
+   "id": "j_jess_repair_192",
+   "kind": "junction"
+  },
+  {
+   "id": "jess_repair_192_scene",
+   "kind": "scene",
+   "scene": 192
+  },
+  {
+   "id": "jess_repair_192_turnaway",
+   "kind": "scene",
+   "scene": 192,
+   "variant": "turnaway"
+  },
+  {
+   "id": "jess_repair_192_done",
+   "kind": "junction"
+  },
+  {
+   "id": "j_riley_repair_193",
+   "kind": "junction"
+  },
+  {
+   "id": "riley_repair_193_scene",
+   "kind": "scene",
+   "scene": 193
+  },
+  {
+   "id": "riley_repair_193_turnaway",
+   "kind": "scene",
+   "scene": 193,
+   "variant": "turnaway"
+  },
+  {
+   "id": "riley_repair_193_done",
+   "kind": "junction"
+  },
+  {
+   "id": "riley_repair_193_follow_194",
+   "kind": "scene",
+   "scene": 194,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "riley_repair_193_phase_skip",
+   "kind": "junction",
+   "skips": [
+    194
+   ],
+   "variant": "phase_skip"
+  },
+  {
+   "id": "j_sarah_repair_195",
+   "kind": "junction"
+  },
+  {
+   "id": "sarah_repair_195_scene",
+   "kind": "scene",
+   "scene": 195
+  },
+  {
+   "id": "sarah_repair_195_turnaway",
+   "kind": "scene",
+   "scene": 195,
+   "variant": "turnaway"
+  },
+  {
+   "id": "sarah_repair_195_done",
+   "kind": "junction"
+  },
+  {
+   "id": "sarah_repair_195_follow_196",
+   "kind": "scene",
+   "scene": 196,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "sarah_repair_195_phase_skip",
+   "kind": "junction",
+   "skips": [
+    196
+   ],
+   "variant": "phase_skip"
+  },
+  {
+   "id": "j_olivia_repair_197",
+   "kind": "junction"
+  },
+  {
+   "id": "olivia_repair_197_scene",
+   "kind": "scene",
+   "scene": 197
+  },
+  {
+   "id": "olivia_repair_197_turnaway",
+   "kind": "scene",
+   "scene": 197,
+   "variant": "turnaway"
+  },
+  {
+   "id": "olivia_repair_197_done",
+   "kind": "junction"
+  },
+  {
+   "id": "olivia_repair_197_follow_198",
+   "kind": "scene",
+   "scene": 198,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "olivia_repair_197_follow_199",
+   "kind": "scene",
+   "scene": 199,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "olivia_repair_197_phase_skip",
+   "kind": "junction",
+   "skips": [
+    198,
+    199
+   ],
+   "variant": "phase_skip"
+  },
+  {
+   "id": "j_amber_repair_201",
+   "kind": "junction"
+  },
+  {
+   "id": "amber_repair_201_scene",
+   "kind": "scene",
+   "scene": 201
+  },
+  {
+   "id": "amber_repair_201_turnaway",
+   "kind": "scene",
+   "scene": 201,
+   "variant": "turnaway"
+  },
+  {
+   "id": "amber_repair_201_done",
+   "kind": "junction"
+  },
+  {
+   "id": "amber_repair_201_follow_202",
+   "kind": "scene",
+   "scene": 202,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "amber_repair_201_follow_203",
+   "kind": "scene",
+   "scene": 203,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "amber_repair_201_follow_204",
+   "kind": "scene",
+   "scene": 204,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "amber_repair_201_phase_skip",
+   "kind": "junction",
+   "skips": [
+    202,
+    203,
+    204
+   ],
+   "variant": "phase_skip"
+  },
+  {
+   "id": "j_olivia_home_205",
+   "kind": "junction"
+  },
+  {
+   "id": "olivia_home_205_scene",
+   "kind": "scene",
+   "scene": 205
+  },
+  {
+   "id": "olivia_home_205_turnaway",
+   "kind": "scene",
+   "scene": 205,
+   "variant": "turnaway"
+  },
+  {
+   "id": "olivia_home_205_done",
+   "kind": "junction"
+  },
+  {
+   "id": "olivia_home_205_follow_206",
+   "kind": "scene",
+   "scene": 206,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "olivia_home_205_phase_skip",
+   "kind": "junction",
+   "skips": [
+    206
+   ],
+   "variant": "phase_skip"
+  },
+  {
+   "id": "j_anya_repair_208",
+   "kind": "junction"
+  },
+  {
+   "id": "anya_repair_208_scene",
+   "kind": "scene",
+   "scene": 208
+  },
+  {
+   "id": "anya_repair_208_turnaway",
+   "kind": "scene",
+   "scene": 208,
+   "variant": "turnaway"
+  },
+  {
+   "id": "anya_repair_208_done",
+   "kind": "junction"
+  },
+  {
+   "id": "anya_repair_208_follow_209",
+   "kind": "scene",
+   "scene": 209,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "anya_repair_208_follow_210",
+   "kind": "scene",
+   "scene": 210,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "anya_repair_208_follow_211",
+   "kind": "scene",
+   "scene": 211,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "anya_repair_208_phase_skip",
+   "kind": "junction",
+   "skips": [
+    209,
+    210,
+    211
+   ],
+   "variant": "phase_skip"
+  },
+  {
+   "id": "j_lily_repair_214",
+   "kind": "junction"
+  },
+  {
+   "id": "lily_repair_214_scene",
+   "kind": "scene",
+   "scene": 214
+  },
+  {
+   "id": "lily_repair_214_turnaway",
+   "kind": "scene",
+   "scene": 214,
+   "variant": "turnaway"
+  },
+  {
+   "id": "lily_repair_214_done",
+   "kind": "junction"
+  },
+  {
+   "id": "lily_repair_214_follow_215",
+   "kind": "scene",
+   "scene": 215,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "lily_repair_214_follow_216",
+   "kind": "scene",
+   "scene": 216,
+   "variant": "on_time_follow"
+  },
+  {
+   "id": "lily_repair_214_phase_skip",
+   "kind": "junction",
+   "skips": [
+    215,
+    216
+   ],
+   "variant": "phase_skip"
+  },
+  {
+   "id": "later_end",
+   "kind": "end"
+  }
+ ],
+ "edges": [
+  {
+   "from": "start",
+   "to": "j_anya_home_052"
+  },
+  {
+   "from": "j_anya_home_052",
+   "to": "anya_home_052_scene",
+   "choice": "GATE_PASS",
+   "need": {
+    "anya_affinity": ">= 20"
+   },
+   "auto": true
+  },
+  {
+   "from": "j_anya_home_052",
+   "to": "anya_home_052_turnaway",
+   "choice": "GATE_TURNAWAY",
+   "need": {
+    "anya_affinity": "< 20"
+   },
+   "auto": true,
+   "set": {
+    "anya_home_done": true,
+    "anya_home_turnaway": true
+   },
+   "note": "User rule, Nov 22, 2026, 1:58 PM CT: turn-away, phase skips, story continues"
+  },
+  {
+   "from": "anya_home_052_scene",
+   "to": "anya_home_052_follow_53"
+  },
+  {
+   "from": "anya_home_052_follow_53",
+   "to": "anya_home_052_done",
+   "set": {
+    "anya_home_done": true,
+    "anya_home_played": true
+   }
+  },
+  {
+   "from": "anya_home_052_turnaway",
+   "to": "anya_home_052_phase_skip",
+   "note": "skips scenes [53]; not owed"
+  },
+  {
+   "from": "anya_home_052_phase_skip",
+   "to": "anya_home_052_done"
+  },
+  {
+   "from": "anya_home_052_done",
+   "to": "j_riley_home_065"
+  },
+  {
+   "from": "j_riley_home_065",
+   "to": "riley_home_065_scene",
+   "choice": "GATE_PASS",
+   "need": {
+    "riley_affinity": ">= 20"
+   },
+   "auto": true
+  },
+  {
+   "from": "j_riley_home_065",
+   "to": "riley_home_065_turnaway",
+   "choice": "GATE_TURNAWAY",
+   "need": {
+    "riley_affinity": "< 20"
+   },
+   "auto": true,
+   "set": {
+    "riley_home_done": true,
+    "riley_home_turnaway": true
+   },
+   "note": "User rule, Nov 22, 2026, 1:58 PM CT: turn-away, phase skips, story continues"
+  },
+  {
+   "from": "riley_home_065_scene",
+   "to": "riley_home_065_done",
+   "set": {
+    "riley_home_done": true,
+    "riley_home_played": true
+   }
+  },
+  {
+   "from": "riley_home_065_turnaway",
+   "to": "riley_home_065_done"
+  },
+  {
+   "from": "riley_home_065_done",
+   "to": "j_amber_home_083"
+  },
+  {
+   "from": "j_amber_home_083",
+   "to": "amber_home_083_scene",
+   "choice": "GATE_PASS",
+   "need": {
+    "amber_affinity": ">= 20"
+   },
+   "auto": true
+  },
+  {
+   "from": "j_amber_home_083",
+   "to": "amber_home_083_turnaway",
+   "choice": "GATE_TURNAWAY",
+   "need": {
+    "amber_affinity": "< 20"
+   },
+   "auto": true,
+   "set": {
+    "amber_home_done": true,
+    "amber_home_turnaway": true
+   },
+   "note": "User rule, Nov 22, 2026, 1:58 PM CT: turn-away, phase skips, story continues"
+  },
+  {
+   "from": "amber_home_083_scene",
+   "to": "amber_home_083_done",
+   "set": {
+    "amber_home_done": true,
+    "amber_home_played": true
+   }
+  },
+  {
+   "from": "amber_home_083_turnaway",
+   "to": "amber_home_083_done"
+  },
+  {
+   "from": "amber_home_083_done",
+   "to": "j_sarah_home_093"
+  },
+  {
+   "from": "j_sarah_home_093",
+   "to": "sarah_home_093_scene",
+   "choice": "GATE_PASS",
+   "need": {
+    "sarah_affinity": ">= 20"
+   },
+   "auto": true
+  },
+  {
+   "from": "j_sarah_home_093",
+   "to": "sarah_home_093_turnaway",
+   "choice": "GATE_TURNAWAY",
+   "need": {
+    "sarah_affinity": "< 20"
+   },
+   "auto": true,
+   "set": {
+    "sarah_home_done": true,
+    "sarah_home_turnaway": true
+   },
+   "note": "User rule, Nov 22, 2026, 1:58 PM CT: turn-away, phase skips, story continues"
+  },
+  {
+   "from": "sarah_home_093_scene",
+   "to": "sarah_home_093_follow_94"
+  },
+  {
+   "from": "sarah_home_093_follow_94",
+   "to": "sarah_home_093_done",
+   "set": {
+    "sarah_home_done": true,
+    "sarah_home_played": true
+   }
+  },
+  {
+   "from": "sarah_home_093_turnaway",
+   "to": "sarah_home_093_phase_skip",
+   "note": "skips scenes [94]; not owed"
+  },
+  {
+   "from": "sarah_home_093_phase_skip",
+   "to": "sarah_home_093_done"
+  },
+  {
+   "from": "sarah_home_093_done",
+   "to": "j_lily_home_134"
+  },
+  {
+   "from": "j_lily_home_134",
+   "to": "lily_home_134_scene",
+   "choice": "GATE_PASS",
+   "need": {
+    "lily_affinity": ">= 20"
+   },
+   "auto": true
+  },
+  {
+   "from": "j_lily_home_134",
+   "to": "lily_home_134_turnaway",
+   "choice": "GATE_TURNAWAY",
+   "need": {
+    "lily_affinity": "< 20"
+   },
+   "auto": true,
+   "set": {
+    "lily_home_done": true,
+    "lily_home_turnaway": true
+   },
+   "note": "User rule, Nov 22, 2026, 1:58 PM CT: turn-away, phase skips, story continues"
+  },
+  {
+   "from": "lily_home_134_scene",
+   "to": "lily_home_134_follow_135"
+  },
+  {
+   "from": "lily_home_134_follow_135",
+   "to": "lily_home_134_follow_136"
+  },
+  {
+   "from": "lily_home_134_follow_136",
+   "to": "lily_home_134_follow_137"
+  },
+  {
+   "from": "lily_home_134_follow_137",
+   "to": "lily_home_134_done",
+   "set": {
+    "lily_home_done": true,
+    "lily_home_played": true
+   }
+  },
+  {
+   "from": "lily_home_134_turnaway",
+   "to": "lily_home_134_phase_skip",
+   "note": "skips scenes [135, 136, 137]; not owed"
+  },
+  {
+   "from": "lily_home_134_phase_skip",
+   "to": "lily_home_134_done"
+  },
+  {
+   "from": "lily_home_134_done",
+   "to": "j_jess_home_166"
+  },
+  {
+   "from": "j_jess_home_166",
+   "to": "jess_home_166_scene",
+   "choice": "GATE_PASS",
+   "need": {
+    "jess_affinity": ">= 20"
+   },
+   "auto": true
+  },
+  {
+   "from": "j_jess_home_166",
+   "to": "jess_home_166_turnaway",
+   "choice": "GATE_TURNAWAY",
+   "need": {
+    "jess_affinity": "< 20"
+   },
+   "auto": true,
+   "set": {
+    "jess_home_done": true,
+    "jess_home_turnaway": true
+   },
+   "note": "User rule, Nov 22, 2026, 1:58 PM CT: turn-away, phase skips, story continues"
+  },
+  {
+   "from": "jess_home_166_scene",
+   "to": "jess_home_166_follow_167"
+  },
+  {
+   "from": "jess_home_166_follow_167",
+   "to": "jess_home_166_follow_168"
+  },
+  {
+   "from": "jess_home_166_follow_168",
+   "to": "jess_home_166_follow_169"
+  },
+  {
+   "from": "jess_home_166_follow_169",
+   "to": "jess_home_166_follow_170"
+  },
+  {
+   "from": "jess_home_166_follow_170",
+   "to": "jess_home_166_follow_171"
+  },
+  {
+   "from": "jess_home_166_follow_171",
+   "to": "jess_home_166_follow_172"
+  },
+  {
+   "from": "jess_home_166_follow_172",
+   "to": "jess_home_166_done",
+   "set": {
+    "jess_home_done": true,
+    "jess_home_played": true
+   }
+  },
+  {
+   "from": "jess_home_166_turnaway",
+   "to": "jess_home_166_phase_skip",
+   "note": "skips scenes [167, 168, 169, 170, 171, 172]; not owed"
+  },
+  {
+   "from": "jess_home_166_phase_skip",
+   "to": "jess_home_166_done"
+  },
+  {
+   "from": "jess_home_166_done",
+   "to": "j_jess_repair_192"
+  },
+  {
+   "from": "j_jess_repair_192",
+   "to": "jess_repair_192_scene",
+   "choice": "GATE_PASS",
+   "need": {
+    "jess_affinity": ">= 40"
+   },
+   "auto": true
+  },
+  {
+   "from": "j_jess_repair_192",
+   "to": "jess_repair_192_turnaway",
+   "choice": "GATE_TURNAWAY",
+   "need": {
+    "jess_affinity": "< 40"
+   },
+   "auto": true,
+   "set": {
+    "jess_repair_done": true,
+    "jess_repair_turnaway": true
+   },
+   "note": "User rule, Nov 22, 2026, 1:58 PM CT: turn-away, phase skips, story continues"
+  },
+  {
+   "from": "jess_repair_192_scene",
+   "to": "jess_repair_192_done",
+   "set": {
+    "jess_repair_done": true,
+    "jess_repair_played": true
+   }
+  },
+  {
+   "from": "jess_repair_192_turnaway",
+   "to": "jess_repair_192_done"
+  },
+  {
+   "from": "jess_repair_192_done",
+   "to": "j_riley_repair_193"
+  },
+  {
+   "from": "j_riley_repair_193",
+   "to": "riley_repair_193_scene",
+   "choice": "GATE_PASS",
+   "need": {
+    "riley_affinity": ">= 40"
+   },
+   "auto": true
+  },
+  {
+   "from": "j_riley_repair_193",
+   "to": "riley_repair_193_turnaway",
+   "choice": "GATE_TURNAWAY",
+   "need": {
+    "riley_affinity": "< 40"
+   },
+   "auto": true,
+   "set": {
+    "riley_repair_done": true,
+    "riley_repair_turnaway": true
+   },
+   "note": "User rule, Nov 22, 2026, 1:58 PM CT: turn-away, phase skips, story continues"
+  },
+  {
+   "from": "riley_repair_193_scene",
+   "to": "riley_repair_193_follow_194"
+  },
+  {
+   "from": "riley_repair_193_follow_194",
+   "to": "riley_repair_193_done",
+   "set": {
+    "riley_repair_done": true,
+    "riley_repair_played": true
+   }
+  },
+  {
+   "from": "riley_repair_193_turnaway",
+   "to": "riley_repair_193_phase_skip",
+   "note": "skips scenes [194]; not owed"
+  },
+  {
+   "from": "riley_repair_193_phase_skip",
+   "to": "riley_repair_193_done"
+  },
+  {
+   "from": "riley_repair_193_done",
+   "to": "j_sarah_repair_195"
+  },
+  {
+   "from": "j_sarah_repair_195",
+   "to": "sarah_repair_195_scene",
+   "choice": "GATE_PASS",
+   "need": {
+    "sarah_affinity": ">= 40"
+   },
+   "auto": true
+  },
+  {
+   "from": "j_sarah_repair_195",
+   "to": "sarah_repair_195_turnaway",
+   "choice": "GATE_TURNAWAY",
+   "need": {
+    "sarah_affinity": "< 40"
+   },
+   "auto": true,
+   "set": {
+    "sarah_repair_done": true,
+    "sarah_repair_turnaway": true
+   },
+   "note": "User rule, Nov 22, 2026, 1:58 PM CT: turn-away, phase skips, story continues"
+  },
+  {
+   "from": "sarah_repair_195_scene",
+   "to": "sarah_repair_195_follow_196"
+  },
+  {
+   "from": "sarah_repair_195_follow_196",
+   "to": "sarah_repair_195_done",
+   "set": {
+    "sarah_repair_done": true,
+    "sarah_repair_played": true
+   }
+  },
+  {
+   "from": "sarah_repair_195_turnaway",
+   "to": "sarah_repair_195_phase_skip",
+   "note": "skips scenes [196]; not owed"
+  },
+  {
+   "from": "sarah_repair_195_phase_skip",
+   "to": "sarah_repair_195_done"
+  },
+  {
+   "from": "sarah_repair_195_done",
+   "to": "j_olivia_repair_197"
+  },
+  {
+   "from": "j_olivia_repair_197",
+   "to": "olivia_repair_197_scene",
+   "choice": "GATE_PASS",
+   "need": {
+    "olivia_affinity": ">= 40"
+   },
+   "auto": true
+  },
+  {
+   "from": "j_olivia_repair_197",
+   "to": "olivia_repair_197_turnaway",
+   "choice": "GATE_TURNAWAY",
+   "need": {
+    "olivia_affinity": "< 40"
+   },
+   "auto": true,
+   "set": {
+    "olivia_repair_done": true,
+    "olivia_repair_turnaway": true
+   },
+   "note": "User rule, Nov 22, 2026, 1:58 PM CT: turn-away, phase skips, story continues"
+  },
+  {
+   "from": "olivia_repair_197_scene",
+   "to": "olivia_repair_197_follow_198"
+  },
+  {
+   "from": "olivia_repair_197_follow_198",
+   "to": "olivia_repair_197_follow_199"
+  },
+  {
+   "from": "olivia_repair_197_follow_199",
+   "to": "olivia_repair_197_done",
+   "set": {
+    "olivia_repair_done": true,
+    "olivia_repair_played": true
+   }
+  },
+  {
+   "from": "olivia_repair_197_turnaway",
+   "to": "olivia_repair_197_phase_skip",
+   "note": "skips scenes [198, 199]; not owed"
+  },
+  {
+   "from": "olivia_repair_197_phase_skip",
+   "to": "olivia_repair_197_done"
+  },
+  {
+   "from": "olivia_repair_197_done",
+   "to": "j_amber_repair_201"
+  },
+  {
+   "from": "j_amber_repair_201",
+   "to": "amber_repair_201_scene",
+   "choice": "GATE_PASS",
+   "need": {
+    "amber_affinity": ">= 40"
+   },
+   "auto": true
+  },
+  {
+   "from": "j_amber_repair_201",
+   "to": "amber_repair_201_turnaway",
+   "choice": "GATE_TURNAWAY",
+   "need": {
+    "amber_affinity": "< 40"
+   },
+   "auto": true,
+   "set": {
+    "amber_repair_done": true,
+    "amber_repair_turnaway": true
+   },
+   "note": "User rule, Nov 22, 2026, 1:58 PM CT: turn-away, phase skips, story continues"
+  },
+  {
+   "from": "amber_repair_201_scene",
+   "to": "amber_repair_201_follow_202"
+  },
+  {
+   "from": "amber_repair_201_follow_202",
+   "to": "amber_repair_201_follow_203"
+  },
+  {
+   "from": "amber_repair_201_follow_203",
+   "to": "amber_repair_201_follow_204"
+  },
+  {
+   "from": "amber_repair_201_follow_204",
+   "to": "amber_repair_201_done",
+   "set": {
+    "amber_repair_done": true,
+    "amber_repair_played": true
+   }
+  },
+  {
+   "from": "amber_repair_201_turnaway",
+   "to": "amber_repair_201_phase_skip",
+   "note": "skips scenes [202, 203, 204]; not owed"
+  },
+  {
+   "from": "amber_repair_201_phase_skip",
+   "to": "amber_repair_201_done"
+  },
+  {
+   "from": "amber_repair_201_done",
+   "to": "j_olivia_home_205"
+  },
+  {
+   "from": "j_olivia_home_205",
+   "to": "olivia_home_205_scene",
+   "choice": "GATE_PASS",
+   "need": {
+    "olivia_affinity": ">= 20"
+   },
+   "auto": true
+  },
+  {
+   "from": "j_olivia_home_205",
+   "to": "olivia_home_205_turnaway",
+   "choice": "GATE_TURNAWAY",
+   "need": {
+    "olivia_affinity": "< 20"
+   },
+   "auto": true,
+   "set": {
+    "olivia_home_done": true,
+    "olivia_home_turnaway": true
+   },
+   "note": "User rule, Nov 22, 2026, 1:58 PM CT: turn-away, phase skips, story continues"
+  },
+  {
+   "from": "olivia_home_205_scene",
+   "to": "olivia_home_205_follow_206"
+  },
+  {
+   "from": "olivia_home_205_follow_206",
+   "to": "olivia_home_205_done",
+   "set": {
+    "olivia_home_done": true,
+    "olivia_home_played": true
+   }
+  },
+  {
+   "from": "olivia_home_205_turnaway",
+   "to": "olivia_home_205_phase_skip",
+   "note": "skips scenes [206]; not owed"
+  },
+  {
+   "from": "olivia_home_205_phase_skip",
+   "to": "olivia_home_205_done"
+  },
+  {
+   "from": "olivia_home_205_done",
+   "to": "j_anya_repair_208"
+  },
+  {
+   "from": "j_anya_repair_208",
+   "to": "anya_repair_208_scene",
+   "choice": "GATE_PASS",
+   "need": {
+    "anya_affinity": ">= 40"
+   },
+   "auto": true
+  },
+  {
+   "from": "j_anya_repair_208",
+   "to": "anya_repair_208_turnaway",
+   "choice": "GATE_TURNAWAY",
+   "need": {
+    "anya_affinity": "< 40"
+   },
+   "auto": true,
+   "set": {
+    "anya_repair_done": true,
+    "anya_repair_turnaway": true
+   },
+   "note": "User rule, Nov 22, 2026, 1:58 PM CT: turn-away, phase skips, story continues"
+  },
+  {
+   "from": "anya_repair_208_scene",
+   "to": "anya_repair_208_follow_209"
+  },
+  {
+   "from": "anya_repair_208_follow_209",
+   "to": "anya_repair_208_follow_210"
+  },
+  {
+   "from": "anya_repair_208_follow_210",
+   "to": "anya_repair_208_follow_211"
+  },
+  {
+   "from": "anya_repair_208_follow_211",
+   "to": "anya_repair_208_done",
+   "set": {
+    "anya_repair_done": true,
+    "anya_repair_played": true
+   }
+  },
+  {
+   "from": "anya_repair_208_turnaway",
+   "to": "anya_repair_208_phase_skip",
+   "note": "skips scenes [209, 210, 211]; not owed"
+  },
+  {
+   "from": "anya_repair_208_phase_skip",
+   "to": "anya_repair_208_done"
+  },
+  {
+   "from": "anya_repair_208_done",
+   "to": "j_lily_repair_214"
+  },
+  {
+   "from": "j_lily_repair_214",
+   "to": "lily_repair_214_scene",
+   "choice": "GATE_PASS",
+   "need": {
+    "lily_affinity": ">= 40"
+   },
+   "auto": true
+  },
+  {
+   "from": "j_lily_repair_214",
+   "to": "lily_repair_214_turnaway",
+   "choice": "GATE_TURNAWAY",
+   "need": {
+    "lily_affinity": "< 40"
+   },
+   "auto": true,
+   "set": {
+    "lily_repair_done": true,
+    "lily_repair_turnaway": true
+   },
+   "note": "User rule, Nov 22, 2026, 1:58 PM CT: turn-away, phase skips, story continues"
+  },
+  {
+   "from": "lily_repair_214_scene",
+   "to": "lily_repair_214_follow_215"
+  },
+  {
+   "from": "lily_repair_214_follow_215",
+   "to": "lily_repair_214_follow_216"
+  },
+  {
+   "from": "lily_repair_214_follow_216",
+   "to": "lily_repair_214_done",
+   "set": {
+    "lily_repair_done": true,
+    "lily_repair_played": true
+   }
+  },
+  {
+   "from": "lily_repair_214_turnaway",
+   "to": "lily_repair_214_phase_skip",
+   "note": "skips scenes [215, 216]; not owed"
+  },
+  {
+   "from": "lily_repair_214_phase_skip",
+   "to": "lily_repair_214_done"
+  },
+  {
+   "from": "lily_repair_214_done",
+   "to": "later_end"
+  }
+ ]
+}

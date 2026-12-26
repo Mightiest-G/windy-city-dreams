@@ -1,0 +1,4114 @@
+{
+  "version": "v1",
+  "game": "Windy City Dreams",
+  "generated_by": "Story Editor (build_six_women_audit_v1.py)",
+  "generated_at_local": "2026-12-19 14:16 CT",
+  "staged_tree": {
+    "path": "/workspace/act2_v11a_aff_sim",
+    "build_tag": "rc7-act2-v11a",
+    "file_sha256": {
+      "content.ts": "feb2ad8d1b86ef00e62980137e6bb4fa2650ac197b06c8c8b530bc2930215a81",
+      "act2-v11a.ts": "dd54919c0f89758f2a917ec323a9b6c5de1f26e1babd549c677bcf0f8f9aa0c3",
+      "logic.ts": "e24fcfa2760e88d6782f269223655bcd49a272690683ee70abb2d369d369ef2c",
+      "scenes.ts": "9e7f745c4446a6a53d32e9a4e36af52f73b9681a286b354730d7bc0a081a5afc",
+      "store.ts": "994bb26f08b8dae3d5557bbbb5b8b9ff755369cecb6443a0ff8216314d8e4ef2",
+      "endings.data.ts": "85d9e1de1451b40b66119b3582b04cd2b5a5d85831ad198507309c8f5dd928d8",
+      "affinity.ts": "d74d16afb3e12cce6251e62503238d1fe756622f04e8e8d7d1ddd2dc97f420fc"
+    }
+  },
+  "scoring_basis": {
+    "range": [
+      -500,
+      500
+    ],
+    "start": 0,
+    "gates": {
+      "second": 0,
+      "home": 20,
+      "repair": 40
+    },
+    "wheel": [
+      10,
+      7,
+      4,
+      0,
+      -4,
+      -7,
+      -10
+    ],
+    "popups": {
+      "stay": 5,
+      "help": 10,
+      "leave": -15
+    },
+    "riley_canon_bonus": 1.5,
+    "gifts_excluded_from_baseline": true,
+    "total_scenes": 293,
+    "verified_against": "v4.3.3/reachability_raw_v4_3_3.json (best_ind and canon_ind exact match)"
+  },
+  "rollout_order": [
+    "riley",
+    "amber",
+    "sarah",
+    "lily",
+    "jess",
+    "olivia"
+  ],
+  "women": {
+    "riley": {
+      "woman": "riley",
+      "rollout_rank": 1,
+      "gate_order": [
+        "second",
+        "home",
+        "repair"
+      ],
+      "gates": {
+        "second": {
+          "gate_scene": 6,
+          "gate_act": 1,
+          "gate_title": "Hot-wing challenge location — Riley's food vlog",
+          "threshold": 0,
+          "enforced_in_staged": true,
+          "pre_scene_count": 1,
+          "counts": {
+            "live": 1,
+            "live_partial": 0,
+            "staged_script_only": 0,
+            "missing_script_and_live": 0
+          },
+          "canon_arrival": {
+            "min": -10,
+            "canon": 11.5,
+            "max": 11.5
+          },
+          "live_numbered_arrival": {
+            "min": -10,
+            "canon": 11.5,
+            "max": 11.5
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": true,
+          "live_reachable_at_canon": true,
+          "gap_at_max": 0.0,
+          "gap_at_canon": 0.0
+        },
+        "home": {
+          "gate_scene": 65,
+          "gate_act": 2,
+          "gate_title": "Riley's place — The unfinished video",
+          "threshold": 20,
+          "enforced_in_staged": false,
+          "pre_scene_count": 9,
+          "counts": {
+            "live": 1,
+            "live_partial": 0,
+            "staged_script_only": 8,
+            "missing_script_and_live": 0
+          },
+          "canon_arrival": {
+            "min": -120,
+            "canon": 47.5,
+            "max": 104.5
+          },
+          "live_numbered_arrival": {
+            "min": -10,
+            "canon": 11.5,
+            "max": 11.5
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": false,
+          "live_reachable_at_canon": false,
+          "gap_at_max": 8.5,
+          "gap_at_canon": 8.5
+        },
+        "repair": {
+          "gate_scene": 193,
+          "gate_act": 8,
+          "gate_title": "Riley's apartment — Riley is struggling",
+          "threshold": 40,
+          "enforced_in_staged": false,
+          "pre_scene_count": 23,
+          "counts": {
+            "live": 1,
+            "live_partial": 0,
+            "staged_script_only": 9,
+            "missing_script_and_live": 13
+          },
+          "canon_arrival": {
+            "min": -375,
+            "canon": 147.0,
+            "max": 308.5
+          },
+          "live_numbered_arrival": {
+            "min": -10,
+            "canon": 11.5,
+            "max": 11.5
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": false,
+          "live_reachable_at_canon": false,
+          "gap_at_max": 28.5,
+          "gap_at_canon": 28.5
+        }
+      },
+      "legacy_unnumbered_padding": {
+        "phone_beats": [
+          {
+            "id": "riley_2_true",
+            "deltas": [
+              8,
+              -6
+            ]
+          },
+          {
+            "id": "riley_2_bit",
+            "deltas": [
+              6,
+              -4
+            ]
+          },
+          {
+            "id": "riley_2_bail",
+            "deltas": [
+              4,
+              -6
+            ]
+          }
+        ],
+        "unnumbered_nodes": [
+          {
+            "id": "riley_return",
+            "deltas": [
+              12,
+              -6
+            ]
+          }
+        ],
+        "note": "Only one riley_2_* branch opens per save depending on riley_date outcome; max legacy phone+return = +8 + +12 = +20."
+      },
+      "pre_gate_scenes": [
+        {
+          "scene": 2,
+          "act": 1,
+          "title": "Abandoned theater — Riley's ghost hunt",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 11.5,
+            "max": 11.5
+          },
+          "live_status": "live",
+          "live_nodes": [
+            "riley_date",
+            "riley_after"
+          ],
+          "live_note": "live via riley_date, riley_after (Dialogue v2 wheel wired)",
+          "live_delta": {
+            "min": -10,
+            "canon": 11.5,
+            "max": 11.5
+          },
+          "before_gates": [
+            "second",
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 6,
+          "act": 1,
+          "title": "Hot-wing challenge location — Riley's food vlog",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 1.5,
+            "max": 10
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 11,
+          "act": 1,
+          "title": "Parking-garage rooftop — Riley's rooftop challenge",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 11.5,
+            "max": 11.5
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 16,
+          "act": 1,
+          "title": "Wrigley Field — Riley's nighttime break-in",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 5.5,
+            "max": 10
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 23,
+          "act": 1,
+          "title": "VIP nightclub — Riley's infiltration",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "sigma",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 11.5,
+            "max": 11.5
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 31,
+          "act": 1,
+          "title": "Helicopter pad — Riley's next adventure",
+          "mandatory": true,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": -5.5,
+            "max": 10
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 32,
+          "act": 1,
+          "title": "Helicopter — Chicago from above",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 10.5,
+            "max": 15
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 33,
+          "act": 1,
+          "title": "Helicopter landing area — After the flight",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 6.5,
+            "max": 15
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 34,
+          "act": 1,
+          "title": "Car ride with Riley — Returning home",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": -5.5,
+            "max": 10
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 65,
+          "act": 2,
+          "title": "Riley's place — The unfinished video",
+          "mandatory": false,
+          "attend_flag": "date",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "Help + Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 21.5,
+            "max": 21.5
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in act2_v1_1b (Act II)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 87,
+          "act": 3,
+          "title": "Riley's place — Reviewing her vlog",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 6.5,
+            "max": 15
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 99,
+          "act": 3,
+          "title": "Riley's living room — Riley celebrates",
+          "mandatory": false,
+          "attend_flag": "date",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "deflect",
+          "canon_popup": "Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 2.5,
+            "max": 15
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 146,
+          "act": 5,
+          "title": "Water-tower site — Riley's dangerous stunt",
+          "mandatory": true,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": -5.5,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 147,
+          "act": 5,
+          "title": "Ground beneath the water tower — Alex takes responsibility",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 1.5,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 149,
+          "act": 5,
+          "title": "Riley's driveway — Riley apologizes",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "aggressive",
+          "canon_popup": "Help + Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 18.5,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 150,
+          "act": 5,
+          "title": "Riley's apartment — Riley tries to apologize",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "deflect",
+          "canon_popup": "Help + Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 7.5,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 151,
+          "act": 5,
+          "title": "Riley's living room — Riley's apology",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 11.5,
+            "max": 11.5
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 152,
+          "act": 5,
+          "title": "Alex's bedroom — Viral-video humiliation",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": "Boundary +5 / Riley video -20",
+          "canon_flavor": "aggressive",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -30,
+            "canon": -3.5,
+            "max": 15
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 153,
+          "act": 5,
+          "title": "Alex's living room — Riley apologizes in person",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "aggressive",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": -8.5,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 154,
+          "act": 5,
+          "title": "Alex's living room — Rebuilding trust",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 1.5,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 155,
+          "act": 5,
+          "title": "Alex's living room — Gaming with Riley",
+          "mandatory": false,
+          "attend_flag": "date",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 16.5,
+            "max": 16.5
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 157,
+          "act": 5,
+          "title": "Riley's place — Filming preparation",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "sigma",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 21.5,
+            "max": 21.5
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 180,
+          "act": 7,
+          "title": "Volcanic coliseum — Riley's nightmare",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": false,
+          "popup_options": [],
+          "extra": "Nightmare reject +8",
+          "canon_flavor": null,
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": 0,
+            "canon": 8,
+            "max": 8
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        }
+      ]
+    },
+    "amber": {
+      "woman": "amber",
+      "rollout_rank": 2,
+      "gate_order": [
+        "second",
+        "home",
+        "repair"
+      ],
+      "gates": {
+        "second": {
+          "gate_scene": 12,
+          "gate_act": 1,
+          "gate_title": "Fancy restaurant — Amber's investor dinner",
+          "threshold": 0,
+          "enforced_in_staged": true,
+          "pre_scene_count": 1,
+          "counts": {
+            "live": 1,
+            "live_partial": 0,
+            "staged_script_only": 0,
+            "missing_script_and_live": 0
+          },
+          "canon_arrival": {
+            "min": -10,
+            "canon": 4,
+            "max": 10
+          },
+          "live_numbered_arrival": {
+            "min": -10,
+            "canon": 4,
+            "max": 10
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": true,
+          "live_reachable_at_canon": true,
+          "gap_at_max": 0.0,
+          "gap_at_canon": 0.0
+        },
+        "home": {
+          "gate_scene": 83,
+          "gate_act": 3,
+          "gate_title": "Amber's studio apartment — Pitch preparation",
+          "threshold": 20,
+          "enforced_in_staged": false,
+          "pre_scene_count": 7,
+          "counts": {
+            "live": 1,
+            "live_partial": 0,
+            "staged_script_only": 5,
+            "missing_script_and_live": 1
+          },
+          "canon_arrival": {
+            "min": -135,
+            "canon": 50,
+            "max": 110
+          },
+          "live_numbered_arrival": {
+            "min": -10,
+            "canon": 4,
+            "max": 10
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": false,
+          "live_reachable_at_canon": false,
+          "gap_at_max": 10,
+          "gap_at_canon": 16
+        },
+        "repair": {
+          "gate_scene": 201,
+          "gate_act": 8,
+          "gate_title": "Amber's apartment — Amber's illicit plan",
+          "threshold": 40,
+          "enforced_in_staged": false,
+          "pre_scene_count": 15,
+          "counts": {
+            "live": 1,
+            "live_partial": 0,
+            "staged_script_only": 5,
+            "missing_script_and_live": 9
+          },
+          "canon_arrival": {
+            "min": -295,
+            "canon": 151,
+            "max": 238
+          },
+          "live_numbered_arrival": {
+            "min": -10,
+            "canon": 4,
+            "max": 10
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": false,
+          "live_reachable_at_canon": false,
+          "gap_at_max": 30,
+          "gap_at_canon": 36
+        }
+      },
+      "legacy_unnumbered_padding": {
+        "phone_beats": [
+          {
+            "id": "amber_2_stood",
+            "deltas": [
+              8,
+              -6
+            ]
+          },
+          {
+            "id": "amber_2_flirt",
+            "deltas": [
+              6,
+              -4
+            ]
+          },
+          {
+            "id": "amber_2_person",
+            "deltas": [
+              8
+            ]
+          }
+        ],
+        "unnumbered_nodes": [
+          {
+            "id": "amber_return",
+            "deltas": [
+              14,
+              -4
+            ]
+          }
+        ],
+        "note": "Only one amber_2_* branch opens per save; max legacy phone+return = +8 + +14 = +22."
+      },
+      "pre_gate_scenes": [
+        {
+          "scene": 7,
+          "act": 1,
+          "title": "Downtown café — Amber's business discussion",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "deflect",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 4,
+            "max": 10
+          },
+          "live_status": "live",
+          "live_nodes": [
+            "amber_date",
+            "amber_after"
+          ],
+          "live_note": "live via amber_date, amber_after (Dialogue v2 wheel wired)",
+          "live_delta": {
+            "min": -10,
+            "canon": 4,
+            "max": 10
+          },
+          "before_gates": [
+            "second",
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 12,
+          "act": 1,
+          "title": "Fancy restaurant — Amber's investor dinner",
+          "mandatory": false,
+          "attend_flag": "date",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "deflect",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -15,
+            "canon": 4,
+            "max": 10
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 17,
+          "act": 1,
+          "title": "Amber's product-testing meeting",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": -7,
+            "max": 10
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 28,
+          "act": 1,
+          "title": "Amber's investor meeting — Business pressure",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 6,
+            "max": 20
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 50,
+          "act": 2,
+          "title": "Downtown café — Amber's meeting",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in act2_v1_1b (Act II)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 57,
+          "act": 2,
+          "title": "Amber's investor meeting — The failed pitch",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "deflect",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 3,
+            "max": 20
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in act2_v1_1b (Act II)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 78,
+          "act": 3,
+          "title": "Downtown café — Helping Amber",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 83,
+          "act": 3,
+          "title": "Amber's studio apartment — Pitch preparation",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 88,
+          "act": 3,
+          "title": "Amber's place — Product review",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "deflect",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 0,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 98,
+          "act": 3,
+          "title": "Amber's investor meeting — Her breakthrough",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 130,
+          "act": 5,
+          "title": "Downtown café — Amber's investor ultimatum",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": "Amber special -15",
+          "canon_flavor": "direct",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -40,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 131,
+          "act": 5,
+          "title": "Street outside café — Alex leaves Amber",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 145,
+          "act": 5,
+          "title": "Outside Lily's apartment — Amber confronts Alex",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 3,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 156,
+          "act": 5,
+          "title": "Amber's house — Business brainstorming",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 182,
+          "act": 7,
+          "title": "Volcanic coliseum — Amber's nightmare",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": false,
+          "popup_options": [],
+          "extra": "Nightmare reject +8",
+          "canon_flavor": null,
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": 0,
+            "canon": 8,
+            "max": 8
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        }
+      ]
+    },
+    "sarah": {
+      "woman": "sarah",
+      "rollout_rank": 3,
+      "gate_order": [
+        "second",
+        "home",
+        "repair"
+      ],
+      "gates": {
+        "second": {
+          "gate_scene": 22,
+          "gate_act": 1,
+          "gate_title": "City Hall — Sarah's protest",
+          "threshold": 0,
+          "enforced_in_staged": true,
+          "pre_scene_count": 1,
+          "counts": {
+            "live": 1,
+            "live_partial": 0,
+            "staged_script_only": 0,
+            "missing_script_and_live": 0
+          },
+          "canon_arrival": {
+            "min": -10,
+            "canon": 0,
+            "max": 10
+          },
+          "live_numbered_arrival": {
+            "min": -10,
+            "canon": 0,
+            "max": 10
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": true,
+          "live_reachable_at_canon": true,
+          "gap_at_max": 0.0,
+          "gap_at_canon": 0.0
+        },
+        "home": {
+          "gate_scene": 93,
+          "gate_act": 3,
+          "gate_title": "Sarah's house — Celebration",
+          "threshold": 20,
+          "enforced_in_staged": false,
+          "pre_scene_count": 6,
+          "counts": {
+            "live": 1,
+            "live_partial": 0,
+            "staged_script_only": 3,
+            "missing_script_and_live": 2
+          },
+          "canon_arrival": {
+            "min": -105,
+            "canon": 80,
+            "max": 90
+          },
+          "live_numbered_arrival": {
+            "min": -10,
+            "canon": 0,
+            "max": 10
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": false,
+          "live_reachable_at_canon": false,
+          "gap_at_max": 10,
+          "gap_at_canon": 20
+        },
+        "repair": {
+          "gate_scene": 195,
+          "gate_act": 8,
+          "gate_title": "Sarah's house — Sarah's blackmail crisis",
+          "threshold": 40,
+          "enforced_in_staged": false,
+          "pre_scene_count": 12,
+          "counts": {
+            "live": 1,
+            "live_partial": 0,
+            "staged_script_only": 3,
+            "missing_script_and_live": 8
+          },
+          "canon_arrival": {
+            "min": -210,
+            "canon": 146,
+            "max": 173
+          },
+          "live_numbered_arrival": {
+            "min": -10,
+            "canon": 0,
+            "max": 10
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": false,
+          "live_reachable_at_canon": false,
+          "gap_at_max": 30,
+          "gap_at_canon": 40
+        }
+      },
+      "legacy_unnumbered_padding": {
+        "phone_beats": [
+          {
+            "id": "sarah_2_real",
+            "deltas": [
+              8,
+              -6
+            ]
+          },
+          {
+            "id": "sarah_2_person",
+            "deltas": [
+              6
+            ]
+          }
+        ],
+        "unnumbered_nodes": [],
+        "note": "sarah_2_* opens sarah_room (scene 10); legacy phone beat adds +8/+6 or -6."
+      },
+      "pre_gate_scenes": [
+        {
+          "scene": 10,
+          "act": 1,
+          "title": "Community meeting — Sarah's political world",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "deflect",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 0,
+            "max": 10
+          },
+          "live_status": "live",
+          "live_nodes": [
+            "sarah_room"
+          ],
+          "live_note": "live via sarah_room (Dialogue v2 wheel wired)",
+          "live_delta": {
+            "min": -10,
+            "canon": 0,
+            "max": 10
+          },
+          "before_gates": [
+            "second",
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 22,
+          "act": 1,
+          "title": "City Hall — Sarah's protest",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 27,
+          "act": 1,
+          "title": "Police station — Sarah's reform meeting",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 64,
+          "act": 2,
+          "title": "Sarah's campaign office — Unfinished flyers",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in act2_v1_1b (Act II)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 79,
+          "act": 3,
+          "title": "Sarah's office — Improving her campaign speech",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 84,
+          "act": 3,
+          "title": "Community center — Sarah's speech",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 93,
+          "act": 3,
+          "title": "Sarah's house — Celebration",
+          "mandatory": false,
+          "attend_flag": "date",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": -2,
+            "max": 15
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 94,
+          "act": 3,
+          "title": "Sarah's bedroom — Sarah reveals her past",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 173,
+          "act": 7,
+          "title": "Sarah's café meeting — Political pressure",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 174,
+          "act": 7,
+          "title": "Alex's basement — Sarah's necklace",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 175,
+          "act": 7,
+          "title": "Sarah's car — Leaving Alex's home",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 188,
+          "act": 7,
+          "title": "Paper-storm arena — Confronting Sarah's nightmare",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": false,
+          "popup_options": [],
+          "extra": "Nightmare reject +8 / Justify -10",
+          "canon_flavor": null,
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 8,
+            "max": 8
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        }
+      ]
+    },
+    "lily": {
+      "woman": "lily",
+      "rollout_rank": 4,
+      "gate_order": [
+        "second",
+        "home",
+        "repair"
+      ],
+      "gates": {
+        "second": {
+          "gate_scene": 8,
+          "gate_act": 1,
+          "gate_title": "Lily's apartment — Rom-com night",
+          "threshold": 0,
+          "enforced_in_staged": true,
+          "pre_scene_count": 1,
+          "counts": {
+            "live": 1,
+            "live_partial": 0,
+            "staged_script_only": 0,
+            "missing_script_and_live": 0
+          },
+          "canon_arrival": {
+            "min": -25,
+            "canon": 12,
+            "max": 15
+          },
+          "live_numbered_arrival": {
+            "min": -25,
+            "canon": 12,
+            "max": 15
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": true,
+          "live_reachable_at_canon": true,
+          "gap_at_max": 0.0,
+          "gap_at_canon": 0.0
+        },
+        "home": {
+          "gate_scene": 134,
+          "gate_act": 5,
+          "gate_title": "Lily's bedroom — Lily's emotional confession",
+          "threshold": 20,
+          "enforced_in_staged": false,
+          "pre_scene_count": 12,
+          "counts": {
+            "live": 1,
+            "live_partial": 1,
+            "staged_script_only": 5,
+            "missing_script_and_live": 5
+          },
+          "canon_arrival": {
+            "min": -250,
+            "canon": 131,
+            "max": 175
+          },
+          "live_numbered_arrival": {
+            "min": -30,
+            "canon": 17,
+            "max": 20
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": true,
+          "live_reachable_at_canon": false,
+          "gap_at_max": 0.0,
+          "gap_at_canon": 3
+        },
+        "repair": {
+          "gate_scene": 214,
+          "gate_act": 8,
+          "gate_title": "Lily's apartment — Thank-you dinner",
+          "threshold": 40,
+          "enforced_in_staged": false,
+          "pre_scene_count": 21,
+          "counts": {
+            "live": 1,
+            "live_partial": 1,
+            "staged_script_only": 5,
+            "missing_script_and_live": 14
+          },
+          "canon_arrival": {
+            "min": -390,
+            "canon": 239,
+            "max": 303
+          },
+          "live_numbered_arrival": {
+            "min": -30,
+            "canon": 17,
+            "max": 20
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": false,
+          "live_reachable_at_canon": false,
+          "gap_at_max": 20,
+          "gap_at_canon": 23
+        }
+      },
+      "legacy_unnumbered_padding": {
+        "phone_beats": [
+          {
+            "id": "lily_2_fold",
+            "deltas": [
+              8,
+              6
+            ]
+          },
+          {
+            "id": "lily_2_beans",
+            "deltas": [
+              6,
+              -2
+            ]
+          },
+          {
+            "id": "lily_2_job",
+            "deltas": [
+              4,
+              -4
+            ]
+          }
+        ],
+        "unnumbered_nodes": [
+          {
+            "id": "lily_return",
+            "deltas": [
+              14,
+              2
+            ]
+          }
+        ],
+        "note": "Only one lily_2_* branch opens per save; max legacy phone+return = +8 + +14 = +22."
+      },
+      "pre_gate_scenes": [
+        {
+          "scene": 3,
+          "act": 1,
+          "title": "Lily's apartment — First visit",
+          "mandatory": true,
+          "attend_flag": "date",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 12,
+            "max": 15
+          },
+          "live_status": "live",
+          "live_nodes": [
+            "lily_date",
+            "lily_after"
+          ],
+          "live_note": "live via lily_date, lily_after (Dialogue v2 wheel wired)",
+          "live_delta": {
+            "min": -25,
+            "canon": 12,
+            "max": 15
+          },
+          "before_gates": [
+            "second",
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 8,
+          "act": 1,
+          "title": "Lily's apartment — Rom-com night",
+          "mandatory": false,
+          "attend_flag": "date",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 15,
+            "max": 15
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 13,
+          "act": 1,
+          "title": "Lily's apartment — Another chaotic visit",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 12,
+            "max": 15
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 18,
+          "act": 1,
+          "title": "Outside Lily's apartment — Locked out again",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 14,
+            "max": 20
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 19,
+          "act": 1,
+          "title": "Inside Lily's apartment — After the lockout",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 15,
+            "max": 15
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 26,
+          "act": 1,
+          "title": "Lily's apartment — The broken sink",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 66,
+          "act": 2,
+          "title": "Coffee-shop bench — Lily finds Alex",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": "Chocolate accept +5 (+25% max DE) / refuse -5",
+          "canon_flavor": "flirt",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -15,
+            "canon": 5,
+            "max": 15
+          },
+          "live_status": "live_partial",
+          "live_nodes": [
+            "lily_chocolate"
+          ],
+          "live_note": "lily_chocolate live (+5/-5 chocolate only; scene 66 Dialogue v2 wheel NOT wired)",
+          "live_delta": {
+            "min": -5,
+            "canon": 5,
+            "max": 5
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 89,
+          "act": 3,
+          "title": "Lily's apartment — Movie night",
+          "mandatory": false,
+          "attend_flag": "date",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 15,
+            "max": 15
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 90,
+          "act": 3,
+          "title": "Lily's apartment — Growing emotional closeness",
+          "mandatory": false,
+          "attend_flag": "date",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 5,
+            "max": 15
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 100,
+          "act": 3,
+          "title": "Alex's bedroom — Lily's interview",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 4,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 132,
+          "act": 5,
+          "title": "Street — Lily finds him",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "deflect",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 133,
+          "act": 5,
+          "title": "Lily's apartment living room — Dancing",
+          "mandatory": false,
+          "attend_flag": "date",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "deflect",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -15,
+            "canon": 4,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 134,
+          "act": 5,
+          "title": "Lily's bedroom — Lily's emotional confession",
+          "mandatory": false,
+          "attend_flag": "date",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 15,
+            "max": 15
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 135,
+          "act": 5,
+          "title": "Lily's bedroom — Morning aftermath",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 136,
+          "act": 5,
+          "title": "Lily's bathroom — Lily's crisis",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": "Boundary +5",
+          "canon_flavor": "empathetic",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 25,
+            "max": 25
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 137,
+          "act": 5,
+          "title": "Lily's bedroom — Recovery conversation",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "Help + Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 138,
+          "act": 5,
+          "title": "Lily's apartment — Boundary confrontation",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 0,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 140,
+          "act": 5,
+          "title": "Kitchen — Lily's disastrous breakfast",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 143,
+          "act": 5,
+          "title": "Alex's bedroom — Lily's morning goodbye",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 144,
+          "act": 5,
+          "title": "Lily's apartment — Settling Lily back in",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 184,
+          "act": 7,
+          "title": "String arena — Lily's nightmare boss form",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": false,
+          "popup_options": [],
+          "extra": "Nightmare reject +8",
+          "canon_flavor": null,
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": 0,
+            "canon": 8,
+            "max": 8
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        }
+      ]
+    },
+    "jess": {
+      "woman": "jess",
+      "rollout_rank": 5,
+      "gate_order": [
+        "second",
+        "home",
+        "repair"
+      ],
+      "gates": {
+        "second": {
+          "gate_scene": 15,
+          "gate_act": 1,
+          "gate_title": "Jess's training area — Preparing for the 5K",
+          "threshold": 0,
+          "enforced_in_staged": true,
+          "pre_scene_count": 1,
+          "counts": {
+            "live": 1,
+            "live_partial": 0,
+            "staged_script_only": 0,
+            "missing_script_and_live": 0
+          },
+          "canon_arrival": {
+            "min": -10,
+            "canon": 7,
+            "max": 10
+          },
+          "live_numbered_arrival": {
+            "min": -10,
+            "canon": 7,
+            "max": 10
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": true,
+          "live_reachable_at_canon": true,
+          "gap_at_max": 0.0,
+          "gap_at_canon": 0.0
+        },
+        "home": {
+          "gate_scene": 166,
+          "gate_act": 6,
+          "gate_title": "Jess's apartment — Investigating the doping accusation",
+          "threshold": 20,
+          "enforced_in_staged": false,
+          "pre_scene_count": 10,
+          "counts": {
+            "live": 1,
+            "live_partial": 0,
+            "staged_script_only": 5,
+            "missing_script_and_live": 4
+          },
+          "canon_arrival": {
+            "min": -130,
+            "canon": 44,
+            "max": 115
+          },
+          "live_numbered_arrival": {
+            "min": -10,
+            "canon": 7,
+            "max": 10
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": false,
+          "live_reachable_at_canon": false,
+          "gap_at_max": 10,
+          "gap_at_canon": 13
+        },
+        "repair": {
+          "gate_scene": 192,
+          "gate_act": 8,
+          "gate_title": "Street — Jess's call: cleared",
+          "threshold": 40,
+          "enforced_in_staged": false,
+          "pre_scene_count": 18,
+          "counts": {
+            "live": 1,
+            "live_partial": 0,
+            "staged_script_only": 5,
+            "missing_script_and_live": 12
+          },
+          "canon_arrival": {
+            "min": -305,
+            "canon": 173,
+            "max": 263
+          },
+          "live_numbered_arrival": {
+            "min": -10,
+            "canon": 7,
+            "max": 10
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": false,
+          "live_reachable_at_canon": false,
+          "gap_at_max": 30,
+          "gap_at_canon": 33
+        }
+      },
+      "legacy_unnumbered_padding": {
+        "phone_beats": [
+          {
+            "id": "jess_2_chase",
+            "deltas": [
+              8,
+              -6
+            ]
+          },
+          {
+            "id": "jess_2_walk",
+            "deltas": [
+              6
+            ]
+          }
+        ],
+        "unnumbered_nodes": [],
+        "note": "jess_2_* opens jess_room (scene 5); legacy phone beat adds +8/+6 or -6."
+      },
+      "pre_gate_scenes": [
+        {
+          "scene": 5,
+          "act": 1,
+          "title": "Track — Jess's first workout",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 7,
+            "max": 10
+          },
+          "live_status": "live",
+          "live_nodes": [
+            "jess_room"
+          ],
+          "live_note": "live via jess_room (Dialogue v2 wheel wired)",
+          "live_delta": {
+            "min": -10,
+            "canon": 7,
+            "max": 10
+          },
+          "before_gates": [
+            "second",
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 15,
+          "act": 1,
+          "title": "Jess's training area — Preparing for the 5K",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": -4,
+            "max": 10
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 21,
+          "act": 1,
+          "title": "Hill-training area — Jess's hill sprints",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 25,
+          "act": 1,
+          "title": "Park — Jess's military-style boot camp",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 7,
+            "max": 10
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 36,
+          "act": 1,
+          "title": "Park — Jess's hill workout",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 4,
+            "max": 10
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 60,
+          "act": 2,
+          "title": "Upstairs/front door — Jess arrives",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": -4,
+            "max": 10
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in act2_v1_1b (Act II)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 80,
+          "act": 3,
+          "title": "Track — Supporting Jess",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 3,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 91,
+          "act": 3,
+          "title": "Jess's Olympic tryout venue — Jess competes",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 92,
+          "act": 3,
+          "title": "Outside the arena — Jess celebrates",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 1,
+            "max": 15
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 165,
+          "act": 6,
+          "title": "Park — Alex finds Jess",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home",
+            "repair"
+          ]
+        },
+        {
+          "scene": 166,
+          "act": 6,
+          "title": "Jess's apartment — Investigating the doping accusation",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 167,
+          "act": 6,
+          "title": "Training facility — Security-footage search",
+          "mandatory": false,
+          "attend_flag": "promised",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "sigma",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 17,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 168,
+          "act": 6,
+          "title": "Jess's apartment — Reviewing the evidence",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 14,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 169,
+          "act": 6,
+          "title": "Training facility coach's office — Confronting the coach",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 10,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 170,
+          "act": 6,
+          "title": "Jess's apartment — Relief",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "Help + Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 171,
+          "act": 6,
+          "title": "Training facility — Continued investigation",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 172,
+          "act": 6,
+          "title": "Jess's apartment — Preparing for the review",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "Help + Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 20,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        },
+        {
+          "scene": 186,
+          "act": 7,
+          "title": "Olympic stadium — Fighting Jess's nightmare",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": false,
+          "popup_options": [],
+          "extra": "Nightmare reject +8",
+          "canon_flavor": null,
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": 0,
+            "canon": 8,
+            "max": 8
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair"
+          ]
+        }
+      ]
+    },
+    "olivia": {
+      "woman": "olivia",
+      "rollout_rank": 6,
+      "gate_order": [
+        "second",
+        "repair",
+        "home"
+      ],
+      "gates": {
+        "second": {
+          "gate_scene": 96,
+          "gate_act": 3,
+          "gate_title": "Olivia's front steps — Walking her home",
+          "threshold": 0,
+          "enforced_in_staged": true,
+          "pre_scene_count": 3,
+          "counts": {
+            "live": 0,
+            "live_partial": 0,
+            "staged_script_only": 2,
+            "missing_script_and_live": 1
+          },
+          "canon_arrival": {
+            "min": -30,
+            "canon": 12,
+            "max": 30
+          },
+          "live_numbered_arrival": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": true,
+          "live_reachable_at_canon": true,
+          "gap_at_max": 0.0,
+          "gap_at_canon": 0.0
+        },
+        "repair": {
+          "gate_scene": 197,
+          "gate_act": 8,
+          "gate_title": "Street — Olivia on the bench",
+          "threshold": 40,
+          "enforced_in_staged": false,
+          "pre_scene_count": 12,
+          "counts": {
+            "live": 0,
+            "live_partial": 0,
+            "staged_script_only": 2,
+            "missing_script_and_live": 10
+          },
+          "canon_arrival": {
+            "min": -155,
+            "canon": 72,
+            "max": 148
+          },
+          "live_numbered_arrival": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": false,
+          "live_reachable_at_canon": false,
+          "gap_at_max": 40,
+          "gap_at_canon": 40
+        },
+        "home": {
+          "gate_scene": 205,
+          "gate_act": 8,
+          "gate_title": "Olivia's new home — Alex offers help",
+          "threshold": 20,
+          "enforced_in_staged": false,
+          "pre_scene_count": 15,
+          "counts": {
+            "live": 0,
+            "live_partial": 0,
+            "staged_script_only": 2,
+            "missing_script_and_live": 13
+          },
+          "canon_arrival": {
+            "min": -200,
+            "canon": 104,
+            "max": 183
+          },
+          "live_numbered_arrival": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "canon_reachable": true,
+          "live_reachable_at_max": false,
+          "live_reachable_at_canon": false,
+          "gap_at_max": 20,
+          "gap_at_canon": 20
+        }
+      },
+      "legacy_unnumbered_padding": {
+        "phone_beats": [
+          {
+            "id": "olivia_2_spine",
+            "deltas": [
+              6,
+              -8
+            ]
+          },
+          {
+            "id": "olivia_2_job",
+            "deltas": [
+              6,
+              -6
+            ]
+          }
+        ],
+        "unnumbered_nodes": [
+          {
+            "id": "olivia_room",
+            "deltas": [
+              6,
+              8
+            ]
+          }
+        ],
+        "note": "olivia_room is explicitly unnumbered in scenes.ts; legacy phone+room = up to +6 + +8 = +14."
+      },
+      "pre_gate_scenes": [
+        {
+          "scene": 30,
+          "act": 1,
+          "title": "Alex's home — Waiting for Riley / Olivia's call",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 4,
+            "max": 10
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in v4.2b (Act I)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "second",
+            "repair",
+            "home"
+          ]
+        },
+        {
+          "scene": 67,
+          "act": 2,
+          "title": "Alex's bedroom — Olivia's criticism",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "deflect",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 4,
+            "max": 10
+          },
+          "live_status": "staged",
+          "live_nodes": [],
+          "live_note": "missing from staged build; game-ready script exists in act2_v1_1b (Act II)",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "second",
+            "repair",
+            "home"
+          ]
+        },
+        {
+          "scene": 95,
+          "act": 3,
+          "title": "Street near the park — Alex encounters Olivia",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 4,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "second",
+            "repair",
+            "home"
+          ]
+        },
+        {
+          "scene": 96,
+          "act": 3,
+          "title": "Olivia's front steps — Walking her home",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair",
+            "home"
+          ]
+        },
+        {
+          "scene": 123,
+          "act": 5,
+          "title": "Lincoln Park — Olivia's father-related threat",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "aggressive",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 17,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair",
+            "home"
+          ]
+        },
+        {
+          "scene": 124,
+          "act": 5,
+          "title": "Lincoln Park — Alex intervenes",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 6,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair",
+            "home"
+          ]
+        },
+        {
+          "scene": 125,
+          "act": 5,
+          "title": "Lincoln Park — Drive-by attack",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "witty",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": -7,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair",
+            "home"
+          ]
+        },
+        {
+          "scene": 126,
+          "act": 5,
+          "title": "Lincoln Park — Aftermath",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 0,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair",
+            "home"
+          ]
+        },
+        {
+          "scene": 127,
+          "act": 5,
+          "title": "Lincoln Park — Olivia explains her situation",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair",
+            "home"
+          ]
+        },
+        {
+          "scene": 141,
+          "act": 5,
+          "title": "Park — Olivia with another man",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair",
+            "home"
+          ]
+        },
+        {
+          "scene": 142,
+          "act": 5,
+          "title": "Park — Alex confronts Olivia",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "help",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Help",
+          "canon_delta": {
+            "min": -25,
+            "canon": 6,
+            "max": 20
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair",
+            "home"
+          ]
+        },
+        {
+          "scene": 190,
+          "act": 7,
+          "title": "Nightmare coliseum — Facing Olivia's trauma",
+          "mandatory": true,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": false,
+          "popup_options": [],
+          "extra": "Nightmare reject +8",
+          "canon_flavor": null,
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": 0,
+            "canon": 8,
+            "max": 8
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "repair",
+            "home"
+          ]
+        },
+        {
+          "scene": 197,
+          "act": 8,
+          "title": "Street — Olivia on the bench",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home"
+          ]
+        },
+        {
+          "scene": 198,
+          "act": 8,
+          "title": "Bench — Olivia opens up",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [
+            "stay",
+            "leave"
+          ],
+          "extra": null,
+          "canon_flavor": "direct",
+          "canon_popup": "Stay",
+          "canon_delta": {
+            "min": -25,
+            "canon": 12,
+            "max": 15
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home"
+          ]
+        },
+        {
+          "scene": 199,
+          "act": 8,
+          "title": "Street — Olivia chooses herself",
+          "mandatory": false,
+          "attend_flag": "-",
+          "group_scene": false,
+          "has_wheel": true,
+          "popup_options": [],
+          "extra": null,
+          "canon_flavor": "empathetic",
+          "canon_popup": "-",
+          "canon_delta": {
+            "min": -10,
+            "canon": 10,
+            "max": 10
+          },
+          "live_status": "missing",
+          "live_nodes": [],
+          "live_note": "missing from staged build; Act III+ script package not yet built",
+          "live_delta": {
+            "min": 0,
+            "canon": 0,
+            "max": 0
+          },
+          "before_gates": [
+            "home"
+          ]
+        }
+      ]
+    }
+  },
+  "discrepancies": [
+    {
+      "id": "D1",
+      "woman": "olivia",
+      "severity": "structural",
+      "summary": "Olivia's Act VIII repair gate (scene 197, +40) occurs BEFORE her home gate (scene 205, +20), and she has ZERO numbered canon scenes live in the staged tree (olivia_room is explicitly unnumbered in scenes.ts)."
+    },
+    {
+      "id": "D2",
+      "woman": "lily",
+      "severity": "partial-live",
+      "summary": "Lily's scene 66 (lily_chocolate) is live for the Oct 25 chocolate offer (+5/-5) only; its Dialogue v2 wheel (+10/-10) is not wired in content.ts. Because of that, Lily's live-numbered arrival at her home gate (134) reaches max 20 (exactly +20 on best-everything + Stay + accept chocolate) but ONLY 17 on canon (fails +20 by 3 points)."
+    },
+    {
+      "id": "D3",
+      "woman": "all_six",
+      "severity": "legacy-padding",
+      "summary": "Unlike Anya (whose legacy anya_2 +8/-6 effects were stripped in act2-v11a.ts), all six remaining women still have unnumbered legacy Grok affinity padding in content.ts (*_2_* phone beats and *_return / olivia_room nodes) plus links.ts rank beats (+4/+8) and quests (+5). Each woman's pre-gate live-node package must strip or replace her legacy padding when her canonical pre-gate scenes ship, just as Anya pre-52 did."
+    },
+    {
+      "id": "D4",
+      "woman": "riley",
+      "severity": "ready-now",
+      "summary": "Riley is the earliest woman after Anya (home gate scene 65, Act II) and the ONLY remaining woman whose entire pre-home scene set (all 8 missing scenes: 6, 11, 16, 23, 31, 32, 33, 34) is already scripted and game-ready in Act I v4.2b. Zero Riley scenes appear in Act II between 38 and 64."
+    },
+    {
+      "id": "D5",
+      "woman": "amber_sarah_lily_jess_olivia",
+      "severity": "script-gap",
+      "summary": "Amber (scene 78), Sarah (79, 84), Lily (89, 90, 100, 132, 133), Jess (80, 91, 92, 165), and Olivia (95, 96, 123-127, 141-142, 190, 197-199) all require Act III+ game-ready scene scripts that have not yet been packaged (only Act I v4.2b and Act II v1.1b exist today)."
+    }
+  ],
+  "user_decisions_needed": [
+    "Per-woman old-save policy (grandfather vs turn-away) and deadline-day schedules (plus whether sleep-expiry applies per woman or globally) — same two pending config gates as Anya pre-52 v3.1.",
+    "Approval of any newly written ADAPTED phone-invite or bridge lines for each woman's live-node package (never silently rewrite canon).",
+    "Confirmation on stripping legacy Grok *_2_* phone affinity and *_return / olivia_room padding as each woman's canonical pre-gate package ships."
+  ]
+}

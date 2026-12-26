@@ -1,0 +1,447 @@
+{
+  "total": 88,
+  "passed": 88,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "rollout_order_exact",
+      "pass": true,
+      "detail": "['riley', 'amber', 'sarah', 'lily', 'jess', 'olivia']"
+    },
+    {
+      "name": "six_women_present",
+      "pass": true,
+      "detail": "['riley', 'amber', 'sarah', 'lily', 'jess', 'olivia']"
+    },
+    {
+      "name": "anya_not_in_six",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "md_nonempty",
+      "pass": true,
+      "detail": "len=24144"
+    },
+    {
+      "name": "riley_second_max_matches_v433",
+      "pass": true,
+      "detail": "got=11.5 exp=11.5"
+    },
+    {
+      "name": "riley_second_canon_matches_v433",
+      "pass": true,
+      "detail": "got=11.5 exp=11.5"
+    },
+    {
+      "name": "riley_second_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "riley_second_live_max_resum",
+      "pass": true,
+      "detail": "got=11.5 exp=11.5"
+    },
+    {
+      "name": "riley_home_max_matches_v433",
+      "pass": true,
+      "detail": "got=104.5 exp=104.5"
+    },
+    {
+      "name": "riley_home_canon_matches_v433",
+      "pass": true,
+      "detail": "got=47.5 exp=47.5"
+    },
+    {
+      "name": "riley_home_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "riley_home_live_max_resum",
+      "pass": true,
+      "detail": "got=11.5 exp=11.5"
+    },
+    {
+      "name": "riley_repair_max_matches_v433",
+      "pass": true,
+      "detail": "got=308.5 exp=308.5"
+    },
+    {
+      "name": "riley_repair_canon_matches_v433",
+      "pass": true,
+      "detail": "got=147.0 exp=147.0"
+    },
+    {
+      "name": "riley_repair_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "riley_repair_live_max_resum",
+      "pass": true,
+      "detail": "got=11.5 exp=11.5"
+    },
+    {
+      "name": "amber_second_max_matches_v433",
+      "pass": true,
+      "detail": "got=10 exp=10.0"
+    },
+    {
+      "name": "amber_second_canon_matches_v433",
+      "pass": true,
+      "detail": "got=4 exp=4.0"
+    },
+    {
+      "name": "amber_second_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "amber_second_live_max_resum",
+      "pass": true,
+      "detail": "got=10 exp=10"
+    },
+    {
+      "name": "amber_home_max_matches_v433",
+      "pass": true,
+      "detail": "got=110 exp=110.0"
+    },
+    {
+      "name": "amber_home_canon_matches_v433",
+      "pass": true,
+      "detail": "got=50 exp=50.0"
+    },
+    {
+      "name": "amber_home_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "amber_home_live_max_resum",
+      "pass": true,
+      "detail": "got=10 exp=10"
+    },
+    {
+      "name": "amber_repair_max_matches_v433",
+      "pass": true,
+      "detail": "got=238 exp=238.0"
+    },
+    {
+      "name": "amber_repair_canon_matches_v433",
+      "pass": true,
+      "detail": "got=151 exp=151.0"
+    },
+    {
+      "name": "amber_repair_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "amber_repair_live_max_resum",
+      "pass": true,
+      "detail": "got=10 exp=10"
+    },
+    {
+      "name": "sarah_second_max_matches_v433",
+      "pass": true,
+      "detail": "got=10 exp=10.0"
+    },
+    {
+      "name": "sarah_second_canon_matches_v433",
+      "pass": true,
+      "detail": "got=0 exp=0.0"
+    },
+    {
+      "name": "sarah_second_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "sarah_second_live_max_resum",
+      "pass": true,
+      "detail": "got=10 exp=10"
+    },
+    {
+      "name": "sarah_home_max_matches_v433",
+      "pass": true,
+      "detail": "got=90 exp=90.0"
+    },
+    {
+      "name": "sarah_home_canon_matches_v433",
+      "pass": true,
+      "detail": "got=80 exp=80.0"
+    },
+    {
+      "name": "sarah_home_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "sarah_home_live_max_resum",
+      "pass": true,
+      "detail": "got=10 exp=10"
+    },
+    {
+      "name": "sarah_repair_max_matches_v433",
+      "pass": true,
+      "detail": "got=173 exp=173.0"
+    },
+    {
+      "name": "sarah_repair_canon_matches_v433",
+      "pass": true,
+      "detail": "got=146 exp=146.0"
+    },
+    {
+      "name": "sarah_repair_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "sarah_repair_live_max_resum",
+      "pass": true,
+      "detail": "got=10 exp=10"
+    },
+    {
+      "name": "lily_second_max_matches_v433",
+      "pass": true,
+      "detail": "got=15 exp=15.0"
+    },
+    {
+      "name": "lily_second_canon_matches_v433",
+      "pass": true,
+      "detail": "got=12 exp=12.0"
+    },
+    {
+      "name": "lily_second_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "lily_second_live_max_resum",
+      "pass": true,
+      "detail": "got=15 exp=15"
+    },
+    {
+      "name": "lily_home_max_matches_v433",
+      "pass": true,
+      "detail": "got=175 exp=175.0"
+    },
+    {
+      "name": "lily_home_canon_matches_v433",
+      "pass": true,
+      "detail": "got=131 exp=131.0"
+    },
+    {
+      "name": "lily_home_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "lily_home_live_max_resum",
+      "pass": true,
+      "detail": "got=20 exp=20"
+    },
+    {
+      "name": "lily_repair_max_matches_v433",
+      "pass": true,
+      "detail": "got=303 exp=303.0"
+    },
+    {
+      "name": "lily_repair_canon_matches_v433",
+      "pass": true,
+      "detail": "got=239 exp=239.0"
+    },
+    {
+      "name": "lily_repair_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "lily_repair_live_max_resum",
+      "pass": true,
+      "detail": "got=20 exp=20"
+    },
+    {
+      "name": "jess_second_max_matches_v433",
+      "pass": true,
+      "detail": "got=10 exp=10.0"
+    },
+    {
+      "name": "jess_second_canon_matches_v433",
+      "pass": true,
+      "detail": "got=7 exp=7.0"
+    },
+    {
+      "name": "jess_second_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "jess_second_live_max_resum",
+      "pass": true,
+      "detail": "got=10 exp=10"
+    },
+    {
+      "name": "jess_home_max_matches_v433",
+      "pass": true,
+      "detail": "got=115 exp=115.0"
+    },
+    {
+      "name": "jess_home_canon_matches_v433",
+      "pass": true,
+      "detail": "got=44 exp=44.0"
+    },
+    {
+      "name": "jess_home_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "jess_home_live_max_resum",
+      "pass": true,
+      "detail": "got=10 exp=10"
+    },
+    {
+      "name": "jess_repair_max_matches_v433",
+      "pass": true,
+      "detail": "got=263 exp=263.0"
+    },
+    {
+      "name": "jess_repair_canon_matches_v433",
+      "pass": true,
+      "detail": "got=173 exp=173.0"
+    },
+    {
+      "name": "jess_repair_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "jess_repair_live_max_resum",
+      "pass": true,
+      "detail": "got=10 exp=10"
+    },
+    {
+      "name": "olivia_second_max_matches_v433",
+      "pass": true,
+      "detail": "got=30 exp=30.0"
+    },
+    {
+      "name": "olivia_second_canon_matches_v433",
+      "pass": true,
+      "detail": "got=12 exp=12.0"
+    },
+    {
+      "name": "olivia_second_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "olivia_second_live_max_resum",
+      "pass": true,
+      "detail": "got=0 exp=0"
+    },
+    {
+      "name": "olivia_home_max_matches_v433",
+      "pass": true,
+      "detail": "got=183 exp=183.0"
+    },
+    {
+      "name": "olivia_home_canon_matches_v433",
+      "pass": true,
+      "detail": "got=104 exp=104.0"
+    },
+    {
+      "name": "olivia_home_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "olivia_home_live_max_resum",
+      "pass": true,
+      "detail": "got=0 exp=0"
+    },
+    {
+      "name": "olivia_repair_max_matches_v433",
+      "pass": true,
+      "detail": "got=148 exp=148.0"
+    },
+    {
+      "name": "olivia_repair_canon_matches_v433",
+      "pass": true,
+      "detail": "got=72 exp=72.0"
+    },
+    {
+      "name": "olivia_repair_count_matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "olivia_repair_live_max_resum",
+      "pass": true,
+      "detail": "got=0 exp=0"
+    },
+    {
+      "name": "riley_first_after_anya",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "riley_home_gap_8_5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "lily_home_canon_fails",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "olivia_repair_before_home",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "olivia_zero_live",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "staged_sha256_content.ts",
+      "pass": true,
+      "detail": "actual=feb2ad8d1b86 exp=feb2ad8d1b86"
+    },
+    {
+      "name": "staged_sha256_act2-v11a.ts",
+      "pass": true,
+      "detail": "actual=dd54919c0f89 exp=dd54919c0f89"
+    },
+    {
+      "name": "staged_sha256_logic.ts",
+      "pass": true,
+      "detail": "actual=e24fcfa2760e exp=e24fcfa2760e"
+    },
+    {
+      "name": "staged_sha256_scenes.ts",
+      "pass": true,
+      "detail": "actual=9e7f745c4446 exp=9e7f745c4446"
+    },
+    {
+      "name": "staged_sha256_store.ts",
+      "pass": true,
+      "detail": "actual=994bb26f08b8 exp=994bb26f08b8"
+    },
+    {
+      "name": "staged_sha256_endings.data.ts",
+      "pass": true,
+      "detail": "actual=85d9e1de1451 exp=85d9e1de1451"
+    },
+    {
+      "name": "staged_sha256_affinity.ts",
+      "pass": true,
+      "detail": "actual=d74d16afb3e1 exp=d74d16afb3e1"
+    }
+  ]
+}
