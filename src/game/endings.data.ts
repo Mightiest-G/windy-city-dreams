@@ -61,12 +61,34 @@ export const CANON_BONUS: Readonly<Record<CharacterId, number>> = {
   olivia: 0,
 };
 
-/** LOCKED §7.1(h) L307, L321: Refuse branch at 253-255 (293-scene numbering). */
+/**
+ * LOCKED §7.1(h) L307, L321 + Canon §1/§5 (prose doc Part 3, tasks 81-82): the "Hold on" branch at
+ * scenes 253-255. Hold on is a valid story end, not a loss and not a game over. Mechanics/flags only:
+ * no canon Hold-on prose exists (Part 3 GAP) and none is invented in this build.
+ */
 export const REFUSE_RULE = {
-  /** Flags written on Refuse (L307). */
+  /** Flags written on Hold on (L307; Part 3: ALEXA_CHOICE=hold, TRUE_LOCKED, DEATH_TOLL_TAKEN,
+   * COMA_EXTENDED_WEEKS=2, ALEXA_EMBER; never COSMIC_REWARD_GRANTED). Save.flags is boolean-only
+   * (types.ts), so the two valued canon flags are encoded as boolean flag names. */
   lockFlag: "TRUE_LOCKED",
   tollFlag: "DEATH_TOLL_TAKEN",
   refusedFlag: "ALEXA_REFUSED",
+  /** Canon ALEXA_CHOICE=hold. */
+  choiceHoldFlag: "ALEXA_CHOICE_HOLD",
+  /** Alexa survives as a silent ember. */
+  emberFlag: "ALEXA_EMBER",
+  /** Canon COMA_EXTENDED_WEEKS=2 (coma runs two weeks longer). */
+  comaFlag: "COMA_EXTENDED_WEEKS_2",
+  comaExtendedWeeks: 2,
+  /** Heart stays immune; up to this many turns of "immune" hits, Death does not attack, then story end. */
+  maxImmuneTurns: 3,
+  heartImmuneUntilSpent: true,
+  /** Grant no dream XP, no Dreamstone, no journal line and no cosmic reward on Hold on. */
+  grantDreamXp: false,
+  grantDreamstone: false,
+  grantJournalLine: false,
+  /** A valid story end, not a loss / game over (Canon §1). */
+  validEndNotLoss: true,
   /** Positive affinity: new = trunc(a x keep), floored at 0; negative untouched (L321). */
   tollKeep: 0.85,
   tollFloor: 0,
@@ -118,8 +140,29 @@ export const EXTRAS: Readonly<
 /** Canon L211 Gift price (proposal, not user-approved, GDD L437). Data only; nothing in the build sells a gift. */
 export const GIFT_COST = 25;
 
-/** §7.1(e) L269: the flag the Sacrifice choice writes. */
+/** §7.1(e) L269: the flag the Sacrifice ("Let her go") choice writes. */
 export const SACRIFICE_FLAG = "ALEXA_SACRIFICED";
+/** Canon ALEXA_CHOICE=let_go, boolean-encoded like REFUSE_RULE.choiceHoldFlag. */
+export const LET_GO_FLAG = "ALEXA_CHOICE_LET_GO";
+/** Set only on the Let-her-go cosmic reward; Hold on must never set it (Part 3). */
+export const COSMIC_REWARD_FLAG = "COSMIC_REWARD_GRANTED";
+
+/**
+ * Alexa choice (tasks 81-82): offered at scene 254 after Death's question (verbatim canon prose
+ * L9160, in act9-10.gen.ts). Option names are canon; any prompt framing beyond Death's question is
+ * not canon, so none is shipped. Let her go is the canon path and the only path to TRUE.
+ */
+export const ALEXA_CHOICE = {
+  scene: 254,
+  choiceScenes: TRUE_RULE.choiceScenes,
+  deathQuestion:
+    "Do you accept the fragility of life, or will you cling to what must be let go?",
+  options: [
+    { id: "let-go", label: "Let her go", canonPath: true, onlyPathToTrue: true },
+    { id: "hold", label: "Hold on", canonPath: false, validEndNotLoss: true },
+  ],
+} as const;
+export type AlexaChoiceId = (typeof ALEXA_CHOICE.options)[number]["id"];
 
 export type EndingId = "TRUE" | "SIGMA" | "LONER" | "LOSER" | "PER_WOMAN";
 
@@ -189,6 +232,12 @@ export type EndingsConfig = {
   generalFallback: "perWomanAnyBand";
   /** L316 (Story Editor Q3) OPEN: can loading a manual save from before 253-255 undo Refuse? Default false. */
   refuseReversibleFromManualSave: boolean;
+  /** SIGMA / LONER / LOSER thresholds (SPECIAL_RULES, GDD-author proposals pending Gabriel). */
+  special: typeof SPECIAL_RULES;
+  /** Per-woman bands: Good >= +290, Neutral -149..+289, Bad <= -150 (BANDS). */
+  bands: typeof BANDS;
+  /** TRUE line: Let her go AND all seven women >= +320 (TRUE_RULE). */
+  trueRule: typeof TRUE_RULE;
 };
 
 export const ENDINGS_CONFIG: EndingsConfig = {
@@ -200,7 +249,79 @@ export const ENDINGS_CONFIG: EndingsConfig = {
   perWomanTie: "firstMet",
   generalFallback: "perWomanAnyBand",
   refuseReversibleFromManualSave: false,
+  special: SPECIAL_RULES,
+  bands: BANDS,
+  trueRule: TRUE_RULE,
 };
+
+/** Per-woman ending band names (same union as affinity.ts Band; defined here to avoid a cycle). */
+export type EndingBand = "good" | "neutral" | "bad";
+/** One of the 25 endings: TRUE / SIGMA / LONER / LOSER, or `<woman>-<band>` for the 21 per-woman endings. */
+export type Ending25Id = "TRUE" | "SIGMA" | "LONER" | "LOSER" | `${CharacterId}-${EndingBand}`;
+export type Ending25Row = {
+  id: Ending25Id;
+  kind: "true" | "special" | "perWoman";
+  woman?: CharacterId;
+  band?: EndingBand;
+  /** Spoiler-safe Journal label: system names only, never epilogue prose. */
+  label: string;
+  /** Mechanics requirement, spoiler-safe (thresholds are system info, not story text). */
+  requirement: string;
+  /** Canon epilogue prose exists only for the group finale (scenes 288-293, the TRUE epilogue).
+   * Every other ending is a flagged GAP: no canon epilogue text, none invented (Part 3). */
+  epilogue: "canon-finale" | "gap";
+};
+
+const WOMAN_LABEL: Record<CharacterId, string> = {
+  riley: "Riley", amber: "Amber", lily: "Lily", anya: "Anya", jess: "Jess", sarah: "Sarah", olivia: "Olivia",
+};
+const BAND_LABEL: Record<EndingBand, string> = { good: "Good", neutral: "Neutral", bad: "Bad" };
+const BAND_REQUIREMENT: Record<EndingBand, string> = {
+  good: `Highest-affinity woman, at +${BANDS.good} or above`,
+  neutral: `Highest-affinity woman, from ${BANDS.bad + 1} to +${BANDS.good - 1}`,
+  bad: `Highest-affinity woman, at ${BANDS.bad} or below`,
+};
+
+/** The 25 endings (tasks 86-90): 21 per-woman (7 x Good/Neutral/Bad) + TRUE + SIGMA + LONER + LOSER. */
+export const ENDINGS_25: readonly Ending25Row[] = [
+  {
+    id: "TRUE", kind: "true", label: "TRUE ending", epilogue: "canon-finale",
+    requirement: `Let her go at scenes 253-255 and all seven women at +${TRUE_RULE.minAffinityAll} or above`,
+  },
+  {
+    id: "SIGMA", kind: "special", label: "SIGMA ending", epilogue: "gap",
+    requirement: `$${SPECIAL_RULES.sigma.minMoney} held with no woman at +${SPECIAL_RULES.sigma.maxAnyAffinity} or above (proposal, pending Gabriel)`,
+  },
+  {
+    id: "LONER", kind: "special", label: "LONER ending", epilogue: "gap",
+    requirement: `At least ${Math.round(SPECIAL_RULES.loner.minDreamDayShare * 100)}% dream days, or ${SPECIAL_RULES.loner.minNoShowsOrLeaves} no-shows + Leaves (proposal, pending Gabriel)`,
+  },
+  {
+    id: "LOSER", kind: "special", label: "LOSER ending", epilogue: "gap",
+    requirement: `Day ${SPECIAL_RULES.loser.dayReached} with nothing significant built (proposal, pending Gabriel)`,
+  },
+  ...WOMEN.flatMap((woman) =>
+    (["good", "neutral", "bad"] as EndingBand[]).map(
+      (band): Ending25Row => ({
+        id: `${woman}-${band}`,
+        kind: "perWoman",
+        woman,
+        band,
+        label: `${WOMAN_LABEL[woman]} — ${BAND_LABEL[band]} ending`,
+        requirement: BAND_REQUIREMENT[band],
+        epilogue: "gap",
+      }),
+    ),
+  ),
+];
+
+/** Group finale scenes whose canon prose is the TRUE / group epilogue (Part 3). */
+export const FINALE_SCENES: readonly number[] = [288, 289, 290, 291, 292, 293];
+/** Save flag prefix marking an ending as reached (Journal unlock): `ending_seen_<Ending25Id>`. */
+export const ENDING_SEEN_PREFIX = "ending_seen_";
+/** GAP notice shown instead of invented epilogue prose (Part 3: no canon per-woman/special epilogue). */
+export const EPILOGUE_GAP =
+  "GAP: no canon epilogue prose exists for this ending yet, so none is shown. The summary above is mechanics only, pending Gabriel-approved ending text.";
 
 /**
  * HUD bond labels on -500..+500 (were Grok's 70/45/25/10/-5 on -20..100). The cut-offs are the GDD bands and nothing

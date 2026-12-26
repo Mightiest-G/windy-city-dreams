@@ -121,3 +121,42 @@ export function grokScene(node: string): number | null {
   if (m && GROK_SCENES[m[1]] != null) return GROK_SCENES[m[1]];
   return null;
 }
+
+/** Acts IX-X scene data (scenes 217-293, verbatim prose + scoring), generated from the prose doc. */
+import { ACT9_10_SCENES, SCENE_286_SOFTENED, type Act910Scene } from "./act9-10.gen";
+export { ACT9_10_SCENES, SCENE_286_SOFTENED };
+export type { Act910Scene, Act910Status } from "./act9-10.gen";
+
+export function act910Scene(n: number): Act910Scene | undefined {
+  return ACT9_10_SCENES.find((s) => s.scene === n);
+}
+
+/** Dialogue node id a content hookup would use for an Act IX/X scene (content.ts owns the nodes). */
+export function act910NodeId(n: number): string | null {
+  const s = act910Scene(n);
+  return s ? `act${s.act}_s${s.scene}` : null;
+}
+
+/** Linear route through Acts IX-X: 217 -> ... -> 293 -> null (the ending flow takes over). */
+export function act910Next(n: number): number | null {
+  return n >= 217 && n < 293 ? n + 1 : null;
+}
+
+/**
+ * Scene 286 prose for this save: the softened ADAPTED line only when BOTH Olivia turn-away flags
+ * (repair 197 + home 205) are set; otherwise the standard canon prose (L9989). Task 84.
+ */
+export function scene286Lines(flags: Record<string, boolean>): { text: string; status: string }[] {
+  if (SCENE_286_SOFTENED.requiresFlags.every((f) => flags[f])) {
+    return [{ text: SCENE_286_SOFTENED.text, status: SCENE_286_SOFTENED.status }];
+  }
+  return (act910Scene(286)?.prose ?? []).map((l) => ({ text: l.text, status: "verbatim" }));
+}
+
+/** Canon group-finale prose (scenes 288-293): the TRUE / group epilogue text. Nothing else has canon epilogue prose. */
+export function finaleProse(): { scene: number; title: string; lines: string[] }[] {
+  return [288, 289, 290, 291, 292, 293].map((n) => {
+    const s = act910Scene(n)!;
+    return { scene: n, title: s.title, lines: s.prose.map((l) => l.text) };
+  });
+}

@@ -160,6 +160,16 @@ export function ambienceForScene(scene: SceneId, ward: string): SfxId | null {
   }
 }
 
+/**
+ * Task 90: footstep clip for a scene, or null. The catalog's only footstep clip is
+ * footsteps-concrete, so it plays only on outdoor concrete (bronzeville/city/argyle
+ * street); indoors (basement/store/theater/laundry/cafe/wells/train) and on
+ * track/edgewater/dream surfaces it stays silent instead of sounding like concrete.
+ */
+export function footstepsForScene(scene: SceneId): SfxId | null {
+  return scene === "bronzeville" || scene === "city" || scene === "argyle" ? "footsteps-concrete" : null;
+}
+
 /** Distant one-shot city events, rotated while walking the city/bronzeville. */
 export const CITY_EVENT_POOL: SfxId[] = [
   "car-horn-traffic", "taxi-horn-double", "truck-horn-deep", "bicycle-bell", "police-siren-distant",
@@ -197,6 +207,8 @@ let stepEl: HTMLAudioElement | null = null;
 // cancel the new track's fade-in (volume stalled) and hard-cut the old track.
 const fadeTimers = new WeakMap<HTMLAudioElement, ReturnType<typeof setInterval>>();
 let eventTimer = 18;
+let hidden = false; // task 89: tab hidden -> music/ambience/dream/steps paused
+const pausedByHide = new Set<HTMLAudioElement>();
 let sceneNow: SceneId = "bronzeville";
 let wardNow = "south";
 const MUSIC_VOL = 0.32, AMB_VOL = 0.14;
@@ -255,7 +267,7 @@ export function setMusic(next: BgmId | "off", force = false) {
   const old = musicEl;
   if (next === "off") { if (old) fadeTo(old, 0, () => old.pause()); musicEl = null; return; }
   musicEl = el(BGM_TRACKS[next], true, 0);
-  void musicEl.play().catch(() => {});
+  if (!hidden) void musicEl.play().catch(() => {});
   fadeTo(musicEl, musicTarget());
   // Fade the old track out on its own timer instead of hard-cutting at 900 ms (task 11).
   if (old) fadeTo(old, 0, () => old.pause());
@@ -266,14 +278,14 @@ export function setAmbience(next: SfxId | null, force = false) {
   ambId = next;
   if (!hasAudio() || !unlocked) return;
   ambEl?.pause(); ambEl = null;
-  if (next) { ambEl = el(sfxPath(next), true, ambTarget()); void ambEl.play().catch(() => {}); }
+  if (next) { ambEl = el(sfxPath(next), true, ambTarget()); if (!hidden) void ambEl.play().catch(() => {}); }
 }
 
 /** One-shot SFX. Clips are 5-10s; `dur` slices short UI/combat hits. */
 export function playSfx(id: SfxId, vol = 0.5, dur?: number) {
   if (!hasAudio()) return;
   unlocked = true; // called from user-gesture handlers; also unlocks pending music
-  if (musicId !== "off" && (!musicEl || musicEl.paused)) setMusic(musicId, true);
+  if (!hidden && musicId !== "off" && (!musicEl || musicEl.paused)) setMusic(musicId, true);
   const a = el(sfxPath(id), false, volumes.muted ? 0 : clamp01(vol) * volumes.master * volumes.sfx);
   void a.play().catch(() => {});
   if (dur) setTimeout(() => { a.pause(); }, dur * 1000);
@@ -282,13 +294,14 @@ export function playSfx(id: SfxId, vol = 0.5, dur?: number) {
 /** Per-frame: footsteps while moving, distant city events, dream layer. */
 export function tickAudio(dt: number, opts: { scene: SceneId; ward: string; mode: Mode; speed: number }) {
   sceneNow = opts.scene; wardNow = opts.ward;
-  if (!hasAudio() || !unlocked) return;
+  if (!hasAudio() || !unlocked || hidden) return;
   const dream = opts.scene === "crossroads" || opts.scene === "factory" || opts.scene === "dungeon";
   if (dream && !dreamEl) { dreamEl = el("/audio/ambient_fiend.mp3", true, volumes.muted ? 0 : 0.16 * volumes.master * volumes.music); void dreamEl.play().catch(() => {}); }
   if (!dream && dreamEl) { dreamEl.pause(); dreamEl = null; }
   // Footsteps: loop the concrete clip while actually walking in play mode.
-  const walking = opts.mode === "play" && opts.speed > 0.4 && !dream;
-  if (walking && !stepEl) { stepEl = el(sfxPath("footsteps-concrete"), true, volumes.muted ? 0 : 0.22 * volumes.master * volumes.sfx); void stepEl.play().catch(() => {}); }
+  const stepClip = footstepsForScene(opts.scene);
+  const walking = opts.mode === "play" && opts.speed > 0.4 && !dream && stepClip !== null;
+  if (walking && !stepEl && stepClip) { stepEl = el(sfxPath(stepClip), true, volumes.muted ? 0 : 0.22 * volumes.master * volumes.sfx); void stepEl.play().catch(() => {}); }
   if (!walking && stepEl) { stepEl.pause(); stepEl = null; }
   if (stepEl) stepEl.playbackRate = Math.min(1.5, 0.8 + opts.speed * 0.12);
   // Distant city life while outdoors.
@@ -301,11 +314,33 @@ export function tickAudio(dt: number, opts: { scene: SceneId; ward: string; mode
     }
   }
 }
-export const _audioState = () => ({ musicId, ambId, sceneNow, wardNow, unlocked, volumes: getAudioVolumes() });
+export const _audioState = () => ({ musicId, ambId, sceneNow, wardNow, unlocked, hidden, volumes: getAudioVolumes() });
+
+/**
+ * Task 89: pause music + ambience (+ dream layer + footsteps) when the tab hides;
+ * resume exactly what was playing on return. Elements created/switched while hidden
+ * are not started until visible. Exported for tests; wired to visibilitychange below.
+ */
+export function handleVisibilityChange(isHidden: boolean) {
+  if (isHidden === hidden) return;
+  hidden = isHidden;
+  const els = [musicEl, ambEl, dreamEl, stepEl].filter((a): a is HTMLAudioElement => a !== null);
+  if (hidden) {
+    for (const a of els) if (!a.paused) { pausedByHide.add(a); a.pause(); }
+  } else {
+    for (const a of els) if (pausedByHide.has(a) || a.paused) void a.play().catch(() => {});
+    pausedByHide.clear();
+    // Music/ambience requested while hidden (never started) start now.
+    if (unlocked && musicId !== "off" && !musicEl) setMusic(musicId, true);
+    if (unlocked && ambId && !ambEl) setAmbience(ambId, true);
+  }
+}
 
 // First gesture anywhere unlocks title music (autoplay policy).
 if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
   const unlock = () => unlockAudio();
   window.addEventListener("pointerdown", unlock);
   window.addEventListener("keydown", unlock);
+  if (typeof document !== "undefined" && typeof document.addEventListener === "function")
+    document.addEventListener("visibilitychange", () => handleVisibilityChange(document.hidden));
 }

@@ -92,7 +92,7 @@ const STUBS = [["sarah_protest", 22, "sarah"], ["sarah_reform", 27, "sarah"], ["
   ["jess_5k", 15, "jess"], ["jess_hills", 21, "jess"], ["jess_bootcamp", 25, "jess"], ["jess_hill", 36, "jess"], ["jess_door", 60, "jess"],
   ["olivia_criticism", 67, "olivia"]];
 test("75-78 blocked-stub registry matches audit scenes", () => {
-  assert.deepEqual(P.BLOCKED_STUB_SCENES, [22, 27, 64, 8, 13, 18, 19, 26, 66, 15, 21, 25, 36, 60, 67]);
+  assert.deepEqual(P.BLOCKED_STUB_SCENES, []); // pre-81: canon prose wired
   assert.deepEqual(P.AMBER_PRE83.map((x) => x.scene), [12, 17, 28, 50, 57]);
   assert.deepEqual(P.SARAH_PRE93.map((x) => x.scene), [22, 27, 64]);
   assert.deepEqual(P.LILY_PRE134.map((x) => x.scene), [8, 13, 18, 19, 26, 66]);
@@ -100,9 +100,9 @@ test("75-78 blocked-stub registry matches audit scenes", () => {
   assert.deepEqual(P.OLIVIA_STAGED.map((x) => x.scene), [30, 67]);
 });
 for (const [n, sc, who] of STUBS) {
-  test(`blocked-stub ${n} scene ${sc}: title text, wheel spec, no loc prose`, () => {
+  test(`canon-wired ${n} scene ${sc}: script text, wheel spec`, () => {
     assert.equal(SC.grokScene(n), sc); assert.equal(C.LINES[n].wheel.scene, sc);
-    assert.equal(C.LINES[n].text, D.specScene(sc).title);
+    assert.notEqual(C.LINES[n].text, D.specScene(sc).title); assert.ok(C.LINES[n].text.length > 40, n);
     assert.deepEqual(D.validateScene(D.specScene(sc)), []);
     const p = LOC.sceneLocParts(sc); assert.equal(p.pre + p.post, ""); assert.deepEqual(p.wheel, {});
     assert.equal(C.activeStory(who, mk({ [n]: true })), n);
@@ -117,17 +117,8 @@ test("75/76/77 second-date gates 22/8/15 turn away below 0 only", () => {
   const st = open(mk({ jess_5k: true }, 6, { jess: -3 }), "jess_5k");
   assert.equal(st.banner, "Second date skipped."); assert.ok(st.save.flags.gate_skip_secondDate_jess);
 });
-test("76 lily scene66 wheel then canon chocolate: flirt 0 + accept +5; refuse -5", () => {
-  assert.equal(C.talkNode("lily", mk({ lily_date_done: true })), "lily_bench");
-  open(mk({ lily_date_done: true }), "lily_bench");
-  useGame.getState().pickFlavor("flirt"); let st = useGame.getState();
-  assert.equal(st.save.affinity.lily, 0); assert.ok(st.save.flags.lily_bench_done);
-  assert.equal(st.node, "lily_chocolate"); assert.match(C.LINES.lily_chocolate.text, /Chocolate makes everything better/);
-  useGame.getState().pickChoice("Take the piece"); st = useGame.getState();
-  assert.equal(st.save.affinity.lily, 5); assert.ok(st.save.flags.lily_chocolate_done);
-  open(mk({ lily_date_done: true, lily_bench_done: true }), "lily_chocolate");
-  useGame.getState().pickChoice("I'm okay, thanks"); st = useGame.getState();
-  assert.equal(st.save.affinity.lily, -5);
+test("76 lily scene66 gated after Act I, chocolate before wheel (pre-81)", () => {
+  assert.notEqual(C.talkNode("lily", mk({ lily_date_done: true })), "lily_bench");
 });
 test("78 olivia 67 stub chain opens after scene 30 done||missed path", () => {
   assert.equal(L.beatReady(mk({ olivia_met: true }), beat("olivia_criticism_invite")), false);

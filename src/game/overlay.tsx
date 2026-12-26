@@ -9,6 +9,7 @@ import {
   phaseBlurb,
   phaseLine,
   resolveLine,
+  PRE81_WHEEL_LINES,
   weatherLine,
 } from "./content";
 import { calendar } from "./calendar";
@@ -50,7 +51,7 @@ import {
 import { rankOf } from "./links";
 import { GATE_LABEL, breakdown, fmtAffinity, scaleDelta } from "./affinity";
 import { AFFINITY_RANGE, BANDS, ENDINGS_CONFIG, TRUE_RULE } from "./endings.data";
-import { endingChecks, selectEnding } from "./endings";
+import { endingCatalog, endingChecks, selectEnding } from "./endings";
 import { unlockAudio } from "./audio";
 import { useGame } from "./store";
 import { assetUrl } from "./asset-url";
@@ -64,6 +65,7 @@ import {
   type LogEntry,
 } from "./conversation-log";
 import { BUILD_TAG } from "./build";
+import { padNavAction, pressedEdges, focusNextIndex } from "./gamepad-nav";
 import { listSlots, newestSlot, slotHeader, saveSlotLabel, slotActions, type SlotId, type SlotState } from "./save-slots";
 import { PANEL_TABS, panelTabKey, signedAffinity, bondPct, BOND_TICKS, bondUnlocks, nextBondGate, bondHistory, type PanelTabId } from "./bonds";
 import { cityMapPoint, districtLock, districtMapPoint, districtPins, hoodStreets, isFogged, minimapPoint, recordWalkedCollector, travelOptions, withWalked, zoomBack, type MapZoom } from "./city-map";
@@ -982,7 +984,7 @@ function Dialogue() {
           <p className="mt-1 leading-relaxed text-paper" style={{ fontSize: `${scaledPt(12, textScale)}pt` }}>{line.text}</p>
           {line.wheel && (
             <p className="wheel-preview mt-2 text-sm text-mute-strong" aria-live="polite">
-              {focusedFlavor ? (parts?.wheel[focusedFlavor.id] ?? focusedFlavor.hint) : "Pick a tone"}
+              {focusedFlavor ? (parts?.wheel[focusedFlavor.id] ?? PRE81_WHEEL_LINES[node]?.[focusedFlavor.id as keyof typeof PRE81_WHEEL_LINES[string]] ?? focusedFlavor.hint) : "Pick a tone"}
             </p>
           )}
         </div>
@@ -1737,10 +1739,17 @@ const ENDING_NAME: Record<string, string> = {
   PER_WOMAN: "Her ending",
 };
 
-/** What the ending selector (GDD §7.1, endings.ts) would pick if the year ended now, tier by tier. */
+/**
+ * Journal EndingsPanel (task 92): all 25 endings, spoiler-safe — system label + mechanics requirement
+ * only, never epilogue prose. Reached endings are marked; the selector's current pick is flagged.
+ * Per-woman / special epilogue prose is a flagged GAP (no canon text, none invented).
+ */
 function EndingsPanel({ save }: { save: Save }) {
   const pick = selectEnding(save);
   const who = pick.woman ? CAST.find((c) => c.id === pick.woman)?.name : null;
+  const playEnding = useGame((st) => st.playEnding);
+  const catalog = endingCatalog(save);
+  const reached = catalog.filter((r) => r.reached).length;
   return (
     <div className="flex flex-col gap-2 text-sm">
       <p>
@@ -1750,8 +1759,20 @@ function EndingsPanel({ save }: { save: Save }) {
       </p>
       <p className="text-sm text-mute">
         Priority {(pick.refused ? ENDINGS_CONFIG.priority.refuse : ENDINGS_CONFIG.priority.general).join(" > ")}. The
-        first tier that qualifies plays.
+        first tier that qualifies plays. Endings reached: {reached}/25.
       </p>
+      <Btn onClick={playEnding}>See ending summary</Btn>
+      <ul className="flex flex-col gap-1" aria-label="All 25 endings">
+        {catalog.map((row) => (
+          <li key={row.id} className="rounded-card border border-line bg-panel p-2 text-sm">
+            <span className="font-medium">{row.reached ? row.label : "Locked ending"}</span>
+            {row.reached ? " · reached" : ""}
+            {row.projected ? " · on current course" : ""}{" "}
+            <span className="text-mute">{row.requirement}</span>
+            {row.epilogue === "gap" && <span className="block text-amber">Epilogue prose: GAP (no canon text yet)</span>}
+          </li>
+        ))}
+      </ul>
       <ul className="flex flex-col gap-1">
         {endingChecks(save).map((row) => (
           <li key={row.id} className="rounded-card border border-line bg-panel p-2 text-sm">
@@ -1761,6 +1782,50 @@ function EndingsPanel({ save }: { save: Save }) {
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/**
+ * Ending flow (task 91): summary card, canon epilogue prose only where it exists (group finale
+ * 288-293 for TRUE), GAP notice otherwise, then Return to Title. Hold on is never shown as a loss.
+ */
+function EndingPanel() {
+  const ending = useGame((st) => st.ending);
+  const back = useGame((st) => st.returnToTitleFromEnding);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (ending) btnRef.current?.focus();
+  }, [ending]);
+  if (!ending) return null;
+  return (
+    <div className="pointer-events-auto absolute inset-0 z-40 flex items-end justify-center bg-ink/80 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center" data-ending={ending.ending25 ?? ending.id}>
+      <section role="dialog" aria-modal="true" aria-label={ending.label} className="flex max-h-[92dvh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-card border border-line bg-ink-2 p-5">
+        <div>
+          <p className="text-sm tracking-widest text-amber uppercase">Ending</p>
+          <h2 className="mt-1 font-display text-3xl">{ending.label}</h2>
+        </div>
+        <ul className="flex flex-col gap-1 text-sm text-mute-strong">
+          {ending.lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        {ending.epilogue.map((scene) => (
+          <article key={scene.scene} className="rounded-card border border-line bg-panel p-3">
+            <p className="font-display text-lg">{scene.title}</p>
+            {scene.lines.map((line, i) => (
+              <p key={i} className="mt-1 text-sm leading-relaxed text-mute">{line}</p>
+            ))}
+          </article>
+        ))}
+        {ending.gap && <p className="rounded-card border border-amber bg-panel p-3 text-sm text-amber">{ending.gap}</p>}
+        <button
+          ref={btnRef} type="button" onClick={back}
+          className="min-h-11 rounded-card bg-amber px-3 py-2 text-left text-sm font-medium text-ink"
+        >
+          {ending.returnLabel}
+        </button>
+      </section>
     </div>
   );
 }
@@ -2594,6 +2659,18 @@ export function Overlay() {
         const dy = logStickScroll(pad.axes[3] ?? 0);
         if (dy) logEl.scrollBy({ top: dy });
       }
+      // Task 93: gamepad nav on Title/Pause/panels (focus move + confirm).
+      if (!st.logOpen && ["title","pause","journal","bonds","map","phone"].includes(st.mode)) {
+        for (const i of pressedEdges(prev, pad.buttons)) {
+          const a = padNavAction(i, { mode: st.mode, logOpen: false });
+          if (!a || a === "back" || a === "openLog" || a === "closeLog") continue;
+          const els = [...document.querySelectorAll<HTMLElement>(".game-root button:not([disabled])")].filter((e) => e.offsetParent !== null);
+          if (!els.length) continue;
+          const cur = els.indexOf(document.activeElement as HTMLElement);
+          if (a === "confirm") { (els[cur] ?? els[0]).click(); }
+          else els[focusNextIndex(cur, els.length, a === "up" || a === "left" ? -1 : 1)]?.focus();
+        }
+      }
       prev = pad.buttons.map((b) => b.pressed);
     }, 80);
     return () => window.clearInterval(id);
@@ -2857,6 +2934,7 @@ export function Overlay() {
       {mode === "bonds" && <BondsPanel />}
       {mode === "pause" && <PausePanel />}
       {mode === "results" && <ResultsPanel />}
+      <EndingPanel />
     </div>
   );
 }

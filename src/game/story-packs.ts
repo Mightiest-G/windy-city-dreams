@@ -39,25 +39,25 @@ export const AMBER_PRE83:StagedScene[]=[
  {node:"amber_lookbook",scene:50,who:"amber",mandatory:false,canon:true},
  {node:"amber_failed",scene:57,who:"amber",mandatory:false,canon:true}];
 export const SARAH_PRE93:StagedScene[]=[
- {node:"sarah_protest",scene:22,who:"sarah",mandatory:false,gate:0,canon:false},
- {node:"sarah_reform",scene:27,who:"sarah",mandatory:false,canon:false},
- {node:"sarah_flyers",scene:64,who:"sarah",mandatory:false,canon:false}];
+ {node:"sarah_protest",scene:22,who:"sarah",mandatory:false,gate:0,canon:true},
+ {node:"sarah_reform",scene:27,who:"sarah",mandatory:false,canon:true},
+ {node:"sarah_flyers",scene:64,who:"sarah",mandatory:false,canon:true}];
 export const LILY_PRE134:StagedScene[]=[
- {node:"lily_romcom",scene:8,who:"lily",mandatory:false,gate:0,canon:false},
- {node:"lily_visit",scene:13,who:"lily",mandatory:false,canon:false},
- {node:"lily_lockout",scene:18,who:"lily",mandatory:false,canon:false},
- {node:"lily_inside",scene:19,who:"lily",mandatory:false,canon:false},
- {node:"lily_sink",scene:26,who:"lily",mandatory:false,canon:false},
- {node:"lily_bench",scene:66,who:"lily",mandatory:false,canon:false}];
+ {node:"lily_romcom",scene:8,who:"lily",mandatory:false,gate:0,canon:true},
+ {node:"lily_visit",scene:13,who:"lily",mandatory:false,canon:true},
+ {node:"lily_lockout",scene:18,who:"lily",mandatory:false,canon:true},
+ {node:"lily_inside",scene:19,who:"lily",mandatory:false,canon:true},
+ {node:"lily_sink",scene:26,who:"lily",mandatory:false,canon:true},
+ {node:"lily_bench",scene:66,who:"lily",mandatory:false,canon:true}];
 export const JESS_PRE166:StagedScene[]=[
- {node:"jess_5k",scene:15,who:"jess",mandatory:false,gate:0,canon:false},
- {node:"jess_hills",scene:21,who:"jess",mandatory:false,canon:false},
- {node:"jess_bootcamp",scene:25,who:"jess",mandatory:false,canon:false},
- {node:"jess_hill",scene:36,who:"jess",mandatory:false,canon:false},
- {node:"jess_door",scene:60,who:"jess",mandatory:false,canon:false}];
+ {node:"jess_5k",scene:15,who:"jess",mandatory:false,gate:0,canon:true},
+ {node:"jess_hills",scene:21,who:"jess",mandatory:false,canon:true},
+ {node:"jess_bootcamp",scene:25,who:"jess",mandatory:false,canon:true},
+ {node:"jess_hill",scene:36,who:"jess",mandatory:false,canon:true},
+ {node:"jess_door",scene:60,who:"jess",mandatory:false,canon:true}];
 export const OLIVIA_STAGED:StagedScene[]=[
  {node:"olivia_call",scene:30,who:"olivia",mandatory:true,canon:true},
- {node:"olivia_criticism",scene:67,who:"olivia",mandatory:false,canon:false}];
+ {node:"olivia_criticism",scene:67,who:"olivia",mandatory:false,canon:true}];
 export const STAGED_PRE_GATE:StagedScene[]=[...AMBER_PRE83,...SARAH_PRE93,...LILY_PRE134,...JESS_PRE166,...OLIVIA_STAGED];
 export const BLOCKED_STUB_SCENES=STAGED_PRE_GATE.filter(x=>!x.canon).map(x=>x.scene);
 export const AMBER_HOME_SCENE=83,SARAH_HOME_SCENE=93,LILY_HOME_SCENE=134,JESS_HOME_SCENE=166;

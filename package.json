@@ -20,7 +20,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "smoke": "node scripts/publish-smoke.mjs",
-    "start": "node server/index.mjs"
+    "start": "node server/index.mjs",
+    "test:game": "node --test scripts/wcd-rc7-diner-mall.test.mjs scripts/story-packs.test.mjs scripts/story-packs-ported.test.mjs scripts/story-packs-bt.test.mjs scripts/conversation-log.test.mjs scripts/audio.test.mjs scripts/batch2-tasks81-100.test.mjs",
+    "smoke:headless": "node scripts/headless-smoke.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",

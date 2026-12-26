@@ -3,7 +3,8 @@
  * Publish-infra smoke check (run after `npm run build`): the bundle carries no GLBs, the
  * public basics shipped, the R2 asset base + ready-models manifest are baked in, and the
  * production server entry actually serves the app. Offline by default; set
- * WCD_SMOKE_ONLINE=1 to also HEAD a sample of R2 assets.
+ * WCD_SMOKE_ONLINE=1 to also HEAD a sample of R2 assets plus ALL 6 BGM and
+ * 103 SFX URLs parsed from src/game/audio.ts (task 92, 109 HEAD checks).
  */
 import { spawn, execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -45,7 +46,25 @@ const bundle = outFiles
 check("R2 asset base baked into bundle", bundle.includes(R2));
 check("ready-models manifest baked in (alex_late)", bundle.includes("alex_late"));
 
+// Task 92: catalog parsed from audio.ts so the smoke can never drift from the game.
+const audioSrc = readFileSync(join(ROOT, "src/game/audio.ts"), "utf8");
+const bgmPaths = [...audioSrc.matchAll(/"\/audio\/bgm\/[a-z0-9-]+\.mp3"/g)].map((m) => m[0].slice(1, -1));
+const sfxBlock = audioSrc.slice(audioSrc.indexOf("SFX_IDS"), audioSrc.indexOf("] as const"));
+const sfxPaths = [...sfxBlock.matchAll(/"([a-z0-9-]+)"/g)].map((m) => `/audio/sfx/${m[1]}.mp3`);
+check("audio catalog parses to 6 BGM + 103 SFX", bgmPaths.length === 6 && sfxPaths.length === 103,
+  `${bgmPaths.length} BGM, ${sfxPaths.length} SFX`);
 if (process.env.WCD_SMOKE_ONLINE === "1") {
+  const urls = [...bgmPaths, ...sfxPaths];
+  const bad = [];
+  for (let i = 0; i < urls.length; i += 8) {
+    await Promise.all(urls.slice(i, i + 8).map(async (path) => {
+      try {
+        const res = await fetch(R2 + path, { method: "HEAD", signal: AbortSignal.timeout(15000) });
+        if (!res.ok) bad.push(`${path} HTTP ${res.status}`);
+      } catch (err) { bad.push(`${path} ${String(err?.message ?? err)}`); }
+    }));
+  }
+  check(`all ${urls.length} BGM/SFX R2 URLs HEAD 200`, bad.length === 0, bad.slice(0, 8).join("; "));
   for (const path of ["/models/alex.glb", "/models/storefronts/WCD-2776.glb", "/art/avatars/alex.jpg", "/audio/ambient_fiend.mp3", "/models/ready.json"]) {
     try {
       const res = await fetch(R2 + path, { method: "HEAD" });

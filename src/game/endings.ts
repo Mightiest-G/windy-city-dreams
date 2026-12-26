@@ -5,12 +5,18 @@
 // quests, shifts); dreamDays = dream days per isDreamDay (Proposal, pending user; counted at sleep); noShows = the
 // -15 no-shows actually applied (Grok's -6 misses only behind COUNT_GROK_PROMISE_NOSHOWS, default off); leaves =
 // pop-up Leaves (dialogue v2); firstMet (in-person meeting order) and skippableAttended come from attendScene. Nothing plays an ending yet: scenes 253-255 (the Alexa choice) and the
-// ending scenes 288-293 have no content in Grok's build, so selectEnding is the evaluation and the Notes panel
-// shows what it would pick today.
+// ending scenes 288-293 are wired as data in act9-10.gen.ts (verbatim prose, scenes 217-293); the playable
+// dialogue nodes are content.ts's hookup. selectEnding is the evaluation, endingCard the summary card the
+// ending flow shows before Return to Title, and the Journal EndingsPanel lists all 25 spoiler-safe.
 import { band, type Band } from "./affinity";
 import {
+  COSMIC_REWARD_FLAG,
   DREAM_DAY,
+  ENDINGS_25,
   ENDINGS_CONFIG,
+  ENDING_SEEN_PREFIX,
+  EPILOGUE_GAP,
+  LET_GO_FLAG,
   PER_WOMAN_NEEDS_MET,
   LAST_ROUTE_SCENE,
   REFUSE_RULE,
@@ -19,10 +25,14 @@ import {
   STAYS_ASLEEP,
   TRUE_RULE,
   WOMEN,
+  type AlexaChoiceId,
+  type Ending25Id,
+  type Ending25Row,
   type EndingId,
   type EndingsConfig,
 } from "./endings.data";
-import { GROK_SCENES, isSkippable, sceneRow } from "./scenes";
+import { GROK_SCENES, act910Scene, finaleProse, isSkippable, sceneRow } from "./scenes";
+export { ENDINGS_25, type Ending25Id, type Ending25Row };
 import type { CharacterId, Effect, Save, Tally } from "./types";
 
 export function emptyTally(): Tally {
@@ -104,45 +114,113 @@ export function tollAffinity(a: number): number {
   return Math.max(REFUSE_RULE.tollFloor, Math.trunc(Math.round(a * REFUSE_RULE.tollKeep * 1e6) / 1e6));
 }
 
+/** Which Alexa choice this save made (legacy flags count); null before scenes 253-255. */
+export function alexaChoice(save: Pick<Save, "flags">): AlexaChoiceId | null {
+  if (save.flags[REFUSE_RULE.choiceHoldFlag] || save.flags[REFUSE_RULE.refusedFlag]) return "hold";
+  if (save.flags[LET_GO_FLAG] || save.flags[SACRIFICE_FLAG]) return "let-go";
+  return null;
+}
+
 /**
- * Refuse at 253-255 (§7.1(h) L307, L319, L321): TRUE_LOCKED, toll once (DEATH_TOLL_TAKEN), journal wiped,
- * XP / spent points (levels) / bonus stats / Dreamstones kept. A save that already chose is returned unchanged.
+ * Hold on at 253-255 (§7.1(h) L307, L319, L321; Canon §1/§5): a valid story end, not a loss.
+ * TRUE_LOCKED, toll once (DEATH_TOLL_TAKEN), journal wiped, ALEXA_CHOICE=hold, ALEXA_EMBER,
+ * COMA_EXTENDED_WEEKS=2, never COSMIC_REWARD_GRANTED; XP / levels / bonus stats / Dreamstones kept,
+ * no dream XP / Dreamstone / journal line granted. Mechanics only — no Hold-on prose exists in canon
+ * (Part 3 GAP) and none is invented. A save that already chose is returned unchanged.
  */
 export function refuseAlexa(save: Save): Save {
-  if (save.flags[SACRIFICE_FLAG] || save.flags[REFUSE_RULE.refusedFlag]) return save;
+  if (alexaChoice(save)) return save;
   const affinity = { ...save.affinity };
   if (!save.flags[REFUSE_RULE.tollFlag]) for (const w of WOMEN) affinity[w] = tollAffinity(affinity[w] ?? 0);
-  return {
-    ...save,
-    affinity,
-    journal: REFUSE_RULE.wipeJournal ? [] : save.journal,
-    flags: {
-      ...save.flags,
-      [REFUSE_RULE.refusedFlag]: true,
-      [REFUSE_RULE.lockFlag]: true,
-      [REFUSE_RULE.tollFlag]: true,
-    },
+  const flags: Record<string, boolean> = {
+    ...save.flags,
+    [REFUSE_RULE.refusedFlag]: true,
+    [REFUSE_RULE.choiceHoldFlag]: true,
+    [REFUSE_RULE.lockFlag]: true,
+    [REFUSE_RULE.tollFlag]: true,
+    [REFUSE_RULE.emberFlag]: true,
+    [REFUSE_RULE.comaFlag]: true,
   };
+  delete flags[COSMIC_REWARD_FLAG];
+  return { ...save, affinity, journal: REFUSE_RULE.wipeJournal ? [] : save.journal, flags };
 }
+/** Hold on, by its canon name. Same mechanics as refuseAlexa. */
+export const holdOnAlexa = refuseAlexa;
 
-/** Sacrifice Alexa to Death (§7.1(e)): the TRUE choice. No-op once either choice is made. */
+/** Let her go (§7.1(e)): spend Alexa into Death's heart; the canon path, only path to TRUE. No-op once chosen. */
 export function sacrificeAlexa(save: Save): Save {
-  if (save.flags[SACRIFICE_FLAG] || save.flags[REFUSE_RULE.refusedFlag]) return save;
-  return { ...save, flags: { ...save.flags, [SACRIFICE_FLAG]: true } };
+  if (alexaChoice(save)) return save;
+  return { ...save, flags: { ...save.flags, [SACRIFICE_FLAG]: true, [LET_GO_FLAG]: true } };
 }
-
-/** Cosmic fight rewards: none after Refuse (L319). The cosmic fight itself is not in the build yet. */
-export function cosmicFightRewards(save: Pick<Save, "flags">, rewards: Effect[]): Effect[] {
-  return REFUSE_RULE.noCosmicReward && save.flags[REFUSE_RULE.refusedFlag] ? [] : rewards;
-}
+/** Let her go, by its canon name. Same mechanics as sacrificeAlexa. */
+export const letHerGo = sacrificeAlexa;
 
 /**
- * Manual-save load (L316, OPEN): with refuseReversibleFromManualSave false, a Refuse recorded in the ledger
- * stays: TRUE_LOCKED is re-applied to the loaded save (the toll is not re-applied to pre-choice affinity).
+ * Cosmic heart mechanics (Canon §5), no prose: immune until Alexa is spent; after Let her go the heart
+ * has DEF 0 and the next Weave strike / iron-rod hit ends the fight. On Hold on every hit shows
+ * "immune", Death does not attack, and after up to REFUSE_RULE.maxImmuneTurns turns the fight ends as a
+ * story end with no damage dealt and no win — a valid end, not a loss (validEndNotLoss).
  */
-export function reconcileManualLoad(loaded: Save, ledger: { trueLocked: boolean } | null, cfg: EndingsConfig = ENDINGS_CONFIG): Save {
-  if (cfg.refuseReversibleFromManualSave || !ledger?.trueLocked || loaded.flags[REFUSE_RULE.lockFlag]) return loaded;
-  return { ...loaded, flags: { ...loaded.flags, [REFUSE_RULE.lockFlag]: true } };
+export function cosmicHeart(save: Pick<Save, "flags">, turn = 1): {
+  choice: AlexaChoiceId | null;
+  immune: boolean;
+  def: number | null;
+  deathAttacks: boolean;
+  storyEnd: boolean;
+  validEndNotLoss: boolean;
+} {
+  const choice = alexaChoice(save);
+  if (choice === "let-go") return { choice, immune: false, def: 0, deathAttacks: true, storyEnd: false, validEndNotLoss: true };
+  if (choice === "hold") {
+    return {
+      choice,
+      immune: true,
+      def: null,
+      deathAttacks: false,
+      storyEnd: turn >= REFUSE_RULE.maxImmuneTurns,
+      validEndNotLoss: REFUSE_RULE.validEndNotLoss,
+    };
+  }
+  return { choice, immune: REFUSE_RULE.heartImmuneUntilSpent, def: null, deathAttacks: true, storyEnd: false, validEndNotLoss: true };
+}
+
+/** Grant the cosmic reward flag: Let her go only. Hold on never sets COSMIC_REWARD_GRANTED (Part 3). */
+export function grantCosmicReward(save: Save): Save {
+  if (alexaChoice(save) !== "let-go" || save.flags[COSMIC_REWARD_FLAG]) return save;
+  return { ...save, flags: { ...save.flags, [COSMIC_REWARD_FLAG]: true } };
+}
+
+/** Cosmic fight rewards: none after Hold on (L319, Part 3). */
+export function cosmicFightRewards(save: Pick<Save, "flags">, rewards: Effect[]): Effect[] {
+  return REFUSE_RULE.noCosmicReward && alexaChoice(save) === "hold" ? [] : rewards;
+}
+
+/** Persisted Hold-on ledger (store.ts, REFUSE_LEDGER_KEY): survives manual loads and slot loads. */
+export type RefuseLedger = {
+  trueLocked: boolean;
+  choice?: AlexaChoiceId;
+  ember?: boolean;
+  comaExtendedWeeks?: number;
+};
+
+/**
+ * Manual-save load (L316, OPEN): with refuseReversibleFromManualSave false, a Hold on recorded in the
+ * ledger stays: TRUE_LOCKED and the Hold-on flags are re-applied to the loaded save (the toll is not
+ * re-applied to pre-choice affinity, and a Let-her-go flag in the loaded save does not undo the lock).
+ */
+export function reconcileManualLoad(loaded: Save, ledger: RefuseLedger | null, cfg: EndingsConfig = ENDINGS_CONFIG): Save {
+  if (cfg.refuseReversibleFromManualSave || !ledger?.trueLocked) return loaded;
+  const flags: Record<string, boolean> = { ...loaded.flags, [REFUSE_RULE.lockFlag]: true };
+  if (ledger.choice === "hold" || ledger.ember || ledger.comaExtendedWeeks) {
+    flags[REFUSE_RULE.choiceHoldFlag] = true;
+    flags[REFUSE_RULE.refusedFlag] = true;
+    flags[REFUSE_RULE.emberFlag] = true;
+    flags[REFUSE_RULE.comaFlag] = true;
+    delete flags[COSMIC_REWARD_FLAG];
+  }
+  const same = Object.keys(flags).length === Object.keys(loaded.flags).length &&
+    Object.entries(flags).every(([k, v]) => loaded.flags[k] === v);
+  return same ? loaded : { ...loaded, flags };
 }
 
 /** Inputs for SIGMA / LONER / LOSER (§7.1(d) items 3-5). */
@@ -231,6 +309,8 @@ export function pickWoman(
 
 export type EndingResult = {
   id: EndingId;
+  /** Which of the 25 endings this is; null only when nobody has been met (no per-woman pick). */
+  ending25: Ending25Id | null;
   woman?: CharacterId;
   band?: Band;
   variant?: typeof STAYS_ASLEEP.variant;
@@ -238,11 +318,26 @@ export type EndingResult = {
   refused: boolean;
 };
 
+/** The 25-ending id for a selector tier + woman/band (null when there is no per-woman pick). */
+export function ending25Id(id: EndingId, woman?: CharacterId, bandName?: Band): Ending25Id | null {
+  if (id !== "PER_WOMAN") return id;
+  return woman && bandName ? `${woman}-${bandName}` : null;
+}
+
 /**
  * Ending selector. Refuse (TRUE_LOCKED): priority.refuse, then "stays asleep" LOSER if nothing qualifies (L307).
  * Otherwise priority.general (locked TRUE > SIGMA > LONER > LOSER > per-woman), then cfg.generalFallback.
  */
 export function selectEnding(save: Save, stats: EndingStats = statsFromSave(save), cfg: EndingsConfig = ENDINGS_CONFIG): EndingResult {
+  const r = selectEndingTier(save, stats, cfg);
+  return { ...r, ending25: ending25Id(r.id, r.woman, r.band) };
+}
+
+function selectEndingTier(
+  save: Save,
+  stats: EndingStats,
+  cfg: EndingsConfig,
+): Omit<EndingResult, "ending25"> {
   const refused = Boolean(save.flags[REFUSE_RULE.lockFlag]);
   const order = refused ? cfg.priority.refuse : cfg.priority.general;
   const goodOnly = cfg.perWomanTier === "goodOnly";
@@ -273,8 +368,9 @@ export function buildSkippableScenes(): number[] {
 }
 
 /**
- * Parts of the tier rules this build cannot reach (shown, not faked). TRUE: the Alexa choice (scenes 253-255) has no
- * content. SIGMA: Grok pay tops out near $78k a year and the K51 job economy (GDD §7.2) is not ported. LOSER: the
+ * Parts of the tier rules this build cannot reach (shown, not faked). TRUE: scenes 253-255 prose/choice
+ * data is wired (act9-10.gen.ts) but no playable dialogue node reaches it yet (content.ts hookup).
+ * SIGMA: Grok pay tops out near $78k a year and the K51 job economy (GDD §7.2) is not ported. LOSER: the
  * skippable-scene clause can only count the skippable scenes the build has.
  */
 export function unreachable(): Partial<Record<EndingId, string>> {
@@ -288,7 +384,10 @@ export function unreachable(): Partial<Record<EndingId, string>> {
       : "skippable clause not reachable in this build (no skippable scene has content)",
   };
   if (!TRUE_RULE.choiceScenes.every((n) => built.has(n))) {
-    out.TRUE = `not reachable in this build (the Alexa choice, scenes ${TRUE_RULE.choiceScenes[0]}-${TRUE_RULE.choiceScenes[TRUE_RULE.choiceScenes.length - 1]}, has no content)`;
+    const wired = TRUE_RULE.choiceScenes.every((n) => act910Scene(n));
+    out.TRUE = wired
+      ? `choice data wired (scenes ${TRUE_RULE.choiceScenes[0]}-${TRUE_RULE.choiceScenes[TRUE_RULE.choiceScenes.length - 1]} in act9-10.gen.ts); no playable node reaches it yet`
+      : `not reachable in this build (the Alexa choice, scenes ${TRUE_RULE.choiceScenes[0]}-${TRUE_RULE.choiceScenes[TRUE_RULE.choiceScenes.length - 1]}, has no content)`;
   }
   return out;
 }
@@ -334,4 +433,70 @@ export function endingChecks(save: Save): { id: EndingId; pass: boolean; why: st
         : "Nobody met in person yet.",
     },
   ];
+}
+
+/** Summary card the ending flow shows (task 91): mechanics summary + canon epilogue prose only where it exists. */
+export type EndingCard = {
+  ending25: Ending25Id | null;
+  id: EndingId;
+  label: string;
+  variant?: typeof STAYS_ASLEEP.variant;
+  /** Hold on is a valid story end, not a loss: cards never present it (or its selector result) as defeat. */
+  validEndNotLoss: boolean;
+  /** Mechanics summary lines (affinity/band/day/money/choice). Never invented story prose. */
+  lines: string[];
+  /** Canon epilogue prose: only the group finale 288-293 (TRUE). Empty for every GAP ending. */
+  epilogue: { scene: number; title: string; lines: string[] }[];
+  /** Set when no canon epilogue prose exists for this ending (per-woman / SIGMA / LONER / LOSER / stays-asleep). */
+  gap: string | null;
+  returnLabel: "Return to Title";
+};
+
+const WOMAN_NAME: Record<CharacterId, string> = {
+  riley: "Riley", amber: "Amber", lily: "Lily", anya: "Anya", jess: "Jess", sarah: "Sarah", olivia: "Olivia",
+};
+
+export function endingCard(result: EndingResult, save: Save): EndingCard {
+  const row = ENDINGS_25.find((r) => r.id === result.ending25);
+  const choice = alexaChoice(save);
+  const lines: string[] = [];
+  if (choice === "hold") lines.push("Alexa choice: Hold on — a valid story end, not a loss. TRUE is locked.");
+  else if (choice === "let-go") lines.push("Alexa choice: Let her go.");
+  if (result.woman) {
+    lines.push(`${WOMAN_NAME[result.woman]} affinity ${Math.round(save.affinity[result.woman] ?? 0)} (${result.band ?? band(save.affinity[result.woman] ?? 0)} band).`);
+  }
+  if (result.id === "TRUE") lines.push(`All seven women at +${TRUE_RULE.minAffinityAll} or above.`);
+  lines.push(`Day ${save.day} · $${save.money}.`);
+  if (result.variant) lines.push(`Variant: stays asleep (replaces scenes ${STAYS_ASLEEP.replacesScenes[0]}-${STAYS_ASLEEP.replacesScenes[STAYS_ASLEEP.replacesScenes.length - 1]}).`);
+  const canonFinale = result.id === "TRUE" && !result.variant;
+  return {
+    ending25: result.ending25,
+    id: result.id,
+    label: row?.label ?? "Her ending — nobody met yet",
+    variant: result.variant,
+    validEndNotLoss: true,
+    lines,
+    epilogue: canonFinale ? finaleProse() : [],
+    gap: canonFinale ? null : EPILOGUE_GAP,
+    returnLabel: "Return to Title",
+  };
+}
+
+/** Mark an ending reached in the save (Journal unlock). Same save when already marked / no pick. */
+export function markEndingSeen(save: Save, id: Ending25Id | null): Save {
+  if (!id || save.flags[ENDING_SEEN_PREFIX + id]) return save;
+  return { ...save, flags: { ...save.flags, [ENDING_SEEN_PREFIX + id]: true } };
+}
+
+/**
+ * Journal EndingsPanel rows (task 92): all 25, spoiler-safe — system label + mechanics requirement
+ * only, never epilogue prose. `reached` = seen flag; `projected` = what the selector picks today.
+ */
+export function endingCatalog(save: Save): (Ending25Row & { reached: boolean; projected: boolean })[] {
+  const pick = selectEnding(save).ending25;
+  return ENDINGS_25.map((row) => ({
+    ...row,
+    reached: Boolean(save.flags[ENDING_SEEN_PREFIX + row.id]),
+    projected: row.id === pick,
+  }));
 }

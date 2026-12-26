@@ -327,7 +327,7 @@ export function hoodLine(id: string, save: Save): Line {
   let text = hood.blurb;
   // Task 7: once Riley's date is set (riley_date), Uptown stops saying the door is shut.
   if (id === "far-north-0" && (save.flags.riley_date || save.flags.riley_date_done)) {
-    text = "Uptown theater. The marquee is lit for the shot she asked you into. The door is open when she's there.";
+    text = "Uptown theater. Riley wants you in the shot. The door is open.";
   }
   if (hood.event) text = `${text} Something is already happening. The five-dollar bus stops here.`;
   if (job && job.slots.includes(save.slot) && !save.flags[`job_${job.district}_${save.day}`] && (!job.needFlag || save.flags[job.needFlag])) {

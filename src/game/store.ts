@@ -45,7 +45,19 @@ import {
 } from "./dialogue";
 import { appendLog, canOpenLog, deltaText, type LogEntry } from "./conversation-log";
 import { REFUSE_LEDGER_KEY, SAVE_BACKUP_KEY, SAVE_VERSION } from "./endings.data";
-import { attendScene, countLeave, reconcileManualLoad, refuseAlexa, sacrificeAlexa } from "./endings";
+import {
+  attendScene,
+  countLeave,
+  endingCard,
+  markEndingSeen,
+  reconcileManualLoad,
+  refuseAlexa,
+  sacrificeAlexa,
+  selectEnding,
+  type EndingCard,
+  type RefuseLedger,
+} from "./endings";
+import type { AlexaChoiceId } from "./endings.data";
 import { grokScene } from "./scenes";
 import { gateTurnAway } from "./affinity";
 import { applyGateTurnAwayPermanent } from "./story-packs";
@@ -85,17 +97,17 @@ function autosaveRecord(save: Save): Save {
   return folded;
 }
 
-/** Refuse ledger (endings.data.ts REFUSE_LEDGER_KEY): a Refuse stays locked across manual loads (L316, open). */
-function readLedger(): { trueLocked: boolean } | null {
+/** Hold-on ledger (endings.data.ts REFUSE_LEDGER_KEY): Hold on stays locked across manual/slot loads (L316, open). */
+function readLedger(): RefuseLedger | null {
   try {
     const raw = typeof localStorage === "undefined" ? null : localStorage.getItem(REFUSE_LEDGER_KEY);
-    return raw ? (JSON.parse(raw) as { trueLocked: boolean }) : null;
+    return raw ? (JSON.parse(raw) as RefuseLedger) : null;
   } catch {
     return null;
   }
 }
 
-function writeLedger(v: { trueLocked: boolean } | null) {
+function writeLedger(v: RefuseLedger | null) {
   if (typeof localStorage === "undefined") return;
   if (v) localStorage.setItem(REFUSE_LEDGER_KEY, JSON.stringify(v));
   else localStorage.removeItem(REFUSE_LEDGER_KEY);
@@ -362,8 +374,15 @@ type State = {
   gridAct: (act: GridAct) => void;
   equip: (id: string) => void;
   leaveHall: () => void;
-  /** The Alexa choice at scenes 253-255 (GDD §7.1(e), (h)). No Grok scene calls it yet: that content is missing. */
-  chooseAlexa: (choice: "sacrifice" | "refuse") => void;
+  /** The Alexa choice at scenes 253-255 (Canon §1/§5): "let-go" / "hold" (legacy "sacrifice" / "refuse"
+   * accepted). Scene data is wired in act9-10.gen.ts; the playable node hookup is content.ts's. */
+  chooseAlexa: (choice: AlexaChoiceId | "sacrifice" | "refuse") => void;
+  /** Ending summary card (task 91); non-null freezes play behind the ending flow until Return to Title. */
+  ending: EndingCard | null;
+  /** Run the selector, mark the ending reached, show its summary card. */
+  playEnding: () => void;
+  /** Ending flow exit: clear the card and return to the title menu. */
+  returnToTitleFromEnding: () => void;
 };
 
 type Get = () => State;
@@ -467,6 +486,7 @@ export const useGame = create<State>()(
       logOpen: false,
       dirtySinceSave: false,
       results: null,
+      ending: null,
       panelReturn: null,
       titleAtMenu: false,
       settings: loadSettings(),
@@ -494,7 +514,8 @@ export const useGame = create<State>()(
         if (slot.state !== "used") return false;
         liveSession = true;
         sessionStartedAt = Date.now();
-        const save = normalizeSave(slot.record.save);
+        // Hold-on ledger: a manual/slot load from before 253-255 does not undo TRUE_LOCKED (L316).
+        const save = reconcileManualLoad(normalizeSave(slot.record.save), readLedger());
         markSaved(save);
         place(save.scene, null, save.ward, save.dreamRun, save.mark);
         const next = {
@@ -506,7 +527,7 @@ export const useGame = create<State>()(
           hop: get().hop + 1,
         };
         snap = next;
-        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, panelReturn: null });
+        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, ending: null, panelReturn: null });
         return true;
       },
       deleteSlot: (id) => deleteSlotRecord(id),
@@ -530,7 +551,7 @@ export const useGame = create<State>()(
         place("bronzeville", null);
         const next = { save, mode: "play" as const, node: null, banner: null, entryFrom: null, hop: 1 };
         snap = next;
-        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, panelReturn: null });
+        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, ending: null, panelReturn: null });
       },
       // Task 26: Continue loads the newest save (manual or autosave); the legacy
       // persisted save is only the fallback when no slot exists yet.
@@ -546,9 +567,9 @@ export const useGame = create<State>()(
         const mode: Mode = save.combat ? "combat" : "play";
         const next = { save, mode, node: null, banner: null, entryFrom: null, hop: get().hop + 1 };
         snap = next;
-        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, panelReturn: null });
+        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, ending: null, panelReturn: null });
       },
-      toTitle: () => set({ mode: "title", titleAtMenu: true, node: null, popup: null, postWheel: null, log: [], logOpen: false, results: null, panelReturn: null }),
+      toTitle: () => set({ mode: "title", titleAtMenu: true, node: null, popup: null, postWheel: null, log: [], logOpen: false, results: null, ending: null, panelReturn: null }),
       // Task 29: Results owns UI input; Continue is the only way out, and it leaves
       // no level-up banner behind (RG7 B/D).
       closeResults: () => {
@@ -1112,10 +1133,22 @@ export const useGame = create<State>()(
       },
       chooseAlexa: (choice) => {
         const save = get().save;
-        const next = choice === "refuse" ? refuseAlexa(save) : sacrificeAlexa(save);
+        const hold = choice === "hold" || choice === "refuse";
+        const next = hold ? refuseAlexa(save) : sacrificeAlexa(save);
         if (next === save) return;
-        if (choice === "refuse") writeLedger({ trueLocked: true });
+        // Ledger persistence: Hold on (TRUE_LOCKED + ember + 2-week coma) survives manual/slot loads.
+        if (hold) writeLedger({ trueLocked: true, choice: "hold", ember: true, comaExtendedWeeks: 2 });
         set({ save: next });
+      },
+      playEnding: () => {
+        const save = get().save;
+        const result = selectEnding(save);
+        const card = endingCard(result, save);
+        set({ save: markEndingSeen(save, result.ending25), ending: card, node: null, popup: null, logOpen: false });
+      },
+      returnToTitleFromEnding: () => {
+        if (!get().ending) return;
+        get().toTitle();
       },
       leaveHall: () => {
         const save = get().save;
