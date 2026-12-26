@@ -63,6 +63,25 @@ export function mapPointInBounds(x: number, z: number, b: typeof WORLD_BOUNDS): 
   };
 }
 export const cityMapPoint = (x: number, z: number) => mapPointInBounds(x, z, WORLD_BOUNDS);
+/**
+ * Zoom-0 side placement (task 102, city-map.md §4.3): each side button sits at its
+ * geographic place on the city map (north up, lake east), not in a 3×3 index grid,
+ * so the you-are-here chevron lands on the side Alex is actually standing in.
+ */
+export const SIDE_ANCHORS: Record<DistrictId, { left: number; top: number }> = {
+  "far-north": { left: 60, top: 8 },
+  northwest: { left: 18, top: 14 },
+  north: { left: 58, top: 24 },
+  west: { left: 16, top: 40 },
+  central: { left: 58, top: 42 },
+  "near-west": { left: 34, top: 56 },
+  south: { left: 56, top: 64 },
+  southwest: { left: 22, top: 80 },
+  "far-southeast": { left: 68, top: 86 },
+};
+export const sideAnchor = (id: DistrictId) => SIDE_ANCHORS[id];
+/** You-are-here on zoom 0: the anchor of the current hood's side (§4.3). */
+export const youAreHereSidePoint = (hood: Hood) => sideAnchor(hood.district);
 /** Zoom-1 projection: a hood's place inside its own district's bounds (padded so edge pins stay on the map). */
 export function districtMapPoint(hood: Hood): { left: number; top: number } {
   const peers = HOODS.filter((h) => h.district === hood.district);

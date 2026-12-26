@@ -84,6 +84,9 @@ export const GROK_SCENES: Readonly<Record<string, number>> = {
   amber_after: 7, // medium
   sarah_room: 10, // medium: off-duty corner vs the community meeting
   alexa_intro: 38, // medium-high: Alexa first speaks at the crossroads
+  // GM batch 3, tasks 116-120: verbatim Act II chains (act2.gen.ts). 43/44 identification
+  // pending confirmation. Chain variants act2_s039_2 etc. resolve via the _<digits> rule.
+  act2_s039: 39, act2_s040: 40, act2_s041: 41, act2_s043: 43, act2_s044: 44,
   mirror_gate: 42, // medium-high: mirror chamber, Mirror Self
   anya_gig: 4, anya_lake: 9, anya_art: 14, anya_sound: 20, anya_mic: 29, // anya_pre52_v3_3
   riley_wings: 6, riley_rooftop: 11, riley_wrigley: 16, riley_vip: 23,

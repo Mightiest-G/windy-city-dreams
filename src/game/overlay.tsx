@@ -15,7 +15,7 @@ import {
 import { calendar } from "./calendar";
 import { POPUP_DELTA, TOAST_MS, WHEEL, name as personName, specScene, type FlavorId } from "./dialogue";
 import { sceneLocParts } from "./story-loc.gen";
-import { DungeonMinimap, LandscapeMinimapInset, MapButton } from "./minimap-view";
+import { DungeonMinimap, LandscapeMinimapInset, MapButton, MinimapView } from "./minimap-view";
 import { visibleFrom } from "./minimap";
 import { DUNGEON_BLURB, HALL_NAME, aheadName, dreamEnemy, exitBlocked, floorOf, foeInFront, threatChip, floorHeader, hallLock, restVitals, shownPressLog, stairsHint, whereFrom } from "./dungeon";
 import { CURRENCY, ELEMENT_CHART, ENEMY_BOOK, bagName, bagQty, bookFor, elementMod, gearById, packCounts } from "./dream";
@@ -65,10 +65,11 @@ import {
   type LogEntry,
 } from "./conversation-log";
 import { BUILD_TAG } from "./build";
-import { padNavAction, pressedEdges, focusNextIndex } from "./gamepad-nav";
+import { padBackAction, padNavAction, pressedEdges, focusNextIndex } from "./gamepad-nav";
+import { uiTransitionMs } from "./reduce-motion";
 import { listSlots, newestSlot, slotHeader, saveSlotLabel, slotActions, type SlotId, type SlotState } from "./save-slots";
 import { PANEL_TABS, panelTabKey, signedAffinity, bondPct, BOND_TICKS, bondUnlocks, nextBondGate, bondHistory, type PanelTabId } from "./bonds";
-import { cityMapPoint, districtLock, districtMapPoint, districtPins, hoodStreets, isFogged, minimapPoint, recordWalkedCollector, travelOptions, withWalked, zoomBack, type MapZoom } from "./city-map";
+import { cityMapPoint, districtLock, districtMapPoint, districtPins, hoodStreets, isFogged, minimapPoint, recordWalkedCollector, sideAnchor, travelOptions, withWalked, youAreHereSidePoint, zoomBack, type MapZoom } from "./city-map";
 import { gridMenu, weaveRows, itemRows, itemActionId, GRID_REGIONS, alexStatusPips, bestNet, damagePreview, enrageLine, enemyPhaseBanner, foeCards, foeStatusPips, offScreenChip, phaseStepMs, phaseSummary, pipText, reflectApplies, reflectChip, splitPips, turnOrder, weavingReadout } from "./grid-ui";
 import type { GridAct } from "./dungeon";
 import { BIND_ACTIONS, DEFAULT_BINDS, TEXT_SCALES, applySettings, bindLabel, isBindableCode, panelKeyAction, rebind, scaledPt, type BindAction } from "./settings";
@@ -100,21 +101,24 @@ function hoodAt(x: number, z: number): Hood | null {
   return best;
 }
 
-/** Gamepad B (button 1) as Back/cancel while `active` (tasks 27, 47): edge-detected poll. */
-function useGamepadBack(active: boolean, onBack: () => void) {
-  const ref = useRef(onBack);
-  ref.current = onBack;
+/**
+ * Gamepad B-back handlers (task 106): panels register here and the central pad
+ * poll in Overlay runs them innermost-first (last mounted wins — a Save/Load
+ * confirm cancels before Pause steps back to its menu). A handler returns true
+ * when it took the press; otherwise padBackAction() is the mode fallback.
+ */
+const padBackHandlers: Array<() => boolean> = [];
+function usePadBack(handler: () => boolean) {
+  const ref = useRef(handler);
+  ref.current = handler;
   useEffect(() => {
-    if (!active) return;
-    let prev = false;
-    const id = window.setInterval(() => {
-      const pad = navigator.getGamepads?.().find((g) => g?.connected);
-      const pressed = Boolean(pad?.buttons[1]?.pressed);
-      if (pressed && !prev) ref.current();
-      prev = pressed;
-    }, 80);
-    return () => window.clearInterval(id);
-  }, [active]);
+    const fn = () => ref.current();
+    padBackHandlers.push(fn);
+    return () => {
+      const i = padBackHandlers.indexOf(fn);
+      if (i >= 0) padBackHandlers.splice(i, 1);
+    };
+  }, []);
 }
 
 /** Top-right narration. Dream scenes speak for the dream; the city adds the block you are on. */
@@ -190,6 +194,7 @@ function PanelShell({
   headerRight?: ReactNode; wide?: boolean; tab?: PanelTabId; children: ReactNode;
 }) {
   const setMode = useGame((s) => s.setMode);
+  const reduceMotion = useGame((s) => s.settings.reduceMotion);
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -218,7 +223,8 @@ function PanelShell({
     <div className="safe-pad pointer-events-auto absolute inset-0 flex items-end justify-center bg-scrim sm:items-center" data-panel-shell>
       <section ref={sectionRef}
         role="dialog" aria-modal="true" aria-labelledby="panel-title"
-        className={`flex max-h-[94dvh] w-full flex-col rounded-card border border-line-strong bg-ink-2 ${wide ? "max-w-5xl" : "max-w-3xl"}`}
+        style={{ animationDuration: `${uiTransitionMs("panel", reduceMotion)}ms` }}
+        className={`ui-enter flex max-h-[94dvh] w-full flex-col rounded-card border border-line-strong bg-ink-2 ${wide ? "max-w-5xl" : "max-w-3xl"}`}
       >
         <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <div className="min-w-0">
@@ -402,7 +408,12 @@ function Title({ started }: { started: boolean }) {
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [confirmSlot]);
-  useGamepadBack(Boolean(confirmSlot), () => setConfirmSlot(null));
+  // B-back (task 106): cancel the overwrite confirm first, else step back to the menu.
+  usePadBack(() => {
+    if (confirmSlot) { setConfirmSlot(null); return true; }
+    if (view !== "press" && view !== "menu") { setView("menu"); return true; }
+    return false;
+  });
   const pressStart = () => { unlockAudio(); setView("menu"); };
   useEffect(() => {
     if (view !== "press") return;
@@ -601,7 +612,7 @@ function FlavorWheel({ scene, focus, setFocus }: { scene?: number; focus: Flavor
               role="radio"
               aria-checked={focus === w.id}
               aria-label={`${w.label}, ${i + 1}${parts?.wheel[w.id] ? `: ${parts.wheel[w.id]}` : ""}`}
-              onClick={() => choose(w.id)} onMouseEnter={() => setFocus(w.id)}
+              onClick={() => choose(w.id)} onMouseEnter={() => setFocus(w.id)} onFocus={() => setFocus(w.id)}
               style={{ left: `${50 + Math.sin(a) * 40}%`, top: `${50 - Math.cos(a) * 40}%`, borderColor: `var(--color-flavor-${w.id})` }}
               className={`absolute min-h-14 min-w-20 -translate-x-1/2 -translate-y-1/2 rounded-card border-2 px-2 py-1 text-sm font-medium ${
                 focus === w.id ? "scale-[1.08] bg-amber text-ink" : "bg-panel text-paper"
@@ -632,19 +643,9 @@ function AffinityPopup() {
   const confirmLeave = useGame((s) => s.settings.gameplay.confirmLeave);
   const [focusIdx, setFocusIdx] = useState(0);
   useEffect(() => { setFocusIdx(0); }, [popup?.scene, popup?.ready]);
-  // Gamepad: B dismisses (no change), A chooses the focused option (dialogue-wheel §6).
-  useGamepadBack(Boolean(popup?.ready), dismiss);
-  useEffect(() => {
-    if (!popup?.ready) return;
-    let prevA = false;
-    const id = window.setInterval(() => {
-      const pad = navigator.getGamepads?.().find((g) => g?.connected);
-      const a = Boolean(pad?.buttons[0]?.pressed);
-      if (a && !prevA) { const o = popup.options[focusIdx]; if (o) choose(o); }
-      prevA = a;
-    }, 80);
-    return () => window.clearInterval(id);
-  }, [popup, focusIdx, choose]);
+  // Gamepad (task 106, dialogue-wheel §6): the central pad poll navigates this
+  // pop-up (d-pad focus, A clicks the focused option, B dismisses via
+  // padBackAction) — no separate pollers here, so A/B can never double-fire.
   useEffect(() => {
     if (!popup?.ready) return;
     const onKey = (e: KeyboardEvent) => {
@@ -671,7 +672,7 @@ function AffinityPopup() {
   } as const;
   return (
     <div className="safe-pad pointer-events-auto absolute inset-0 flex items-end justify-center bg-scrim sm:items-center" onClick={(e) => { if (e.target === e.currentTarget) dismiss(); }}>
-      <section role="dialog" aria-label="Optional affinity choice" className="affinity-card max-h-[94dvh] w-full max-w-xl overflow-y-auto rounded-card border border-amber bg-ink p-5 landscape:max-w-3xl">
+      <section role="dialog" aria-label="Optional affinity choice" data-pad-scope="popup" className="affinity-card max-h-[94dvh] w-full max-w-xl overflow-y-auto rounded-card border border-amber bg-ink p-5 landscape:max-w-3xl">
         <div className="affinity-head flex items-start justify-between gap-3">
           <div>
             <p className="text-sm tracking-widest text-amber uppercase">Optional · not part of the tone wheel</p>
@@ -688,7 +689,7 @@ function AffinityPopup() {
             const idx = popup.options.indexOf(o);
             return (
               <button key={o} type="button" role="radio" aria-checked={focusIdx === idx}
-                onMouseEnter={() => setFocusIdx(idx)} onClick={() => choose(o)}
+                onMouseEnter={() => setFocusIdx(idx)} onFocus={() => setFocusIdx(idx)} onClick={() => choose(o)}
                 className={`min-h-16 rounded-card border-2 px-3 py-2 text-left text-sm font-medium landscape:min-h-14 ${o === "leave" ? "bg-brick-hi text-ink" : "bg-panel text-paper"} ${focusIdx === idx ? "border-amber" : "border-line-strong"}`}>
                 <span aria-hidden>{o === "stay" ? "🪑 " : o === "help" ? "🛟 " : "🚪 "}</span>
                 {armed || (o === "leave" && !confirmLeave)
@@ -748,6 +749,7 @@ function LogButton() {
     <button
       type="button"
       onClick={openLog}
+      data-pad-skip
       aria-label="Open conversation log"
       className="min-h-11 min-w-11 shrink-0 rounded-card border border-line bg-panel px-3 py-2 text-sm font-medium text-paper"
     >
@@ -794,12 +796,14 @@ function LogRow({ entry, textScale }: { entry: LogEntry; textScale: number }) {
 
 /**
  * Conversation Log v0.2 modal (L1-L8): dialogue stays mounted behind it, so close returns the
- * exact line, wheel focus and pending pop-up. No slide animation, so prefers-reduced-motion
- * needs nothing extra. Speaker names only, no portraits (L7).
+ * exact line, wheel focus and pending pop-up. Enter transition runs through
+ * uiTransitionMs("log", …) (task 107), so reduce-motion makes it instant.
+ * Speaker names only, no portraits (L7).
  */
 function ConversationLog() {
   const log = useGame((s) => s.log);
   const textScale = useGame((s) => s.settings.textScale);
+  const reduceMotion = useGame((s) => s.settings.reduceMotion);
   const closeLog = useGame((s) => s.closeLog);
   const scrollRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -851,7 +855,8 @@ function ConversationLog() {
         role="dialog"
         aria-modal="true"
         aria-label="Conversation log"
-        className="flex h-dvh w-full flex-col border border-line bg-ink pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] sm:h-[min(940px,calc(100dvh-2rem))] sm:w-[min(1200px,calc(100vw-2rem))] sm:rounded-card sm:pt-0 sm:pr-0 sm:pb-0 sm:pl-0"
+        style={{ animationDuration: `${uiTransitionMs("log", reduceMotion)}ms` }}
+        className="ui-enter flex h-dvh w-full flex-col border border-line bg-ink pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] sm:h-[min(940px,calc(100dvh-2rem))] sm:w-[min(1200px,calc(100vw-2rem))] sm:rounded-card sm:pt-0 sm:pr-0 sm:pb-0 sm:pl-0"
       >
         <header className="flex items-center gap-3 border-b border-line px-4 py-3">
           <h2 className="font-display text-2xl text-paper">Conversation log</h2>
@@ -948,16 +953,24 @@ function PostWheelText({ text, textScale }: { text: string; textScale: number })
 
 function Dialogue() {
   const textScale = useGame((s) => s.settings.textScale);
+  const reduceMotion = useGame((s) => s.settings.reduceMotion);
   const node = useGame((s) => s.node);
   const save = useGame((s) => s.save);
   const pick = useGame((s) => s.pickChoice);
   const advance = useGame((s) => s.advanceLine);
   const postWheel = useGame((s) => s.postWheel);
+  const popup = useGame((s) => s.popup);
   const [wheelFocus, setWheelFocus] = useState<FlavorId | null>(null);
   useEffect(() => { setWheelFocus(null); }, [node]);
+  // B-back in dialogue unfocuses the wheel (dialogue-wheel §4); it never cancels the choice.
+  usePadBack(() => {
+    setWheelFocus(null);
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    return true;
+  });
   if (postWheel) return (
     <div className="safe-pad pointer-events-none absolute inset-x-0 bottom-0">
-      <section className="pointer-events-auto mx-auto max-h-[92dvh] max-w-2xl overflow-y-auto rounded-card border border-line bg-ink p-4">
+      <section data-pad-scope="dialogue" style={{ animationDuration: `${uiTransitionMs("dialogue", reduceMotion)}ms` }} className="ui-enter pointer-events-auto mx-auto max-h-[92dvh] max-w-2xl overflow-y-auto rounded-card border border-line bg-ink p-4">
         <div className="flex items-start justify-between gap-3">
           <p className="font-display text-lg text-amber">{postWheel.speaker}</p>
           <LogButton />
@@ -971,24 +984,28 @@ function Dialogue() {
   const line = resolveLine(node, save);
   if (!line) return null;
   const choices = shownChoices(line, save);
+  // Task 108: scenes 18/26/27 show scene text, then the Help/Leave pop-up, then the wheel.
+  const preWheelPending = Boolean(popup?.preWheel && !popup.ready);
   const parts = line.wheel ? sceneLocParts(line.wheel.scene) : null;
   const focusedFlavor = WHEEL.find((w) => w.id === wheelFocus);
   return (
     <div className="safe-pad pointer-events-none absolute inset-x-0 bottom-0">
-      <section className={`dialogue-card pointer-events-auto mx-auto max-w-2xl rounded-card border border-line bg-ink p-4 ${line.wheel ? "has-wheel" : ""}`}>
+      <section data-pad-scope="dialogue" style={{ animationDuration: `${uiTransitionMs("dialogue", reduceMotion)}ms` }} className={`dialogue-card ui-enter pointer-events-auto mx-auto max-w-2xl rounded-card border border-line bg-ink p-4 ${line.wheel ? "has-wheel" : ""}`}>
         <div className="dialogue-main">
           <div className="flex items-start justify-between gap-3">
             <p className="font-display text-lg text-amber">{line.speaker}</p>
             <LogButton />
           </div>
           <p className="mt-1 leading-relaxed text-paper" style={{ fontSize: `${scaledPt(12, textScale)}pt` }}>{line.text}</p>
-          {line.wheel && (
+          {line.wheel && !preWheelPending && (
             <p className="wheel-preview mt-2 text-sm text-mute-strong" aria-live="polite">
               {focusedFlavor ? (parts?.wheel[focusedFlavor.id] ?? PRE81_WHEEL_LINES[node]?.[focusedFlavor.id as keyof typeof PRE81_WHEEL_LINES[string]] ?? focusedFlavor.hint) : "Pick a tone"}
             </p>
           )}
         </div>
-        {line.wheel ? (
+        {preWheelPending ? (
+          <div className="mt-3"><Btn onClick={advance}>Continue</Btn></div>
+        ) : line.wheel ? (
           <FlavorWheel scene={line.wheel.scene} focus={wheelFocus} setFocus={setWheelFocus} />
         ) : (
         <div className="mt-3 flex flex-col gap-2">
@@ -1014,6 +1031,8 @@ function PhonePanel() {
   const close = useGame((s) => s.closePanels);
   const reply = useGame((s) => s.phoneReply);
   const [who, setWho] = useState<string | null>(null);
+  // B-back: thread returns to the list first, then the panel closes (task 106).
+  usePadBack(() => { if (who) setWho(null); else close(); return true; });
   const thread = THREADS.find((t) => t.id === who);
   const person = CAST.find((c) => c.id === who);
   return (
@@ -1181,6 +1200,8 @@ function MapPanel() {
   const hereHood = hoodAt(origin.x, origin.z);
   const hood = hoodsIn(selected).find((h) => h.id === hoodId) ?? hoodsIn(selected)[0]!;
   const back = () => { if (confirm) setConfirm(null); else if (zoom > 0) setZoom(zoomBack(zoom)); else close(); };
+  // B-back steps out one zoom / cancels travel confirm, same as Esc (task 106).
+  usePadBack(() => { back(); return true; });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code === "Escape") { e.preventDefault(); e.stopPropagation(); back(); }
@@ -1213,19 +1234,20 @@ function MapPanel() {
             <div>
               <div className="relative h-[280px] overflow-hidden rounded-card border border-line-strong sm:h-96" role="group" aria-label="Nine sides map">
                 <img src={assetUrl("/art/districts/city.jpg")} alt="Compressed Chicago, nine sides around the river bend" className="h-full w-full object-cover" />
-                {NINE.map((d, i) => {
+                {NINE.map((d) => {
                   const dlock = districtLock(d.id, save);
+                  const at = sideAnchor(d.id);
                   return (
-                    <button key={d.id} type="button" aria-pressed={d.id === selected}
+                    <button key={d.id} type="button" aria-pressed={d.id === selected} data-side={d.id}
                       onClick={() => setSelected(d.id)} onDoubleClick={() => !dlock.locked && setZoom(1)}
                       className={`absolute min-h-11 -translate-x-1/2 -translate-y-1/2 rounded-chip border-2 px-2 py-1 text-sm ${d.id === selected ? "border-amber bg-amber font-medium text-ink" : "border-paper bg-ink/85 text-paper"}`}
-                      style={{ left: `${18 + (i % 3) * 32}%`, top: `${18 + Math.floor(i / 3) * 32}%` }}>
+                      style={{ left: `${at.left}%`, top: `${at.top}%` }}>
                       {d.name}{dlock.locked ? " 🔒 Locked" : ""}
                     </button>
                   );
                 })}
-                {(() => { const pt = cityMapPoint(origin.x, origin.z); return (
-                  <span data-testid="you-are-here" className="absolute -translate-x-1/2 -translate-y-1/2 rounded-chip border border-amber bg-ink px-2 py-1 text-sm text-amber" style={{ left: `${pt.left}%`, top: `${pt.top}%` }}>▲ You{hereHood ? ` · ${hereHood.name}` : ""}</span>
+                {(() => { const pt = hereHood ? youAreHereSidePoint(hereHood) : cityMapPoint(origin.x, origin.z); return (
+                  <span data-testid="you-are-here" data-side={hereHood?.district} className="absolute -translate-x-1/2 translate-y-6 rounded-chip border border-amber bg-ink px-2 py-1 text-sm text-amber" style={{ left: `${pt.left}%`, top: `${pt.top}%` }}>▲ You{hereHood ? ` · ${hereHood.name}` : ""}</span>
                 ); })()}
               </div>
               <p className="mt-1 text-sm text-mute-strong">Stand-in art: painted labels are not approved geography. Arrows move · Enter opens · − / + zooms.</p>
@@ -2008,7 +2030,9 @@ function DreamBar() {
           </p>
         )}
       </div>
-      <div data-region="minimap" aria-hidden className="pointer-events-none" />
+      <div data-region="minimap" className="pointer-events-none justify-self-end">
+        <MinimapView />
+      </div>
       <div data-region="foe-stack" className={`${card} overflow-y-auto`}>
         {cards.length === 0 && <p className="text-sm text-paper">No foes left on this floor.</p>}
         {cards.map((c) => c.focused ? (
@@ -2182,7 +2206,8 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [confirm]);
-  useGamepadBack(Boolean(confirm), () => setConfirm(null));
+  // B-back cancels an open confirm first; with none open the parent (Pause/Title) steps back.
+  usePadBack(() => { if (!confirm) return false; setConfirm(null); return true; });
   const act = (slot: SlotState) => {
     const policy = slotActions(slot, kind);
     if (kind === "save") {
@@ -2224,7 +2249,7 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
             {confirm.action === "load" && `Load ${saveSlotLabel(confirm.id)}? Unsaved progress will be lost.`}
           </p>
           <div className="mt-2 flex gap-2">
-            <Btn onClick={() => setConfirm(null)}>Cancel</Btn>
+            <Btn autoFocus onClick={() => setConfirm(null)}>Cancel</Btn>
             <Btn
               tone="danger"
               onClick={() => {
@@ -2251,6 +2276,8 @@ function SettingsPanel({ back }: { back: () => void }) {
   const setSettings = useGame((s) => s.setSettings);
   const [tab, setTab] = useState<"accessibility" | "gameplay" | "controls" | "audio">("accessibility");
   const [listening, setListening] = useState<BindAction | null>(null);
+  // B-back cancels a pending rebind first; otherwise the parent steps back.
+  usePadBack(() => { if (!listening) return false; setListening(null); return true; });
   useEffect(() => {
     if (!listening) return;
     const onKey = (e: KeyboardEvent) => {
@@ -2390,7 +2417,7 @@ function ResultsPanel() {
   const [showLog, setShowLog] = useState(false);
   return (
     <div className="pointer-events-auto absolute inset-0 z-30 flex items-end justify-center bg-ink/70 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center" data-results={results.kind}>
-      <section role="dialog" aria-modal="true" aria-label={results.title} className="flex max-h-[92dvh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-card border border-line bg-ink-2 p-5">
+      <section role="dialog" aria-modal="true" aria-label={results.title} data-pad-scope="results" className="flex max-h-[92dvh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-card border border-line bg-ink-2 p-5">
         <div>
           <p className="text-sm tracking-widest text-amber uppercase">{results.kind === "victory" ? "Victory" : "Defeat"}</p>
           <h2 className="mt-1 font-display text-3xl">{results.title}</h2>
@@ -2491,6 +2518,13 @@ function PausePanel() {
   const confirmQuitSetting = useGame((s) => s.settings.gameplay.confirmQuit);
   const [view, setView] = useState<"menu" | "save" | "load" | "settings">("menu");
   const [confirmQuit, setConfirmQuit] = useState(false);
+  // B-back (task 106): quit confirm cancels, sub-views return to the menu, menu resumes.
+  usePadBack(() => {
+    if (confirmQuit) setConfirmQuit(false);
+    else if (view !== "menu") setView("menu");
+    else closePanels();
+    return true;
+  });
   return (
     <div className="pointer-events-auto absolute inset-0 grid place-items-center overflow-y-auto bg-ink/70 p-3">
       {view === "save" || view === "load" ? (
@@ -2634,7 +2668,7 @@ export function Overlay() {
   }, []);
 
   // Conversation Log controller: View opens/closes, B closes, A ignored while open.
-  // Edge-detected polling; no other gamepad input exists in the build yet.
+  // Edge-detected polling; the same poll drives panel/dialogue/pop-up/Results nav below.
   useEffect(() => {
     let prev: boolean[] = [];
     const id = window.setInterval(() => {
@@ -2659,12 +2693,32 @@ export function Overlay() {
         const dy = logStickScroll(pad.axes[3] ?? 0);
         if (dy) logEl.scrollBy({ top: dy });
       }
-      // Task 93: gamepad nav on Title/Pause/panels (focus move + confirm).
-      if (!st.logOpen && ["title","pause","journal","bonds","map","phone"].includes(st.mode)) {
+      // Tasks 93 + 106: gamepad nav on Title/Pause/panels AND dialogue, affinity
+      // pop-ups and Results (d-pad focus, A confirm, B back — back is not skipped).
+      if (!st.logOpen && ["title","pause","journal","bonds","map","phone","dialogue","popup","results"].includes(st.mode)) {
         for (const i of pressedEdges(prev, pad.buttons)) {
           const a = padNavAction(i, { mode: st.mode, logOpen: false });
-          if (!a || a === "back" || a === "openLog" || a === "closeLog") continue;
-          const els = [...document.querySelectorAll<HTMLElement>(".game-root button:not([disabled])")].filter((e) => e.offsetParent !== null);
+          if (!a || a === "openLog" || a === "closeLog") continue;
+          if (a === "back") {
+            // Innermost panel handler first (confirm cancel, zoom step, thread list,
+            // wheel unfocus); padBackAction is the mode-level fallback.
+            let handled = false;
+            for (const fn of [...padBackHandlers].reverse()) if (fn()) { handled = true; break; }
+            if (!handled) {
+              const act = padBackAction(st.mode);
+              if (act === "dismissPopup") st.popupDismiss();
+              else if (act === "closeResults") st.closeResults();
+              else if (act === "unfocusDialogue") (document.activeElement as HTMLElement | null)?.blur?.();
+              else if (act === "closePanels" || (act === "panelBack" && st.mode !== "title")) st.closePanels();
+            }
+            continue;
+          }
+          // Dialogue/pop-up/Results navigate only their own card (never the Log
+          // button — View opens the log — and never HUD/toast buttons behind it).
+          const scoped = ["dialogue","popup","results"].includes(st.mode);
+          const root = scoped ? document.querySelector(`[data-pad-scope="${st.mode}"]`) : document.querySelector(".game-root");
+          const els = [...(root?.querySelectorAll<HTMLElement>("button:not([disabled]):not([data-pad-skip])") ?? [])]
+            .filter((e) => e.offsetParent !== null);
           if (!els.length) continue;
           const cur = els.indexOf(document.activeElement as HTMLElement);
           if (a === "confirm") { (els[cur] ?? els[0]).click(); }

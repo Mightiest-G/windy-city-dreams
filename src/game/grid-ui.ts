@@ -214,7 +214,8 @@ export function bestNet<T extends { id: string; net: number; legal: boolean }>(r
   return best?.id ?? null;
 }
 /** Dream Weavings per weapon (combat §12.1) with Dec 19 halved costs, round half up: Recall Volley 7, Lull Wave 8.
- * Readout data only — live resolution still uses the generic Weave (sheet weaveCost/weavePower). */
+ * Task 105: these are the LIVE Weave costs — sheet() (logic.ts) reads them through
+ * weavingCost(), so the readout, the menu row and the DE actually spent all agree. */
 export const WEAVINGS: Record<string, { name: string; deCost: number; shape: string; power: number; status: string; cooldown: number; damageType: "physical" | "dream" }> = {
   sword: { name: "Seam Cleave", deCost: 6, shape: "Close: 3-tile arc", power: 1.4, status: "none", cooldown: 0, damageType: "physical" },
   axe: { name: "Sundering Drop", deCost: 5, shape: "Close: single adjacent", power: 2.4, status: "Defense Down, 2 turns", cooldown: 1, damageType: "physical" },
@@ -226,6 +227,27 @@ export const WEAVINGS: Record<string, { name: string; deCost: number; shape: str
   gun: { name: "Flare Shot", deCost: 7, shape: "Ranged: line 4, pierces", power: 1.1, status: "Fear 1 turn, 25%", cooldown: 1, damageType: "physical" },
   rod: { name: "Waking Blow", deCost: 6, shape: "Close: single adjacent", power: 1.7, status: "Stun 1 turn, 30%", cooldown: 2, damageType: "physical" },
 };
+/**
+ * Live Weave DE cost (task 105): the equipped weapon's locked Dec 19 Weaving cost
+ * (bow Recall Volley 7, staff Lull Wave 8, …); unarmed/unknown weapons keep the
+ * generic fallback (sheet's 6, or 3 with Intelligence invested).
+ */
+export function weavingCost(weaponId: string | null | undefined, fallback: number): number {
+  return (weaponId && WEAVINGS[weaponId]?.deCost) || fallback;
+}
+/**
+ * Facing marker (task 104, grid-combat §5.1): an open faced tile gets the chevron
+ * ON that tile; a foe on the faced tile gets the edge badge instead; a wall gets
+ * neither. Never a chevron on Alex's own tile.
+ */
+export function facingMarker(front: { x: number; z: number; open: boolean; foe: boolean }):
+  | { kind: "chevron"; x: number; z: number }
+  | { kind: "badge"; x: number; z: number }
+  | null {
+  if (front.foe) return { kind: "badge", x: front.x, z: front.z };
+  if (front.open) return { kind: "chevron", x: front.x, z: front.z };
+  return null;
+}
 /** §12.3 readout + disabled states; reason is always text. Cooldown/Shaken are caller state (not in live engine). */
 export function weavingReadout(weaponId: string | null | undefined, opts: { de: number; foeInReach: boolean; cooldown?: number; shaken?: boolean }) {
   const w = (weaponId && WEAVINGS[weaponId]) || null;

@@ -1,9 +1,13 @@
 /**
  * Task 93: gamepad navigation helpers for Title / Pause / main panels.
- * Pure logic only — overlay.tsx (owned elsewhere) still needs wiring: poll the pad
- * in its existing interval, feed button states through pressedEdges(), map each
- * edge with padNavAction(), and move DOM focus with focusNextIndex() over the
- * panel's focusable buttons (confirm = click focused, back = existing handlers).
+ * Pure logic only — overlay.tsx polls the pad in its existing interval, feeds
+ * button states through pressedEdges(), maps each edge with padNavAction(), and
+ * moves DOM focus with focusNextIndex() over the panel's focusable buttons
+ * (confirm = click focused). Task 106: B-back is no longer skipped — the
+ * innermost registered panel handler runs first (confirm cancels, map zoom
+ * steps back, phone thread returns to the list, dialogue unfocuses), then
+ * padBackAction() is the mode-level fallback. Dialogue, affinity pop-ups and
+ * Results are in the navigation set alongside Title/Pause/panels.
  * Standard mapping: A=0 confirm, B=1 back, View=8 log, d-pad 12/13/14/15.
  */
 export type PadNavAction = "up" | "down" | "left" | "right" | "confirm" | "back" | "openLog" | "closeLog" | null;
@@ -29,6 +33,31 @@ export function padNavAction(button: number, ctx: PadNavContext): PadNavAction {
     case 0: return "confirm";
     case 1: return "back";
     default: return null;
+  }
+}
+
+export type PadBackAction = "dismissPopup" | "closeResults" | "unfocusDialogue" | "closePanels" | "panelBack" | "none";
+
+/**
+ * Mode-level B-back fallback (task 106), used when no inner panel handler took
+ * the press: pop-up B dismisses (no change), Results B continues, dialogue B
+ * unfocuses the wheel (a dialogue choice is not cancellable), Journal/Bonds B
+ * closes the panel. Title/Map/Phone/Pause own sub-views, so their handlers run
+ * first ("panelBack"); with none registered they fall back to closing the
+ * panel — except Title, which never drops into play.
+ */
+export function padBackAction(mode: string): PadBackAction {
+  switch (mode) {
+    case "popup": return "dismissPopup";
+    case "results": return "closeResults";
+    case "dialogue": return "unfocusDialogue";
+    case "journal":
+    case "bonds": return "closePanels";
+    case "title":
+    case "map":
+    case "phone":
+    case "pause": return "panelBack";
+    default: return "none";
   }
 }
 

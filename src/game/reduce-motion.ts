@@ -1,10 +1,11 @@
 /**
  * Task 95: reduce-motion helpers. settings.ts already resolves the Accessibility
  * toggle (defaulting from prefers-reduced-motion) and stamps
- * html[data-reduce-motion="1"] for styles.css; overlay.tsx already reads
- * settings.reduceMotion for combat phase timing. Wiring still needed in
- * overlay.tsx: use motionDuration()/shouldAnimate() for dialogue, Conversation
- * Log and panel transitions instead of fixed durations.
+ * html[data-reduce-motion="1"] for styles.css; overlay.tsx reads
+ * settings.reduceMotion for combat phase timing. Task 107: overlay.tsx also
+ * drives the dialogue, Conversation Log and panel enter transitions through
+ * uiTransitionMs() (the .ui-enter keyframes in styles.css), so the setting
+ * zeroes them instead of relying on the CSS kill-switch alone.
  */
 /** Effective setting: explicit toggle wins; otherwise the OS preference. */
 export function resolveReduceMotion(setting: boolean | undefined, mediaMatches: boolean): boolean {

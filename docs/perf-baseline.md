@@ -29,3 +29,21 @@ R2 models was **not** measured; do not read these numbers as FPS.
   `scripts/headless-smoke.mjs` with an rAF FPS sample after New game.
 - Bundle weight is dominated by `routes` + `asset-url` chunks; code-splitting
   those is the obvious first lever if load time becomes a problem.
+
+## GM 111–113 attempt (2026-12-26, rc13-tasks101-120)
+
+- Build: 20.5 s wall, `.output` 7.2 MB, 0 GLBs. Tests 350 + 55 pass.
+- 111 headless Chromium: Playwright Chromium download is proxy-blocked on
+  this VM (`npx playwright install chromium` download failure). System
+  Chromium at `/opt/meta-chromium/chrome` refuses launch:
+  "Hatch WebGL domain policy is required for browser startup" (exit 13).
+  `scripts/headless-smoke.mjs` now auto-detects `WCD_CHROMIUM_PATH` /
+  `/opt/meta-chromium/chrome`, catches launch failure, and falls back to
+  fetch checks (Title HTML + favicon/manifest 200) with dialogue/log steps
+  explicitly UNVERIFIED — never silently passed.
+- 112 city load/FPS with live R2 models: NOT measured (no launchable
+  browser). Numbers above are build/server only, not FPS.
+- 113 rendered touch targets at 390×844 / 844×390: NOT measured (same
+  blocker). CSS min sizes are asserted in tests, rendered px are not.
+- Unblock: run on a machine where `npx playwright install chromium`
+  succeeds, then `node scripts/headless-smoke.mjs`.

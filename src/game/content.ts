@@ -5,6 +5,7 @@ import { hoodLine } from "./neighborhoods";
 import { bondLabel as bondOn500 } from "./affinity";
 import { emptyTally } from "./endings";
 import { loc, sceneLocParts, turnawayText } from "./story-loc.gen";
+import { ACT2_SCENES } from "./act2.gen";
 import { SAVE_VERSION, START_AFFINITY } from "./endings.data";
 import type {
   CharacterId,
@@ -126,8 +127,9 @@ const inviteBeat=(node:string,prev:string,incoming:string,accept:string,decline:
 // secondDate gates (8/15/22, affinity >= 0) from endings.data/affinity gateTurnAway. Each flavor's
 // outcome choice leads to a reaction node (Alex line + her reaction + post), since story-loc.gen has
 // no loc entries for these scenes; PRE81_WHEEL_LINES is exported for wheel-preview wiring.
-// Known gap: doc Help/Leave pop-ups for 18/26/27 sit before/mid-wheel; the store fires the
-// dialogue.gen pop-up after the wheel, so Leave does not end those scenes before the wheel.
+// Task 108: Help/Leave pop-ups for 18/26/27 sit BEFORE the wheel (store.ts
+// PRE_WHEEL_POPUP_SCENES): scene text, then pop-up, then wheel; Leave ends the
+// scene and the wheel does not play. No second pop-up fires after those wheels.
 const FLAVORS = ["direct","witty","flirt","aggressive","sigma","deflect","empathetic"] as const;
 type Flavor = (typeof FLAVORS)[number];
 type StubWheel = Record<Flavor, readonly [string, string] | readonly [string, string, string]>;
@@ -182,6 +184,37 @@ const PRE81_LINES: Record<string, Line> = {
 // Scene 66 bench text when the chocolate was already offered (old saves): no chocolate beat.
 const BENCH_PRE_NO_CHOC = "I was sitting on a bench outside a coffee shop, staring at my phone like it held the answers to all my problems. The truth was, I didn’t even know who to text or what to say. Amber was still mad, Sarah didn’t trust me, and Riley… well, she was just disappointed. I can’t keep this up Finally catching on, genius? Took you long enough I shoved Alexa deeper into my pocket, too drained to argue with her. That’s when I heard someone calling my name. Alex? Hey, is that you? I looked up to see Lily hurrying toward me, her usual slightly disheveled look somehow charming as always. Her long cardigan was slipping off one shoulder, and her grocery bag looked ready to explode. Oh, hey, Lily. She stopped in front of me, tilting her head as she studied my face. You look… kind of awful. Are you okay? I laughed weakly, shaking my head. Not really. Just having one of those weeks. Her eyes softened as she plopped down next to me, the groceries forgotten for the moment. Want to talk about it? I’m a great listener. Well, kind of. I might zone out if it’s too complicated, but I’ll try! I couldn’t help but smile at her honesty. It’s just… everything feels like it’s falling apart. I’m trying to help everyone, but I’m screwing up left and right. Amber, Sarah, Riley—they all have these big expectations, and I’m just… me.";
 const BENCH_OPENER_CANON = "Amber was still mad, Sarah didn’t trust me, and Riley… well, she was just disappointed. ";
+
+// GM batch 3, tasks 116-120: Act II scenes 39/40/41/43/44 from act2.gen.ts
+// (verbatim, mandatory, no wheel). Each scene is a chain of Line nodes
+// act2_s039, act2_s039_2, ... linked by `next`; the terminal line's Continue
+// choice sets act2_s0NN_done and chains on: 39 -> 40 -> 41 -> mirror_gate
+// (existing scene 42), 43 -> 44 -> end flag (scene 45 out of scope, not invented).
+// Scenes 43/44 identification pending confirmation. Scene 43 is prose only:
+// its Real Alex combat hook flag is pending confirmation and the fight already
+// exists on Dream Factory floor 5 (dream.ts "real-alex") — no second fight here.
+const ACT2_SPEAKER: Record<string, string> = { narr: "Alex", alex: "Alex", alexa: "Alexa", real_alex: "Real Alex" };
+const act2Chain = (scene: number, nextNode: string | null): Record<string, Line> => {
+  const data = ACT2_SCENES.find((s) => s.scene === scene)!;
+  const base = `act2_s${String(scene).padStart(3, "0")}`;
+  const out: Record<string, Line> = {};
+  data.lines.forEach((l, i) => {
+    const id = i === 0 ? base : `${base}_${i + 1}`;
+    const speaker = ACT2_SPEAKER[l.speaker] ?? l.speaker;
+    out[id] = i < data.lines.length - 1
+      ? { speaker, text: l.text, next: `${base}_${i + 2}` }
+      : { speaker, text: l.text, choices: [{ label: "Continue", ...(nextNode ? { next: nextNode } : {}), effects: [{ op: "flag", id: `${base}_done` }] }] };
+  });
+  return out;
+};
+const ACT2_LINES: Record<string, Line> = {
+  ...act2Chain(39, "act2_s040"),
+  ...act2Chain(40, "act2_s041"),
+  ...act2Chain(41, "mirror_gate"),
+  // 43/44 identification pending confirmation (tasks 119/120).
+  ...act2Chain(43, "act2_s044"),
+  ...act2Chain(44, null),
+};
 
 
 export const LINES: Record<string, Line> = {
@@ -424,6 +457,8 @@ export const LINES: Record<string, Line> = {
     speaker: "Alexa",
     text: "The mirror is down. The factory will build a worse one later. Right now it is only floor and the hum. That is a win. Don't dress it up.",
   },
+  // Act II 39/40/41/43/44 verbatim chains (tasks 116-120; see ACT2_LINES above).
+  ...ACT2_LINES,
   riley_date: {
     speaker: "Riley",
     text: "You showed. Good. I was about to film the carpet because the carpet isn't boring. Camera's charged. Don't tell me to be careful, and don't just stand there like a hostage.",
@@ -1536,6 +1571,9 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
         ],
       },
       // Task 75 invites: canon message/call for 22/27; 64 has no canon invite text — title stub PENDING Gabriel.
+      // Task 109: WCD_Act1_script.v4_2b.md scenes 22/27 carry no canon invite reply labels
+      // (checked: script opens on narration + Sarah's line, no accept/decline text), so the
+      // generic "I'm in." / "Not this time." labels stay, flagged PENDING Gabriel — not canon.
       inviteBeat("sarah_protest","sarah_room","Alex, I need you tomorrow. We’re organizing a protest downtown for police reform. No excuses. Meet me at City Hall at 8 a.m. sharp. Bring coffee.","I'm in.","Not this time."),
       inviteBeat("sarah_reform","sarah_protest","Alex, I need you down at the station. They’re having a meeting about police reform, and I need backup.","I'm in.","Not this time."),
       inviteBeat("sarah_flyers","sarah_reform","Sarah's campaign office — Unfinished flyers","I'm in.","Not this time."),

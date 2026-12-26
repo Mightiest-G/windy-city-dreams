@@ -69,11 +69,16 @@ test("pre81 store flows: wheel score + pop-up (8 witty/stay, 26 empathetic/help,
   assert.equal(st.save.affinity.lily, 15); assert.equal(st.node, "lily_romcom_witty");
   assert.match(C.LINES[st.node].text, /Die Hard count/); assert.match(C.LINES[st.node].text, /clean it up later/);
 
+  // Task 108: scene 26 Help/Leave pop-up sits before the wheel (help +10, then empathetic +10).
   st = open(mk({ lily_sink: true }), "lily_sink");
-  useGame.getState().pickFlavor("empathetic"); st = useGame.getState();
-  assert.ok(st.popup?.options.includes("help"));
-  if (st.toast) useGame.getState().clearToast();
+  assert.ok(st.popup?.preWheel && !st.popup.ready, "pre-wheel pop-up parked behind scene text");
+  useGame.getState().advanceLine(); st = useGame.getState();
+  assert.equal(st.mode, "popup"); assert.ok(st.popup?.options.includes("help"));
   useGame.getState().popupChoose("help"); st = useGame.getState();
+  assert.equal(st.mode, "dialogue"); assert.equal(st.node, "lily_sink");
+  assert.equal(st.save.affinity.lily, 10);
+  useGame.getState().pickFlavor("empathetic"); st = useGame.getState();
+  assert.equal(st.popup, null, "no second pop-up after the wheel");
   assert.equal(st.save.affinity.lily, 20); assert.ok(st.save.flags.lily_sink_done);
 
   for (const [node, who, flavor, want] of [["jess_5k", "jess", "direct", 10], ["sarah_protest", "sarah", "direct", 10], ["olivia_criticism", "olivia", "empathetic", 10], ["jess_door", "jess", "witty", -10]]) {

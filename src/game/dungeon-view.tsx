@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { TILE, driverColor, floorOf, frontTile, wallTiles } from "./dungeon";
 import { useGame } from "./store";
 import type { DungeonId } from "./types";
-import { TILE_LAYERS, cornerBracketSegments, crossHatchSegments, dotGridPoints, hatchSegments, type Seg } from "./grid-ui";
+import { TILE_LAYERS, cornerBracketSegments, crossHatchSegments, dotGridPoints, facingMarker, hatchSegments, type Seg } from "./grid-ui";
 
 const FLOOR_COLOR: Record<DungeonId, string> = {
   factory: "#5c4034",
@@ -174,12 +174,15 @@ export function DungeonFloor() {
       {layerSegs(front, frame(0.48), layer.reach!.color, layer.reach!.keyline, 0.05, "reach-edge", 0.19)}
       {/* Cursor: four corner brackets (paper + ink keyline) */}
       {layerSegs(front, cornerBracketSegments(), layer.cursor!.color, layer.cursor!.keyline, 0.06, "cursor-brackets", 0.21)}
-      {/* Facing: chevron on Alex; edge badge (disc + arrowhead) when a foe stands on the faced tile */}
-      <mesh position={[run.x * TILE, 0.2, run.z * TILE]} rotation={[-Math.PI / 2, 0, (run.facing ?? 0) * (Math.PI / 2)]} renderOrder={4}>
-        <coneGeometry args={[TILE * 0.16, TILE * 0.3, 3]} />
-        <meshBasicMaterial color={layer.facing!.color} toneMapped={false} />
-      </mesh>
-      {front.foe && (
+      {/* Facing (task 104, §5.1): chevron ON the faced tile when it is open; edge badge
+          (disc + arrowhead) instead when a foe stands there; nothing against a wall. */}
+      {facingMarker(front)?.kind === "chevron" && (
+        <mesh position={[front.x * TILE, 0.2, front.z * TILE]} rotation={[-Math.PI / 2, 0, (run.facing ?? 0) * (Math.PI / 2)]} renderOrder={4}>
+          <coneGeometry args={[TILE * 0.16, TILE * 0.3, 3]} />
+          <meshBasicMaterial color={layer.facing!.color} toneMapped={false} />
+        </mesh>
+      )}
+      {facingMarker(front)?.kind === "badge" && (
         <group position={[((run.x + front.x) / 2) * TILE, 0.24, ((run.z + front.z) / 2) * TILE]}>
           <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={5}>
             <circleGeometry args={[TILE * 0.17, 20]} />

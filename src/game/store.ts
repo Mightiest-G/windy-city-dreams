@@ -310,8 +310,12 @@ function dreamClip(save: Save, act: GridAct): string | null {
 
 type Emote = { id: string; clip: string; token: number };
 
-/** Optional affinity pop-up (Dialogue spec §6). `ready` once the outcome toast is gone; `next` = dialogue node after. */
-export type Popup = { scene: number; target: CharacterId; options: PopupOption[]; armed: boolean; ready: boolean; next: string | null };
+/** Optional affinity pop-up (Dialogue spec §6). `ready` once the outcome toast is gone; `next` = dialogue node after.
+ * Task 108: `preWheel` pop-ups (scenes 18/26/27) sit BEFORE the wheel — openTalk parks one
+ * not-ready behind the scene text, Continue (advanceLine) opens it, Help/dismiss returns to
+ * the wheel node (`next`), Leave ends the scene and the wheel never plays. */
+export type Popup = { scene: number; target: CharacterId; options: PopupOption[]; armed: boolean; ready: boolean; next: string | null; preWheel?: boolean };
+export const PRE_WHEEL_POPUP_SCENES: readonly number[] = [18, 26, 27];
 
 type Scored = { save: Save; toast: Toast | null; popup: Popup | null };
 
@@ -604,17 +608,34 @@ export const useGame = create<State>()(
         const token = (get().emote?.token ?? 0) + 1;
         // Talking to her in person is meeting her (tally.firstMet order).
         const met = who ? attendScene(get().save, null, [who]) : get().save;
+        // Task 108: scenes 18/26/27 Help/Leave pop-up before the wheel. Park it
+        // not-ready behind the scene text; advanceLine opens it, then Help/dismiss
+        // returns here for the wheel and Leave ends the scene (popupChoose).
+        const wheelScene = resolveLine(id, met)?.wheel?.scene;
+        const spec = wheelScene != null && PRE_WHEEL_POPUP_SCENES.includes(wheelScene) ? specScene(wheelScene) : undefined;
+        const target = spec?.popup?.target as CharacterId | null | undefined;
+        const options = (spec?.popup?.options ?? []).filter((o): o is PopupOption => o in POPUP_DELTA);
+        const popup: Popup | null = spec && target && target in met.affinity && options.length
+          ? { scene: spec.scene, target, options, armed: false, ready: false, next: id, preWheel: true }
+          : null;
         set({
           save: met,
           mode: "dialogue",
           log: appendShown(get().log, id, met),
           node: id,
+          popup,
           emote: who ? { id: who, clip: GREET_CLIP[who], token } : get().emote,
         });
       },
       advanceLine: () => {
         if (get().logOpen) return;
         playSfx("crosswalk-signal-beep", 0.07, 0.15);
+        // Task 108: Continue past the scene text opens the pre-wheel pop-up (18/26/27).
+        const pending = get().popup;
+        if (pending?.preWheel && !pending.ready) {
+          set({ mode: "popup", node: null, popup: { ...pending, ready: true } });
+          return;
+        }
         const pw = get().postWheel;
         if (pw) {
           set({
@@ -668,6 +689,8 @@ export const useGame = create<State>()(
       },
       pickFlavor: (flavor) => {
         if (get().logOpen) return;
+        // Task 108: the pre-wheel pop-up (18/26/27) resolves before any flavor pick.
+        if (get().popup?.preWheel) return;
         lastFlavor = flavor;
         const { node, save, mode } = get();
         if (!node || mode !== "dialogue" || !WHEEL.some((w) => w.id === flavor)) return;
@@ -692,7 +715,8 @@ export const useGame = create<State>()(
           }
           const target = spec.popup?.target as CharacterId | null | undefined;
           const options = (spec.popup?.options ?? []).filter((o): o is PopupOption => o in POPUP_DELTA);
-          const popup = target && target in out.affinity && options.length
+          // Task 108: 18/26/27 already had their pop-up before the wheel — never a second one after.
+          const popup = target && target in out.affinity && options.length && !PRE_WHEEL_POPUP_SCENES.includes(spec.scene)
             ? { scene: spec.scene, target, options, armed: false, ready: !toast, next: null }
             : null;
           return { save: out, toast, popup };
@@ -750,8 +774,21 @@ export const useGame = create<State>()(
           scene: popup.scene,
           place: save.scene,
         });
+        // Task 108: Leave at a pre-wheel pop-up (18/26/27) ends the scene — the wheel
+        // does not play. Same ending bookkeeping as a wheel outcome (done flag, invite
+        // flag cleared, slot spent), minus the wheel score/post-wheel text.
+        if (popup.preWheel && option === "leave" && popup.next) {
+          next = applyEffects(next, [
+            { op: "flag", id: `${popup.next}_done` },
+            { op: "flag", id: popup.next, on: false },
+            { op: "slot" },
+          ]).save;
+          set({ save: next, popup: null, postWheel: null, toast: toastFor(popup.target, r.score, r.value, label), mode: "play", node: null, log });
+          return;
+        }
         // What the pop-up was covering appears now: postWheel text, else the next node.
-        log = pw ? appendPostWheel(log, pw, next) : popup.next ? appendShown(log, popup.next, next) : log;
+        // A pre-wheel Help returns to the wheel node, whose text was already logged on open.
+        log = pw ? appendPostWheel(log, pw, next) : popup.next && !popup.preWheel ? appendShown(log, popup.next, next) : log;
         set({
           save: next,
           popup: null,
@@ -767,7 +804,8 @@ export const useGame = create<State>()(
         if (!popup?.ready) return;
         const next = popup.target === "anya" && popup.scene === 52 ? (applyAnyaRoomPopupResolution(save, lastFlavor ?? "", "dismiss") as Save) : save;
         const pw = get().postWheel;
-        const log = pw ? appendPostWheel(get().log, pw, next) : popup.next ? appendShown(get().log, popup.next, next) : get().log;
+        // Pre-wheel dismiss (task 108) returns to the wheel node already logged on open.
+        const log = pw ? appendPostWheel(get().log, pw, next) : popup.next && !popup.preWheel ? appendShown(get().log, popup.next, next) : get().log;
         set({ save: next, popup: null, mode: pw || popup.next ? "dialogue" : "play", node: popup.next, log });
       },
       clearToast: () => {

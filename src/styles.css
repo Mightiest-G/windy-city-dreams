@@ -39,6 +39,18 @@
   touch-action: none;
 }
 
+/* Task 107: dialogue / Conversation Log / panel enter transition. The duration is
+   set inline from uiTransitionMs() (reduce-motion.ts), so the Accessibility toggle
+   zeroes it; the kill-switches below cover the OS preference too. */
+@keyframes wcd-ui-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.ui-enter {
+  animation-name: wcd-ui-enter;
+  animation-timing-function: ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .game-root * {
     animation: none !important;

@@ -165,6 +165,38 @@ export function LandscapeMinimapInset() {
   );
 }
 
+/**
+ * Task 103 (grid-combat §3.2): the live minimap mounted in the desktop combat
+ * region (overlay DreamBar) — explored tiles, Alex's arrow, stairs and visible
+ * foes from the current run, updating every press. Tap opens the full-floor
+ * sheet (rendered by DungeonMinimap, whose inline card hides on desktop so the
+ * map never shows twice). The region itself is display:none below 1024px.
+ */
+export function MinimapView() {
+  const run = useGame((s) => s.save.dreamRun);
+  const save = useGame((s) => s.save);
+  const map = useMemo(() => (run ? floorOf(run, save) : null), [run?.dungeon, run?.floor, run?.seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mini = useMemo(() => (run && map ? minimapOf(run, map) : null), [run, map]);
+  if (!run || !mini) return null;
+  const win = focusWindow(mini.view, mini.player, INLINE.cols, INLINE.rows);
+  return (
+    <button
+      type="button"
+      onClick={() => setSheet(true)}
+      aria-haspopup="dialog"
+      aria-label={`Minimap, floor ${run.floor}. Open the full floor map`}
+      className="pointer-events-auto block max-w-full rounded-card border border-line bg-ink/95 p-1.5 text-left"
+      data-testid="combat-minimap"
+    >
+      <span className="flex items-center justify-between gap-3 px-1 text-sm tracking-widest text-mute uppercase">
+        <span>Map · F{run.floor}</span>
+        <span aria-hidden>⤢</span>
+      </span>
+      <MapSvg mini={mini} win={win} floor={run.floor} style={{ width: win.w * INLINE.cellPx, maxWidth: "100%" }} />
+    </button>
+  );
+}
+
 export function MapButton() {
   return (
     <button
@@ -258,7 +290,9 @@ export function DungeonMinimap() {
     <>
       {wide && (
         <div
-          className="pointer-events-auto max-w-full rounded-card border border-line bg-ink/95 p-1.5"
+          // Task 103: on desktop the combat region mounts MinimapView instead, so this
+          // inline card hides there (the full-floor sheet below stays available).
+          className="pointer-events-auto max-w-full rounded-card border border-line bg-ink/95 p-1.5 lg:hidden"
           style={inline ? { width: win.w * INLINE.cellPx + 14 } : undefined}
           data-testid="minimap"
         >

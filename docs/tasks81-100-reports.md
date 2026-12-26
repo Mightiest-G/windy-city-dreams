@@ -26,21 +26,23 @@ Wired (node in `GROK_SCENES`): 38 alexa_intro, 42 mirror_gate,
 64 sarah_flyers, 65 riley_home(+turnaway), 66 lily_bench, 67 olivia_criticism
 (10 of 40). Missing: 39, 40, 41, 43, 44, 45, 46, 47, 48, 49, 51, 53, 54, 55,
 56, 58, 59, 61, 62, 63, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77.
-Note: `docs/story-packs/README.md` lists `act2_v1_1b/` and `v4.3.3_handoff/`
-as exported, but neither directory is in the repo today; `src/game/act2-v11a.ts`
-is a story-packs re-export shim, not Act II scene content.
+Correction (GM task 110): `docs/story-packs/act2_v1_1b/` and
+`docs/story-packs/v4.3.3_handoff/` ARE in the repo (remote main); the earlier
+claim they were absent was stale (local checkout had not pulled them).
+`src/game/act2-v11a.ts` is a story-packs re-export shim, not Act II scene content.
 
 ## 84 Endings canon sources (253–255, 288–293) — report only
-No scene content wired: no nodes/mappings/loc for 253–255 or 288–293
-(`endings.ts` header says the same). What exists: evaluation only —
+Correction (GM task 110): `src/game/act9-10.gen.ts` holds verbatim scenes
+217–293 (500 lines, parsed from the canon prose doc); they are data-wired,
+not yet playable dialogue nodes. No nodes/mappings/loc for 253–255 or
+288–293 in LINES/GROK_SCENES yet. What exists: evaluation only —
 `selectEnding`, `refuseAlexa`/`sacrificeAlexa`, store `chooseAlexa`;
 `endings.data.ts` TRUE_RULE (choiceScenes 253–255, all ≥+320), STAYS_ASLEEP
 (replacesScenes 288–293); `endings.canon.gen.ts` CANON_PICKS includes 288
 flavors (generated from `/workspace/story-health/wcd-skippable-scenes-and-true-path.md`
 §3, per its header). Canon text sources named in-repo: GDD §7.1
 (endings.ts/endings.data.ts comments), scene titles in `scenes.gen.ts`
-(from WCD_Scene_List_293.txt). No verbatim prose for these scenes is in the
-repo — wiring needs the prose source supplied, not invented.
+(from WCD_Scene_List_293.txt). Verbatim prose is in `src/game/act9-10.gen.ts`; playable-node wiring is Batch 3 Phase D, not invented prose.
 
 ## 85 Dream-floor story beats — report only
 Spec: `docs/story-packs/muse_story_pack_v1_1/02_DREAM_FLOORS_STORY_SPEC_v1.md`.
@@ -63,7 +65,7 @@ pop-up lines (pending approval), scene 78 + gate scene 83 unwired. Tasks
 Pack 05 identification stands: scenes 43 (Real Alex prose), 44 (Reality door),
 45 (white-light threshold), "probable, not confirmed" — still missing (no
 nodes/mappings/loc; 46 awakening also missing, mom_after is not scene 46).
-Canon prose exists per pack 05 (act2_v1_1b, not in repo). Needs Gabriel/GM
+Canon prose exists per pack 05 (`docs/story-packs/act2_v1_1b/` IS in the repo; correction GM task 110). Needs Gabriel/GM
 confirmation of the identification before wiring.
 
 ## 88 Old-save turnaway — regression test added
@@ -141,5 +143,4 @@ R2 HEAD alex.glb 1.41 s. City FPS not measured (no browser binary).
 
 ## 100 README — done
 Build tag `rc12-tasks81-100`, build/test/smoke commands, R2 asset layout,
-server entry. Note: `src/game/build.ts` BUILD_TAG still reads
-`rc11-tasks61-80` (not owned here) — bump it to match.
+server entry. `src/game/build.ts` BUILD_TAG is `rc12-tasks81-100` (correction GM task 110).

@@ -31,11 +31,16 @@ test("59 Dreamstone exit row exits the dungeon, restore row restores DE", () => 
 });
 
 test("17/27 Cancel is default focus; Esc/Back cancels New Game confirm", () => {
-  assert.ok((overlay.match(/<Btn autoFocus onClick=\{\(\) => setConfirm/g) ?? []).length >= 2, "Save/Load + New Game Cancel autoFocus");
+  // Task 101: check the Save/Load confirm's Cancel specifically — the travel
+  // confirm's autoFocus Cancel must not satisfy this assertion by accident.
+  const saveLoad = overlay.slice(overlay.indexOf("function SaveLoadPanel"), overlay.indexOf("function SettingsPanel"));
+  assert.match(saveLoad, /<Btn autoFocus onClick=\{\(\) => setConfirm\(null\)\}>Cancel<\/Btn>/, "Save/Load Cancel autoFocus");
+  const title = overlay.slice(overlay.indexOf("function Title"), overlay.indexOf("function LoadingScreen"));
+  assert.match(title, /<Btn autoFocus onClick=\{\(\) => setConfirmSlot\(null\)\}>Cancel<\/Btn>/, "New Game Cancel autoFocus");
   assert.match(overlay, /if \(!confirmSlot\) return;[\s\S]*?e\.code === "Escape"[\s\S]*?setConfirmSlot\(null\)/);
   assert.match(overlay, /confirmSlot \? setConfirmSlot\(null\) : setView\("menu"\)/);
-  assert.match(overlay, /useGamepadBack\(Boolean\(confirmSlot\)/);
-  assert.match(overlay, /useGamepadBack\(Boolean\(confirm\), \(\) => setConfirm\(null\)\)/);
+  assert.match(title, /usePadBack\(/, "Title B-back cancels confirm / steps to menu");
+  assert.match(saveLoad, /usePadBack\(/, "Save/Load B-back cancels confirm");
 });
 
 test("20 Conversation Log rows and post-wheel text scale with Text Scale", () => {
@@ -109,7 +114,7 @@ test("46-50 landscape wheel/popup, toast icons+pause, 14px floor, safe-area", ()
   assert.match(css, /grid-template-areas: "head options" "dismiss options"/);
   assert.match(overlay, /className="say-it/);
   assert.match(overlay, /wheel-preview/);
-  assert.match(overlay, /useGamepadBack\(Boolean\(popup\?\.ready\), dismiss\)/);
+  assert.match(overlay, /data-pad-scope="popup"/, "pop-up gamepad nav scope (B dismisses via padBackAction)");
   for (const t of ["TrendingUp", "TrendingDown", "Minus", "onMouseEnter={() => setPaused(true)}", "onFocus={() => setPaused(true)}", "remaining.current"])
     assert.ok(overlay.includes(t), t);
   const tsx = [];

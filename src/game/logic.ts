@@ -22,6 +22,7 @@ import {
   fearLandChance,
 } from "./dream";
 import { ZERO_RANKS, buildingOpen, questTurn, rankHint } from "./links";
+import { weavingCost } from "./grid-ui";
 import { HOODS, isDreamScene } from "./neighborhoods";
 import { clampAffinity, freeGain, migrateAffinity } from "./affinity";
 import { countDreamPhase, countNoShow, isDreamDay, normalizeTally } from "./endings";
@@ -449,7 +450,9 @@ export function sheet(save: Save): Sheet {
     de: alexBase(10 + dream * 2 + PRE_MERGE_DE_WIL),
     mov: 3 + (invested(save, "dex") ? 1 : 0) + gear.mov,
     dhMax: 8 + dream * 2,
-    weaveCost: invested(save, "int") ? 3 : 6,
+    // Task 105: a weapon's locked Dec 19 Weaving cost is the live spend (bow 7, staff 8);
+    // the generic 6 / 3-with-Intelligence cost is only the unarmed fallback.
+    weaveCost: weavingCost(save.gear?.weapon, invested(save, "int") ? 3 : 6),
     weavePower: invested(save, "dream") ? 2 : 1.6,
     range: gear.range,
     element: gear.element,
@@ -1890,6 +1893,37 @@ export function interacts(scene: SceneId): Interact[] {
   }
   return [
     {
+      // GM batch 3, tasks 116-118: first factory entry after meeting Alexa plays
+      // scenes 39 -> 40 -> 41 -> mirror_gate (scene 42). Gated on alexa_met so the
+      // approach never fires before the crossroads intro; once 39 is done it is gone.
+      id: "act2-approach",
+      x: 0,
+      z: 1.35,
+      label: "Approach the Dream Factory",
+      when: (s) => Boolean(s.flags.alexa_met) && !s.flags.act2_s039_done && !s.flags.mirror_dead,
+      run: "talk",
+      node: "act2_s039",
+    },
+    {
+      // Resume points if a save/reload interrupts the 39 -> 40 -> 41 chain mid-way.
+      id: "act2-entrance",
+      x: 0,
+      z: 1.35,
+      label: "Dream Factory entrance",
+      when: (s) => Boolean(s.flags.act2_s039_done) && !s.flags.act2_s040_done && !s.flags.mirror_dead,
+      run: "talk",
+      node: "act2_s040",
+    },
+    {
+      id: "act2-hallway",
+      x: 0,
+      z: 1.35,
+      label: "Dream Factory hallway",
+      when: (s) => Boolean(s.flags.act2_s040_done) && !s.flags.act2_s041_done && !s.flags.mirror_dead,
+      run: "talk",
+      node: "act2_s041",
+    },
+    {
       id: "moth",
       x: 0,
       z: -0.2,
@@ -1908,11 +1942,32 @@ export function interacts(scene: SceneId): Interact[] {
       node: "mirror_gate",
     },
     {
+      // Tasks 119/120: after mirror_dead, scene 43 (Real Alex prose; identification
+      // pending confirmation, combat hook flag pending confirmation — the fight
+      // already exists on floor 5, no second fight) chains into scene 44.
+      id: "act2-real-alex",
+      x: 0,
+      z: -0.2,
+      label: "Real Alex",
+      when: (s) => Boolean(s.flags.mirror_dead) && !s.flags.act2_s043_done,
+      run: "talk",
+      node: "act2_s043",
+    },
+    {
+      id: "act2-reality-door",
+      x: 0,
+      z: -0.2,
+      label: "Reality door",
+      when: (s) => Boolean(s.flags.act2_s043_done) && !s.flags.act2_s044_done,
+      run: "talk",
+      node: "act2_s044",
+    },
+    {
       id: "quiet",
       x: 0,
       z: -0.2,
       label: "Quiet floor",
-      when: (s) => Boolean(s.flags.mirror_dead),
+      when: (s) => Boolean(s.flags.mirror_dead) && Boolean(s.flags.act2_s044_done),
       run: "talk",
       node: "factory_quiet",
     },

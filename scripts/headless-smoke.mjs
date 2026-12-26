@@ -42,13 +42,23 @@ try {
   if (!up) process.exit(1);
 
   let chromium = null;
+  let executablePath;
   try {
     ({ chromium } = await import("playwright"));
-    if (!existsSync(chromium.executablePath())) chromium = null;
+    // GM 111: Playwright's own Chromium download is proxy-blocked on this VM;
+    // use a system Chromium when present (WCD_CHROMIUM_PATH overrides).
+    const candidates = [process.env.WCD_CHROMIUM_PATH, "/opt/meta-chromium/chrome"].filter(Boolean);
+    executablePath = candidates.find((c) => existsSync(c));
+    if (!executablePath && !existsSync(chromium.executablePath())) chromium = null;
   } catch { chromium = null; }
 
+  let browser = null;
+  if (chromium) {
+    try { browser = await chromium.launch(executablePath ? { executablePath, args: ["--no-sandbox"] } : {}); }
+    catch (e) { note(`Chromium launch failed (${String(e).split("\n")[0]}) — fetch fallback; dialogue/log UNVERIFIED`); chromium = null; }
+  }
   if (!chromium) {
-    note("Playwright Chromium binary not installed — fetch-based fallback; dialogue/log steps UNVERIFIED");
+    note("No Chromium binary (Playwright download blocked, no system chrome) — fetch-based fallback; dialogue/log steps UNVERIFIED");
     const html = await (await fetch(`${base}/`)).text();
     check("Title HTML served", html.includes("Windy City Dreams"));
     for (const path of ["/favicon.svg", "/manifest.webmanifest"]) {
@@ -56,7 +66,6 @@ try {
       check(`serves ${path}`, res.ok, `HTTP ${res.status}`);
     }
   } else {
-    const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const errors = [];
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
