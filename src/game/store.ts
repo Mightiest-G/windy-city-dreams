@@ -62,6 +62,7 @@ import { grokScene } from "./scenes";
 import { gateTurnAway } from "./affinity";
 import { applyGateTurnAwayPermanent } from "./story-packs";
 import { applyAnyaRoomPopupResolution } from "./act2-v11a";
+import { ACT9_10_ENDING_NODE, ALEXA_CHOICE_NODE } from "./act9-10-nodes";
 import { playSfx } from "./audio";
 import { newestSlot, readSlot, writeSlot, deleteSlot as deleteSlotRecord, type SlotId } from "./save-slots";
 import { defeatResults, victoryResults, type ResultsData } from "./results";
@@ -347,6 +348,8 @@ type State = {
   panelReturn: Mode | null;
   /** Quit-to-title lands on the menu, not press-start (task 25). */
   titleAtMenu: boolean;
+  /** Post-ending Credits (task 176): Title opens on its Credits view, Back to menu. */
+  titleCredits: boolean;
   saveToSlot: (id: SlotId) => boolean;
   loadFromSlot: (id: SlotId) => boolean;
   deleteSlot: (id: SlotId) => boolean;
@@ -381,7 +384,7 @@ type State = {
   equip: (id: string) => void;
   leaveHall: () => void;
   /** The Alexa choice at scenes 253-255 (Canon §1/§5): "let-go" / "hold" (legacy "sacrifice" / "refuse"
-   * accepted). Scene data is wired in act9-10.gen.ts; the playable node hookup is content.ts's. */
+   * accepted). Playable nodes are act9-10-nodes.ts (task 167); pickChoice calls this on the branch. */
   chooseAlexa: (choice: AlexaChoiceId | "sacrifice" | "refuse") => void;
   /** Ending summary card (task 91); non-null freezes play behind the ending flow until Return to Title. */
   ending: EndingCard | null;
@@ -389,6 +392,8 @@ type State = {
   playEnding: () => void;
   /** Ending flow exit: clear the card and return to the title menu. */
   returnToTitleFromEnding: () => void;
+  /** Ending flow exit via Credits (task 176): clear the card, Title opens on Credits. */
+  showCreditsFromEnding: () => void;
 };
 
 type Get = () => State;
@@ -495,6 +500,7 @@ export const useGame = create<State>()(
       ending: null,
       panelReturn: null,
       titleAtMenu: false,
+      titleCredits: false,
       settings: loadSettings(),
       setSettings: (next) => {
         const cur = get().settings;
@@ -575,7 +581,7 @@ export const useGame = create<State>()(
         snap = next;
         set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, ending: null, panelReturn: null });
       },
-      toTitle: () => set({ mode: "title", titleAtMenu: true, node: null, popup: null, postWheel: null, log: [], logOpen: false, results: null, ending: null, panelReturn: null }),
+      toTitle: () => set({ mode: "title", titleAtMenu: true, titleCredits: false, node: null, popup: null, postWheel: null, log: [], logOpen: false, results: null, ending: null, panelReturn: null }),
       // Task 29: Results owns UI input; Continue is the only way out, and it leaves
       // no level-up banner behind (RG7 B/D).
       closeResults: () => {
@@ -599,7 +605,10 @@ export const useGame = create<State>()(
         if (turned && who) {
           // Scope: only home gate is permanent turnaway. Second-date/repair gate skips that node only.
           if (turned.gate === "home") {
-            set({ save: applyGateTurnAwayPermanent(get().save as any, who) as any, mode: "play", node: null, banner: turnawayText(who) });
+            // GM5: the turn-away banner is also a Conversation Log line (scene-tagged),
+            // so the gate outcome is in the log, not only a transient banner.
+            set({ save: applyGateTurnAwayPermanent(get().save as any, who) as any, mode: "play", node: null, banner: turnawayText(who),
+              log: appendLog(get().log, { kind: "line", speaker: personName(who), text: turnawayText(who), scene: turned.scene, place: get().save.scene }) });
           } else {
             const flags = { ...get().save.flags, [id + "_done"]: true, ["gate_skip_" + turned.gate + "_" + who]: true };
             delete flags[id];
@@ -694,6 +703,16 @@ export const useGame = create<State>()(
         });
         playSfx("atm-beep", 0.18, 0.4);
         runChoice(get, set, node, choice);
+        // Acts IX-X (tasks 167/171): the scene 254 branch applies the Alexa
+        // mechanics (flags/toll/ledger via chooseAlexa; replay Continue does
+        // not re-ask), and scene 293's terminal Continue feeds playEnding so
+        // the finale plays before the summary card. Zero dead ends: Hold on
+        // routes 254 -> 256 (255 prose is the Let-her-go path only).
+        if (node === ALEXA_CHOICE_NODE && (label === "Hold on" || label === "Let her go")) {
+          get().chooseAlexa(label === "Hold on" ? "hold" : "let-go");
+        } else if (node === ACT9_10_ENDING_NODE && label === "Continue") {
+          get().playEnding();
+        }
       },
       pickFlavor: (flavor) => {
         if (get().logOpen) return;
@@ -1197,6 +1216,12 @@ export const useGame = create<State>()(
       returnToTitleFromEnding: () => {
         if (!get().ending) return;
         get().toTitle();
+      },
+      // Task 176: Credits trigger from the post-ending summary card; Title
+      // opens on its Credits view and Back returns to the title menu.
+      showCreditsFromEnding: () => {
+        if (!get().ending) return;
+        set({ mode: "title", titleAtMenu: true, titleCredits: true, node: null, popup: null, postWheel: null, log: [], logOpen: false, results: null, ending: null, panelReturn: null });
       },
       leaveHall: () => {
         const save = get().save;

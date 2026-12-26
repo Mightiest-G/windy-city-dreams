@@ -127,9 +127,82 @@ export const SFX_IDS = [
 export type SfxId = (typeof SFX_IDS)[number];
 export const sfxPath = (id: SfxId) => `/audio/sfx/${id}.mp3`;
 
+/**
+ * Task 179: story state the BGM selector may key on, supplied by world.tsx
+ * from the live store (current dialogue node / pop-up scene, ending card,
+ * dream run). All optional; absent = plain district/scene mapping below.
+ * Only the existing 6 R2 tracks are used — no new audio assets.
+ */
+export type StoryAudioState = {
+  /** Numbered story scene being played (1-293), if known. */
+  storyScene?: number | null;
+  /** Current dialogue node id (act2_s039, act9_s217, act10_s293, ...). */
+  node?: string | null;
+  /** Ending summary card is showing. */
+  ending?: boolean;
+  /** Dream hall id while in a dream run (factory/palace/labyrinth/nightmare). */
+  dungeon?: string | null;
+  /** Dream floor 1-5 while in a dream run. */
+  floor?: number | null;
+  bossDown?: boolean;
+};
+
+/** Numbered story scene from a dialogue node id, or null. */
+export function storySceneFromNode(node: string | null | undefined): number | null {
+  if (!node) return null;
+  const m = node.match(/^act\d+_s(\d+)(?:_\d+|_[a-z]+)?$/);
+  if (m) return Number(m[1]);
+  if (node === "alexa_intro") return 38;
+  if (node === "mirror_gate") return 42;
+  const home: Record<string, number> = { amber_home: 83, sarah_home: 93, lily_home: 134, jess_home: 166 };
+  return home[node] ?? null;
+}
+
+/**
+ * Task 179 story BGM, or null to fall through to district/scene mapping:
+ * - Act II dream floors: Dream Factory = the-loop, Memory Palace =
+ *   river-north-nights, Labyrinth = l-train-ride, Nightmare Realm and any
+ *   floor-5 boss floor (boss still up) = south-side-blues (tension).
+ * - Act II dream story scenes (39-45 factory, 68-77 palace/Puppetmaster):
+ *   the-loop, rising to south-side-blues for the Puppetmaster chamber
+ *   (73-76). Waking Act II scenes keep their district track.
+ * - Act IX tension scenes (217-255, incl. the Alexa choice 253-255):
+ *   south-side-blues.
+ * - Act X (256-287): river-north-nights; finale (288-293) and the ending
+ *   card: main-theme.
+ */
+export function trackForStory(story: StoryAudioState | undefined): BgmId | null {
+  if (!story) return null;
+  if (story.ending) return "main-theme";
+  const n = story.storyScene ?? storySceneFromNode(story.node);
+  if (n != null) {
+    if (n >= 288 && n <= 293) return "main-theme";
+    if (n >= 256 && n <= 287) return "river-north-nights";
+    if (n >= 217 && n <= 255) return "south-side-blues";
+    if (n >= 73 && n <= 76) return "south-side-blues";
+    if ((n >= 39 && n <= 45) || (n >= 68 && n <= 77)) return "the-loop";
+  }
+  if (story.dungeon) {
+    if (story.floor != null && story.floor >= 5 && !story.bossDown) return "south-side-blues";
+    switch (story.dungeon) {
+      case "factory": return "the-loop";
+      case "palace": return "river-north-nights";
+      case "labyrinth": return "l-train-ride";
+      case "nightmare": return "south-side-blues";
+    }
+  }
+  return null;
+}
+
 /** District/scene -> BGM. Title gets the main theme; the L gets its own track. */
-export function trackForScene(scene: SceneId, ward: string, mode: Mode): BgmId {
-  if (mode === "title") return "main-theme";
+export function trackForScene(scene: SceneId, ward: string, mode: Mode, story?: StoryAudioState): BgmId {
+  if (mode === "title" && !story?.ending) return "main-theme";
+  const storyTrack = trackForStory(story);
+  if (storyTrack) return storyTrack;
+  // Dream places with no story state (crossroads/factory/dungeon): Act II
+  // dream-floor default instead of the south-ward fallthrough.
+  if (scene === "factory" || scene === "crossroads") return "the-loop";
+  if (scene === "dungeon") return "south-side-blues";
   if (scene === "train") return "l-train-ride";
   if (scene === "cafe" || scene === "wells") return "the-loop";
   if (scene === "theater" || scene === "argyle") return "wrigley-neighborhood";

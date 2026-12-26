@@ -1,5 +1,6 @@
 /** Bonds helpers (task 38, hud-panels §6): bipolar -500..+500 bar, gates, history. */
 import type { Save } from "./types";
+import { characterIdForName, sceneBondHistory } from "./journal-notes";
 export const BOND_TICKS = [-150, 0, 20, 40, 290] as const;
 export const BOND_GATES = [
   { at: 0, label: "Second date" },
@@ -16,12 +17,22 @@ export function bondUnlocks(value: number) {
 export function nextBondGate(value: number) {
   return bondUnlocks(value).find((g) => !g.unlocked) ?? null;
 }
-/** "What happened": journal entries naming her, newest first. */
+/**
+ * "What happened" (hud-panels §6; task 162): reached Act II / home-gate scene
+ * history for her (journal-notes.ts, spoiler-safe: only resolved scenes),
+ * then stored journal entries naming her, newest first within each group.
+ * Scene lines already covered by a stored entry naming the same scene are
+ * de-duplicated by their "Scene N —" prefix.
+ */
 export function bondHistory(save: Save, name: string): string[] {
-  return [...(save.journal ?? [])]
+  const stored = [...(save.journal ?? [])]
     .reverse()
     .filter((j) => `${j.title} ${j.body}`.includes(name))
     .map((j) => `${j.title} — ${j.body}`);
+  const who = characterIdForName(name);
+  const scenes = who ? sceneBondHistory(save, who) : [];
+  const covered = new Set(stored.map((h) => h.match(/^Scene \d+/)?.[0]).filter(Boolean));
+  return [...scenes.filter((h) => !covered.has(h.match(/^Scene \d+/)?.[0])), ...stored];
 }
 export const PANEL_TABS = [
   { id: "phone", label: "Phone", key: "P" },

@@ -134,6 +134,7 @@ test("121-140 interacts gating story order incl existing scenes", () => {
   assert.deepEqual(live("basement",mk({act2_s049_done:true})),[]); // 50 not resolved
   assert.deepEqual(live("basement",mk({act2_s049_done:true,amber_lookbook_done:true})),["act2-s051"]);
   const quiet=(save)=>interacts("factory").some(i=>i.id==="quiet"&&i.when(save));
-  assert.ok(!quiet(mk({mirror_dead:true,act2_s044_done:true})));
-  assert.ok(quiet(mk({mirror_dead:true,act2_s045_done:true})));
+  // GM5: Quiet floor restored to act2_s044_done.
+  assert.ok(!quiet(mk({mirror_dead:true})));
+  assert.ok(quiet(mk({act2_s044_done:true})));
 });

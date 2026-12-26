@@ -113,7 +113,7 @@ test("tasks 25-28 title press-start, menu, load disabled state, credits, no cont
   const title = overlay.slice(overlay.indexOf("function Title("), overlay.indexOf("function LoadingScreen"));
   assert.ok(title.includes("Press start"));
   assert.ok(title.includes("unlockAudio()"), "first press unlocks audio");
-  for (const label of ["Continue", "New game", "Load", "Settings", "Credits", "No saves yet", "Act I · The Mundane"]) {
+  for (const label of ["Continue", "New game", "Load", "Settings", "Credits", "No saves yet", "actTitle(save)"]) {
     assert.ok(title.includes(label), label);
   }
   assert.ok(!title.includes("W walks"), "controls paragraph dropped");

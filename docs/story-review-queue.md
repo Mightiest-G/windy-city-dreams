@@ -1,0 +1,211 @@
+# Story review queue — ADAPTED / MISSING_DRAFT index (task 180)
+
+For Story Editor & Game Master review. Index only: locators and status, no prose
+reproduced and none invented. Generated 2026-12-26 by grepping the wired sources
+below; counts were computed from those files, not hand-typed.
+
+## Sources grepped
+
+- `src/game/content.ts` — ADAPTED ×7, MISSING_DRAFT ×0
+- `src/game/story-loc.gen.ts` — ADAPTED ×1, MISSING_DRAFT ×0
+- `src/game/act2.gen.ts` — ADAPTED ×20, MISSING_DRAFT ×30
+- `src/game/act9-10.gen.ts` — ADAPTED ×3, MISSING_DRAFT ×0
+- `docs/story-packs/act1_v4_2b/WCD_Act1_script.v4_2b.md` — ADAPTED ×654, MISSING_DRAFT ×0
+- `docs/story-packs/act2_v1_1b/WCD_Act2_script.v1_1a.md` — ADAPTED ×117, MISSING_DRAFT ×37
+- `docs/story-packs/anya_pre52_v3_3/WCD_Anya_pre52_script.v3.md` — ADAPTED ×114, MISSING_DRAFT ×0
+- `docs/story-packs/riley_pre65_v3/WCD_Riley_pre65_script.v3.md` — ADAPTED ×2, MISSING_DRAFT ×0
+- `docs/story-packs/muse_story_pack_v1_1/01_MISSING_FIRST_DATES_v1.md` — ADAPTED ×51, MISSING_DRAFT ×0
+- `docs/story-packs/muse_story_pack_v1_1/04_AMBER_PRE83_CLEANUP_v1.md` — ADAPTED ×101, MISSING_DRAFT ×0
+- `docs/story/wcd_canon_prose_stubs_and_81_100.md` — ADAPTED ×316, MISSING_DRAFT ×5
+
+Status meanings: **ADAPTED** = Story Editor / pack writing, not verbatim prose
+(wheel options, reactions, pop-up labels, variants) — pending Gabriel approval
+unless marked approved. **MISSING_DRAFT** = scene was missing from the draft/build
+when the pack was made; its wired lines are verbatim prose (`prov: verbatim`), so
+review is for identification/placement, not wording.
+
+## ⚠ Flags needing a ruling first
+
+- **Scenes 219–221 (Act IX) — summary-only.** `act9-10.gen.ts` status
+  - 219 “Arcade — Group outing” — 1 prose line (recap sentence, no dialogue exists), `src/game/act9-10.gen.ts:39`
+  - 220 “Bowling alley — Competition” — 1 prose line (recap sentence, no dialogue exists), `src/game/act9-10.gen.ts:40`
+  - 221 “Diner — Anya's bizarre milkshake” — 1 prose line (recap sentence, no dialogue exists), `src/game/act9-10.gen.ts:41`
+  No dialogue exists in canon for these; do not invent prose. Canon review: play as recap or cut.
+- **Scenes 283–285 (Act X) — adapted split.** Status `adapted`: the single shared
+  prose paragraph (WCD_Story_Prose.txt L9989) split across the 283–287 visits.
+  - 283 “Amber's design studio — Visiting Amber” — `src/game/act9-10.gen.ts:103`
+  - 284 “Riley's gym — Visiting Riley” — `src/game/act9-10.gen.ts:104`
+  - 285 “Jess's location — Visiting Jess” — `src/game/act9-10.gen.ts:105`
+  Doc headings say VERBATIM CANON; the split itself is the adaptation. Needs canon sign-off.
+- **Hold-on (Alexa choice, scenes 253–255) — prose GAP.** No Hold-on branch prose
+  exists in canon (act9-10.gen.ts header; endings.data.ts REFUSE_RULE). Mechanics/
+  flags only (ALEXA_CHOICE_HOLD, journal wipe, no cosmic reward); no text invented.
+  Gabriel/Story Editor to supply or confirm mechanics-only.
+- **Scenes 43–45 identification pending confirmation** (act2.gen.ts `identification`
+  field; content.ts Act II chain comment). Scene 43 Real Alex combat hook also pending.
+- **Scene 54 adapted variant NOT wired:** `variantIf52NotAttended` (1 adapted line for
+  a skipped/turned-away 52) sits in act2.gen.ts; the verbatim line plays instead.
+
+## Act I (scenes 1–37) — ADAPTED wired
+
+### Wheel option + reaction loc lines (`src/game/story-loc.gen.ts`)
+
+Wired via `sceneLocParts()` (overlay wheel preview + store post-wheel). Per the
+story-loc header, scenes 5/10/12/17/28/30 ADAPTED lines are pending Gabriel
+approval, “same status as live scene 4”; Anya/Riley pack lines come from the
+Act I v4.2b script tables (ADAPTED wheel/reaction columns).
+
+| Scene | Wired OPT/RE/RXN loc keys | Act I script ADAPTED mentions |
+|---|---|---|
+| 4 | 14 (`LOC_S004_…`) | 18 |
+| 5 | 14 (`LOC_S005_…`) | 18 |
+| 6 | 13 (`LOC_S006_…`) | 18 |
+| 9 | 15 (`LOC_S009_…`) | 18 |
+| 10 | 14 (`LOC_S010_…`) | 19 |
+| 11 | 13 (`LOC_S011_…`) | 18 |
+| 12 | 14 (`LOC_S012_…`) | 19 |
+| 14 | 14 (`LOC_S014_…`) | 18 |
+| 16 | 14 (`LOC_S016_…`) | 19 |
+| 17 | 14 (`LOC_S017_…`) | 18 |
+| 20 | 14 (`LOC_S020_…`) | 22 |
+| 23 | 14 (`LOC_S023_…`) | 25 |
+| 28 | 14 (`LOC_S028_…`) | 25 |
+| 29 | 13 (`LOC_S029_…`) | 18 |
+| 30 | 13 (`LOC_S030_…`) | 18 |
+| 31 | 22 (`LOC_S031_…`) | 18 |
+| 32 | 13 (`LOC_S032_…`) | 18 |
+| 33 | 14 (`LOC_S033_…`) | 18 |
+| 34 | 14 (`LOC_S034_…`) | 20 |
+| **Total** | **270 keys, 19 scenes** | |
+
+### PRE81 stubScene wheel/reaction lines (`src/game/content.ts`)
+
+7 flavor options + 7 reactions per scene, ADAPTED pending Gabriel approval,
+except scene 19 (APPROVED ADAPTED, Nov 15). Pre/post text is verbatim canon.
+
+| Scene | Node | content.ts line | Status |
+|---|---|---|---|
+| 8 | `lily_romcom` | 162 | adapted, pending |
+| 13 | `lily_visit` | 163 | adapted, pending |
+| 15 | `jess_5k` | 167 | adapted, pending |
+| 18 | `lily_lockout` | 164 | adapted, pending |
+| 19 | `lily_inside` | 165 | approved adapted |
+| 21 | `jess_hills` | 168 | adapted, pending |
+| 22 | `sarah_protest` | 172 | adapted, pending |
+| 25 | `jess_bootcamp` | 169 | adapted, pending |
+| 26 | `lily_sink` | 166 | adapted, pending |
+| 27 | `sarah_reform` | 173 | adapted, pending |
+| 36 | `jess_hill` | 170 | adapted, pending |
+
+### Act I script ADAPTED not wired as loc/PRE81
+
+Live nodes for these are the older Grok-authored lines; the Act I script
+ADAPTED tables for them are pack-only and need a wire-or-drop ruling:
+
+- Scene 1: 5 ADAPTED mentions in Act I script, no wired loc/PRE81 wheel lines.
+- Scene 2: 18 ADAPTED mentions in Act I script, no wired loc/PRE81 wheel lines.
+- Scene 3: 18 ADAPTED mentions in Act I script, no wired loc/PRE81 wheel lines.
+- Scene 7: 18 ADAPTED mentions in Act I script, no wired loc/PRE81 wheel lines.
+- Scene 24: 0 ADAPTED mentions in Act I script, no wired loc/PRE81 wheel lines.
+- Scene 35: 0 ADAPTED mentions in Act I script, no wired loc/PRE81 wheel lines.
+- Scene 37: 0 ADAPTED mentions in Act I script, no wired loc/PRE81 wheel lines.
+
+Approved adapted invites: Riley pre65 invite lines (user-approved Dec 19, 2026;
+`LOC_RILEY_PRE65_*_INVITE_*` in story-loc.gen.ts) and Anya pre52 Part 4 adapted
+lines (user-approved; anya pack script header).
+
+## Act II (scenes 38–77)
+
+### MISSING_DRAFT scenes wired as verbatim chains (`src/game/act2.gen.ts`)
+
+| Scene | Title | Lines | Prose range | Wired node | act2.gen.ts line |
+|---|---|---|---|---|---|
+| 39 | Path toward the Dream Factory — Approaching the structure | 11 | L1591–L1621 | `act2_s039` | 72 |
+| 40 | Dream Factory entrance — Entering the factory | 3 | L1624–L1630 | `act2_s040` | 73 |
+| 41 | Dream Factory hallway — The machinery | 4 | L1636–L1645 | `act2_s041` | 74 |
+| 43 | Mirror chamber — Fight with the "Real Alex" | 32 | L1759–L1852 | `act2_s043` | 75 |
+| 44 | Dream Factory corridor — The Reality door | 25 | L1858–L1930 | `act2_s044` | 76 |
+| 45 | White-light threshold — Leaving the factory | 4 | L1933–L1942 | `act2_s045` | 77 |
+| 46 | Parents' basement — Awakening | 26 | L1948–L2023 | `act2_s046` | 78 |
+| 47 | Parents' kitchen — Dinner with his parents | 8 | L2026–L2047 | `act2_s047` | 79 |
+| 48 | Basement desk — Working on Sarah's speech | 14 | L2053–L2089 | `act2_s048` | 80 |
+| 49 | Bus — Rushing downtown | 9 | L2092–L2116 | `act2_s049` | 81 |
+| 51 | Bus — Traveling toward Anya's apartment | 12 | L2149–L2182 | `act2_s051` | 82 |
+| 53 | Anya's apartment — Talking about dreams | 38 | L2284–L2395 | `act2_s053` | 83 |
+| 54 | Bus — Returning home | 3 | L2401–L2407 | `act2_s054` | 84 |
+| 55 | Parents' house — Returning from the bus | 5 | L2410–L2422 | `act2_s055` | 85 |
+| 56 | Basement — Processing the day's events | 23 | L2425–L2488 | `act2_s056` | 86 |
+| 58 | Bus — Returning after the failure | 4 | L2566–L2575 | `act2_s058` | 87 |
+| 59 | Basement — Collapsing under pressure | 19 | L2578–L2635 | `act2_s059` | 88 |
+| 61 | Basement — After Jess leaves | 3 | L2683–L2689 | `act2_s061` | 89 |
+| 62 | Bedroom — The next morning | 4 | L2695–L2704 | `act2_s062` | 90 |
+| 63 | Kitchen — Conversation with Mom | 10 | L2707–L2734 | `act2_s063` | 91 |
+| 68 | Dream World crossroads — Returning to the dream | 4 | L2981–L2990 | `act2_s068` | 92 |
+| 69 | Memory Palace exterior — Approaching the palace | 8 | L2993–L3014 | `act2_s069` | 93 |
+| 70 | Memory Palace entrance — Entering the Hall of Memories | 6 | L3017–L3032 | `act2_s070` | 94 |
+| 71 | Memory chamber — The first memories | 31 | L3035–L3122 | `act2_s071` | 95 |
+| 72 | Deeper Memory Palace corridor — The forgotten memories | 30 | L3128–L3212 | `act2_s072` | 96 |
+| 73 | Puppetmaster chamber — Meeting the Puppetmaster | 26 | L3218–L3293 | `act2_s073` | 97 |
+| 74 | Puppetmaster chamber — Alex refuses to surrender | 9 | L3296–L3320 | `act2_s074` | 98 |
+| 75 | Puppetmaster chamber — Lily's appearance | 26 | L3326–L3401 | `act2_s075` | 99 |
+| 76 | Puppetmaster chamber — Defeating the Puppetmaster | 6 | L3404–L3419 | `act2_s076` | 100 |
+| 77 | Alex's bedroom — Awakening | 8 | L3425–L3446 | `act2_s077` | 101 |
+| **Total** | **30 scenes, all status MISSING_DRAFT** | **411 lines** | | | |
+
+### Existing Act II scenes (not in act2.gen.ts)
+
+| Scene | Act II script status | Wired adapted content |
+|---|---|---|
+| 50 | MISSING_DRAFT | loc wheel/reaction keys (pending, story-loc header) (14 loc keys) |
+| 52 | EXISTS_IN_LOCAL_BUILD | loc wheel/reaction keys; turn-away lines (14 loc keys) |
+| 57 | MISSING_DRAFT | loc wheel/reaction keys (pending, story-loc header) (14 loc keys) |
+| 60 | MISSING_DRAFT | PRE81 wheel/reaction (pending) |
+| 64 | MISSING_DRAFT | PRE81 wheel/reaction (pending) |
+| 65 | MISSING_DRAFT | approved adapted invite loc; pass prose is a confirmed stub |
+| 66 | MISSING_DRAFT | PRE81 wheel/reaction (pending) + adapted shorter opener/refuse variants (content.ts resolveLine, pending) |
+| 67 | MISSING_DRAFT | PRE81 wheel/reaction (pending) |
+
+Scenes 38 (`alexa_intro`) and 42 (`mirror_gate`) are EXISTS_IN_LOCAL_BUILD per the
+Act II script — Grok-authored live nodes, verify content vs canon (not ADAPTED-marked).
+
+### ADAPTED inside the Act II chains
+
+- Scene 48: pop-up label `help` (status: v2 option (user decision Oct 12, 2026); UI label ADAPTED); pop-up label `leave` (status: v2 option (user decision Oct 12, 2026); UI label ADAPTED).
+- Scene 53: wheel option `flirt` (prov: adapted; 1 reaction line(s)); wheel option `sigma` (prov: adapted; 1 reaction line(s)); wheel option `direct` (prov: adapted; 1 reaction line(s)); wheel option `deflect` (prov: adapted; 1 reaction line(s)); wheel option `witty` (prov: adapted; 1 reaction line(s)); wheel option `aggressive` (prov: adapted; 1 reaction line(s)); pop-up label `stay` (status: v2 option (user decision Oct 12, 2026); UI label ADAPTED); pop-up label `leave` (status: v2 option (user decision Oct 12, 2026); UI label ADAPTED).
+- Scene 54: variant-if-52-not-attended line (prov: adapted) — **not wired**, see Flags.
+- Scene 53 canon empathetic option + reactions are verbatim (not adapted); the
+  other 6 flavors above are the adapted set. Pop-up labels on 48/53 are adapted
+  UI labels over v2-decision options.
+- Continuity variants (adapted, pending Gabriel) in `content.ts` resolveLine:
+  scene 26 `lily_sink` opener (if 25 missed), scene 25 `jess_bootcamp` line
+  (if 15 missed), scene 27 `sarah_reform` lines (if 25/26 missed).
+- Scene 66 chocolate refuse lines: adapted, pending Gabriel (content.ts).
+
+## Acts IX–X (scenes 217–293, `src/game/act9-10.gen.ts`)
+
+Status counts across 77 scenes: adapted ×3, summary-only ×3, verbatim ×71.
+
+| Scene | Title | Status | Prose lines | act9-10.gen.ts line |
+|---|---|---|---|---|
+| 219 | Arcade — Group outing | summary-only | 1 | 39 |
+| 220 | Bowling alley — Competition | summary-only | 1 | 40 |
+| 221 | Diner — Anya's bizarre milkshake | summary-only | 1 | 41 |
+| 283 | Amber's design studio — Visiting Amber | adapted | 1 | 103 |
+| 284 | Riley's gym — Visiting Riley | adapted | 1 | 104 |
+| 285 | Jess's location — Visiting Jess | adapted | 1 | 105 |
+
+- Scene 286 softened dual-turn-away line (`LOC_S286_OLIVIA_AFTER_TURNAWAY_01`):
+  ADAPTED, user-approved Nov 29, 2026; plays only with both Olivia turn-away
+  flags (repair 197 + home 205). Standard 286 prose is verbatim.
+- Hold-on branch (253–255): no prose — see Flags. Let-go/finale prose 288–293
+  is verbatim canon (group finale). All other 217–293 scenes: verbatim.
+- Playable-node wiring (act9-10-nodes) is a separate task; this index covers
+  the generated scene data it consumes, so statuses carry over unchanged.
+
+## Review order suggestion
+
+1. Flags above (219–221, 283–285, Hold-on, 43–45, scene 54 variant).
+2. Pending-approval adapted wheel/reaction sets (Act I loc + PRE81, Act II
+   50/52/57 loc, 60/64/66/67 PRE81, scene 53 flavors, 48/53 pop-up labels).
+3. MISSING_DRAFT placement/identification check (Act II table).
+4. Wire-or-drop ruling for unwired Act I script adapted tables (scenes 1/2/3/7).

@@ -641,5 +641,13 @@ export const dedupePost=(reaction:string|undefined,post:string):string=>{
 };
 export const sceneLoc=(scene:number,flavor?:string)=>{const p=sceneLocParts(scene);
  return [p.pre||p.post,flavor?p.wheel[flavor]:'',flavor?(p.reaction[flavor]??p.reaction[{aggressive:'agg',deflect:'def',direct:'dir',empathetic:'emp',flirt:'fli',sigma:'sig',witty:'wit'}[flavor]??'']):'',p.pre?dedupePost(flavor?(p.reaction[flavor]??p.reaction[{aggressive:'agg',deflect:'def',direct:'dir',empathetic:'emp',flirt:'fli',sigma:'sig',witty:'wit'}[flavor]??'']):undefined,p.post):''].filter(Boolean).join(' ')};
-export const TURNAWAY_LINES: Record<string,string[]> = { anya:[loc('LOC_S052_ANYA_TURNAWAY_01'),loc('LOC_S052_ANYA_TURNAWAY_02'),loc('LOC_S052_ALEX_TURNAWAY_03')], jess:["Not today. You don't get to watch me lose a split and call it support.","Taylor. Dawn. If you're late, you're absent."], riley:[loc('LOC_S065_RILEY_TURNAWAY_01'),loc('LOC_S065_RILEY_TURNAWAY_02'),loc('LOC_S065_ALEX_TURNAWAY_03')] };
-export const turnawayText=(who:string)=> (TURNAWAY_LINES[who]??[]).join(' ') || 'She turns you away.';
+// GM5: v4.3.3 later-gates home turn-aways for scenes 83/93/134/166, keyed to the
+// pack's loc ids (LOC_S<scene>_<WHO>_TURNAWAY_01/02 + LOC_S<scene>_ALEX_TURNAWAY_03,
+// same shape as Anya 52 / Riley 65). The v4.3.3 pack (docs/story-packs/
+// v4.3.3_handoff/loc/en.later_gates.v4_3_3.json) is not in this tree yet, so those
+// keys are unresolved: turnawayText drops unresolved LOC_ keys instead of showing
+// a raw key, and the lines light up verbatim once the pack's strings land in
+// LOC_STRINGS. Jess's two lines are the already-restored in-tree text. No
+// turn-away prose is invented here.
+export const TURNAWAY_LINES: Record<string,string[]> = { amber:[loc('LOC_S083_AMBER_TURNAWAY_01'),loc('LOC_S083_AMBER_TURNAWAY_02'),loc('LOC_S083_ALEX_TURNAWAY_03')], anya:[loc('LOC_S052_ANYA_TURNAWAY_01'),loc('LOC_S052_ANYA_TURNAWAY_02'),loc('LOC_S052_ALEX_TURNAWAY_03')], jess:["Not today. You don't get to watch me lose a split and call it support.","Taylor. Dawn. If you're late, you're absent."], lily:[loc('LOC_S134_LILY_TURNAWAY_01'),loc('LOC_S134_LILY_TURNAWAY_02'),loc('LOC_S134_ALEX_TURNAWAY_03')], riley:[loc('LOC_S065_RILEY_TURNAWAY_01'),loc('LOC_S065_RILEY_TURNAWAY_02'),loc('LOC_S065_ALEX_TURNAWAY_03')], sarah:[loc('LOC_S093_SARAH_TURNAWAY_01'),loc('LOC_S093_SARAH_TURNAWAY_02'),loc('LOC_S093_ALEX_TURNAWAY_03')] };
+export const turnawayText=(who:string)=> (TURNAWAY_LINES[who]??[]).filter(t=>t&&!/^LOC_/.test(t)).join(' ') || 'She turns you away.';

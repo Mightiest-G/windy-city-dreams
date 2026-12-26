@@ -12,9 +12,11 @@ const L = await import("../src/game/logic.ts");
 const SC = await import("../src/game/scenes.ts");
 const SG = await import("../src/game/scenes.gen.ts");
 const SS = await import("../src/game/save-slots.ts");
+const LOC = await import("../src/game/story-loc.gen.ts");
+const CL = await import("../src/game/conversation-log.ts");
 const { useGame } = await import("../src/game/store.ts");
 const mk = (flags={}, aff={}) => ({ ...C.freshSave(), started:true, day:6, slot:"afternoon", flags, affinity:{...C.freshSave().affinity,...aff} });
-const open = (save,node) => { useGame.setState({save,mode:"play",node:null,popup:null,toast:null,postWheel:null,banner:null}); useGame.getState().openTalk(node); return useGame.getState(); };
+const open = (save,node) => { useGame.setState({save,mode:"play",node:null,popup:null,toast:null,postWheel:null,banner:null,log:[],logOpen:false}); useGame.getState().openTalk(node); return useGame.getState(); };
 const live = (scene,save,id) => L.interacts(scene).find(i=>i.id===id)?.when(save);
 
 test("GM split: 45-77 terminal nodes end dialogue, no chain next", () => {
@@ -92,4 +94,108 @@ test("157 actTitle progression", () => {
   assert.match(L.actTitle(mk()),/Act I/);
   assert.equal(L.actTitle(mk({mirror_dead:true})),"Act II");
   assert.equal(L.actTitle(mk({act2_s077_done:true})),"Act III");
+});
+
+// GM5: home pass prose chains, turn-away log/flags/deltas, in-play triggers,
+// actTitle IV-VIII, Quiet floor restore.
+const HOME = [["amber_home","amber",83,7,"Amber’s studio apartment","stress of the pitch"],
+  ["sarah_home","sarah",93,8,"Sarah invited me to her house","moral support"],
+  ["lily_home","lily",134,17,"bass from the speaker","too afraid to push further"],
+  ["jess_home","jess",166,24,"walking through the park","ready for what we might uncover"]];
+test("GM5 home prose: verbatim chains, speakers, terminal flags, no placeholder", () => {
+  for (const [node,who,scene,count,first,last] of HOME) {
+    let id=node, seen=[];
+    while (id) { const line=C.LINES[id]; assert.ok(line,id); assert.ok(!/pending extraction/.test(line.text),id);
+      assert.equal(SC.grokScene(id),scene,id); seen.push(line); id=line.next; }
+    assert.equal(seen.length,count,node);
+    assert.match(seen[0].text,new RegExp(first.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")),node);
+    assert.match(seen.at(-1).text,new RegExp(last),node);
+    assert.ok(seen.some(l=>l.speaker==="Alex"),node);
+    assert.ok(seen.some(l=>l.speaker===who[0].toUpperCase()+who.slice(1)),node);
+    const term=seen.at(-1); assert.deepEqual(term.choices.map(c=>c.label),["Continue"],node);
+    const eff=term.choices[0].effects;
+    assert.ok(eff.some(e=>e.op==="flag"&&e.id===node+"_done"),node);
+    assert.ok(eff.some(e=>e.op==="flag"&&e.id===who+"_room_done"),node);
+    assert.ok(!eff.some(e=>e.op==="affinity"),node+" invents no affinity delta");
+  }
+  // Sarah stops before the scene-94 lead (prose L3878).
+  assert.ok(!Object.values(C.LINES).some(l=>l.text.startsWith("As the drinks flowed")));
+});
+test("GM5 home pass behavioral: log lines/choice, flags, zero affinity delta", () => {
+  for (const [node,who,scene,count] of HOME) {
+    let st=open(mk({[node]:true},{[who]:20}),node);
+    assert.equal(st.mode,"dialogue",node);
+    for (let i=1;i<count;i++) useGame.getState().advanceLine();
+    st=useGame.getState();
+    assert.equal(st.node,`${node}_${count}`,node);
+    const lines=st.log.filter(e=>e.kind==="line");
+    assert.equal(lines.length,count,node+" log lines");
+    assert.ok(lines.every(e=>e.scene===scene),node+" log scene tag");
+    assert.equal(lines[0].text,C.LINES[node].text,node);
+    assert.match(CL.sceneHeader(lines[0]),new RegExp(`Scene ${scene} · Act ${SC.actOf(scene)}`),node);
+    useGame.getState().pickChoice("Continue"); st=useGame.getState();
+    assert.equal(st.mode,"play",node); assert.equal(st.node,null,node);
+    assert.ok(st.save.flags[node+"_done"]&&st.save.flags[who+"_room_done"],node);
+    assert.equal(st.save.flags[node],undefined,node+" invite closed");
+    assert.equal(st.save.affinity[who],20,node+" affinity delta 0");
+    const choice=st.log.filter(e=>e.kind==="choice").at(-1);
+    assert.equal(choice.label,"Continue",node); assert.equal(choice.scene,scene,node);
+    assert.equal(choice.delta,undefined,node+" no delta chip");
+  }
+});
+test("GM5 home turn-away: banner+log line, permanent flags, zero delta, no raw loc key", () => {
+  for (const [node,who,scene] of HOME) {
+    const st=open(mk({[node]:true},{[who]:19}),node);
+    assert.equal(st.mode,"play",node); assert.equal(st.node,null,node);
+    assert.equal(st.banner,LOC.turnawayText(who),node);
+    assert.ok(!/LOC_/.test(st.banner),node+" raw loc key leaked");
+    assert.ok(st.save.flags[who+"_home_turnaway"]&&st.save.flags[node+"_done"]&&st.save.flags[who+"_room_done"],node);
+    assert.equal(st.save.flags[node],undefined,node);
+    assert.equal(st.save.affinity[who],19,node+" affinity delta 0");
+    const lines=st.log.filter(e=>e.kind==="line");
+    assert.equal(lines.length,1,node+" log");
+    assert.equal(lines[0].scene,scene,node); assert.equal(lines[0].text,st.banner,node);
+    assert.equal(lines[0].speaker,who[0].toUpperCase()+who.slice(1),node);
+  }
+  assert.match(LOC.turnawayText("jess"),/Taylor/);
+  for (const who of ["amber","sarah","lily","jess"]) assert.ok(LOC.TURNAWAY_LINES[who]?.length>=2,who+" v4.3.3 lines wired");
+});
+test("GM5 home triggers: locations, story-order gating, resolved closes", () => {
+  const at=(scene,id,flags)=>live(scene,mk(flags),id);
+  assert.equal(at("cafe","amber-home",{}),false);
+  assert.equal(at("cafe","amber-home",{act2_s077_done:true}),true);
+  assert.equal(at("cafe","amber-home",{act2_s077_done:true,amber_home_done:true}),false);
+  assert.equal(at("wells","sarah-home",{act2_s077_done:true}),false);
+  assert.equal(at("wells","sarah-home",{amber_home_done:true}),true);
+  assert.equal(at("wells","sarah-home",{amber_home_turnaway:true,amber_home_done:true}),true);
+  assert.equal(at("laundry","lily-home",{amber_home_done:true}),false);
+  assert.equal(at("laundry","lily-home",{sarah_home_done:true}),true);
+  assert.equal(at("track","jess-home",{sarah_home_done:true}),false);
+  assert.equal(at("track","jess-home",{lily_home_done:true}),true);
+  assert.equal(at("track","jess-home",{lily_home_done:true,jess_home_done:true}),false);
+  // invite flag alone opens (old save), node targets are the home nodes
+  assert.equal(at("cafe","amber-home",{amber_home:true}),true);
+  for (const [scene,id,node] of [["cafe","amber-home","amber_home"],["wells","sarah-home","sarah_home"],["laundry","lily-home","lily_home"],["track","jess-home","jess_home"]])
+    assert.equal(L.interacts(scene).find(i=>i.id===id)?.node,node);
+});
+test("GM5 actTitle Acts IV-VIII from flags/scenes", () => {
+  assert.equal(L.actTitle(mk({amber_home_done:true})),"Act III");
+  assert.equal(L.actTitle(mk({sarah_home_done:true})),"Act III");
+  assert.equal(L.actTitle(mk({act3_s100_done:true})),"Act IV");
+  assert.equal(L.actTitle(mk({act4_s101_done:true})),"Act IV");
+  assert.equal(L.actTitle(mk({act4_s119_done:true})),"Act V");
+  assert.equal(L.actTitle(mk({lily_home_done:true})),"Act V");
+  assert.equal(L.actTitle(mk({act5_s164_done:true})),"Act VI");
+  assert.equal(L.actTitle(mk({jess_home_done:true})),"Act VI");
+  assert.equal(L.actTitle(mk({act6_s172_done:true})),"Act VII");
+  assert.equal(L.actTitle(mk({act7_s173_done:true})),"Act VII");
+  assert.equal(L.actTitle(mk({act7_s190_done:true})),"Act VIII");
+  assert.equal(L.actTitle(mk({act8_s191_done:true})),"Act VIII");
+  assert.equal(L.actTitle(mk({olivia_home_turnaway:true})),"Act VIII");
+});
+test("GM5 Quiet floor restored to act2_s044_done", () => {
+  assert.equal(live("factory",mk({}),"quiet"),false);
+  assert.equal(live("factory",mk({mirror_dead:true}),"quiet"),false);
+  assert.equal(live("factory",mk({act2_s044_done:true}),"quiet"),true);
+  assert.equal(L.interacts("factory").find(i=>i.id==="quiet")?.node,"factory_quiet");
 });

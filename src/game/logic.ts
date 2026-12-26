@@ -28,7 +28,7 @@ import { clampAffinity, freeGain, migrateAffinity } from "./affinity";
 import { countDreamPhase, countNoShow, isDreamDay, normalizeTally } from "./endings";
 import { COUNT_GROK_PROMISE_NOSHOWS, SAVE_VERSION, WOMEN } from "./endings.data";
 import { NO_SHOW_DELTA, applyAffinity, specScene } from "./dialogue";
-import { grokScene } from "./scenes";
+import { ACT_RANGES, actOf, grokScene } from "./scenes";
 import type {
   CharacterId,
   CombatState,
@@ -493,12 +493,43 @@ export function checkStat(save: Save, stat: StatId): number {
   return n;
 }
 
-/** Task 157: act/chapter title progression from gate flags. */
+/**
+ * Task 157/GM5: act/chapter title from the furthest story scene the save has
+ * reached (done/missed/turn-away flags on numbered nodes, generic
+ * actN_sNNN flags for later acts, attended skippables). Completing an act's
+ * last scene advances to the next act (77 -> Act III, 100 -> IV, 119 -> V,
+ * 164 -> VI, 172 -> VII, 190 -> VIII, 216 -> IX). Acts IV/VII/VIII have no
+ * built scenes yet, so they surface when a flag for their scene range lands
+ * (e.g. act4_s101_done, act7_s173_done, act8_s191_done / Olivia repair+home
+ * turn-aways at 197/205); built milestones: Amber/Sarah home (83/93) Act III,
+ * Lily home (134) Act V, Jess home (166) Act VI.
+ */
+const ACT_ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+export function furthestScene(save: Save): number {
+  let best = 0;
+  const see = (n: number | null | undefined) => { if (n && Number.isFinite(n)) best = Math.max(best, n); };
+  for (const n of save.tally?.skippableAttended ?? []) see(n);
+  for (const [flag, on] of Object.entries(save.flags ?? {})) {
+    if (!on) continue;
+    const generic = flag.match(/^act\d+_s(\d+)(?:_|$)/) ?? flag.match(/^scene_?(\d+)(?:_|$)/);
+    if (generic) { see(Number(generic[1])); continue; }
+    const base = flag.replace(/_(done|missed|turnaway|skipped)$/, "");
+    see(grokScene(base));
+    if (base.endsWith("_home")) see(grokScene(base));
+  }
+  if (save.flags?.mirror_dead) see(42);
+  if (save.flags?.anya_home_done) see(52);
+  if (save.flags?.olivia_repair_turnaway || save.flags?.olivia_repair_done) see(197);
+  if (save.flags?.olivia_home_turnaway || save.flags?.olivia_home_done) see(205);
+  return best;
+}
 export function actTitle(save: Save): string {
-  const f = save.flags;
-  if (f.act2_s077_done) return "Act III";
-  if (f.mirror_dead || f.act2_s039_done) return "Act II";
-  return "Act I · The Mundane";
+  const furthest = furthestScene(save);
+  if (!furthest) return "Act I · The Mundane";
+  const act = actOf(furthest);
+  const advanced = ACT_RANGES[act - 1]?.[1] === furthest && act < ACT_ROMAN.length;
+  const n = advanced ? act + 1 : act;
+  return n === 1 ? "Act I · The Mundane" : `Act ${ACT_ROMAN[n - 1]}`;
 }
 export function objective(save: Save): string {
   if (!save.flags.saw_computer) return "The computer in the basement is still on.";
@@ -1462,6 +1493,17 @@ const act2Resume = (scenes: readonly number[], x: number, z: number): Interact[]
     run: "talk" as const, node: `act2_s${String(n).padStart(3, "0")}`,
   }));
 
+// GM5 home pass triggers (83/93/134/166): in-play entry at each woman's place,
+// in story order. Amber opens once Act II ends (act2_s077_done; scenes 78-82
+// are unbuilt), each later home after the previous home scene resolves (pass
+// or turn-away both set <node>_done, so a turned-away phase never soft-locks
+// the chain). An already-issued invite flag also opens its trigger (old saves).
+// The +20 home gate itself is enforced in store openTalk (gateTurnAway).
+const homeResolved = (s: Save, node: string) =>
+  Boolean(s.flags[`${node}_done`] || s.flags[`${node}_missed`] || s.flags[`${node}_turnaway`]);
+const homeWhen = (node: string, prereq: (s: Save) => boolean) => (s: Save) =>
+  (prereq(s) || Boolean(s.flags[node])) && !homeResolved(s, node);
+
 export function interacts(scene: SceneId): Interact[] {
   if (scene === "bronzeville") {
     return [
@@ -1647,6 +1689,7 @@ export function interacts(scene: SceneId): Interact[] {
   if (scene === "laundry") {
     return [
       { id: "lily", x: -1.2, z: -1.4, label: "Lily", when: () => true, run: "talk", cast: "lily" },
+      { id: "lily-home", x: 1.6, z: -1.4, label: "Lily's apartment", when: homeWhen("lily_home", (s) => homeResolved(s, "sarah_home")), run: "talk", node: "lily_home" },
       {
         id: "out",
         x: 0,
@@ -1670,6 +1713,7 @@ export function interacts(scene: SceneId): Interact[] {
         run: "talk",
         cast: "amber",
       },
+      { id: "amber-home", x: 2.4, z: -1.55, label: "Amber's studio", when: homeWhen("amber_home", (s) => Boolean(s.flags.act2_s077_done)), run: "talk", node: "amber_home" },
       {
         id: "out",
         x: 0,
@@ -1700,6 +1744,11 @@ export function interacts(scene: SceneId): Interact[] {
         run: "talk",
         cast: who.id,
       },
+      ...(scene === "wells"
+        ? [{ id: "sarah-home", x: 1.8, z: -1.6, label: "Sarah's house", when: homeWhen("sarah_home", (s: Save) => homeResolved(s, "amber_home")), run: "talk" as const, node: "sarah_home" }]
+        : scene === "track"
+          ? [{ id: "jess-home", x: 1.8, z: -1.6, label: "Jess in the park", when: homeWhen("jess_home", (s: Save) => homeResolved(s, "lily_home")), run: "talk" as const, node: "jess_home" }]
+          : []),
       {
         id: "out",
         x: 0,
@@ -2034,9 +2083,10 @@ export function interacts(scene: SceneId): Interact[] {
       x: 0,
       z: -0.2,
       label: "Quiet floor",
-      // Tasks 121-140: waits for the whole 45-72 chain, so it never competes with
-      // the scene 45 resume point at this spot.
-      when: (s) => Boolean(s.flags.mirror_dead) && Boolean(s.flags.act2_s045_done),
+      // GM5: restored to act2_s044_done (the Reality door). It shares this spot
+      // with the scene 45 resume point above, which is listed first, so nearest()
+      // keeps offering scene 45 until it resolves, then the Quiet floor.
+      when: (s) => Boolean(s.flags.act2_s044_done),
       run: "talk",
       node: "factory_quiet",
     },

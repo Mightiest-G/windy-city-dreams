@@ -70,6 +70,7 @@ import { padBackAction, padNavAction, pressedEdges, focusNextIndex } from "./gam
 import { uiTransitionMs } from "./reduce-motion";
 import { listSlots, newestSlot, slotHeader, saveSlotLabel, slotActions, type SlotId, type SlotState } from "./save-slots";
 import { PANEL_TABS, panelTabKey, signedAffinity, bondPct, BOND_TICKS, bondUnlocks, nextBondGate, bondHistory, type PanelTabId } from "./bonds";
+import { journalEntries } from "./journal-notes";
 import { cityMapPoint, districtLock, districtMapPoint, districtPins, hoodStreets, isFogged, minimapPoint, recordWalkedCollector, sideAnchor, travelOptions, withWalked, youAreHereSidePoint, zoomBack, type MapZoom } from "./city-map";
 import { gridMenu, weaveRows, itemRows, itemActionId, GRID_REGIONS, alexStatusPips, bestNet, damagePreview, enrageLine, enemyPhaseBanner, foeCards, foeStatusPips, offScreenChip, phaseStepMs, phaseSummary, pipText, reflectApplies, reflectChip, splitPips, turnOrder, weavingReadout } from "./grid-ui";
 import type { GridAct } from "./dungeon";
@@ -396,7 +397,8 @@ function Title({ started }: { started: boolean }) {
   const continueGame = useGame((s) => s.continueGame);
   const save = useGame((s) => s.save);
   const titleAtMenu = useGame((s) => s.titleAtMenu);
-  const [view, setView] = useState<"press" | "menu" | "new" | "load" | "settings" | "credits">(titleAtMenu ? "menu" : "press");
+  const titleCredits = useGame((s) => s.titleCredits);
+  const [view, setView] = useState<"press" | "menu" | "new" | "load" | "settings" | "credits">(titleCredits ? "credits" : titleAtMenu ? "menu" : "press");
   const [slots, setSlots] = useState<SlotState[]>(() => listSlots());
   const [confirmSlot, setConfirmSlot] = useState<SlotState | null>(null);
   useEffect(() => { if (view !== "press") setSlots(listSlots()); }, [view]);
@@ -501,7 +503,7 @@ function Title({ started }: { started: boolean }) {
         {view === "credits" && (
           <div className="mt-5 flex flex-col gap-2 text-sm leading-relaxed text-mute">
             <h2 className="font-display text-2xl text-paper">Credits</h2>
-            <p>Windy City Dreams — Act I · The Mundane.</p>
+            <p>Windy City Dreams — {actTitle(save)}.</p>
             <p>Story, design and direction: Gabriel Wright.</p>
             <p>Music: the six district themes. City sound: 103 field recordings of a city that never quite sleeps.</p>
             <p>Built with Muse. Placeholder roll — full credits land with Act II.</p>
@@ -1445,6 +1447,8 @@ function JournalPanel() {
   const [tab, setTab] = useState<"notes" | "stats" | "book" | "endings" | "dream">("notes");
   const stats = sheet(save);
   const badge = journalBadge(stats.points);
+  // Task 161: stored journal + reached Act II/home-gate scene notes (spoiler-safe).
+  const entries = journalEntries(save);
   return (
     <PanelShell tab="journal" eyebrow="Notebook" title="What you kept" onClose={close}
       headerRight={badge ? <span className="rounded-full bg-amber px-2 py-1 text-sm font-medium text-ink">{badge} to spend</span> : undefined}>
@@ -1473,7 +1477,7 @@ function JournalPanel() {
               <p key={i} className="rounded-card border border-line bg-panel p-3 text-sm text-mute-strong">{line}</p>
             ))}
             {!save.dreamRun?.log?.length && <p className="text-sm text-mute-strong">No dream log yet. Sleep, and the floor writes here.</p>}
-            {save.journal.filter((j) => /dream|hall|factory|palace|labyrinth|nightmare/i.test(`${j.title} ${j.body}`)).map((j) => (
+            {entries.filter((j) => /dream|hall|factory|palace|labyrinth|nightmare/i.test(`${j.title} ${j.body}`)).map((j) => (
               <article key={j.id} className="rounded-card border border-line bg-panel p-3">
                 <p className="font-display text-lg">{j.title}</p>
                 <p className="mt-1 text-sm text-mute-strong">{j.body}</p>
@@ -1481,12 +1485,12 @@ function JournalPanel() {
             ))}
           </div>
         )}
-        {tab === "notes" && save.journal.length === 0 && (
+        {tab === "notes" && entries.length === 0 && (
           <p className="text-sm text-mute">Nothing kept yet. The city writes the first page.</p>
         )}
         {tab === "notes" && (
           <ul className="flex flex-col gap-2">
-            {save.journal.map((j) => (
+            {entries.map((j) => (
               <li key={j.id} className="rounded-card border border-line bg-panel p-3">
                 <p className="font-display text-lg">{j.title}</p>
                 <p className="mt-1 text-sm leading-relaxed text-mute">{j.body}</p>
@@ -1763,8 +1767,10 @@ const ENDING_NAME: Record<string, string> = {
 };
 
 /**
- * Journal EndingsPanel (task 92): all 25 endings, spoiler-safe — system label + mechanics requirement
- * only, never epilogue prose. Reached endings are marked; the selector's current pick is flagged.
+ * Journal EndingsPanel (tasks 92 + 173): all 25 endings, spoiler-safe — system label + mechanics
+ * requirement only, never epilogue prose. Reached endings unlock (seen flags from playEnding) and
+ * stay unlocked on replay; the summary below replays without clearing them. The Alexa choice
+ * (253-255) and finale (288-293) state is shown from the same flags the playable chain sets.
  * Per-woman / special epilogue prose is a flagged GAP (no canon text, none invented).
  */
 function EndingsPanel({ save }: { save: Save }) {
@@ -1773,12 +1779,20 @@ function EndingsPanel({ save }: { save: Save }) {
   const playEnding = useGame((st) => st.playEnding);
   const catalog = endingCatalog(save);
   const reached = catalog.filter((r) => r.reached).length;
+  const f = save.flags;
+  const alexa = f.ALEXA_CHOICE_HOLD || f.ALEXA_REFUSED
+    ? "Hold on — a valid story end, not a loss"
+    : f.ALEXA_CHOICE_LET_GO || f.ALEXA_SACRIFICED ? "Let her go" : "not yet";
   return (
     <div className="flex flex-col gap-2 text-sm">
       <p>
         If the year ended now: <span className="font-medium">{ENDING_NAME[pick.id]}</span>
         {who ? ` · ${who} (${pick.band})` : pick.id === "PER_WOMAN" ? " · nobody met yet" : ""}
         {pick.variant ? " · stays asleep" : ""}
+      </p>
+      <p className="text-sm text-mute">
+        Alexa choice (scenes 253–255): {alexa}. Finale (scenes 288–293):{" "}
+        {f.act10_s293_done ? "reached — the summary can be replayed below" : "not reached yet"}.
       </p>
       <p className="text-sm text-mute">
         Priority {(pick.refused ? ENDINGS_CONFIG.priority.refuse : ENDINGS_CONFIG.priority.general).join(" > ")}. The
@@ -1810,12 +1824,14 @@ function EndingsPanel({ save }: { save: Save }) {
 }
 
 /**
- * Ending flow (task 91): summary card, canon epilogue prose only where it exists (group finale
- * 288-293 for TRUE), GAP notice otherwise, then Return to Title. Hold on is never shown as a loss.
+ * Ending flow (tasks 91 + 176): summary card, canon epilogue prose only where it exists (group
+ * finale 288-293 for TRUE), GAP notice otherwise, then Credits (Title's Credits view, Back to
+ * menu) or Return to Title. Hold on is never shown as a loss.
  */
 function EndingPanel() {
   const ending = useGame((st) => st.ending);
   const back = useGame((st) => st.returnToTitleFromEnding);
+  const credits = useGame((st) => st.showCreditsFromEnding);
   const btnRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (ending) btnRef.current?.focus();
@@ -1847,6 +1863,12 @@ function EndingPanel() {
           className="min-h-11 rounded-card bg-amber px-3 py-2 text-left text-sm font-medium text-ink"
         >
           {ending.returnLabel}
+        </button>
+        <button
+          type="button" onClick={credits}
+          className="min-h-11 rounded-card border border-line bg-panel px-3 py-2 text-left text-sm font-medium text-paper"
+        >
+          Credits
         </button>
       </section>
     </div>
@@ -2776,6 +2798,7 @@ export function Overlay() {
         <>
           <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2 pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] sm:p-3 sm:pr-[max(0.75rem,env(safe-area-inset-right))] sm:pl-[max(0.75rem,env(safe-area-inset-left))]" data-hud="top">
             <div className={`pointer-events-auto max-w-[10.5rem] rounded-card border border-line bg-ink/95 p-2 sm:max-w-[14rem] sm:p-3 ${save.scene === "dungeon" ? "invisible" : ""}`}>
+              <p className="mb-1 text-sm tracking-widest text-amber uppercase" data-hud="act">{actTitle(save)}</p>
               <p className="font-display text-base leading-none sm:text-xl">
                 {calendar(save.day).short}
                 <span className="text-base text-mute"> · {slotLabel(save.slot)}</span>

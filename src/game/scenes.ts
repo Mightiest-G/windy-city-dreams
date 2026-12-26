@@ -107,6 +107,23 @@ export const GROK_SCENES: Readonly<Record<string, number>> = {
   jess_5k: 15, jess_hills: 21, jess_bootcamp: 25, jess_hill: 36, jess_door: 60, // blocked-stub
   olivia_call: 30, olivia_criticism: 67, // 30 canon pack 01; 67 blocked-stub; olivia_room stays unnumbered
   anya_room: 52, riley_home: 65, riley_home_turnaway: 65, // medium: private performance; in Grok it is her first meeting (WCD's first is scene 4)
+  // GM batch 3, tasks 163-172: Acts IX-X verbatim chains (act9-10-nodes.ts).
+  // Chain variants act9_s217_2 etc. resolve via the _<digits> rule; the done
+  // flags (act9_s217_done ...) drive save-slots storySceneIndex exactly.
+  act9_s217: 217, act9_s218: 218, act9_s219: 219, act9_s220: 220, act9_s221: 221, act9_s222: 222,
+  act9_s223: 223, act9_s224: 224, act9_s225: 225, act9_s226: 226, act9_s227: 227, act9_s228: 228,
+  act9_s229: 229, act9_s230: 230, act9_s231: 231, act9_s232: 232, act9_s233: 233, act9_s234: 234,
+  act9_s235: 235, act9_s236: 236, act9_s237: 237, act9_s238: 238, act9_s239: 239, act9_s240: 240,
+  act9_s241: 241, act9_s242: 242, act9_s243: 243, act9_s244: 244, act9_s245: 245, act9_s246: 246,
+  act9_s247: 247, act9_s248: 248, act9_s249: 249, act9_s250: 250, act9_s251: 251, act9_s252: 252,
+  act9_s253: 253, act9_s254: 254, act9_s255: 255,
+  act10_s256: 256, act10_s257: 257, act10_s258: 258, act10_s259: 259, act10_s260: 260, act10_s261: 261,
+  act10_s262: 262, act10_s263: 263, act10_s264: 264, act10_s265: 265, act10_s266: 266, act10_s267: 267,
+  act10_s268: 268, act10_s269: 269, act10_s270: 270, act10_s271: 271, act10_s272: 272, act10_s273: 273,
+  act10_s274: 274, act10_s275: 275, act10_s276: 276, act10_s277: 277, act10_s278: 278, act10_s279: 279,
+  act10_s280: 280, act10_s281: 281, act10_s282: 282, act10_s283: 283, act10_s284: 284, act10_s285: 285,
+  act10_s286: 286, act10_s287: 287, act10_s288: 288, act10_s289: 289, act10_s290: 290, act10_s291: 291,
+  act10_s292: 292, act10_s293: 293,
 };
 
 /**

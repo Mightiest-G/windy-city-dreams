@@ -6,6 +6,7 @@ import { bondLabel as bondOn500 } from "./affinity";
 import { emptyTally } from "./endings";
 import { loc, sceneLocParts, turnawayText } from "./story-loc.gen";
 import { ACT2_SCENES } from "./act2.gen";
+import { ACT9_10_LINES, resolveAct910Line } from "./act9-10-nodes";
 import { SAVE_VERSION, START_AFFINITY } from "./endings.data";
 import type {
   CharacterId,
@@ -301,6 +302,29 @@ const ACT2_LINES: Record<string, Line> = {
 };
 
 
+// GM5 home pass scenes 83/93/134/166: verbatim canon prose paragraphs from
+// docs/story/WCD_Story_Prose.txt (Amber L3575-3593, Sarah L3854-3875 — L3878
+// "As the drinks flowed" leads scene 94, so it is excluded — Lily L5075-5123,
+// Jess L6326-6395), one Line per paragraph chained by `next`; speaker is the
+// paragraph's speaker/narrator (Alex narrates). No invented prose, no wheel/
+// affinity scoring invented: terminal Continue only sets the home/room done
+// flags (same as the placeholder it replaces) and closes the invite flag.
+const homeChain = (node: string, who: CharacterId, rows: readonly (readonly [string, string])[]): Record<string, Line> => {
+  const out: Record<string, Line> = {};
+  rows.forEach(([speaker, text], i) => {
+    const id = i === 0 ? node : `${node}_${i + 1}`;
+    out[id] = i < rows.length - 1
+      ? { speaker, text, next: `${node}_${i + 2}` }
+      : { speaker, text, choices: [{ label: "Continue", effects: [{ op: "flag", id: `${node}_done` }, { op: "flag", id: `${who}_room_done` }, { op: "flag", id: node, on: false }] }] };
+  });
+  return out;
+};
+const HOME_LINES: Record<string, Line> = {
+  ...homeChain("amber_home", "amber", [["Alex","By late morning, I was at Amber’s studio apartment, sitting cross-legged on her floor while we fine-tuned her presentation slides."],["Amber","\"Do you think the green tones are too much? Maybe I should go for something neutral.\""],["Alex","\"Stick with the green. It ties into your eco-friendly brand. Plus, it makes you stand out.\""],["Alex","She stopped pacing and gave me a genuine smile, her usual fiery energy softening."],["Amber","\"You know, for a guy who lives in his parents’ basement, you’re surprisingly insightful.\""],["Alex","\"Thanks, I think?\""],["Alex","She laughed, and for a moment, the stress of the pitch seemed to melt away."]]),
+  ...homeChain("sarah_home", "sarah", [["Alex","Later that evening, Sarah invited me to her house for the first time. Walking in, I was stunned. The interior was sleek, modern, and surprisingly chic—not at all what I’d expected from her serious, police-officer vibe."],["Alex","\"Fancy digs, Sarah. Didn’t peg you as a minimalist.\""],["Sarah","\"Politics pays better than police work, Alex. Plus, you’d be surprised what you can afford when you’re too busy to spend it.\""],["Alex","She poured us both a glass of champagne, then clinked hers against mine."],["Sarah","\"To making it this far. It’s down to me and one other candidate—a scruffy old man who refuses to retire. I’m this close, Alex.\""],["Alex","We toasted, and she proceeded to drink far more than I was expecting."],["Alex","\"You’re really putting that champagne away, huh?\""],["Sarah","\"You trying to keep up, or are you just here for moral support?\""]]),
+  ...homeChain("lily_home", "lily", [["Alex","The bass from the speaker thudded through the small living room of Lily’s apartment, a modest but cozy space filled with mismatched furniture and an overwhelming number of potted plants. Lily danced with a playful lack of rhythm, her clumsiness turning her spins into near collisions with the coffee table."],["Lily","“Oops! Sorry, Mr. Fern!” She reached out to steady a plant she had nearly toppled, then grinned at me, who sat on the couch nursing a soda. “You’re not gonna let me dance alone all night, are you?”"],["Alex","I smile, “You’re doing fine solo, trust me.”"],["Lily","Lily: “Aww, come on. Live a little!”"],["Alex","She grabbed my hands and pulled me to my feet, nearly tripping in the process. Her laughter was infectious, and soon I found myself swaying awkwardly to the music with her."],["Alex","As the night wore on, Lily’s bubbly energy shifted. She sat down beside me, her cheeks flushed from the wine she had been sipping all evening."],["Lily","“You know, Alex… you’ve been so amazing. You’re always there for me, for all of us. I don’t know how you do it.”"],["Alex","I shrugged, unsure how to respond."],["Alex","“Just trying to help where I can, I guess.”"],["Alex","She shook her head, her curls bouncing."],["Lily","“No, it’s more than that. You’re… you’re the best thing that’s ever happened to me.”"],["Alex","Her voice cracked slightly, and I looked at her in surprise. Her eyes glistened, her usual playful demeanor giving way to something far more deep."],["Alex","“Lily…”"],["Alex","Before I could say more, she leaned in, her lips brushing mine in a kiss that was soft but insistent. My heart raced as her hands moved to my shoulders, then slowly trailed down my arms."],["Lily","“Stay with me tonight?”"],["Alex","I nodded, words escaping me. She stood and, with trembling hands, began to peel off her top, revealing the smooth curve of her shoulders and small breast. She moved closer, kissing me again, her hands trembling slightly as they moved against my chest."],["Alex","Despite the tension between us, neither of us crossed the line. We ended up tangled together in her bed, bare and aroused but too afraid to push further."]]),
+  ...homeChain("jess_home", "jess", [["Alex","I went back home and got some sleep. About a week later, I was just walking through the park, needing a break from the whirlwind of chaos lately, when I saw her. Jess was working out like nothing else mattered, sweat dripping down her brow as she nailed her routine with surgical precision. Her determination was magnetic, but something about her movements felt... off. Like she was carrying a weight heavier than the dumbbells she was using."],["Alex","“Jess!” I called out as I jogged over."],["Jess","She paused mid-stretch, glancing up at me with a forced smile. “Hey, Alex. Didn’t expect to see you here.”"],["Alex","“What’s going on? You okay?” I asked, studying her expression."],["Jess","Jess shook her head and sighed, sitting down on the grass. “I’m fine. Just... a lot on my mind.”"],["Alex","“Come on, you don’t look fine. Talk to me.”"],["Jess","Her eyes darted around, ensuring no one was listening. Finally, she leaned in, her voice barely a whisper. “Someone planted steroids in my locker, Alex. They’re accusing me of doping.”"],["Alex","I blinked, stunned. “What? That’s insane. Who would do that?”"],["Jess","“Probably one of my so-called ‘teammates.’ The competition to qualify for the Olympics is cutthroat,” she said bitterly. “Everyone wants their shot, and I guess they decided I was in the way.”"],["Alex","“Did they find anything else? How serious is this?”"],["Jess","“They found syringes in my locker. Syringes, Alex. I’ve never even touched that stuff, but now the committee’s breathing down my neck. They’ve suspended me until they ‘investigate.’”"],["Alex","I sat down beside her, trying to process it. “You think someone planted it?”"],["Jess","She nodded. “It has to be. But I don’t know who. It’s like everyone’s suddenly turned on me. The coaches, my teammates—they’re all looking at me like I’m guilty. I don’t even know if I can clear my name.”"],["Alex","“You can’t give up, Jess. You’ve worked too hard for this,” I said, placing a hand on her shoulder."],["Jess","Her face crumpled, and for a moment, I thought she was going to cry. “Alex, what if they’re right? What if... what if I don’t deserve this? Maybe I’m not good enough.”"],["Alex","“Don’t say that,” I said firmly. “You’re one of the most disciplined, determined people I know. You didn’t do this, and you can prove it.”"],["Jess","Jess let out a shaky laugh. “You always know how to make me feel like I’m not a total failure.”"],["Alex","“Because you’re not,” I said. “Look, let me help you. We’ll figure out who did this.”"],["Jess","“How? It’s not like we can just walk into the committee’s office and demand answers.”"],["Alex","“Maybe not, but there’s gotta be a trail. Whoever planted those steroids had to get them from somewhere. And I’m guessing they left evidence behind.”"],["Jess","She looked at me, hope flickering in her eyes. “You’d really help me with this?”"],["Alex","“Of course,” I said. “I believe in you, Jess. We’ll get to the bottom of this.”"],["Jess","For the first time in days, Jess smiled—a real one this time. “Thanks, Alex. I don’t know what I’d do without you.”"],["Alex","As we left the park together, I couldn’t shake the feeling that this was bigger than just sabotage. Something darker was lurking beneath the surface, and I wasn’t sure either of us was ready for what we might uncover."]]),
+};
 export const LINES: Record<string, Line> = {
   computer: {
     speaker: "Alex",
@@ -543,6 +567,9 @@ export const LINES: Record<string, Line> = {
   },
   // Act II verbatim chains, tasks 116-140 (see ACT2_LINES above).
   ...ACT2_LINES,
+  // Acts IX-X verbatim chains, tasks 163-171 (act9-10-nodes.ts): 217 -> 293,
+  // Alexa branch at 254, finale 288-293 feeding playEnding via store.ts.
+  ...ACT9_10_LINES,
   riley_date: {
     speaker: "Riley",
     text: "You showed. Good. I was about to film the carpet because the carpet isn't boring. Camera's charged. Don't tell me to be careful, and don't just stand there like a hostage.",
@@ -791,13 +818,9 @@ export const LINES: Record<string, Line> = {
   // home invite + turnaway loc; S065_PASS is an end node, docs/story-packs/riley_pre65_v3/).
   // Confirmed stub: approved invite line only, no invented prose, nothing post-wheel.
   riley_home: { speaker: "Riley", text: loc("LOC_RILEY_PRE65_HOME_INVITE_01"), wheel: { scene: 65, outcome: { default: "Stay with it", aggressive: "Leave" } }, choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "slot" }] }] },
-  // Tasks 146-149 home gates: gate/turn-away enforced in store openTalk (affinity >=+20,
-  // old-save no grandfathering). Pass-path prose GAP: WCD_Story_Prose.txt has no scene
-  // markers, so exact 83/93/134/166 ranges are unidentified — no prose invented here.
-  amber_home: { speaker: "Amber", text: "Amber's place. (Scene 83 pass prose pending extraction.)", choices: [{ label: "Continue", effects: [{ op: "flag", id: "amber_home_done" }, { op: "flag", id: "amber_room_done" }] }] },
-  sarah_home: { speaker: "Sarah", text: "Sarah's place. (Scene 93 pass prose pending extraction.)", choices: [{ label: "Continue", effects: [{ op: "flag", id: "sarah_home_done" }, { op: "flag", id: "sarah_room_done" }] }] },
-  lily_home: { speaker: "Lily", text: "Lily's place. (Scene 134 pass prose pending extraction.)", choices: [{ label: "Continue", effects: [{ op: "flag", id: "lily_home_done" }, { op: "flag", id: "lily_room_done" }] }] },
-  jess_home: { speaker: "Jess", text: "Jess's place. (Scene 166 pass prose pending extraction.)", choices: [{ label: "Continue", effects: [{ op: "flag", id: "jess_home_done" }, { op: "flag", id: "jess_room_done" }] }] },
+  // Tasks 146-149/GM5 home gates: gate/turn-away enforced in store openTalk
+  // (affinity >=+20, old-save no grandfathering); pass prose is HOME_LINES above.
+  ...HOME_LINES,
   riley_later: {
     speaker: "Riley",
     text: "If the bag stays closed, don't open it for me. And don't get boring.",
@@ -2401,6 +2424,10 @@ export function resolveLine(node: string, save: Save): Line | undefined {
     choices.push({ label: "Not this hour" });
     return { speaker: NAME[id], text: phaseLine(id, save), choices };
   }
+  // Acts IX-X save-dependent variants (tasks 167/170): scene 254 replay routing
+  // by the recorded Alexa branch, scene 286 softened line on dual turn-away.
+  const act910 = resolveAct910Line(node, save);
+  if (act910) return act910;
   const chained=node.match(/^(anya_(?:gig|lake|art|sound|mic|room)|riley_(?:wings|rooftop|wrigley|vip|helipad|heli|landing|car|home))_\d+$/);
   const base = LINES[node] ?? LINK_LINES[node] ?? (chained?LINES[chained[1]]:undefined);
   if (!base) return base;

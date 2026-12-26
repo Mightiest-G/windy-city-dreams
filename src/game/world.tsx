@@ -497,7 +497,15 @@ function Simulation() {
     const st = useGame.getState();
     const dream =
       st.save.scene === "crossroads" || st.save.scene === "factory" || st.save.scene === "dungeon";
-    setMusic(trackForScene(st.save.scene, st.save.ward, st.mode));
+    // Task 179: story-state BGM (Act II dream floors, Act IX tension, Act X finale/endings).
+    setMusic(trackForScene(st.save.scene, st.save.ward, st.mode, {
+      storyScene: st.popup?.scene ?? null,
+      node: st.node,
+      ending: Boolean(st.ending),
+      dungeon: st.save.dreamRun?.dungeon ?? null,
+      floor: st.save.dreamRun?.floor ?? null,
+      bossDown: st.save.dreamRun?.bossDown,
+    }));
     setAmbience(st.mode === "title" ? null : ambienceForScene(st.save.scene, st.save.ward));
     tickAudio(dt, { scene: st.save.scene, ward: st.save.ward, mode: st.mode, speed: sim.speed });
     // Always consume, so time spent in dialogue/menus isn't replayed as movement afterwards.

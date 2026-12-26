@@ -1,0 +1,179 @@
+/**
+ * Tasks 161-162: Journal Notes + Bonds "What happened" for the newly wired
+ * Act II scenes (39-77) and the home gates (83 Amber, 93 Sarah, 134 Lily,
+ * 166 Jess).
+ *
+ * Spoiler-safe by construction: a note exists only once the save proves the
+ * scene was reached and resolved (done / skipped / missed / turned away).
+ * Nothing is listed for unreached scenes — no locked placeholders, no titles
+ * ahead of time. Note text is derived from the canonical scene title
+ * (scenes.gen.ts) plus the resolution the save actually recorded; no new
+ * story prose is invented here, and a skipped/missed/turned-away note says
+ * only that, never what the scene would have shown.
+ *
+ * Derived at read time from flags (not written into save.journal), so old
+ * saves that already finished these scenes get their notes too. The Hold-on
+ * journal wipe (endings.ts, ALEXA_CHOICE_HOLD) suppresses derived notes as
+ * well, so a wiped journal stays wiped.
+ */
+import { sceneRow } from "./scenes";
+import type { CharacterId, JournalEntry, Save } from "./types";
+
+export type SceneResolution = "done" | "skipped" | "missed" | "turnaway";
+
+export type SceneNote = JournalEntry & {
+  scene: number;
+  resolution: SceneResolution;
+  /** Women this scene belongs to in Bonds (empty = no bond history line). */
+  who: CharacterId[];
+};
+
+/** Existing (pre-chain) Act II nodes, mirroring logic.ts ACT2_EXISTING. */
+const EXISTING_NODE: Record<number, string> = {
+  50: "amber_lookbook",
+  52: "anya_room",
+  57: "amber_failed",
+  60: "jess_door",
+  64: "sarah_flyers",
+  65: "riley_home",
+  66: "lily_bench",
+  67: "olivia_criticism",
+};
+
+/** Home gates (tasks 146-149): node is `<who>_home`, turn-away is permanent. */
+const HOME_GATE: Record<number, CharacterId> = {
+  83: "amber",
+  93: "sarah",
+  134: "lily",
+  166: "jess",
+};
+
+/**
+ * Bonds ownership per scene: the woman the scene is with/about as an
+ * interaction (dialogue.gen focus/popup target, scene title). Travel/aftermath
+ * scenes with no interaction (51 bus to Anya's, 54 bus home, 58/59 fallout)
+ * deliberately have no owner; 61 (after Jess leaves) and 75 (Lily appears)
+ * do, because she is the event being recorded.
+ */
+const SCENE_WHO: Record<number, CharacterId[]> = {
+  48: ["sarah"],
+  50: ["amber"],
+  52: ["anya"],
+  53: ["anya"],
+  57: ["amber"],
+  60: ["jess"],
+  61: ["jess"],
+  64: ["sarah"],
+  65: ["riley"],
+  66: ["lily"],
+  67: ["olivia"],
+  75: ["lily"],
+};
+
+export const JOURNAL_NOTE_SCENES: readonly number[] = [
+  ...Array.from({ length: 77 - 39 + 1 }, (_, i) => 39 + i),
+  ...Object.keys(HOME_GATE).map(Number),
+];
+
+const NAME: Record<CharacterId, string> = {
+  riley: "Riley",
+  amber: "Amber",
+  lily: "Lily",
+  anya: "Anya",
+  jess: "Jess",
+  sarah: "Sarah",
+  olivia: "Olivia",
+};
+
+export function characterIdForName(name: string): CharacterId | null {
+  const hit = (Object.entries(NAME) as [CharacterId, string][]).find(([, n]) => n === name);
+  return hit ? hit[0] : null;
+}
+
+/** How the save resolved scene `n`, or null if it has not been reached/resolved. */
+export function sceneResolution(save: Save, n: number): SceneResolution | null {
+  const f = save.flags ?? {};
+  const home = HOME_GATE[n];
+  if (home) {
+    // applyGateTurnAwayPermanent sets <who>_home_done too; turn-away wins.
+    if (f[`${home}_home_turnaway`]) return "turnaway";
+    if (f[`${home}_home_done`]) return "done";
+    if (f[`${home}_home_missed`]) return "missed";
+    return null;
+  }
+  if (n === 42) return f.mirror_dead ? "done" : null; // mirror_gate fight
+  const existing = EXISTING_NODE[n];
+  if (existing) {
+    // Anya 52 / Riley 65 are home gates too: a turn-away also sets _done.
+    const who = SCENE_WHO[n]?.[0];
+    if (who && f[`${who}_home_turnaway`] && (n === 52 || n === 65)) return "turnaway";
+    if (f[`${existing}_done`]) return "done";
+    if (f[`${existing}_missed`]) return "missed";
+    return null;
+  }
+  const base = `act2_s${String(n).padStart(3, "0")}`;
+  if (f[`${base}_done`]) return "done";
+  if (f[`${base}_skipped`]) return "skipped";
+  if (f[`${base}_missed`]) return "missed";
+  return null;
+}
+
+const RESOLUTION_BODY: Record<SceneResolution, (title: string, who: CharacterId[]) => string> = {
+  done: (title) => `Finished: ${title}.`,
+  skipped: () => "Skipped. Whatever it held, Alex let it pass.",
+  missed: () => "Missed. The moment went by without Alex.",
+  turnaway: (_title, who) =>
+    who.length
+      ? `${NAME[who[0]]} turned Alex away at the door. That door stays closed.`
+      : "Turned away at the door. That door stays closed.",
+};
+
+/** One spoiler-safe note per reached scene in scope, newest scene first. */
+export function sceneNotes(save: Save): SceneNote[] {
+  const out: SceneNote[] = [];
+  for (const n of JOURNAL_NOTE_SCENES) {
+    const resolution = sceneResolution(save, n);
+    if (!resolution) continue;
+    const row = sceneRow(n);
+    if (!row) continue;
+    const who = HOME_GATE[n] ? [HOME_GATE[n]] : (SCENE_WHO[n] ?? []);
+    out.push({
+      id: `scene-note-${n}`,
+      scene: n,
+      resolution,
+      who,
+      // Spoiler-safe: only a finished scene earns its canonical title. A
+      // skipped/missed/turned-away note is just the scene number + outcome,
+      // so e.g. a missed home gate never leaks its scene-list title.
+      title: resolution === "done" ? `Scene ${n} — ${row.title}` : `Scene ${n}`,
+      body: RESOLUTION_BODY[resolution](row.title, who),
+    });
+  }
+  return out.sort((a, b) => b.scene - a.scene);
+}
+
+/**
+ * Journal Notes list (task 161): derived scene notes merged ahead of the
+ * stored journal (newest scene first; stored entries keep their own order),
+ * de-duplicated by id. The Hold-on wipe clears save.journal and sets
+ * ALEXA_CHOICE=hold (endings.ts); derived notes are suppressed then too, so
+ * the wiped journal stays wiped.
+ */
+export function journalEntries(save: Save): JournalEntry[] {
+  const stored = save.journal ?? [];
+  if (save.flags?.ALEXA_CHOICE_HOLD) return [...stored];
+  const derived = sceneNotes(save);
+  const seen = new Set(derived.map((j) => j.id));
+  return [...derived, ...stored.filter((j) => !seen.has(j.id))];
+}
+
+/**
+ * Bonds "What happened" lines (task 162) for one woman from the same reached
+ * scenes, newest first. Format matches bonds.ts history lines.
+ */
+export function sceneBondHistory(save: Save, who: CharacterId): string[] {
+  if (save.flags?.ALEXA_CHOICE_HOLD) return [];
+  return sceneNotes(save)
+    .filter((j) => j.who.includes(who))
+    .map((j) => `${j.title} — ${j.body}`);
+}
