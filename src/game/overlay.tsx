@@ -984,7 +984,7 @@ function Dialogue() {
   const line = resolveLine(node, save);
   if (!line) return null;
   const choices = shownChoices(line, save);
-  // Task 108: scenes 18/26/27 show scene text, then the Help/Leave pop-up, then the wheel.
+  // Task 108: scenes 18/26 show scene text, then the Help/Leave pop-up, then the wheel.
   const preWheelPending = Boolean(popup?.preWheel && !popup.ready);
   const parts = line.wheel ? sceneLocParts(line.wheel.scene) : null;
   const focusedFlavor = WHEEL.find((w) => w.id === wheelFocus);

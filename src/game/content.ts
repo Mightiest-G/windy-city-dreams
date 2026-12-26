@@ -127,9 +127,10 @@ const inviteBeat=(node:string,prev:string,incoming:string,accept:string,decline:
 // secondDate gates (8/15/22, affinity >= 0) from endings.data/affinity gateTurnAway. Each flavor's
 // outcome choice leads to a reaction node (Alex line + her reaction + post), since story-loc.gen has
 // no loc entries for these scenes; PRE81_WHEEL_LINES is exported for wheel-preview wiring.
-// Task 108: Help/Leave pop-ups for 18/26/27 sit BEFORE the wheel (store.ts
+// Task 108: Help/Leave pop-ups for 18/26 sit BEFORE the wheel (store.ts
 // PRE_WHEEL_POPUP_SCENES): scene text, then pop-up, then wheel; Leave ends the
 // scene and the wheel does not play. No second pop-up fires after those wheels.
+// Scene 27 is NOT pre-wheel (GM review): its pop-up fires after the wheel, as usual.
 const FLAVORS = ["direct","witty","flirt","aggressive","sigma","deflect","empathetic"] as const;
 type Flavor = (typeof FLAVORS)[number];
 type StubWheel = Record<Flavor, readonly [string, string] | readonly [string, string, string]>;
@@ -185,25 +186,105 @@ const PRE81_LINES: Record<string, Line> = {
 const BENCH_PRE_NO_CHOC = "I was sitting on a bench outside a coffee shop, staring at my phone like it held the answers to all my problems. The truth was, I didn’t even know who to text or what to say. Amber was still mad, Sarah didn’t trust me, and Riley… well, she was just disappointed. I can’t keep this up Finally catching on, genius? Took you long enough I shoved Alexa deeper into my pocket, too drained to argue with her. That’s when I heard someone calling my name. Alex? Hey, is that you? I looked up to see Lily hurrying toward me, her usual slightly disheveled look somehow charming as always. Her long cardigan was slipping off one shoulder, and her grocery bag looked ready to explode. Oh, hey, Lily. She stopped in front of me, tilting her head as she studied my face. You look… kind of awful. Are you okay? I laughed weakly, shaking my head. Not really. Just having one of those weeks. Her eyes softened as she plopped down next to me, the groceries forgotten for the moment. Want to talk about it? I’m a great listener. Well, kind of. I might zone out if it’s too complicated, but I’ll try! I couldn’t help but smile at her honesty. It’s just… everything feels like it’s falling apart. I’m trying to help everyone, but I’m screwing up left and right. Amber, Sarah, Riley—they all have these big expectations, and I’m just… me.";
 const BENCH_OPENER_CANON = "Amber was still mad, Sarah didn’t trust me, and Riley… well, she was just disappointed. ";
 
-// GM batch 3, tasks 116-120: Act II scenes 39/40/41/43/44 from act2.gen.ts
-// (verbatim, mandatory, no wheel). Each scene is a chain of Line nodes
-// act2_s039, act2_s039_2, ... linked by `next`; the terminal line's Continue
-// choice sets act2_s0NN_done and chains on: 39 -> 40 -> 41 -> mirror_gate
-// (existing scene 42), 43 -> 44 -> end flag (scene 45 out of scope, not invented).
-// Scenes 43/44 identification pending confirmation. Scene 43 is prose only:
-// its Real Alex combat hook flag is pending confirmation and the fight already
-// exists on Dream Factory floor 5 (dream.ts "real-alex") — no second fight here.
-const ACT2_SPEAKER: Record<string, string> = { narr: "Alex", alex: "Alex", alexa: "Alexa", real_alex: "Real Alex" };
+// GM batch 3, tasks 116-140: Act II scenes 39/40/41/43/44 (116-120) and
+// 45/46/47/48/49/51/53/54/55/56/58/59/61/62/63/68/69/70/71/72 (121-140) from
+// act2.gen.ts (verbatim prose; no invented prose). Each scene is a chain of Line
+// nodes act2_s039, act2_s039_2, ... linked by `next`; the terminal line's Continue
+// choice sets act2_s0NN_done and chains on sequentially: 39 -> 40 -> 41 ->
+// mirror_gate (existing scene 42), 43 -> 44 -> 45 -> ... -> 72 -> end flag
+// (scene 73 out of scope, tasks 141+). Existing scenes 50, 52, 57, 60, 64-67 are
+// skipped by this chain (already wired as amber_lookbook, anya_room, amber_failed,
+// jess_door, sarah_flyers, riley_home, lily_bench, olivia_criticism), so the chain
+// jumps 49 -> 51, 51 -> 53, 56 -> 58, 59 -> 61, 63 -> 68; those nodes keep their
+// own entry paths and this chain does not set their done flags. Caveats carried
+// from the JSON, not silently resolved: followon scenes 53 (requires attended 52),
+// 58 (57) and 61 (60) are not gated by the chain, which plays them in sequence;
+// setups (amber_3pm_s53, sarah_thanks_s56) need no delivery because scenes 53/56
+// play in-chain with those lines verbatim; scene 54's ADAPTED variant for a
+// skipped/turned-away 52 is in act2.gen.ts but not wired (verbatim L2407 plays);
+// scene 53's no-show and the attend flags (48 promised, 53 date) are not enforced,
+// and skippable scenes 47-63 play as mandatory chain links. Scenes 43/44/45
+// identification pending confirmation. Scene 43 is prose only: its Real Alex
+// combat hook flag is pending confirmation and the fight already exists on Dream
+// Factory floor 5 (dream.ts "real-alex") — no second fight here, and no scene in
+// 45-72 adds a fight either (the JSON carries no combat field for them).
+// Display names for JSON speaker ids (UI labels only; line text is verbatim).
+const ACT2_SPEAKER: Record<string, string> = {
+  narr: "Alex", alex: "Alex", alexa: "Alexa", real_alex: "Real Alex",
+  mom: "Mom", anya: "Anya", amber: "Amber", riley: "Riley", sarah: "Sarah",
+  customer: "Customer", manager: "Manager", date_girl: "Date Girl", memory_voice: "Memory Voice",
+};
 const act2Chain = (scene: number, nextNode: string | null): Record<string, Line> => {
   const data = ACT2_SCENES.find((s) => s.scene === scene)!;
   const base = `act2_s${String(scene).padStart(3, "0")}`;
   const out: Record<string, Line> = {};
+  const nodeId = (i: number) => (i === 0 ? base : `${base}_${i + 1}`);
+  // Wheel (scene 53 only in 45-72): attach to the line just before the canon
+  // option's first reaction line, which already plays in-chain after it (53:
+  // wheel on L2302, canon empathetic reactions L2308/L2311 follow). Option and
+  // non-canon reaction text is ADAPTED per the JSON prov fields, flagged in
+  // act2.gen.ts; the canon option text is verbatim prose (L2305). Scoring and
+  // the Stay/Leave pop-up come from the store's spec table (dialogue.gen.ts
+  // scene 53, matching the JSON raw scores); the pop-up fires right after the
+  // wheel there, not at the JSON's placement "end", and Leave does not end the
+  // scene — store.ts behavior, not changed here.
+  const canon = data.wheel?.options.find((o) => o.canon);
+  const reactionAt = canon ? data.lines.findIndex((l) => l.src === canon.reaction[0]?.src) : -1;
+  const wheelAt = data.wheel ? (reactionAt > 0 ? reactionAt - 1 : data.lines.length - 1) : -1;
+  if (data.wheel && wheelAt >= 0) {
+    for (const o of data.wheel.options) {
+      // Reactions already in the chain (canon) are not repeated in the node.
+      const extra = o.reaction.filter((r) => !data.lines.some((l) => l.src === r.src));
+      out[`${base}_${o.flavor}`] = {
+        speaker: extra.length ? (ACT2_SPEAKER[extra[0].speaker] ?? extra[0].speaker) : "Alex",
+        text: [o.text, ...extra.map((r) => r.text)].join(" "),
+        next: nodeId(wheelAt + 1),
+      };
+    }
+  }
   data.lines.forEach((l, i) => {
-    const id = i === 0 ? base : `${base}_${i + 1}`;
     const speaker = ACT2_SPEAKER[l.speaker] ?? l.speaker;
-    out[id] = i < data.lines.length - 1
-      ? { speaker, text: l.text, next: `${base}_${i + 2}` }
-      : { speaker, text: l.text, choices: [{ label: "Continue", ...(nextNode ? { next: nextNode } : {}), effects: [{ op: "flag", id: `${base}_done` }] }] };
+    if (i === wheelAt && data.wheel) {
+      out[nodeId(i)] = {
+        speaker,
+        text: l.text,
+        wheel: {
+          scene,
+          outcome: {
+            default: canon?.text ?? data.wheel.options[0].text,
+            ...Object.fromEntries(data.wheel.options.map((o) => [o.flavor, o.text])),
+          } as NonNullable<Line["wheel"]>["outcome"],
+        },
+        choices: data.wheel.options.map((o) => ({ label: o.text, next: `${base}_${o.flavor}` })),
+      };
+    } else if (i < data.lines.length - 1) {
+      out[nodeId(i)] = { speaker, text: l.text, next: nodeId(i + 1) };
+    } else if (data.popup && !data.wheel) {
+      // End pop-up with no wheel (scene 48, Help/Leave for Sarah): the store only
+      // fires pop-ups after a wheel (or pre-wheel for 18/26/27), so the JSON
+      // options play as terminal choices with their ADAPTED UI labels and raw
+      // affinity values, plus a Continue dismiss (JSON dismiss = no change).
+      // Caveat: raw values are unscaled here (store pop-ups scale via
+      // applyAffinity) and Leave does not count toward the leave tally.
+      out[nodeId(i)] = {
+        speaker,
+        text: l.text,
+        choices: [
+          ...data.popup.options.map((o) => ({
+            label: o.label,
+            ...(nextNode ? { next: nextNode } : {}),
+            effects: [
+              { op: "affinity", id: data.popup!.target as CharacterId, n: o.raw } as Effect,
+              { op: "flag", id: `${base}_${o.id}` } as Effect,
+              { op: "flag", id: `${base}_done` } as Effect,
+            ],
+          })),
+          { label: "Continue", ...(nextNode ? { next: nextNode } : {}), effects: [{ op: "flag", id: `${base}_done` } as Effect] },
+        ],
+      };
+    } else {
+      out[nodeId(i)] = { speaker, text: l.text, choices: [{ label: "Continue", ...(nextNode ? { next: nextNode } : {}), effects: [{ op: "flag", id: `${base}_done` }] }] };
+    }
   });
   return out;
 };
@@ -211,9 +292,34 @@ const ACT2_LINES: Record<string, Line> = {
   ...act2Chain(39, "act2_s040"),
   ...act2Chain(40, "act2_s041"),
   ...act2Chain(41, "mirror_gate"),
-  // 43/44 identification pending confirmation (tasks 119/120).
+  // 43/44/45 identification pending confirmation (tasks 119-121).
   ...act2Chain(43, "act2_s044"),
-  ...act2Chain(44, null),
+  ...act2Chain(44, "act2_s045"),
+  ...act2Chain(45, "act2_s046"),
+  ...act2Chain(46, "act2_s047"),
+  ...act2Chain(47, "act2_s048"),
+  ...act2Chain(48, "act2_s049"),
+  // Gap: existing scene 50 (amber_lookbook) is not in this chain.
+  ...act2Chain(49, "act2_s051"),
+  // Gap: existing scene 52 (anya_room) is not in this chain; 53 followon noted above.
+  ...act2Chain(51, "act2_s053"),
+  ...act2Chain(53, "act2_s054"),
+  ...act2Chain(54, "act2_s055"),
+  ...act2Chain(55, "act2_s056"),
+  // Gap: existing scene 57 (amber_failed) is not in this chain; 58 followon noted above.
+  ...act2Chain(56, "act2_s058"),
+  ...act2Chain(58, "act2_s059"),
+  // Gap: existing scene 60 (jess_door) is not in this chain; 61 followon noted above.
+  ...act2Chain(59, "act2_s061"),
+  ...act2Chain(61, "act2_s062"),
+  ...act2Chain(62, "act2_s063"),
+  // Gap: existing scenes 64-67 (sarah_flyers, riley_home, lily_bench, olivia_criticism).
+  ...act2Chain(63, "act2_s068"),
+  ...act2Chain(68, "act2_s069"),
+  ...act2Chain(69, "act2_s070"),
+  ...act2Chain(70, "act2_s071"),
+  ...act2Chain(71, "act2_s072"),
+  ...act2Chain(72, null),
 };
 
 
@@ -457,7 +563,7 @@ export const LINES: Record<string, Line> = {
     speaker: "Alexa",
     text: "The mirror is down. The factory will build a worse one later. Right now it is only floor and the hum. That is a win. Don't dress it up.",
   },
-  // Act II 39/40/41/43/44 verbatim chains (tasks 116-120; see ACT2_LINES above).
+  // Act II verbatim chains, tasks 116-140 (see ACT2_LINES above).
   ...ACT2_LINES,
   riley_date: {
     speaker: "Riley",

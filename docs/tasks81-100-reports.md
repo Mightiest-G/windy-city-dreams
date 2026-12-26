@@ -21,11 +21,13 @@ helipad "Head to the helipad" (mandatory, no decline); home "Head over to
 Riley's place" (no decline).
 
 ## 83 Act II inventory (scenes 38–77) — report only
-Wired (node in `GROK_SCENES`): 38 alexa_intro, 42 mirror_gate,
+Wired (node in `GROK_SCENES`): 38 alexa_intro, 39 act2_s039, 40 act2_s040,
+41 act2_s041, 42 mirror_gate, 43 act2_s043, 44 act2_s044,
 50 amber_lookbook, 52 anya_room, 57 amber_failed, 60 jess_door,
 64 sarah_flyers, 65 riley_home(+turnaway), 66 lily_bench, 67 olivia_criticism
-(10 of 40). Missing: 39, 40, 41, 43, 44, 45, 46, 47, 48, 49, 51, 53, 54, 55,
-56, 58, 59, 61, 62, 63, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77.
+(15 of 40; 39/40/41/43/44 wired in batch 3, tasks 116–120). Missing: 45, 46,
+47, 48, 49, 51, 53, 54, 55, 56, 58, 59, 61, 62, 63, 68, 69, 70, 71, 72, 73,
+74, 75, 76, 77.
 Correction (GM task 110): `docs/story-packs/act2_v1_1b/` and
 `docs/story-packs/v4.3.3_handoff/` ARE in the repo (remote main); the earlier
 claim they were absent was stale (local checkout had not pulled them).
@@ -48,8 +50,9 @@ flavors (generated from `/workspace/story-health/wcd-skippable-scenes-and-true-p
 Spec: `docs/story-packs/muse_story_pack_v1_1/02_DREAM_FLOORS_STORY_SPEC_v1.md`.
 Wired: 38 crossroads (alexa_intro), 42 mirror chamber (mirror_gate), plus
 unnumbered moth_gate/factory_quiet/mom_after/alexa_again; dungeon halls/floors
-play as combat. Missing story beats: 39–41 (factory approach/entrance/hallway),
-43–46 (see 87), 68–77 (Memory Palace return through awakening). Spec issues
+play as combat. Missing story beats: 45–46 (see 87; 39–41 factory
+approach/entrance/hallway and 43–44 wired in batch 3, tasks 116–120),
+68–77 (Memory Palace return through awakening). Spec issues
 still open: Palace 5 floors vs Canon §8 4, Labyrinth boss order, Nightmare
 pairing, hall locks tied to legacy `*_room_done`/`mirror_dead`, generic floor
 transition lines. Alignment options A/B in the spec need a user/GM ruling.
@@ -63,8 +66,10 @@ pop-up lines (pending approval), scene 78 + gate scene 83 unwired. Tasks
 
 ## 87 Three skipped beats — audit status
 Pack 05 identification stands: scenes 43 (Real Alex prose), 44 (Reality door),
-45 (white-light threshold), "probable, not confirmed" — still missing (no
-nodes/mappings/loc; 46 awakening also missing, mom_after is not scene 46).
+45 (white-light threshold), "probable, not confirmed". Update (batch 3, tasks
+119–120): 43/44 are now wired as act2_s043/act2_s044 (identification still
+pending confirmation); 45 still missing (no nodes/mappings/loc; 46 awakening
+also missing, mom_after is not scene 46).
 Canon prose exists per pack 05 (`docs/story-packs/act2_v1_1b/` IS in the repo; correction GM task 110). Needs Gabriel/GM
 confirmation of the identification before wiring.
 

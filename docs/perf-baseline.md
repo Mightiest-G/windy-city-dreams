@@ -47,3 +47,18 @@ R2 models was **not** measured; do not read these numbers as FPS.
   blocker). CSS min sizes are asserted in tests, rendered px are not.
 - Unblock: run on a machine where `npx playwright install chromium`
   succeeds, then `node scripts/headless-smoke.mjs`.
+
+## GM review re-attempt (2026-12-26, rc13-tasks101-120)
+
+- Rebuilt first (`npm run build` 11.8 s wall, exit 0); tests 350 + 55 pass.
+- `which google-chrome chromium` found neither (exit 1);
+  `/usr/bin/google-chrome` does not exist on this VM.
+- Ran exactly `WCD_CHROMIUM_PATH=/usr/bin/google-chrome node
+  scripts/headless-smoke.mjs`: the named path is absent, so the script fell
+  through to `/opt/meta-chromium/chrome`, whose launch failed
+  ("browserType.launch: Target page, context or browser has been closed").
+  Fetch fallback then passed (server up, Title HTML served,
+  `/favicon.svg` + `/manifest.webmanifest` HTTP 200; smoke exit 0).
+- FPS, city load time with live R2 models, and rendered touch targets were
+  **NOT measured** (no launchable browser); dialogue/log steps remain
+  UNVERIFIED. The fetch checks above are not FPS/load/touch numbers.

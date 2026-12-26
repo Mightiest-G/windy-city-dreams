@@ -1413,6 +1413,41 @@ export type Interact = {
   reach?: number;
 };
 
+// GM batch 3, tasks 121-140: Act II chain resume points for scenes 45-72 (content.ts
+// ACT2_LINES chains them sequentially in one dialogue; these interacts only re-enter the
+// chain if a save/reload interrupts it). Each scene opens only after the previous chain
+// scene's act2_s0NN_done flag and closes once its own is set, in chain order after
+// act2_s044_done. Existing scenes 50, 52, 57, 60, 64-67 are gaps in the chain (their own
+// entry paths are unchanged), so e.g. 51 opens after 49 and 68 after 63. Followon
+// requirements in the JSON (53 after attended 52, 58 after 57, 61 after 60) are not
+// enforced here or in the chain — see the caveat in content.ts. Labels are UI text
+// shortened from the JSON headings, not prose. Scene 45 sits on the factory floor with
+// 43/44; waking scenes 46-63 resume from the basement; dream scenes 68-72 from the
+// crossroads by the Memory Palace hall.
+const ACT2_CHAIN_ORDER = [45, 46, 47, 48, 49, 51, 53, 54, 55, 56, 58, 59, 61, 62, 63, 68, 69, 70, 71, 72] as const;
+const ACT2_LABEL: Record<number, string> = {
+  45: "White-light threshold", 46: "Awakening", 47: "Family dinner", 48: "Sarah's speech",
+  49: "Bus downtown", 51: "Bus to Anya's", 53: "Talking about dreams", 54: "Bus home",
+  55: "Returning home", 56: "Processing the day", 58: "After the failure", 59: "Under pressure",
+  61: "After Jess leaves", 62: "Next morning", 63: "Conversation with Mom",
+  68: "Returning to the dream", 69: "Approaching the palace", 70: "Hall of Memories",
+  71: "First memories", 72: "Forgotten memories",
+};
+const act2Flag = (n: number) => `act2_s${String(n).padStart(3, "0")}_done`;
+const act2Resume = (scenes: readonly number[], x: number, z: number): Interact[] =>
+  scenes.map((n) => {
+    const prev = ACT2_CHAIN_ORDER[ACT2_CHAIN_ORDER.indexOf(n as (typeof ACT2_CHAIN_ORDER)[number]) - 1] ?? 44;
+    return {
+      id: `act2-s${String(n).padStart(3, "0")}`,
+      x,
+      z,
+      label: ACT2_LABEL[n],
+      when: (s: Save) => Boolean(s.flags[act2Flag(prev)]) && !s.flags[act2Flag(n)],
+      run: "talk" as const,
+      node: `act2_s${String(n).padStart(3, "0")}`,
+    };
+  });
+
 export function interacts(scene: SceneId): Interact[] {
   if (scene === "bronzeville") {
     return [
@@ -1545,6 +1580,9 @@ export function interacts(scene: SceneId): Interact[] {
         run: "talk",
         node: "bed_return",
       },
+      // Tasks 122-135 resume points: waking Act II scenes 46-63, gated in chain
+      // order (see act2Resume above); at most one is live at a time.
+      ...act2Resume([46, 47, 48, 49, 51, 53, 54, 55, 56, 58, 59, 61, 62, 63], 0, 0.6),
       {
         id: "up",
         x: 0,
@@ -1880,6 +1918,9 @@ export function interacts(scene: SceneId): Interact[] {
         run: "talk",
         node: "dream_pad_nightmare",
       },
+      // Tasks 136-140 resume points: dream Act II scenes 68-72 by the Memory
+      // Palace hall, gated in chain order after scene 63 (see act2Resume above).
+      ...act2Resume([68, 69, 70, 71, 72], 2.8, 1.4),
       {
         id: "stall",
         x: 2.2,
@@ -1963,11 +2004,25 @@ export function interacts(scene: SceneId): Interact[] {
       node: "act2_s044",
     },
     {
+      // Task 121: scene 45 (identification pending confirmation, like 43/44) opens
+      // after act2_s044_done and chains on through 46-72 (content.ts); waking and
+      // Memory Palace resume points live in the basement/crossroads lists above.
+      id: "act2-s045",
+      x: 0,
+      z: -0.2,
+      label: "White-light threshold",
+      when: (s) => Boolean(s.flags.act2_s044_done) && !s.flags.act2_s045_done,
+      run: "talk",
+      node: "act2_s045",
+    },
+    {
       id: "quiet",
       x: 0,
       z: -0.2,
       label: "Quiet floor",
-      when: (s) => Boolean(s.flags.mirror_dead) && Boolean(s.flags.act2_s044_done),
+      // Tasks 121-140: waits for the whole 45-72 chain, so it never competes with
+      // the scene 45 resume point at this spot.
+      when: (s) => Boolean(s.flags.mirror_dead) && Boolean(s.flags.act2_s072_done),
       run: "talk",
       node: "factory_quiet",
     },

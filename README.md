@@ -1,6 +1,6 @@
 # Windy City Dreams
 
-Build tag: `rc13-tasks101-120` (batch 2 tasks 81–100; see `docs/tasks81-100-reports.md`).
+Build tag: `rc14-tasks121-140` (batch 3 tasks 121–140).
 
 Game code (`src/`, `package.json`). Assets (models/audio/art) live on Cloudflare R2
 bucket `windy-city-dreams-assets` and load at runtime — not in this repo. See `docs/`

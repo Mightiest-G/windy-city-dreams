@@ -84,9 +84,18 @@ export const GROK_SCENES: Readonly<Record<string, number>> = {
   amber_after: 7, // medium
   sarah_room: 10, // medium: off-duty corner vs the community meeting
   alexa_intro: 38, // medium-high: Alexa first speaks at the crossroads
-  // GM batch 3, tasks 116-120: verbatim Act II chains (act2.gen.ts). 43/44 identification
-  // pending confirmation. Chain variants act2_s039_2 etc. resolve via the _<digits> rule.
+  // GM batch 3, tasks 116-140: verbatim Act II chains (act2.gen.ts). 43/44/45 identification
+  // pending confirmation. Chain variants act2_s039_2 etc. resolve via the _<digits> rule;
+  // scene 53 wheel outcome nodes are listed explicitly. Existing scenes 50, 52, 57, 60,
+  // 64-67 keep their own nodes below (amber_lookbook, anya_room, amber_failed, jess_door,
+  // sarah_flyers, riley_home, lily_bench, olivia_criticism) and are gaps in the chain.
   act2_s039: 39, act2_s040: 40, act2_s041: 41, act2_s043: 43, act2_s044: 44,
+  act2_s045: 45, act2_s046: 46, act2_s047: 47, act2_s048: 48, act2_s049: 49, act2_s051: 51,
+  act2_s053: 53, act2_s054: 54, act2_s055: 55, act2_s056: 56, act2_s058: 58, act2_s059: 59,
+  act2_s061: 61, act2_s062: 62, act2_s063: 63, act2_s068: 68, act2_s069: 69, act2_s070: 70,
+  act2_s071: 71, act2_s072: 72,
+  act2_s053_flirt: 53, act2_s053_sigma: 53, act2_s053_direct: 53, act2_s053_deflect: 53,
+  act2_s053_witty: 53, act2_s053_aggressive: 53, act2_s053_empathetic: 53,
   mirror_gate: 42, // medium-high: mirror chamber, Mirror Self
   anya_gig: 4, anya_lake: 9, anya_art: 14, anya_sound: 20, anya_mic: 29, // anya_pre52_v3_3
   riley_wings: 6, riley_rooftop: 11, riley_wrigley: 16, riley_vip: 23,
