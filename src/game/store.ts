@@ -1237,7 +1237,7 @@ export const useGame = create<State>()(
         const save = get().save;
         const result = selectEnding(save);
         const card = endingCard(result, save);
-        set({ save: markEndingSeen(save, result.ending25), ending: card, node: null, popup: null, logOpen: false });
+        set({ save: save.flags.act10_s293_done ? markEndingSeen(save, result.ending25) : save, ending: card, node: null, popup: null, logOpen: false }); // bug221: preview pre-finale never marks seen
       },
       returnToTitleFromEnding: () => {
         if (!get().ending) return;

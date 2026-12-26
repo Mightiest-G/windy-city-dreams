@@ -55,6 +55,13 @@ export const SCENE_OTHER = { 81: "Alexa", 82: "Mom" };
 export const SPEAKER_OVERRIDES = {
   81: { 3515: "Alexa" },
   82: { 3530: "Alexa" },
+  87: { 3686: "Alex", 3692: "Riley" },
+  91: { 3809: "Announcer" },
+  92: { 3830: "Alex", 3839: "Jess" },
+  95: { 3896: "Alex", 3899: "Olivia", 3905: "Alex", 3914: "Olivia", 3917: "Alex" },
+  98: { 3962: "Amber" },
+  99: { 3980: "Alex", 3998: "Riley" },
+  100: { 4037: "Alexa" },
   166: { 6425: "Alex", 6450: "Jess" },
 };
 

@@ -261,6 +261,9 @@ export function normalizeSave(save: Save): Save {
   // Saves from before per-boss tracking: finishing the Nightmare Realm (floor 5) means all
   // seven nightmare forms on floors 1-4 are already down, so late-game Alex applies.
   if (flags.dung_nightmare && !flags.alex_late) flags.alex_late = true;
+  // Bug224: old saves may carry <who>_home_played alongside a turn-away
+  // (pre-4abe2a1 code set it); played is pass-only, so clear it on load.
+  for (const who of WOMEN) if (flags[`${who}_home_turnaway`]) delete flags[`${who}_home_played`];
   const gear = save.gear ?? emptyGear();
   const bag = Array.isArray(save.bag) ? save.bag : [];
   const dreamPool = "dreamPool" in save ? save.dreamPool : null;
@@ -1639,9 +1642,13 @@ export function interacts(scene: SceneId): Interact[] {
       // Tasks 122-135 resume points: waking Act II scenes 46-63, gated in chain
       // order (see act2Resume above); at most one is live at a time.
       ...act2Resume([46, 47, 48, 49, 51, 53, 54, 55, 56, 58, 59, 61, 62, 63, 77], 0, 0.6),
-      // Batch4 214-219: Act III 78-82 in story order after 77; 84 after 83 amber_home resolves.
-      ...([78,79,80,81,82] as const).map((n) => ({ id: `act3-s0${n}`, x: 0, z: 0.6, label: `Scene ${n}`, when: (s: Save) => Boolean(s.flags[n===78?"act2_s077_done":`act3_s0${n-1}_done`]) && !s.flags[`act3_s0${n}_done`], run: "talk" as const, node: `act3_s0${n}` })),
-      { id: "act3-s084", x: 0, z: 0.6, label: "Scene 84", when: (s: Save) => homeResolved(s, "amber_home") && !s.flags.act3_s084_done, run: "talk" as const, node: "act3_s084" },
+      // Batch4 214-219 + 221-240: Act III in story order. 84 waits for 82 AND
+      // 83 amber_home resolved (bug223); 89/90 unsplit GAP (no nodes, 91
+      // follows 88); 93 sarah_home is the wells trigger; 94 pass-only, so 95
+      // follows 94 done OR a 93 turn-away.
+      ...([78,79,80,81,82,85,86,87,88,91,92,96,97,98,99,100] as const).map((n) => ({ id: `act3-s${String(n).padStart(3,"0")}`, x: 0, z: 0.6, label: `Scene ${n}`, when: (s: Save) => Boolean(s.flags[n===78?"act2_s077_done":n===85?"act3_s084_done":n===91?"act3_s088_done":`act3_s${String(n-1).padStart(3,"0")}_done`]) && !s.flags[`act3_s${String(n).padStart(3,"0")}_done`], run: "talk" as const, node: `act3_s${String(n).padStart(3,"0")}` })),
+      { id: "act3-s084", x: 0, z: 0.6, label: "Scene 84", when: (s: Save) => Boolean(s.flags.act3_s082_done) && homeResolved(s, "amber_home") && !s.flags.act3_s084_done, run: "talk" as const, node: "act3_s084" },
+      { id: "act3-s095", x: 0, z: 0.6, label: "Scene 95", when: (s: Save) => Boolean(s.flags.act3_s094_done || s.flags.sarah_home_turnaway) && Boolean(s.flags.act3_s092_done) && !s.flags.act3_s095_done, run: "talk" as const, node: "act3_s095" },
       // Pre-181: in-play Act IX entry. Acts III-VIII scenes are unwired, so once
       // the home-gate chain resolves (Jess 166 pass or turn-away) the crack
       // offers scene 217 directly instead of leaving Acts IX-X unreachable.
@@ -1752,7 +1759,8 @@ export function interacts(scene: SceneId): Interact[] {
         cast: who.id,
       },
       ...(scene === "wells"
-        ? [{ id: "sarah-home", x: 1.8, z: -1.6, label: "Sarah's house", when: homeWhen("sarah_home", (s: Save) => homeResolved(s, "amber_home")), run: "talk" as const, node: "sarah_home" }]
+        ? [{ id: "sarah-home", x: 1.8, z: -1.6, label: "Sarah's house", when: homeWhen("sarah_home", (s: Save) => Boolean(s.flags.act3_s092_done)), run: "talk" as const, node: "sarah_home" },
+           { id: "act3-s094", x: 1.8, z: -0.6, label: "Scene 94", when: (s: Save) => Boolean(s.flags.sarah_home_played) && !s.flags.act3_s094_done, run: "talk" as const, node: "act3_s094" }]
         : scene === "track"
           ? [{ id: "jess-home", x: 1.8, z: -1.6, label: "Jess's apartment", when: homeWhen("jess_home", (s: Save) => homeResolved(s, "lily_home")), run: "talk" as const, node: "jess_home" }]
           : []),

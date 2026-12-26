@@ -68,12 +68,17 @@ const SCENE_WHO: Record<number, CharacterId[]> = {
   66: ["lily"],
   67: ["olivia"],
   75: ["lily"],
+  78: ["amber"], 79: ["sarah"], 80: ["jess"], 84: ["sarah"], 85: ["anya"],
+  87: ["riley"], 88: ["amber"], 91: ["jess"], 92: ["jess"], 94: ["sarah"],
+  95: ["olivia"], 96: ["olivia"], 98: ["amber"], 99: ["riley"], 100: ["lily"],
 };
 
-export const JOURNAL_NOTE_SCENES: readonly number[] = [
+export const JOURNAL_NOTE_SCENES: readonly number[] = [...new Set([
   ...Array.from({ length: 77 - 39 + 1 }, (_, i) => 39 + i),
+  // Act III 78-100 (tasks 237-238); 89/90 unsplit GAP have no nodes/flags.
+  ...Array.from({ length: 100 - 78 + 1 }, (_, i) => 78 + i).filter((n) => n !== 89 && n !== 90),
   ...Object.keys(HOME_GATE).map(Number),
-];
+])];
 
 const NAME: Record<CharacterId, string> = {
   riley: "Riley",
@@ -111,7 +116,7 @@ export function sceneResolution(save: Save, n: number): SceneResolution | null {
     if (f[`${existing}_missed`]) return "missed";
     return null;
   }
-  const base = `act2_s${String(n).padStart(3, "0")}`;
+  const base = `${n >= 78 ? "act3" : "act2"}_s${String(n).padStart(3, "0")}`;
   if (f[`${base}_done`]) return "done";
   if (f[`${base}_skipped`]) return "skipped";
   if (f[`${base}_missed`]) return "missed";

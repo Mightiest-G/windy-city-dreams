@@ -175,7 +175,7 @@ test("92 Journal catalog: 25 spoiler-safe rows, reached + projected flags", () =
 
 test("91 ending flow: playEnding shows card + marks seen; Return to Title clears to title menu", () => {
   mem.clear();
-  useGame.setState({ save: mk({ riley: 300, amber: 0, lily: 0, anya: 0, jess: 0, sarah: 0, olivia: 0 }), mode: "journal", node: null, ending: null, log: [{ kind: "line", speaker: "Riley", text: "x", scene: 284, place: "city" }] });
+  useGame.setState({ save: mk({ riley: 300, amber: 0, lily: 0, anya: 0, jess: 0, sarah: 0, olivia: 0 }, { act10_s293_done: true }), mode: "journal", node: null, ending: null, log: [{ kind: "line", speaker: "Riley", text: "x", scene: 284, place: "city" }] });
   useGame.getState().playEnding();
   let st = useGame.getState();
   assert.equal(st.ending.ending25, "riley-good");

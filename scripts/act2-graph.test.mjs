@@ -227,10 +227,12 @@ test("GM5 home triggers: locations, story-order gating, resolved closes", () => 
   assert.equal(at("cafe","amber-home",{act3_s082_done:true,amber_home_done:true}),false);
   assert.equal(at("basement","act3-s078",{act2_s077_done:true}),true);
   assert.equal(at("basement","act3-s079",{act2_s077_done:true}),false);
-  assert.equal(at("basement","act3-s084",{amber_home_done:true}),true);
+  assert.equal(at("basement","act3-s084",{amber_home_done:true}),false); // bug223: 84 waits for 82
+  assert.equal(at("basement","act3-s084",{amber_home_done:true,act3_s082_done:true}),true);
   assert.equal(at("wells","sarah-home",{act2_s077_done:true}),false);
-  assert.equal(at("wells","sarah-home",{amber_home_done:true}),true);
-  assert.equal(at("wells","sarah-home",{amber_home_turnaway:true,amber_home_done:true}),true);
+  assert.equal(at("wells","sarah-home",{amber_home_done:true}),false); // 93 after 92
+  assert.equal(at("wells","sarah-home",{act3_s092_done:true}),true);
+  assert.equal(at("wells","sarah-home",{act3_s092_done:true,amber_home_turnaway:true}),true);
   assert.equal(at("laundry","lily-home",{amber_home_done:true}),false);
   assert.equal(at("laundry","lily-home",{sarah_home_done:true}),true);
   assert.equal(at("track","jess-home",{sarah_home_done:true}),false);

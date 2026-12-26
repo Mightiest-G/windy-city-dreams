@@ -95,6 +95,8 @@ export const GROK_SCENES: Readonly<Record<string, number>> = {
   act2_s061: 61, act2_s062: 62, act2_s063: 63, act2_s068: 68, act2_s069: 69, act2_s070: 70,
   act2_s071: 71, act2_s072: 72, act2_s073: 73, act2_s074: 74, act2_s075: 75, act2_s076: 76, act2_s077: 77,
   act3_s078: 78, act3_s079: 79, act3_s080: 80, act3_s081: 81, act3_s082: 82, act3_s084: 84,
+  act3_s085: 85, act3_s086: 86, act3_s087: 87, act3_s088: 88, act3_s091: 91, act3_s092: 92,
+  act3_s094: 94, act3_s095: 95, act3_s096: 96, act3_s097: 97, act3_s098: 98, act3_s099: 99, act3_s100: 100, // 89/90 unsplit GAP, no nodes
   amber_home: 83, sarah_home: 93, lily_home: 134, jess_home: 166,
   act2_s053_flirt: 53, act2_s053_sigma: 53, act2_s053_direct: 53, act2_s053_deflect: 53,
   act2_s053_witty: 53, act2_s053_aggressive: 53, act2_s053_empathetic: 53,

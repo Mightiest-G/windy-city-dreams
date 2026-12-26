@@ -10,9 +10,9 @@ const B = await import("../src/game/bonds.ts");
 const A = await import("../src/game/audio.ts");
 const save = (flags = {}, journal = []) => ({ flags, journal });
 
-test("161 scope: every Act II scene 39-77 plus home gates 83/93/134/166, nothing else", () => {
+test("161/237 scope: Act II 39-77, Act III 78-100 minus 89/90 GAP, home gates 134/166", () => {
   assert.deepEqual([...J.JOURNAL_NOTE_SCENES],
-    [...Array.from({ length: 39 }, (_, i) => 39 + i), 83, 93, 134, 166]);
+    [...Array.from({ length: 62 }, (_, i) => 39 + i).filter((n) => n !== 89 && n !== 90), 134, 166]);
 });
 
 test("161 spoiler-safe: unreached scenes produce no note at all", () => {

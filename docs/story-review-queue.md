@@ -225,3 +225,9 @@ Status counts across 77 scenes: adapted ×3, summary-only ×3, verbatim ×71.
   their verbatim prose chains without wheel scoring/pop-ups, and this stays
   deferred until approved packs land. No wheel flavors, scores, or pop-up
   lines are to be invented in the meantime.
+
+## Act III GAP (batch4 tasks 224-225)
+- Scenes 89/90 "Lily's apartment — Movie night / Growing emotional closeness"
+  share prose L3737-L3767 with no marked 89/90 split: left unsplit/unwired
+  (no duplicated lines) until Story Editor rules. Scene 88 wired from its
+  assigned L3707-L3734 only; scene 91 follows 88 in play.

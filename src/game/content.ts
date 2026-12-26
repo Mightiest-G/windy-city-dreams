@@ -2171,7 +2171,7 @@ export function activeStory(id: CharacterId, save: Save): string | null {
   }
   // Staged pre-gate scenes (tasks 74-78) take priority over legacy return padding.
   const staged: Record<string,string[]> = {
-    lily: ["lily_romcom","lily_visit","lily_lockout","lily_inside","lily_sink","lily_bench"],
+    lily: ["lily_romcom","lily_visit","lily_lockout","lily_inside","lily_sink"], // lily_bench (66) gated below, never via invite flag
     amber: ["amber_dinner","amber_testing","amber_pressure","amber_lookbook","amber_failed"],
     jess: ["jess_5k","jess_hills","jess_bootcamp","jess_hill","jess_door"],
     sarah: ["sarah_protest","sarah_reform","sarah_flyers"],
