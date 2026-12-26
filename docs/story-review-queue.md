@@ -216,3 +216,12 @@ Status counts across 77 scenes: adapted ×3, summary-only ×3, verbatim ×71.
 - Gift extra: data/helper only; $25 price is an unapproved proposal — not wired
   for sale pending Gabriel approval.
 - dialogue.gen now covers scenes 1–293 (78–216 titles only, focus unscored).
+
+## Deferred (batch4 task 205)
+
+- Acts IX–X scoring wheels and pop-ups are not wired: the dialogue spec for
+  scenes 78–293 in `src/game/dialogue.gen.ts` is titles only (focus unscored,
+  no v2 flavor scores or pop-ups imported for those scenes). Acts IX–X play
+  their verbatim prose chains without wheel scoring/pop-ups, and this stays
+  deferred until approved packs land. No wheel flavors, scores, or pop-up
+  lines are to be invented in the meantime.

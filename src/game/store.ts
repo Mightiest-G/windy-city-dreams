@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { dedupePost, sceneLocParts, turnawayText } from "./story-loc.gen";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { THREADS, freshSave, resolveLine } from "./content";
-import { HALL_NAME, dreamDefeat, exitBlocked, gridAct as runGrid, hallEpilogue, onDreamWin, syncSim, type GridAct } from "./dungeon";
+import { HALL_NAME, dreamDefeat, exitBlocked, gridAct as runGrid, hallEpilogue, onDreamWin, shownPressLog, syncSim, type GridAct } from "./dungeon";
 import { DOORS, wardById } from "./city";
 import { sim } from "./input";
 import { bagQty, emptyGear, gearById, levelFromXp, rg7LevelBanner } from "./dream";
@@ -86,12 +86,18 @@ function markSaved(save: Save) {
 export function autosaveIfFloorCheckpoint(prev: Save, next: Save): Save {
   return checkpointAutosave(prev, next).save;
 }
-/** Task 185: actual autosave result for Results checkpointSaved (write + toggle + started). */
-export function checkpointAutosave(prev: Save, next: Save): { save: Save; saved: boolean } {
+/** Task 185: actual autosave result for Results checkpointSaved (write + toggle + started).
+ * Bug-batch3 1: a defeat exit (dungeon -> crossroads, non-epilogue banner, no
+ * hall-clear flag) is never a floor checkpoint, so it never overwrites Autosave. */
+export function checkpointAutosave(prev: Save, next: Save, banner?: string | null): { save: Save; saved: boolean } {
+  const hallEnd =
+    Boolean(prev.dreamRun) && next.dreamRun == null && next.scene === "crossroads" && prev.scene === "dungeon" &&
+    (banner != null
+      ? banner === hallEpilogue(prev.dreamRun!.dungeon)
+      : Boolean(next.flags[`dung_${prev.dreamRun!.dungeon}`]) && !prev.flags[`dung_${prev.dreamRun!.dungeon}`]);
   const checkpoint =
     Boolean(prev.dreamRun) &&
-    ((next.dreamRun != null && next.dreamRun.floor > prev.dreamRun!.floor) ||
-      (next.dreamRun == null && next.scene === "crossroads" && prev.scene === "dungeon"));
+    ((next.dreamRun != null && next.dreamRun.floor > prev.dreamRun!.floor) || hallEnd);
   if (!checkpoint || !next.started || !loadSettings().gameplay.autosave) return { save: next, saved: false };
   const folded = foldPlayTime(next);
   const saved = writeSlot("auto", folded) != null;
@@ -222,7 +228,7 @@ export function gridResults(prev: Save, next: Save, banner: string | null, check
     stonesGained: Math.max(0, next.stones - prev.stones),
     continueLabel: hallEnd ? "Return to the crossroads" : "Continue",
     hallName: HALL_NAME[run.dungeon], floor: run.floor,
-    foesBroken: [...(next.dreamRun?.brokenFoes ?? run.brokenFoes ?? [])],
+    foesBroken: hallEnd ? [...(run.brokenFoes ?? [])] : [...(next.dreamRun?.brokenFoes ?? [])], // bug-batch3 10: old saves w/o brokenFoes -> empty, never stale prev-floor names
     statusLine: hallEnd ? (banner ?? "") : "The floor's bosses are down. The stairs open.",
     thisFloor: [
       {label:"Foes broken", value:String(next.dreamRun?.kills ?? run.kills ?? 0)},
@@ -352,6 +358,10 @@ type State = {
   /** Results screen data (tasks 29-34); mode "results" freezes play and owns input. */
   results: ResultsData | null;
   closeResults: () => void;
+  /** Batch4 208: true while paced enemy-phase lines are still showing; grid
+   * actions/movement/equip/leave wait, Shift fast-forward + Enter skip stay live. */
+  phaseInputLocked: boolean;
+  setPhaseInputLocked: (locked: boolean) => void;
   /** Panel opened from Pause returns to Pause on close (Journal/Bonds). */
   panelReturn: Mode | null;
   /** Quit-to-title lands on the menu, not press-start (task 25). */
@@ -504,6 +514,8 @@ export const useGame = create<State>()(
       log: [],
       logOpen: false,
       dirtySinceSave: false,
+      phaseInputLocked: false,
+      setPhaseInputLocked: (locked) => { if (get().phaseInputLocked !== locked) set({ phaseInputLocked: locked }); },
       results: null,
       ending: null,
       panelReturn: null,
@@ -1157,12 +1169,13 @@ export const useGame = create<State>()(
         }));
       },
       gridAct: (act) => {
+        if (get().phaseInputLocked) return; // batch4 208 pacing gate
         const save = get().save;
         if (save.scene !== "dungeon" || !save.dreamRun) return;
         const result = runGrid(save, act, gridStats(save));
         playSfx(act === "strike" || act === "soul" ? "baseball-bat-crack" : act === "guard" ? "shield-block" : act === "stone" || act === "dreamstone" ? "thunder-crack-close" : "footsteps-concrete", 0.25, 0.8);
         const defeated0 = Boolean(save.dreamRun) && !result.save.dreamRun && result.save.scene === "crossroads" && result.banner !== hallEpilogue(save.dreamRun!.dungeon);
-        const ck = defeated0 ? { save: result.save, saved: false } : checkpointAutosave(save, result.save);
+        const ck = defeated0 ? { save: result.save, saved: false } : checkpointAutosave(save, result.save, result.banner);
         result.save = ck.save;
         const results = gridResults(save, result.save, result.banner, ck.saved);
         const defeated = results?.kind === "defeat";
@@ -1173,6 +1186,8 @@ export const useGame = create<State>()(
         if (left) place(result.save.scene, "dungeon", result.save.ward, null, result.save.scene === "city" ? result.save.mark : null);
         set((s) => ({
           save: result.save,
+          phaseInputLocked: !results && get().settings.gameplay.enemyPhaseSpeed !== "instant" &&
+            Boolean(result.save.dreamRun) && shownPressLog(result.save.dreamRun!).length >= 2,
           banner,
           mode: results ? ("results" as const) : ("play" as const),
           results,
@@ -1182,6 +1197,7 @@ export const useGame = create<State>()(
         }));
       },
       equip: (id) => {
+        if (get().phaseInputLocked) return;
         const save = get().save;
         const def = gearById(id);
         if (!def) return;
@@ -1234,6 +1250,7 @@ export const useGame = create<State>()(
         set({ mode: "title", titleAtMenu: true, titleCredits: true, node: null, popup: null, postWheel: null, log: [], logOpen: false, results: null, ending: null, panelReturn: null });
       },
       leaveHall: () => {
+        if (get().phaseInputLocked) return;
         const save = get().save;
         if (save.scene !== "dungeon" || (save.dreamStones ?? 0) < 1) return;
         // Dreamstone exit: refused while an enemy is on Alex unless DREAMSTONE.exitMidFight (open, default off).

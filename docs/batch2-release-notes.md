@@ -1,7 +1,11 @@
 # Batch #2 release notes — tasks 101–200 (rc17-tasks181-200)
 
-Build tag `rc17-tasks181-200`. Tests: 402 + 55 pass, 0 fail/skip locally
-(clean-room npm ci: 398 pass / 4 skipped + 55). tsc clean. Build 7.5 MB,
+Build tag `rc17-tasks181-200`. Tests (measured, batch4 task 206 correction):
+398 pass / 4 skip / 0 fail script tests + 55/55 TS tests. Anya BT
+(`docs/story-packs/anya_pre52_v3_3/tests/anya_pre52_bt.test.mjs`) was
+53 pass / 1 fail / 2 todo at `ed5cd7d` (C5 `anya_room_done` dropped by the
+shared turn-away helper); batch4 task 202 restored it to 54 pass / 0 fail /
+2 todo. tsc clean. Build 7.5 MB,
 0 GLBs; VERCEL=1 build 7.5 MB. Online publish smoke pass.
 
 ## 181–200

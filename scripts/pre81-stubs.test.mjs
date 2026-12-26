@@ -104,7 +104,8 @@ const ACT1 = { lily_date_done: true, lily_romcom_done: true, lily_visit_done: tr
 test("pre81 scene 66 gated after Lily Act I scenes, not after first date", () => {
   assert.equal(C.talkNode("lily", mk({ lily_date_done: true })), "lily_chocolate"); // early offer, pre-181
   assert.notEqual(C.talkNode("lily", mk({ ...ACT1, lily_sink_done: false, lily_chocolate_done: true })), "lily_bench");
-  assert.notEqual(C.talkNode("lily", mk({ ...ACT1, lily_chocolate_done: true })), "lily_bench"); // waits 57/64/65
+  assert.equal(C.talkNode("lily", mk({ ...ACT1, lily_chocolate_done: true })), "lily_bench"); // story-batch3 A1: 57/64/65 routes never started = resolved
+  assert.notEqual(C.talkNode("lily", mk({ ...ACT1, lily_chocolate_done: true, amber_failed: true })), "lily_bench"); // reachable 57 still holds it
   assert.equal(C.talkNode("lily", mk({ ...ACT1, lily_chocolate_done: true, amber_failed_done: true, sarah_flyers_done: true, riley_home_done: true })), "lily_bench");
   assert.notEqual(C.talkNode("lily", mk({ ...ACT1, lily_bench_done: true, lily_chocolate_done: true })), "lily_bench");
 });

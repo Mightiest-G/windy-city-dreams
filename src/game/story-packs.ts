@@ -142,7 +142,13 @@ export function migrateStoryPacks<T extends PackSave>(save:T):T{
  return {...save,flags};
 }
 export function applyGateTurnAwayPermanent<T extends PackSave>(save:T,who:string):T{
- const flags={...save.flags,[who+"_home_turnaway"]:true,[who+"_home_done"]:true,[who+"_home_played"]:true};
+ // GATE_TURNAWAY_SPEC_v4_3_3 (batch4 201-202): a turn-away sets only
+ // <who>_home_done + <who>_home_turnaway; <who>_home_played is pass-only.
+ // Anya's scene-52 gate additionally restores anya_room_done (Anya BT C5);
+ // the later home gates (83/93/134/166) never set *_room_done.
+ const flags={...save.flags,[who+"_home_turnaway"]:true,[who+"_home_done"]:true};
+ if(who==="anya")flags.anya_room_done=true;
+ delete flags[who+"_home_played"];
  delete flags[who+"_room"]; delete flags[who+"_date"]; delete flags[who+"_home"];
  return {...save,flags};
 }

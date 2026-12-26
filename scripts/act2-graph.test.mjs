@@ -14,6 +14,8 @@ const SG = await import("../src/game/scenes.gen.ts");
 const SS = await import("../src/game/save-slots.ts");
 const LOC = await import("../src/game/story-loc.gen.ts");
 const CL = await import("../src/game/conversation-log.ts");
+const D = await import("../src/game/dialogue.ts");
+const AF = await import("../src/game/affinity.ts");
 const { useGame } = await import("../src/game/store.ts");
 const mk = (flags={}, aff={}) => ({ ...C.freshSave(), started:true, day:6, slot:"afternoon", flags, affinity:{...C.freshSave().affinity,...aff} });
 const open = (save,node) => { useGame.setState({save,mode:"play",node:null,popup:null,toast:null,postWheel:null,banner:null,log:[],logOpen:false}); useGame.getState().openTalk(node); return useGame.getState(); };
@@ -80,9 +82,64 @@ test("158 Act II 40/40 in GROK_SCENES, storySceneIndex, no dup lines", () => {
   const texts=Object.entries(C.LINES).filter(([k])=>/^act2_s0/.test(k)).map(([,l])=>l.text);
   assert.equal(new Set(texts).size, texts.length);
 });
-test("159 Act II graph: entry/exit flags, non-empty dialogue", () => {
-  for(let n=39;n<=77;n++){ if([42,50,52,57,60,64,65,66,67].includes(n)) continue;
-    const base=`act2_s${String(n).padStart(3,"0")}`; assert.ok(C.LINES[base]?.text,base); }
+test("159/204 Act II 39-77: play each chain; log header/speakers/lines, entry/exit flags, affinity deltas = wired effects", () => {
+  const ENTRY={42:"mirror_gate",50:"amber_lookbook",52:"anya_room",57:"amber_failed",60:"jess_door",64:"sarah_flyers",65:"riley_home",66:"lily_bench",67:"olivia_criticism"};
+  const WOMEN=["riley","amber","lily","anya","jess","sarah","olivia"];
+  for(let n=39;n<=77;n++){
+    const entry=ENTRY[n]??`act2_s${String(n).padStart(3,"0")}`;
+    assert.equal(SC.grokScene(entry),n,`scene ${n} entry ${entry}`);
+    const aff0=Object.fromEntries(WOMEN.map(w=>[w,50]));
+    let st=open(mk(ENTRY[n]&&n!==42?{[entry]:true}:{},aff0),entry);
+    assert.equal(st.mode,"dialogue",`scene ${n} opens`);
+    const expected=Object.fromEntries(WOMEN.map(w=>[w,0]));
+    const visited=[]; let guard=0;
+    while(guard++<300){
+      st=useGame.getState();
+      if(st.popup){ if(!st.popup.ready){useGame.getState().clearToast();continue;}
+        const opt=st.popup.options.find(o=>o!=="leave")??st.popup.options[0];
+        expected[st.popup.target]+=AF.scaleDelta(st.popup.target,opt,D.capDelta(opt,D.POPUP_DELTA[opt]));
+        useGame.getState().popupChoose(opt); continue; }
+      if(st.postWheel){ useGame.getState().advanceLine(); continue; }
+      if(st.mode!=="dialogue"||!st.node) break;
+      if(SC.grokScene(st.node)!==n) break; // chain crossed into the next scene
+      const line=C.resolveLine(st.node,st.save); assert.ok(line?.text,`scene ${n} ${st.node} text`);
+      if(visited.at(-1)?.node!==st.node) visited.push({node:st.node,speaker:line.speaker,text:line.text});
+      if(line.wheel){
+        const flavor="empathetic", spec=D.specScene(line.wheel.scene);
+        assert.ok(spec,`scene ${n} wheel spec`);
+        for(const f of spec.focus) if(f.who in expected)
+          expected[f.who]+=AF.scaleDelta(f.who,"flavor",D.capDelta("flavor",f.scores[flavor]??0),AF.isCanonPick(spec.scene,f.who,flavor));
+        const oc=D.wheelChoice(line,flavor,spec.focus.map(f=>f.who));
+        for(const e of oc?.effects??[]) if(e.op==="affinity"&&e.id in expected) expected[e.id]+=e.n;
+        useGame.getState().pickFlavor(flavor); continue;
+      }
+      if(line.choices?.length){
+        const choice=line.choices.find(c=>c.label==="Continue")??line.choices.find(c=>c.label==="Take the piece")
+          ??line.choices.find(c=>c.label==="Back up")??line.choices[0];
+        for(const e of choice.effects??[]) if(e.op==="affinity"&&e.id in expected) expected[e.id]+=e.n;
+        if(choice.label==="Take the piece") expected.lily+=5; // chocolate effect (content.ts)
+        useGame.getState().pickChoice(choice.label); continue;
+      }
+      useGame.getState().advanceLine();
+    }
+    assert.ok(guard<300,`scene ${n} terminates`);
+    st=useGame.getState();
+    // Exit flag: terminal Continue / wheel outcome / end pop-up sets <entry>_done
+    // (42 mirror_gate is the combat gate: Back up ends dialogue, no done flag).
+    if(n===42){ assert.equal(st.mode,"play","42 back up"); assert.ok(!st.save.flags.mirror_gate_done); }
+    else assert.ok(st.save.flags[entry+"_done"],`scene ${n} exit ${entry}_done`);
+    if(ENTRY[n]&&n!==42) assert.equal(st.save.flags[entry],undefined,`scene ${n} entry invite cleared`);
+    // Conversation Log: every entry is this scene; header names it; visited
+    // speakers/lines appear in order (post-wheel lines may sit between).
+    const lines=st.log.filter(e=>e.kind==="line"&&e.scene===n);
+    assert.ok(lines.length,`scene ${n} log lines`);
+    for(const e of st.log) assert.ok(e.scene>=n,`scene ${n} log entry scene ${e.scene}`); // terminal Continue may log next scene's opener
+    assert.match(CL.sceneHeader(lines[0]),new RegExp(`^Scene ${n} · Act 2 · `),`scene ${n} header`);
+    let at=0;
+    for(const v of visited){ const i=lines.findIndex((e,j)=>j>=at&&e.speaker===v.speaker&&e.text===v.text);
+      assert.ok(i>=0,`scene ${n} log has ${v.node} (${v.speaker})`); at=i+1; }
+    for(const w of WOMEN) assert.equal(st.save.affinity[w]-50,expected[w],`scene ${n} ${w} delta`);
+  }
 });
 test("160 scenes 184/192 locked in 1-293 numbering", () => {
   const s184=SG.SCENES.find(r=>r.n===184), s192=SG.SCENES.find(r=>r.n===192);
@@ -151,7 +208,7 @@ test("GM5 home turn-away: banner+log line, permanent flags, zero delta, no raw l
     assert.equal(st.mode,"play",node); assert.equal(st.node,null,node);
     assert.equal(st.banner,LOC.turnawayText(who),node);
     assert.ok(!/LOC_/.test(st.banner),node+" raw loc key leaked");
-    assert.ok(st.save.flags[who+"_home_turnaway"]&&st.save.flags[node+"_done"]&&st.save.flags[who+"_home_played"]&&!st.save.flags[who+"_room_done"],node);
+    assert.ok(st.save.flags[who+"_home_turnaway"]&&st.save.flags[node+"_done"]&&!st.save.flags[who+"_home_played"]&&!st.save.flags[who+"_room_done"],node);
     assert.equal(st.save.flags[node],undefined,node);
     assert.equal(st.save.affinity[who],19,node+" affinity delta 0");
     const lines=st.log.filter(e=>e.kind==="line");
@@ -165,8 +222,12 @@ test("GM5 home turn-away: banner+log line, permanent flags, zero delta, no raw l
 test("GM5 home triggers: locations, story-order gating, resolved closes", () => {
   const at=(scene,id,flags)=>live(scene,mk(flags),id);
   assert.equal(at("cafe","amber-home",{}),false);
-  assert.equal(at("cafe","amber-home",{act2_s077_done:true}),true);
-  assert.equal(at("cafe","amber-home",{act2_s077_done:true,amber_home_done:true}),false);
+  assert.equal(at("cafe","amber-home",{act2_s077_done:true}),false); // batch4: 78-82 before 83
+  assert.equal(at("cafe","amber-home",{act3_s082_done:true}),true);
+  assert.equal(at("cafe","amber-home",{act3_s082_done:true,amber_home_done:true}),false);
+  assert.equal(at("basement","act3-s078",{act2_s077_done:true}),true);
+  assert.equal(at("basement","act3-s079",{act2_s077_done:true}),false);
+  assert.equal(at("basement","act3-s084",{amber_home_done:true}),true);
   assert.equal(at("wells","sarah-home",{act2_s077_done:true}),false);
   assert.equal(at("wells","sarah-home",{amber_home_done:true}),true);
   assert.equal(at("wells","sarah-home",{amber_home_turnaway:true,amber_home_done:true}),true);

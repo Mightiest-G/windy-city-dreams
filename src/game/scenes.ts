@@ -94,9 +94,23 @@ export const GROK_SCENES: Readonly<Record<string, number>> = {
   act2_s053: 53, act2_s054: 54, act2_s055: 55, act2_s056: 56, act2_s058: 58, act2_s059: 59,
   act2_s061: 61, act2_s062: 62, act2_s063: 63, act2_s068: 68, act2_s069: 69, act2_s070: 70,
   act2_s071: 71, act2_s072: 72, act2_s073: 73, act2_s074: 74, act2_s075: 75, act2_s076: 76, act2_s077: 77,
+  act3_s078: 78, act3_s079: 79, act3_s080: 80, act3_s081: 81, act3_s082: 82, act3_s084: 84,
   amber_home: 83, sarah_home: 93, lily_home: 134, jess_home: 166,
   act2_s053_flirt: 53, act2_s053_sigma: 53, act2_s053_direct: 53, act2_s053_deflect: 53,
   act2_s053_witty: 53, act2_s053_aggressive: 53, act2_s053_empathetic: 53,
+  // Batch4 204: stub-scene wheel reaction nodes (60/64/67) map to their scene,
+  // so Conversation Log entries carry the scene header instead of null.
+  jess_door_direct: 60, jess_door_witty: 60, jess_door_flirt: 60, jess_door_aggressive: 60,
+  jess_door_sigma: 60, jess_door_deflect: 60, jess_door_empathetic: 60,
+  sarah_flyers_direct: 64, sarah_flyers_witty: 64, sarah_flyers_flirt: 64, sarah_flyers_aggressive: 64,
+  sarah_flyers_sigma: 64, sarah_flyers_deflect: 64, sarah_flyers_empathetic: 64,
+  olivia_criticism_direct: 67, olivia_criticism_witty: 67, olivia_criticism_flirt: 67,
+  olivia_criticism_aggressive: 67, olivia_criticism_sigma: 67, olivia_criticism_deflect: 67,
+  olivia_criticism_empathetic: 67,
+  lily_bench_choc_yes: 66, lily_bench_choc_no: 66, lily_bench_wheel: 66,
+  lily_bench_wheel_direct: 66, lily_bench_wheel_witty: 66, lily_bench_wheel_flirt: 66,
+  lily_bench_wheel_aggressive: 66, lily_bench_wheel_sigma: 66, lily_bench_wheel_deflect: 66,
+  lily_bench_wheel_empathetic: 66,
   mirror_gate: 42, // medium-high: mirror chamber, Mirror Self
   anya_gig: 4, anya_lake: 9, anya_art: 14, anya_sound: 20, anya_mic: 29, // anya_pre52_v3_3
   riley_wings: 6, riley_rooftop: 11, riley_wrigley: 16, riley_vip: 23,

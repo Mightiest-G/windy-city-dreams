@@ -276,6 +276,12 @@ export const ENEMY_PHASE_SPEEDS = ["normal", "fast", "instant"] as const;
 export type EnemyPhaseSpeed = (typeof ENEMY_PHASE_SPEEDS)[number];
 export const phaseStepMs = (speed: EnemyPhaseSpeed, fastForward = false, reduceMotion = false) =>
   speed === "instant" ? 0 : fastForward || speed === "fast" ? 250 : reduceMotion ? 400 : 900;
+/** Batch4 208: player input is gated while paced enemy-phase lines are still
+ * showing (normal/fast); instant never locks, and finishing/skipping/closing
+ * the summary unlocks. Presentation timing only; no combat-rule change. */
+export function enemyPhaseInputLocked(speed: EnemyPhaseSpeed, shown: number, total: number, done: boolean): boolean {
+  return speed !== "instant" && !done && total >= 2 && shown < total;
+}
 export function enemyPhaseBanner(opts: { letter: string; name: string; index: number; total: number; sealed?: boolean }) {
   return `Enemy phase · ${opts.letter} · ${opts.name} (${opts.index + 1} of ${opts.total})${opts.sealed ? " · Sealed arena · only these foes act" : ""}`;
 }

@@ -1639,6 +1639,9 @@ export function interacts(scene: SceneId): Interact[] {
       // Tasks 122-135 resume points: waking Act II scenes 46-63, gated in chain
       // order (see act2Resume above); at most one is live at a time.
       ...act2Resume([46, 47, 48, 49, 51, 53, 54, 55, 56, 58, 59, 61, 62, 63, 77], 0, 0.6),
+      // Batch4 214-219: Act III 78-82 in story order after 77; 84 after 83 amber_home resolves.
+      ...([78,79,80,81,82] as const).map((n) => ({ id: `act3-s0${n}`, x: 0, z: 0.6, label: `Scene ${n}`, when: (s: Save) => Boolean(s.flags[n===78?"act2_s077_done":`act3_s0${n-1}_done`]) && !s.flags[`act3_s0${n}_done`], run: "talk" as const, node: `act3_s0${n}` })),
+      { id: "act3-s084", x: 0, z: 0.6, label: "Scene 84", when: (s: Save) => homeResolved(s, "amber_home") && !s.flags.act3_s084_done, run: "talk" as const, node: "act3_s084" },
       // Pre-181: in-play Act IX entry. Acts III-VIII scenes are unwired, so once
       // the home-gate chain resolves (Jess 166 pass or turn-away) the crack
       // offers scene 217 directly instead of leaving Acts IX-X unreachable.
@@ -1717,7 +1720,7 @@ export function interacts(scene: SceneId): Interact[] {
         run: "talk",
         cast: "amber",
       },
-      { id: "amber-home", x: 2.4, z: -1.55, label: "Amber's studio", when: homeWhen("amber_home", (s) => Boolean(s.flags.act2_s077_done)), run: "talk", node: "amber_home" },
+      { id: "amber-home", x: 2.4, z: -1.55, label: "Amber's studio", when: homeWhen("amber_home", (s) => Boolean(s.flags.act3_s082_done)), run: "talk", node: "amber_home" },
       {
         id: "out",
         x: 0,

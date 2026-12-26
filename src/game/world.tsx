@@ -32,7 +32,7 @@ import {
   wakeDiscAt,
 } from "./logic";
 import { carsAt, hitCar } from "./city";
-import { stepBanner, stepDream, syncSim, driverColor } from "./dungeon";
+import { hallEpilogue, shownPressLog, stepBanner, stepDream, syncSim, driverColor } from "./dungeon";
 import { CITY_PRELOAD_URLS, CityStreets } from "./city-view";
 import { assetPlan, createWarmer, releaseTracked, trackGltf } from "./assets";
 import { cityLoading, useCityLoading } from "./loading";
@@ -517,6 +517,9 @@ function Simulation() {
       return;
     }
     if (st.save.scene === "dungeon" && st.save.dreamRun) {
+      // Batch4 208: movement waits while paced enemy-phase lines show
+      // (Shift fast-forward / Enter skip in overlay.tsx stay live).
+      if (st.phaseInputLocked) { sim.speed = 0; clearPresses(); return; }
       // rc5-bal8c: one queued keydown per frame (see input.ts), not "is the key down right now" - a tap that starts
       // and ends between two frames used to vanish.
       const code = takePress((c) => gridKey(c) !== null);
@@ -528,7 +531,9 @@ function Simulation() {
       const rawStepped = stepDream(st.save, input, gridStats(st.save));
       // Tasks 30-34: hall end / floor clear / defeat on a step routes to Results;
       // a defeat is never a floor checkpoint, so it must not autosave (1-20 flaw).
-      const ck = checkpointAutosave(st.save, rawStepped.save);
+      const defeatedStep = Boolean(st.save.dreamRun) && !rawStepped.save.dreamRun &&
+        rawStepped.save.scene === "crossroads" && stepBanner(rawStepped) !== hallEpilogue(st.save.dreamRun!.dungeon);
+      const ck = defeatedStep ? { save: rawStepped.save, saved: false } : checkpointAutosave(st.save, rawStepped.save, stepBanner(rawStepped));
       const stepResults0 = gridResults(st.save, ck.save, stepBanner(rawStepped), ck.saved);
       const stepResults = stepResults0?.kind === "defeat" ? gridResults(st.save, rawStepped.save, stepBanner(rawStepped), false) : stepResults0;
       const stepped = { ...rawStepped, save: stepResults?.kind === "defeat" ? rawStepped.save : ck.save };
@@ -545,6 +550,7 @@ function Simulation() {
         sim.speed = 0;
         useGame.setState({
           save: stepped.save,
+          phaseInputLocked: false,
           banner: stepResults ? null : stepBanner(stepped),
           hop: st.hop + 1,
           entryFrom: "dungeon",
@@ -557,6 +563,8 @@ function Simulation() {
       sim.speed = input === "forward" ? 2.2 : 0;
       useGame.setState({
         save: stepped.save,
+        phaseInputLocked: !stepResults && st.settings.gameplay.enemyPhaseSpeed !== "instant" &&
+          Boolean(stepped.save.dreamRun) && shownPressLog(stepped.save.dreamRun!).length >= 2,
         banner: stepResults ? null : stepBanner(stepped),
         hop: st.hop,
         entryFrom: st.entryFrom,

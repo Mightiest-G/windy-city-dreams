@@ -143,6 +143,7 @@ export function defeatResults(before: Save, after: Save, log: readonly string[] 
     kept,
     log: [...log].slice(-4),
     levelUp: null, // rule D
+    checkpointSaved: false, // bug-batch3 1-3: a defeat never writes the Autosave checkpoint
     continueLabel: opts.continueLabel ?? "Wake at the crossroads",
   };
 }

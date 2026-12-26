@@ -774,6 +774,7 @@ function takeTile(save: Save, run: DreamRun, map: FloorMap, x: number, z: number
       sprung: [],
       positions: {},
       kills: 0,
+      brokenFoes: [], // bug-batch3 9: Results lists only this floor's broken foes
       wounds: {},
       scripts: {},
       charges: {},

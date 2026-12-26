@@ -6,6 +6,7 @@ import { bondLabel as bondOn500 } from "./affinity";
 import { emptyTally } from "./endings";
 import { loc, sceneLocParts, turnawayText } from "./story-loc.gen";
 import { ACT2_SCENES } from "./act2.gen";
+import { buildAct3Lines } from "./act3.gen";
 import { ACT9_10_LINES, resolveAct910Line } from "./act9-10-nodes";
 import { SAVE_VERSION, START_AFFINITY } from "./endings.data";
 import type {
@@ -567,6 +568,8 @@ export const LINES: Record<string, Line> = {
   },
   // Act II verbatim chains, tasks 116-140 (see ACT2_LINES above).
   ...ACT2_LINES,
+  // Act III verbatim chains 78-82,84, batch4 tasks 214-219 (act3.gen.ts).
+  ...buildAct3Lines(),
   // Acts IX-X verbatim chains, tasks 163-171 (act9-10-nodes.ts): 217 -> 293,
   // Alexa branch at 254, finale 288-293 feeding playEnding via store.ts.
   ...ACT9_10_LINES,
@@ -2133,6 +2136,33 @@ export function phaseLine(id: CharacterId, save: Save): string {
   return lines[i] ?? lines[0] ?? "";
 }
 
+/**
+ * Scene 66 prerequisites (story-batch3 Phase A 1 / bug-batch3 7): 57/64/65 hold
+ * the bench back only while they are still reachable. A prerequisite counts as
+ * resolved when it is done/missed/turned away, when its route never started or
+ * closed (invite chain broken by an upstream decline, Riley cold/closed), or
+ * when the Act II chain / home gates have already passed its scene number.
+ * No finish-by expiry is added (pending Gabriel).
+ */
+function benchPrereqResolved(f: Save["flags"], scene: number, chain: string[], closed: string[]): boolean {
+  const target = chain[chain.length - 1]!;
+  if (f[target + "_done"] || f[target + "_missed"] || f[target + "_turnaway"] ||
+      f[target.replace("_home", "") + "_home_turnaway"]) return true;
+  if (closed.some((k) => f[k])) return true;
+  // Act II chain already past this scene, or a later home gate resolved.
+  for (const k of Object.keys(f)) {
+    const m = k.match(/^act2_s(\d+)_done$/);
+    if (f[k] && m && Number(m[1]) > scene) return true;
+  }
+  if (f.amber_home_done || f.sarah_home_done || f.lily_home_done || f.jess_home_done) return true;
+  // An upstream decline breaks the invite chain (each invite needs prev_done),
+  // so the target can never be offered.
+  if (chain.slice(0, -1).some((n) => f[n + "_missed"])) return true;
+  // Route never started: no accepted/done step anywhere in the chain.
+  const started = chain.some((n) => f[n] || f[n + "_done"]);
+  return !started;
+}
+
 export function activeStory(id: CharacterId, save: Save): string | null {
   const f = save.flags;
   if (id === "riley") {
@@ -2148,11 +2178,15 @@ export function activeStory(id: CharacterId, save: Save): string | null {
     olivia: ["olivia_call","olivia_criticism"],
   };
   for (const n of staged[id] ?? []) if (f[n] && !f[n+"_done"]) return n;
-  // Scene 66 (Act II bench) only after Lily's Act I scenes (8/13/18/19/26) are done or missed.
-  // Pre-181: scene 66 also waits for Act II 57/64/65 (amber_failed/sarah_flyers/
-  // riley_home) to resolve, so it never opens before them in story order.
+  // Scene 66 (Act II bench) only after Lily's Act I scenes (8/13/18/19/26) are done or missed,
+  // and after Act II 57/64/65 resolve or can no longer happen (benchPrereqResolved),
+  // so it never opens before a still-reachable 57/64/65 in story order, but a
+  // never-started/declined/cold route cannot soft-lock it forever.
   if (id === "lily" && !f.lily_bench_done && !f.lily_bench_missed &&
-      ["lily_romcom","lily_visit","lily_lockout","lily_inside","lily_sink","amber_failed","sarah_flyers","riley_home"].every((n) => f[n+"_done"] || f[n+"_missed"] || f[n+"_turnaway"] || f[n.replace("_home","")+"_home_turnaway"])) return "lily_bench";
+      ["lily_romcom","lily_visit","lily_lockout","lily_inside","lily_sink"].every((n) => f[n+"_done"] || f[n+"_missed"]) &&
+      benchPrereqResolved(f, 57, ["amber_date","amber_dinner","amber_testing","amber_pressure","amber_lookbook","amber_failed"], ["amber_closed","amber_sold"]) &&
+      benchPrereqResolved(f, 64, ["sarah_room","sarah_protest","sarah_reform","sarah_flyers"], ["sarah_closed"]) &&
+      benchPrereqResolved(f, 65, ["riley_date","riley_wings","riley_rooftop","riley_wrigley","riley_vip","riley_helipad","riley_heli","riley_landing","riley_car","riley_home"], ["riley_cold","riley_closed","riley_33_left"])) return "lily_bench";
   if (id === "lily") {
     if (f.lily_return && !f.lily_return_done) return "lily_return";
     if (f.lily_date && !f.lily_date_done) return "lily_date";
@@ -2182,15 +2216,16 @@ function canStart(id: CharacterId, save: Save): boolean {
 }
 
 export function talkNode(id: CharacterId, save: Save): string {
-  // Pre-181: early chocolate offer right after Lily's first date (once), before
-  // the bench scene; bench then uses its no-chocolate variant.
-  if (id === "lily" && save.flags.lily_date_done && !save.flags.lily_chocolate_done && !save.flags.lily_bench_done) return "lily_chocolate";
   const story = activeStory(id, save);
   if (story) return story;
   if (scheduleBeat(id, save).avail === "gone") return `away_${id}`;
-  // Scene 66 chocolate is offered inside lily_bench (before its wheel), gated in activeStory above.
-  // Legacy saves that finished the bench without the chocolate still get the standalone offer once.
-  if (id === "lily" && save.flags.lily_bench_done && !save.flags.lily_chocolate_done) return "lily_chocolate";
+  // Early chocolate (story-batch3 Phase A 3-4 / bug-batch3 5-6): offered once
+  // after Lily's first date only when no Lily story scene is pending, so it
+  // never replaces a pending 8/13/18/19/26 (or the bench, whose chocolate beat
+  // stays before its wheel). Bench then uses its no-chocolate variant; if
+  // scene 66 is skipped/done there is no later standalone chocolate.
+  if (id === "lily" && save.flags.lily_date_done && !save.flags.lily_chocolate_done &&
+      !save.flags.lily_bench_done && !save.flags.lily_bench_missed) return "lily_chocolate";
   const link = linkNode(id, save);
   if (link) return link;
   const f = save.flags;

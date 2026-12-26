@@ -72,7 +72,7 @@ import { listSlots, newestSlot, slotHeader, saveSlotLabel, slotActions, type Slo
 import { PANEL_TABS, panelTabKey, signedAffinity, bondPct, BOND_TICKS, bondUnlocks, nextBondGate, bondHistory, type PanelTabId } from "./bonds";
 import { journalEntries } from "./journal-notes";
 import { cityMapPoint, districtLock, districtMapPoint, districtPins, hoodStreets, isFogged, minimapPoint, recordWalkedCollector, sideAnchor, travelOptions, withWalked, youAreHereSidePoint, zoomBack, type MapZoom } from "./city-map";
-import { gridMenu, weaveRows, itemRows, itemActionId, GRID_REGIONS, alexStatusPips, bestNet, damagePreview, enrageLine, enemyPhaseBanner, foeCards, foeStatusPips, offScreenChip, phaseStepMs, phaseSummary, pipText, reflectApplies, reflectChip, splitPips, turnOrder, weavingReadout } from "./grid-ui";
+import { gridMenu, weaveRows, itemRows, itemActionId, GRID_REGIONS, alexStatusPips, bestNet, damagePreview, enrageLine, enemyPhaseBanner, enemyPhaseInputLocked, foeCards, foeStatusPips, offScreenChip, phaseStepMs, phaseSummary, pipText, reflectApplies, reflectChip, splitPips, turnOrder, weavingReadout } from "./grid-ui";
 import type { GridAct } from "./dungeon";
 import { BIND_ACTIONS, DEFAULT_BINDS, TEXT_SCALES, applySettings, bindLabel, isBindableCode, panelKeyAction, rebind, scaledPt, type BindAction } from "./settings";
 import { journalBadge, levelUpLines } from "./results";
@@ -1921,6 +1921,7 @@ function DreamBar() {
   const [phaseShown, setPhaseShown] = useState(0);
   const [phaseFast, setPhaseFast] = useState(false);
   const [phaseDone, setPhaseDone] = useState(true);
+  const setPhaseInputLocked = useGame((s) => s.setPhaseInputLocked);
   const pack = drawer === "pack";
   const chart = drawer === "chart";
   const run = save.dreamRun;
@@ -1928,15 +1929,25 @@ function DreamBar() {
   const pressNo = run?.pressNo ?? 0;
   useEffect(() => { setDrawer(null); setSub(null); }, [pressNo]);
   // Task 63 (§10): enemy phase already resolved in the engine; this only paces how its lines are shown.
+  // Batch4 208: while paced lines show (normal/fast) player input is gated via
+  // phaseInputLocked (store gridAct/equip/leaveHall + world movement + buttons
+  // below); instant is immediate, Shift fast-forwards, Enter/Skip finishes.
   const pressLines = run ? shownPressLog(run) : [];
+  const [handledPressNo, setHandledPressNo] = useState(0);
+  const phaseLocked = enemyPhaseInputLocked(phaseSpeed, phaseShown, pressLines.length, phaseDone) ||
+    (phaseSpeed !== "instant" && pressNo !== 0 && pressNo !== handledPressNo && pressLines.length >= 2);
   useEffect(() => {
-    if (!pressNo || pressLines.length < 2) { setPhaseDone(true); return; }
+    setHandledPressNo(pressNo);
+    if (!pressNo || pressLines.length < 2) { setPhaseDone(true); setPhaseInputLocked(false); return; }
     setPhaseFast(false);
-    if (phaseSpeed === "instant") { setPhaseShown(pressLines.length); setPhaseDone(false); return; }
-    setPhaseShown(1); setPhaseDone(false);
+    if (phaseSpeed === "instant") { setPhaseShown(pressLines.length); setPhaseDone(false); setPhaseInputLocked(false); return; }
+    setPhaseShown(1); setPhaseDone(false); setPhaseInputLocked(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pressNo]);
+  useEffect(() => { if (phaseSpeed === "instant") setPhaseInputLocked(false); }, [phaseSpeed, setPhaseInputLocked]);
+  useEffect(() => () => setPhaseInputLocked(false), [setPhaseInputLocked]);
   useEffect(() => {
+    if (!phaseDone && pressLines.length >= 2 && phaseShown >= pressLines.length) setPhaseInputLocked(false);
     if (phaseDone || phaseShown >= pressLines.length) return;
     const id = window.setTimeout(() => setPhaseShown((n) => n + 1), phaseStepMs(phaseSpeed, phaseFast, reduceMotion));
     return () => window.clearTimeout(id);
@@ -1946,7 +1957,7 @@ function DreamBar() {
     if (phaseDone) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.code === "ShiftLeft" || e.code === "ShiftRight") setPhaseFast(true);
-      if (e.code === "Enter") setPhaseShown(pressLines.length);
+      if (e.code === "Enter") { setPhaseShown(pressLines.length); setPhaseInputLocked(false); }
     };
     const offKey = (e: KeyboardEvent) => { if (e.code.startsWith("Shift")) setPhaseFast(false); };
     window.addEventListener("keydown", onKey); window.addEventListener("keyup", offKey);
@@ -2008,7 +2019,7 @@ function DreamBar() {
   const phaseBanner = !phaseDone && focusedCard ? enemyPhaseBanner({ letter: focusedCard.letter, name: focusedCard.name,
     index: Math.min(cards.length - 1, Math.max(0, phaseShown - 1)), total: Math.max(1, cards.length), sealed }) : null;
   const menuBtn = (row: (typeof menu)[number]) => (
-    <button key={row.id} type="button" disabled={row.disabled} title={row.reason}
+    <button key={row.id} type="button" disabled={row.disabled || phaseLocked} title={phaseLocked ? "Enemy phase…" : row.reason}
       onClick={() => {
         if (row.id === "weave-menu") setSub(sub === "weave" ? null : "weave");
         else if (row.id === "item-menu") setSub(sub === "item" ? null : "item");
@@ -2093,8 +2104,8 @@ function DreamBar() {
         {!phaseDone && (
           <span className="flex gap-1">
             <Btn onClick={() => setPhaseFast(!phaseFast)}>Fast</Btn>
-            <Btn onClick={() => setPhaseShown(pressLines.length)}>Skip</Btn>
-            <Btn onClick={() => setPhaseDone(true)}>Close</Btn>
+            <Btn onClick={() => { setPhaseShown(pressLines.length); setPhaseInputLocked(false); }}>Skip</Btn>
+            <Btn onClick={() => { setPhaseDone(true); setPhaseInputLocked(false); }}>Close</Btn>
           </span>
         )}
         {sub && <Btn onClick={() => setSub(null)}>Back</Btn>}
@@ -2113,7 +2124,7 @@ function DreamBar() {
               return (
                 <li key={slot} className="flex items-center justify-between gap-2 text-sm">
                   <span className="text-mute-strong">{slot} · {piece?.name ?? "empty"}</span>
-                  {worn && <Btn onClick={() => equip(worn)}>Put away</Btn>}
+                  {worn && <Btn disabled={phaseLocked} onClick={() => equip(worn)}>Put away</Btn>}
                 </li>
               );
             })}
@@ -2122,7 +2133,7 @@ function DreamBar() {
               return (
                 <li key={row.id} className="flex items-center justify-between gap-2 text-sm">
                   <span>{bagName(row.id)} · {row.qty}</span>
-                  {piece && <Btn onClick={() => equip(row.id)}>Equip</Btn>}
+                  {piece && <Btn disabled={phaseLocked} onClick={() => equip(row.id)}>Equip</Btn>}
                 </li>
               );
             })}
@@ -2151,7 +2162,7 @@ function DreamBar() {
             )}
             {weaveRows({ de: run.de, weaveCost: stats.weaveCost, foeInReach: Boolean(ahead), focusReach: Boolean(aheadName(save, 2)) }).map((row) => (
               <li key={row.id}>
-                <button type="button" disabled={row.disabled} onClick={() => act(row.id as GridAct)}
+                <button type="button" disabled={row.disabled || phaseLocked} onClick={() => act(row.id as GridAct)}
                   className="min-h-14 w-full rounded-card border border-line-strong bg-panel px-3 py-2 text-left text-sm disabled:opacity-50">
                   {row.label} · {row.cost} DE · {row.reach}{row.reason ? ` · ${row.reason}` : ""}
                 </button>
@@ -2163,7 +2174,7 @@ function DreamBar() {
           <ul className="flex flex-col gap-2" aria-label="Item submenu">
             {itemRows({ stones: packCounts(save).stones, food, dreamStones: packCounts(save).dreamStones, hpFull: run.hp >= stats.hp, deFull: run.de >= stats.de, spotted: exitBlocked(save) }).map((row) => (
               <li key={row.id}>
-                <button type="button" disabled={row.disabled}
+                <button type="button" disabled={row.disabled || phaseLocked}
                   onClick={() => (itemActionId(row.id) === "exit" ? leaveHall() : act(itemActionId(row.id) as GridAct))}
                   className="min-h-14 w-full rounded-card border border-line-strong bg-panel px-3 py-2 text-left text-sm disabled:opacity-50">
                   {row.label} · {row.effect}{row.reason ? ` · ${row.reason}` : ""}
@@ -2173,8 +2184,8 @@ function DreamBar() {
           </ul>
         )}
         <div className="flex gap-2">
-          <Btn tone={pack ? "solid" : "ghost"} onClick={() => setDrawer(pack ? null : "pack")}>Pack</Btn>
-          <Btn tone={chart ? "solid" : "ghost"} onClick={() => setDrawer(chart ? null : "chart")}>Chart</Btn>
+          <Btn disabled={phaseLocked} tone={pack ? "solid" : "ghost"} onClick={() => setDrawer(pack ? null : "pack")}>Pack</Btn>
+          <Btn disabled={phaseLocked} tone={chart ? "solid" : "ghost"} onClick={() => setDrawer(chart ? null : "chart")}>Chart</Btn>
         </div>
       </nav>
     </div>
