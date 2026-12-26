@@ -234,7 +234,8 @@ test("GM5 home triggers: locations, story-order gating, resolved closes", () => 
   assert.equal(at("wells","sarah-home",{act3_s092_done:true}),true);
   assert.equal(at("wells","sarah-home",{act3_s092_done:true,amber_home_turnaway:true}),true);
   assert.equal(at("laundry","lily-home",{amber_home_done:true}),false);
-  assert.equal(at("laundry","lily-home",{sarah_home_done:true}),true);
+  assert.equal(at("laundry","lily-home",{sarah_home_done:true}),false); // pre-241: 134 held until scene 133
+  assert.equal(at("laundry","lily-home",{act5_s133_done:true}),true);
   assert.equal(at("track","jess-home",{sarah_home_done:true}),false);
   assert.equal(at("track","jess-home",{lily_home_done:true}),true);
   assert.equal(at("track","jess-home",{lily_home_done:true,jess_home_done:true}),false);

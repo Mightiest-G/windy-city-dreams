@@ -45,7 +45,7 @@ test("212: four home gates reproduce the wired chains (text/order exact)", () =>
   // is Alex's reply; Jess L6413/6419/6449/6461 are "I said", L6416/6446/6452/
   // 6458 are Jess's lines, L6455 is Alex'so any further
   // divergence fails; parent may align content.ts labels when integrating.
-  const KNOWN_LABEL_DIVERGENCE = { 83: [], 93: [], 134: [5099], 166: [6413, 6416, 6419, 6446, 6449, 6452, 6455, 6458, 6461] };
+  const KNOWN_LABEL_DIVERGENCE = { 83: [], 93: [], 134: [5099], 166: [6413, 6419, 6449, 6455, 6461] };
   for (const [scene, node] of Object.entries(M.HOME_GATES)) {
     const wired = [];
     for (let id = node; id && C.LINES[id]; id = C.LINES[id].next) wired.push(C.LINES[id]);

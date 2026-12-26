@@ -79,7 +79,7 @@ test("scene66 gate: invite flag alone never opens bench before 57/64/65 resolve"
   assert.notEqual(C.activeStory("lily", mk({ ...LILY1, lily_bench: true, amber_failed: true })), "lily_bench");
   assert.notEqual(C.activeStory("lily", mk({ ...LILY1, lily_bench: true, sarah_flyers: true })), "lily_bench");
   assert.notEqual(C.activeStory("lily", mk({ ...LILY1, lily_bench: true, riley_home: true })), "lily_bench");
-  assert.equal(C.activeStory("lily", mk({ ...LILY1, lily_bench: true })), "lily_bench", "never-started routes still resolve");
+  assert.notEqual(C.activeStory("lily", mk({ ...LILY1, lily_bench: true })), "lily_bench", "never-started startable routes hold (pre-241)");
 });
 
 test("bug221 playEnding preview pre-finale marks nothing; after 293 marks seen", () => {

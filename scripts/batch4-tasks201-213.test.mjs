@@ -37,17 +37,17 @@ test("201-203 turn-away: home_played pass-only for all six; anya_room_done only 
 
 // ---- story A1-2 / bug 7-8: scene 66 soft-lock ----
 const LILY1 = { lily_romcom_done: true, lily_visit_done: true, lily_lockout_done: true, lily_inside_done: true, lily_sink_done: true };
-test("A1/A2 scene 66: decline/cold/closed/never-started/late-game all resolve 57/64/65", () => {
+test("A1/A2 scene 66: decline/cold/closed/late-game resolve; never-started holds (pre-241)", () => {
   const bench = (flags) => C.activeStory("lily", mk({ ...LILY1, ...flags })) === "lily_bench";
-  assert.ok(bench({}), "routes never started");
-  assert.ok(bench({ riley_cold: true }), "Riley cold");
-  assert.ok(bench({ riley_closed: true }), "Riley closed");
-  assert.ok(bench({ riley_33_left: true }), "Riley left at 33");
-  assert.ok(bench({ amber_lookbook_missed: true }), "Amber invite declined upstream");
-  assert.ok(bench({ amber_date_missed: true }), "Amber declined at first step");
-  assert.ok(bench({ amber_closed: true }), "Amber closed");
-  assert.ok(bench({ sarah_reform_missed: true }), "Sarah invite declined upstream");
-  assert.ok(bench({ sarah_closed: true }), "Sarah closed");
+  assert.ok(!bench({}), "routes never started but startable hold (pre-241)");
+  assert.ok(!bench({ riley_cold: true }), "Riley cold — other routes still startable hold");
+  assert.ok(!bench({ riley_closed: true }), "Riley closed — other routes still startable hold");
+  assert.ok(!bench({ riley_33_left: true }), "Riley left at 33 — other routes still startable hold");
+  assert.ok(!bench({ amber_lookbook_missed: true }), "Amber invite declined upstream — other routes still startable hold");
+  assert.ok(!bench({ amber_date_missed: true }), "Amber declined at first step — other routes still startable hold");
+  assert.ok(!bench({ amber_closed: true }), "Amber closed — other routes still startable hold");
+  assert.ok(!bench({ sarah_reform_missed: true }), "Sarah invite declined upstream — other routes still startable hold");
+  assert.ok(!bench({ sarah_closed: true }), "Sarah closed — other routes still startable hold");
   assert.ok(bench({ amber_failed_done: true, sarah_flyers_done: true, riley_home_done: true }), "all done");
   assert.ok(bench({ amber_failed_missed: true, sarah_flyers_missed: true, riley_home_missed: true }), "all missed");
   assert.ok(bench({ amber_failed_turnaway: true, sarah_flyers_turnaway: true, riley_home_turnaway: true }), "all turned away");
@@ -59,8 +59,11 @@ test("A1/A2 scene 66: decline/cold/closed/never-started/late-game all resolve 57
     [{ sarah_flyers_done: true }, { sarah_flyers_missed: true }, { sarah_reform_missed: true }, { sarah_closed: true }, {}],
     [{ riley_home_done: true }, { riley_home_missed: true }, { riley_cold: true }, { riley_closed: true }, {}],
   ];
-  for (const a of states[0]) for (const s of states[1]) for (const r of states[2])
-    assert.ok(bench({ ...a, ...s, ...r }), JSON.stringify({ ...a, ...s, ...r }));
+  for (const a of states[0]) for (const s of states[1]) for (const r of states[2]) {
+    const flags = { ...a, ...s, ...r };
+    const unstarted = [a, s, r].filter((x) => !Object.keys(x).length).length;
+    assert.equal(bench(flags), unstarted === 0, JSON.stringify(flags));
+  }
   // Reachable pending prerequisites still hold it back.
   assert.ok(!bench({ amber_failed: true }), "57 pending");
   assert.ok(!bench({ sarah_flyers: true }), "64 pending");

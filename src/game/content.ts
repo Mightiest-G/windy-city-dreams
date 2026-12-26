@@ -7,6 +7,7 @@ import { emptyTally } from "./endings";
 import { loc, sceneLocParts, turnawayText } from "./story-loc.gen";
 import { ACT2_SCENES } from "./act2.gen";
 import { buildAct3Lines } from "./act3.gen";
+import { buildAct45Lines } from "./act4-5.gen";
 import { ACT9_10_LINES, resolveAct910Line } from "./act9-10-nodes";
 import { SAVE_VERSION, START_AFFINITY } from "./endings.data";
 import type {
@@ -570,6 +571,8 @@ export const LINES: Record<string, Line> = {
   ...ACT2_LINES,
   // Act III verbatim chains 78-82,84, batch4 tasks 214-219 (act3.gen.ts).
   ...buildAct3Lines(),
+  // Act IV 101-119 + Act V 120-133,135 verbatim chains, GM 241-260 (act4-5.gen.ts).
+  ...buildAct45Lines(),
   // Acts IX-X verbatim chains, tasks 163-171 (act9-10-nodes.ts): 217 -> 293,
   // Alexa branch at 254, finale 288-293 feeding playEnding via store.ts.
   ...ACT9_10_LINES,
@@ -2141,6 +2144,7 @@ export function phaseLine(id: CharacterId, save: Save): string {
  * the bench back only while they are still reachable. A prerequisite counts as
  * resolved when it is done/missed/turned away, when its route never started or
  * closed (invite chain broken by an upstream decline, Riley cold/closed), or
+ * (pre-241: a never-started but still-startable route HOLDS the bench), or
  * when the Act II chain / home gates have already passed its scene number.
  * No finish-by expiry is added (pending Gabriel).
  */
@@ -2158,9 +2162,11 @@ function benchPrereqResolved(f: Save["flags"], scene: number, chain: string[], c
   // An upstream decline breaks the invite chain (each invite needs prev_done),
   // so the target can never be offered.
   if (chain.slice(0, -1).some((n) => f[n + "_missed"])) return true;
-  // Route never started: no accepted/done step anywhere in the chain.
-  const started = chain.some((n) => f[n] || f[n + "_done"]);
-  return !started;
+  // Route never started but still startable: HOLD (GM/Story/Bug-096 pre-241).
+  // Unstarted Amber/Sarah/Riley routes count as reachable, not resolved, so
+  // scene 66 never opens before a still-playable 57/64/65. It releases only
+  // via the terminal/closed/upstream-missed/past-scene cases above.
+  return false;
 }
 
 export function activeStory(id: CharacterId, save: Save): string | null {

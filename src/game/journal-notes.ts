@@ -71,12 +71,18 @@ const SCENE_WHO: Record<number, CharacterId[]> = {
   78: ["amber"], 79: ["sarah"], 80: ["jess"], 84: ["sarah"], 85: ["anya"],
   87: ["riley"], 88: ["amber"], 91: ["jess"], 92: ["jess"], 94: ["sarah"],
   95: ["olivia"], 96: ["olivia"], 98: ["amber"], 99: ["riley"], 100: ["lily"],
+  // Act V focus (241-260); Act IV dream scenes have no bond owner.
+  120: ["anya"], 121: ["anya"], 122: ["anya"], 123: ["olivia"], 124: ["olivia"],
+  125: ["olivia"], 126: ["olivia"], 127: ["olivia"], 130: ["amber"], 131: ["amber"],
+  132: ["lily"], 133: ["lily"], 135: ["lily"],
 };
 
 export const JOURNAL_NOTE_SCENES: readonly number[] = [...new Set([
   ...Array.from({ length: 77 - 39 + 1 }, (_, i) => 39 + i),
   // Act III 78-100 (tasks 237-238); 89/90 unsplit GAP have no nodes/flags.
   ...Array.from({ length: 100 - 78 + 1 }, (_, i) => 78 + i).filter((n) => n !== 89 && n !== 90),
+  // Act IV 101-119 + Act V 120-135 (GM 241-260; 134 home gate via HOME_GATE).
+  ...Array.from({ length: 135 - 101 + 1 }, (_, i) => 101 + i),
   ...Object.keys(HOME_GATE).map(Number),
 ])];
 
@@ -116,7 +122,7 @@ export function sceneResolution(save: Save, n: number): SceneResolution | null {
     if (f[`${existing}_missed`]) return "missed";
     return null;
   }
-  const base = `${n >= 78 ? "act3" : "act2"}_s${String(n).padStart(3, "0")}`;
+  const base = `${n >= 120 ? "act5" : n >= 101 ? "act4" : n >= 78 ? "act3" : "act2"}_s${String(n).padStart(3, "0")}`;
   if (f[`${base}_done`]) return "done";
   if (f[`${base}_skipped`]) return "skipped";
   if (f[`${base}_missed`]) return "missed";

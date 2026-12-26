@@ -1649,6 +1649,10 @@ export function interacts(scene: SceneId): Interact[] {
       ...([78,79,80,81,82,85,86,87,88,91,92,96,97,98,99,100] as const).map((n) => ({ id: `act3-s${String(n).padStart(3,"0")}`, x: 0, z: 0.6, label: `Scene ${n}`, when: (s: Save) => Boolean(s.flags[n===78?"act2_s077_done":n===85?"act3_s084_done":n===91?"act3_s088_done":`act3_s${String(n-1).padStart(3,"0")}_done`]) && !s.flags[`act3_s${String(n).padStart(3,"0")}_done`], run: "talk" as const, node: `act3_s${String(n).padStart(3,"0")}` })),
       { id: "act3-s084", x: 0, z: 0.6, label: "Scene 84", when: (s: Save) => Boolean(s.flags.act3_s082_done) && homeResolved(s, "amber_home") && !s.flags.act3_s084_done, run: "talk" as const, node: "act3_s084" },
       { id: "act3-s095", x: 0, z: 0.6, label: "Scene 95", when: (s: Save) => Boolean(s.flags.act3_s094_done || s.flags.sarah_home_turnaway) && Boolean(s.flags.act3_s092_done) && !s.flags.act3_s095_done, run: "talk" as const, node: "act3_s095" },
+      // GM 241-260: Act IV 101-119 (dream labyrinth) + Act V 120-133 in story
+      // order; 101 follows Act III 100, 120 follows 119. Scene 134 lily_home
+      // is the laundry trigger held until 133; 135 pass-only there.
+      ...([...Array.from({length:19},(_,i)=>101+i), ...Array.from({length:14},(_,i)=>120+i)] as const).map((n) => { const act = n<=119?4:5; const prev = n===101?"act3_s100_done":n===120?"act4_s119_done":`act${act}_s${String(n-1).padStart(3,"0")}_done`; return { id: `act${act}-s${String(n).padStart(3,"0")}`, x: 0, z: 0.6, label: `Scene ${n}`, when: (s: Save) => Boolean(s.flags[prev]) && !s.flags[`act${act}_s${String(n).padStart(3,"0")}_done`], run: "talk" as const, node: `act${act}_s${String(n).padStart(3,"0")}` }; }),
       // Pre-181: in-play Act IX entry. Acts III-VIII scenes are unwired, so once
       // the home-gate chain resolves (Jess 166 pass or turn-away) the crack
       // offers scene 217 directly instead of leaving Acts IX-X unreachable.
@@ -1703,7 +1707,8 @@ export function interacts(scene: SceneId): Interact[] {
   if (scene === "laundry") {
     return [
       { id: "lily", x: -1.2, z: -1.4, label: "Lily", when: () => true, run: "talk", cast: "lily" },
-      { id: "lily-home", x: 1.6, z: -1.4, label: "Lily's apartment", when: homeWhen("lily_home", (s) => homeResolved(s, "sarah_home")), run: "talk", node: "lily_home" },
+      { id: "lily-home", x: 1.6, z: -1.4, label: "Lily's apartment", when: (s) => Boolean(s.flags.act5_s133_done) && !homeResolved(s, "lily_home"), run: "talk", node: "lily_home" },
+      { id: "act5-s135", x: 1.6, z: -0.4, label: "Scene 135", when: (s) => Boolean(s.flags.lily_home_played) && !s.flags.act5_s135_done, run: "talk", node: "act5_s135" },
       {
         id: "out",
         x: 0,

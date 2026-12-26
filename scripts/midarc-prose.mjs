@@ -47,7 +47,7 @@ const RANGES_URL = new URL("../docs/story/wcd_home_and_midarc_prose_ranges.md", 
 const PROSE_URL = new URL("../docs/story/WCD_Story_Prose.txt", import.meta.url);
 
 // Scenes whose non-Alex speaker the v2 focus column does not name.
-export const SCENE_OTHER = { 81: "Alexa", 82: "Mom" };
+export const SCENE_OTHER = { 81: "Alexa", 82: "Mom", 131: "Alexa" };
 
 // srcLine -> speaker, context-pinned (see header). 81 L3515: "her response" (L3521)
 // is Alexa, the voice of the surrounding nights; 82 L3530 "your fan club" is Alexa
@@ -55,14 +55,35 @@ export const SCENE_OTHER = { 81: "Alexa", 82: "Mom" };
 export const SPEAKER_OVERRIDES = {
   81: { 3515: "Alexa" },
   82: { 3530: "Alexa" },
-  87: { 3686: "Alex", 3692: "Riley" },
+  87: { 3671: "Alexa", 3677: "Alexa", 3686: "Alex", 3692: "Riley", 3698: "Riley", 3701: "Alex" },
   91: { 3809: "Announcer" },
   92: { 3830: "Alex", 3839: "Jess" },
   95: { 3896: "Alex", 3899: "Olivia", 3905: "Alex", 3914: "Olivia", 3917: "Alex" },
-  98: { 3962: "Amber" },
+  98: { 3962: "Amber", 3968: "Riley" },
   99: { 3980: "Alex", 3998: "Riley" },
   100: { 4037: "Alexa" },
   166: { 6425: "Alex", 6450: "Jess" },
+  // GM 241-260 Act IV/V context pins (Future/Other Alex, false Mom, men,
+  // three-party Olivia scene, Amber ultimatum opening, Alexa in 131).
+  104: { 4094: "Alex", 4097: "Alexa" },
+  107: { 4145: "Future Alex", 4151: "Alex", 4154: "Future Alex", 4160: "Alex", 4163: "Future Alex", 4169: "Alexa" },
+  108: { 4178: "Future Alex", 4184: "Alex", 4190: "Alexa" },
+  111: { 4259: "Other Alex", 4262: "Other Alex", 4268: "Alex" },
+  113: { 4289: "Alex", 4298: "Alex" },
+  114: { 4307: "Alex" },
+  115: { 4313: "Amber", 4319: "Alexa", 4322: "Alex", 4325: "Alexa", 4334: "Alex", 4340: "Alex", 4346: "Mom", 4352: "Alexa" },
+  116: { 4367: "Alex", 4373: "Alexa", 4376: "Alex", 4379: "Alexa", 4385: "Alex", 4397: "Alex", 4400: "Alexa", 4409: "Alex", 4415: "Alex" },
+  117: { 4427: "Other Alex", 4430: "Alex", 4433: "Other Alex", 4439: "Alex", 4442: "Other Alex", 4448: "Alex", 4451: "Other Alex", 4454: "Alex", 4460: "Other Alex", 4466: "Alexa", 4469: "Alex", 4472: "Other Alex", 4478: "Other Alex", 4481: "Other Alex", 4484: "Other Alex", 4490: "Alex", 4499: "Alex", 4502: "Other Alex" },
+  118: { 4508: "Alex", 4514: "Other Alex" },
+  121: { 4568: "Anya", 4574: "Alex", 4580: "Anya", 4589: "Anya" },
+  123: { 4616: "Olivia", 4619: "Man", 4625: "Man" },
+  124: { 4631: "Alex", 4637: "Man", 4643: "Alex", 4649: "Man", 4652: "Alex", 4658: "Olivia", 4661: "Alex", 4667: "Olivia", 4673: "Man", 4679: "Olivia", 4682: "Alex", 4688: "Olivia" },
+  125: { 4694: "Alex", 4703: "Olivia" },
+  127: { 4757: "Alex", 4763: "Olivia", 4769: "Alex", 4775: "Olivia", 4784: "Olivia", 4787: "Alex", 4793: "Alex", 4799: "Olivia" },
+  128: { 4853: "Amber", 4859: "Alex", 4862: "Alexa" },
+  130: { 4889: "Alex", 4898: "Amber", 4901: "Alex", 4907: "Amber", 4910: "Alex", 4916: "Amber", 4922: "Alex", 4925: "Amber", 4931: "Alex", 4937: "Amber", 4940: "Alex", 4946: "Amber", 4952: "Alex", 4958: "Amber", 4961: "Alex", 4967: "Amber", 4973: "Alex" },
+  131: { 4991: "Alexa", 5000: "Alex", 5003: "Alexa", 5009: "Alex", 5012: "Alexa", 5015: "Alex", 5018: "Alexa" },
+  132: { 5027: "Lily", 5033: "Alex", 5039: "Lily", 5042: "Alex", 5045: "Lily", 5051: "Alex", 5060: "Alex", 5066: "Lily" },
 };
 
 // Home-gate scenes (Part 3) and their wired content.ts chain node ids.
@@ -122,7 +143,7 @@ export function proseForScene(scene) {
 }
 
 const QUOTE_RE = /["“”]/;
-const EXPLICIT_RE = /^([A-Z][A-Za-z]+):\s*(["“].*)$/;
+const EXPLICIT_RE = /^([A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+| \d+| \([^)]+\))?):\s*(["“].*)$/;
 const ALEX_TAG_RE = /\bI (?:said|asked|repeated|replied|muttered|whispered|added|continued)\b/;
 const OTHER_TAG_RE = /\b(?:she|he) (?:said|asked|muttered|whispered|replied|added|continued)\b/i;
 
@@ -135,6 +156,11 @@ export function rowsForScene(scene, opts = {}) {
     const explicit = text.match(EXPLICIT_RE);
     if (explicit) return { speaker: explicit[1], text: explicit[2], srcLine };
     if (!QUOTE_RE.test(text)) return { speaker: "Alex", text, srcLine };
+    // Narration paragraph that merely quotes a label/word (nameplate "CEO",
+    // the word "Love") is Alex narrating, not a dialogue turn (241-260).
+    if (!overrides[srcLine] && !/^[\u201c"]/.test(text.trimStart()) &&
+        !ALEX_TAG_RE.test(text) && !OTHER_TAG_RE.test(text))
+      return { speaker: "Alex", text, srcLine };
     let speaker = overrides[srcLine];
     if (!speaker) {
       const quoted = text.match(/["“]([^"”]*)["”]/)?.[1] ?? "";

@@ -1,6 +1,6 @@
 # Windy City Dreams
 
-Build tag: `rc19-tasks221-240` (batch 4 tasks 221–240 Act III remainder + scene66/bug fixes).
+Build tag: `rc20-tasks241-260` (batch 4 tasks 241–260 Act IV/V + pre-241 scene66/speaker/lily-gate fixes).
 
 Game code (`src/`, `package.json`). Assets (models/audio/art) live on Cloudflare R2
 bucket `windy-city-dreams-assets` and load at runtime — not in this repo. See `docs/`

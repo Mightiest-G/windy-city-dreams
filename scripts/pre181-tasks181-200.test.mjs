@@ -42,7 +42,7 @@ test("pre181 home_played not room_done; act9 entry; quiet mirror", () => {
 });
 test("pre181 scene66 after 57/64/65; early chocolate", () => {
   const base = { lily_romcom_done:true, lily_visit_done:true, lily_lockout_done:true, lily_inside_done:true, lily_sink_done:true };
-  assert.equal(C.activeStory("lily", mk(base)), "lily_bench"); // story-batch3 A1: never-started 57/64/65 routes are resolved
+  assert.notEqual(C.activeStory("lily", mk(base)), "lily_bench"); // pre-241: never-started startable 57/64/65 routes hold
   assert.notEqual(C.activeStory("lily", mk({...base, amber_failed:true, sarah_flyers:true, riley_home:true})), "lily_bench"); // reachable prerequisites hold it
   assert.equal(C.activeStory("lily", mk({...base, amber_failed_done:true, sarah_flyers_done:true, riley_home_done:true})), "lily_bench");
   assert.equal(C.talkNode("lily", mk({lily_date_done:true})), "lily_chocolate");
@@ -95,5 +95,5 @@ test("190 real hood names, no invented Ave/St", () => {
 });
 test("197 build tag", async () => {
   const { BUILD_TAG } = await import("../src/game/build.ts");
-  assert.equal(BUILD_TAG, "rc19-tasks221-240");
+  assert.equal(BUILD_TAG, "rc20-tasks241-260");
 });
