@@ -109,11 +109,11 @@ export type LogKeyAction =
  * arrows/PgUp/PgDn/Home/End scroll while open; Enter/Space and wheel digit keys are ignored
  * while open so nothing behind the modal commits.
  */
-export function logKeyAction(e: LogKeyEvent, open: boolean, mode: Mode): LogKeyAction {
+export function logKeyAction(e: LogKeyEvent, open: boolean, mode: Mode, logCode = "KeyK"): LogKeyAction {
   const code = e.code ?? "";
   if (open) {
     if (code === "Escape") return "close";
-    if (code === "KeyK") return e.ctrlKey || e.metaKey || e.altKey ? "ignore" : "close";
+    if (code === logCode) return e.ctrlKey || e.metaKey || e.altKey ? "ignore" : "close";
     if (code === "ArrowUp") return "up";
     if (code === "ArrowDown") return "down";
     if (code === "PageUp") return "page-up";
@@ -124,7 +124,7 @@ export function logKeyAction(e: LogKeyEvent, open: boolean, mode: Mode): LogKeyA
     if (/^(Digit|Numpad)[1-7]$/.test(code)) return "ignore";
     return null;
   }
-  if (code === "KeyK" && !e.ctrlKey && !e.metaKey && !e.altKey && canOpenLog(mode)) return "open";
+  if (code === logCode && !e.ctrlKey && !e.metaKey && !e.altKey && canOpenLog(mode)) return "open";
   return null;
 }
 

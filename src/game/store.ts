@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { dedupePost, sceneLocParts, turnawayText } from "./story-loc.gen";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { THREADS, freshSave, resolveLine } from "./content";
-import { dreamDefeat, exitBlocked, gridAct as runGrid, onDreamWin, syncSim, type GridAct } from "./dungeon";
+import { HALL_NAME, dreamDefeat, exitBlocked, gridAct as runGrid, hallEpilogue, onDreamWin, syncSim, type GridAct } from "./dungeon";
 import { DOORS, wardById } from "./city";
 import { sim } from "./input";
 import { bagQty, emptyGear, gearById, levelFromXp, rg7LevelBanner } from "./dream";
@@ -51,7 +51,8 @@ import { gateTurnAway } from "./affinity";
 import { applyGateTurnAwayPermanent } from "./story-packs";
 import { applyAnyaRoomPopupResolution } from "./act2-v11a";
 import { playSfx } from "./audio";
-import { readSlot, writeSlot, deleteSlot as deleteSlotRecord, type SlotId } from "./save-slots";
+import { newestSlot, readSlot, writeSlot, deleteSlot as deleteSlotRecord, type SlotId } from "./save-slots";
+import { defeatResults, victoryResults, type ResultsData } from "./results";
 import { applySettings, loadSettings, saveSettings, type Settings } from "./settings";
 
 let liveSession = false;
@@ -78,6 +79,7 @@ export function autosaveIfFloorCheckpoint(prev: Save, next: Save): Save {
 }
 function autosaveRecord(save: Save): Save {
   if (!save.started) return save;
+  if (!loadSettings().gameplay.autosave) return save; // Gameplay tab toggle (task 21)
   const folded = foldPlayTime(save);
   if (writeSlot("auto", folded)) markSaved(folded);
   return folded;
@@ -173,6 +175,78 @@ export function levelNote(prevXp: number, save: Save, banner: string | null, def
   return rg7LevelBanner(prev, now, prevMaxHp, sheet(save).hp, banner, defeated);
 }
 
+/**
+ * Results for a grid transition (tasks 30-34), shared by gridAct and the world
+ * stepDream path: floor clear (bossDown flips), hall end (epilogue banner), or
+ * defeat (run cleared to the crossroads any other way). Snapshot for Defeat is
+ * taken from `prev`, before dreamDefeat cleared the run (task 31).
+ */
+export function gridResults(prev: Save, next: Save, banner: string | null): ResultsData | null {
+  const run = prev.dreamRun;
+  if (!run) return null;
+  const hallEnd = !next.dreamRun && next.scene === "crossroads" && banner === hallEpilogue(run.dungeon);
+  const defeated = !next.dreamRun && next.scene === "crossroads" && !hallEnd;
+  const floorClear = Boolean(next.dreamRun?.bossDown) && !run.bossDown && next.dreamRun!.floor === run.floor;
+  if (defeated) return defeatResults(prev, next, [...(run.log ?? []), ...(banner ? [banner] : [])]);
+  if (!hallEnd && !floorClear) return null;
+  return victoryResults({
+    title: hallEnd ? `${HALL_NAME[run.dungeon]} cleared` : "Floor clear",
+    subtitle: hallEnd ? (banner ?? "") : "The stairs are open.",
+    prevXp: prev.xp,
+    save: next,
+    maxHpBefore: sheet(prev).hp,
+    maxHpAfter: sheet(next).hp,
+    points: sheet(next).points,
+    coinsGained: Math.max(0, next.dreamCoins - prev.dreamCoins),
+    stonesGained: Math.max(0, next.stones - prev.stones),
+    continueLabel: hallEnd ? "Wake at the crossroads" : "Continue",
+  });
+}
+
+/**
+ * Legacy CombatPanel end (task 35): route to Results instead of the old
+ * Stand up / Crossroads buttons. Rewards are already settled by fight();
+ * a dream loss snapshots stacks/log before dreamDefeat clears the run.
+ */
+export function endCombat(prev: Save, save: Save): { save: Save; results: ResultsData } | null {
+  const combat = save.combat;
+  if (!combat || combat.phase === "player") return null;
+  const id = combat.enemyId;
+  const dreamLoss = id.startsWith("dng:") || id === "moth" || id === "mirror";
+  if (combat.phase === "lost") {
+    if (dreamLoss) {
+      const seeded = save.dreamRun ? save : { ...save, dreamPool: combat.pde ?? save.dreamPool };
+      const next = dreamDefeat(seeded);
+      return { save: next, results: defeatResults(save, next, combat.log) };
+    }
+    const next: Save = { ...save, combat: null, scene: "basement" };
+    return {
+      save: next,
+      results: defeatResults(save, next, combat.log, {
+        subtitle: "You wake in the basement. The stone is sulking.",
+        continueLabel: "Wake up",
+      }),
+    };
+  }
+  const next: Save = { ...save, combat: null };
+  return {
+    save: next,
+    results: victoryResults({
+      title: "Victory",
+      subtitle: id === "mirror" ? "The mirror was a draft. You kept the version that leaves the house."
+        : id === "moth" ? "The moth comes apart around the light."
+        : "It comes apart. Check the floor for what it dropped.",
+      prevXp: prev.xp,
+      save: next,
+      maxHpBefore: sheet(prev).hp,
+      maxHpAfter: sheet(next).hp,
+      points: sheet(next).points,
+      coinsGained: Math.max(0, next.dreamCoins - prev.dreamCoins),
+      stonesGained: Math.max(0, next.stones - prev.stones),
+    }),
+  };
+}
+
 const CAST_IDS = ["riley", "amber", "lily", "anya", "jess", "sarah", "olivia"] as const;
 
 const GREET_CLIP: Record<(typeof CAST_IDS)[number], string> = {
@@ -236,12 +310,17 @@ type State = {
   /** Accessibility settings (task 20), device-local record separate from saves. */
   settings: Settings;
   setSettings: (next: Partial<Settings>) => void;
+  /** Results screen data (tasks 29-34); mode "results" freezes play and owns input. */
+  results: ResultsData | null;
+  closeResults: () => void;
+  /** Panel opened from Pause returns to Pause on close (Journal/Bonds). */
+  panelReturn: Mode | null;
   saveToSlot: (id: SlotId) => boolean;
   loadFromSlot: (id: SlotId) => boolean;
   deleteSlot: (id: SlotId) => boolean;
   openLog: () => void;
   closeLog: () => void;
-  newGame: () => void;
+  newGame: (slot?: SlotId) => void;
   continueGame: () => void;
   toTitle: () => void;
   setMode: (mode: Mode) => void;
@@ -373,9 +452,17 @@ export const useGame = create<State>()(
       log: [],
       logOpen: false,
       dirtySinceSave: false,
+      results: null,
+      panelReturn: null,
       settings: loadSettings(),
       setSettings: (next) => {
-        const settings = saveSettings({ ...get().settings, ...next });
+        const cur = get().settings;
+        const settings = saveSettings({
+          ...cur, ...next,
+          gameplay: { ...cur.gameplay, ...(next.gameplay ?? {}) },
+          controls: { ...cur.controls, ...(next.controls ?? {}), binds: { ...cur.controls.binds, ...(next.controls?.binds ?? {}) } },
+          audio: { ...cur.audio, ...(next.audio ?? {}) },
+        });
         applySettings(settings);
         set({ settings });
       },
@@ -394,7 +481,7 @@ export const useGame = create<State>()(
         sessionStartedAt = Date.now();
         const save = normalizeSave(slot.record.save);
         markSaved(save);
-        place(save.scene, null, save.ward, save.dreamRun);
+        place(save.scene, null, save.ward, save.dreamRun, save.mark);
         const next = {
           save,
           mode: (save.combat ? "combat" : "play") as Mode,
@@ -404,7 +491,7 @@ export const useGame = create<State>()(
           hop: get().hop + 1,
         };
         snap = next;
-        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false });
+        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, panelReturn: null });
         return true;
       },
       deleteSlot: (id) => deleteSlotRecord(id),
@@ -415,36 +502,50 @@ export const useGame = create<State>()(
         if (canOpenLog(get().mode)) set({ logOpen: true });
       },
       closeLog: () => set({ logOpen: false }),
-      newGame: () => {
+      // Task 27: the Title slot picker confirms before a used slot is replaced; the
+      // fresh save is written into the chosen slot at once, never silently over it.
+      newGame: (slot) => {
         playSfx("jazz-sax-stinger", 0.35, 2.5);
         liveSession = true;
         writeLedger(null);
         sessionStartedAt = Date.now();
         const save: Save = { ...freshSave(), started: true, scene: "bronzeville" };
+        if (slot && slot !== "auto") writeSlot(slot, save);
         markSaved(save);
         place("bronzeville", null);
         const next = { save, mode: "play" as const, node: null, banner: null, entryFrom: null, hop: 1 };
         snap = next;
-        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false });
+        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, panelReturn: null });
       },
+      // Task 26: Continue loads the newest save (manual or autosave); the legacy
+      // persisted save is only the fallback when no slot exists yet.
       continueGame: () => {
+        const newest = newestSlot();
+        if (newest?.state === "used" && get().loadFromSlot(newest.id)) return;
         liveSession = true;
         sessionStartedAt = Date.now();
         const raw = get().save.started ? get().save : { ...freshSave(), started: true };
         const save = normalizeSave(raw);
         markSaved(save);
-        place(save.scene, null, save.ward, save.dreamRun);
+        place(save.scene, null, save.ward, save.dreamRun, save.mark);
         const mode: Mode = save.combat ? "combat" : "play";
         const next = { save, mode, node: null, banner: null, entryFrom: null, hop: get().hop + 1 };
         snap = next;
-        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false });
+        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, panelReturn: null });
       },
-      toTitle: () => set({ mode: "title", node: null, popup: null, postWheel: null, log: [], logOpen: false }),
+      toTitle: () => set({ mode: "title", node: null, popup: null, postWheel: null, log: [], logOpen: false, results: null, panelReturn: null }),
+      // Task 29: Results owns UI input; Continue is the only way out, and it leaves
+      // no level-up banner behind (RG7 B/D).
+      closeResults: () => {
+        if (get().mode !== "results") return;
+        set({ mode: "play", results: null, banner: null, node: null });
+      },
       setMode: (mode) => {
         // The wheel has no cancel and the pop-up resolves through its own buttons (Dialogue spec §6, §7).
         // Conversation Log open pauses dialogue (L1): no panel/mode change behind it.
-        if (get().logOpen || wheelOpen(get()) || get().mode === "popup") return;
-        set({ mode, node: null });
+        // Results (task 29) owns input until Continue.
+        if (get().logOpen || wheelOpen(get()) || get().mode === "popup" || get().mode === "results") return;
+        set({ mode, node: null, panelReturn: get().mode === "pause" && (mode === "journal" || mode === "bonds") ? "pause" : get().panelReturn });
       },
       clearBanner: () => set({ banner: null }),
       openTalk: (node) => {
@@ -637,8 +738,9 @@ export const useGame = create<State>()(
         set({ toast: null, popup: popup && !popup.ready ? { ...popup, ready: true } : popup });
       },
       closePanels: () => {
-        if (get().logOpen || wheelOpen(get()) || get().mode === "popup" || get().postWheel) return;
-        set({ mode: "play", node: null });
+        if (get().logOpen || wheelOpen(get()) || get().mode === "popup" || get().postWheel || get().mode === "results") return;
+        const back = get().panelReturn;
+        set({ mode: back ?? "play", node: null, panelReturn: null });
       },
       phoneReply: (beatId, choiceId) => {
         const save = get().save;
@@ -911,41 +1013,34 @@ export const useGame = create<State>()(
         }
         if (turned.combat.phase === "won") playSfx("stadium-crowd-cheer", 0.35, 3);
         if (turned.combat.phase === "lost") playSfx("defeat-stinger", 0.45, 3.5);
+        // Task 35: a finished legacy fight routes straight to Results (no end
+        // buttons); RG7: no level banner behind/after Results.
+        const ended = endCombat(save, nextSave);
+        if (ended) {
+          if (ended.save.scene !== save.scene) place(ended.save.scene, save.scene, ended.save.ward, null);
+          else if (ended.save.dreamRun) syncSim(ended.save.dreamRun, sim);
+          set((s) => ({
+            save: ended.save, banner: null, mode: "results" as const, results: ended.results,
+            hop: ended.save.scene !== save.scene ? s.hop + 1 : s.hop,
+            entryFrom: ended.save.scene !== save.scene ? save.scene : s.entryFrom,
+          }));
+          return;
+        }
         set({ save: nextSave, banner, mode: "combat" });
       },
+      // Task 35: legacy end buttons retired — finishFight only routes a settled
+      // fight (e.g. an old save loaded mid-end) into Results, or closes Results.
       finishFight: () => {
+        if (get().mode === "results") { get().closeResults(); return; }
         const save = get().save;
-        const lost = save.combat?.phase === "lost";
-        const id = save.combat?.enemyId ?? "";
-        const dreamLoss = id.startsWith("dng:") || id === "moth" || id === "mirror";
-        if (lost && dreamLoss) {
-          const seeded = save.dreamRun ? save : { ...save, dreamPool: save.combat?.pde ?? save.dreamPool };
-          const next = dreamDefeat(seeded);
-          place("crossroads", save.scene, next.ward, null);
-          set((s) => ({
-            save: next,
-            mode: "play" as const,
-            banner: "You fall through. Half of what you carried is gone. You land whole.",
-            hop: s.hop + 1,
-            entryFrom: save.scene,
-          }));
-          return;
-        }
-        if (lost) {
-          place("basement", save.scene);
-          set((s) => ({
-            save: { ...s.save, combat: null, scene: "basement" as const },
-            mode: "play" as const,
-            hop: s.hop + 1,
-            entryFrom: "factory" as const,
-          }));
-          return;
-        }
-        if (save.dreamRun) syncSim(save.dreamRun, sim);
+        const ended = endCombat(save, save);
+        if (!ended) return;
+        if (ended.save.scene !== save.scene) place(ended.save.scene, save.scene, ended.save.ward, null);
+        else if (ended.save.dreamRun) syncSim(ended.save.dreamRun, sim);
         set((s) => ({
-          save: { ...s.save, combat: null },
-          mode: "play" as const,
-          hop: s.hop,
+          save: ended.save, banner: null, mode: "results" as const, results: ended.results,
+          hop: ended.save.scene !== save.scene ? s.hop + 1 : s.hop,
+          entryFrom: ended.save.scene !== save.scene ? save.scene : s.entryFrom,
         }));
       },
       gridAct: (act) => {
@@ -953,16 +1048,19 @@ export const useGame = create<State>()(
         if (save.scene !== "dungeon" || !save.dreamRun) return;
         const result = runGrid(save, act, gridStats(save));
         playSfx(act === "strike" || act === "soul" ? "baseball-bat-crack" : act === "guard" ? "shield-block" : act === "stone" || act === "dreamstone" ? "thunder-crack-close" : "footsteps-concrete", 0.25, 0.8);
-        const defeated = Boolean(save.dreamRun) && !result.save.dreamRun && result.save.scene === "crossroads";
+        const results = gridResults(save, result.save, result.banner);
+        const defeated = results?.kind === "defeat";
         if (!defeated) result.save = autosaveIfFloorCheckpoint(save, result.save);
-        const banner = levelNote(save.xp, result.save, result.banner, defeated);
+        // RG7 B/D: Results carries the level-up block; no banner while it is open.
+        const banner = results ? null : levelNote(save.xp, result.save, result.banner, defeated);
         const left = result.save.scene !== save.scene;
         const clip = dreamClip(save, act);
         if (left) place(result.save.scene, "dungeon", result.save.ward, null, result.save.scene === "city" ? result.save.mark : null);
         set((s) => ({
           save: result.save,
           banner,
-          mode: "play" as const,
+          mode: results ? ("results" as const) : ("play" as const),
+          results,
           hop: left ? s.hop + 1 : s.hop,
           entryFrom: left ? ("dungeon" as const) : s.entryFrom,
           emote: clip ? { id: "alex", clip, token: (s.emote?.token ?? 0) + 1 } : s.emote,

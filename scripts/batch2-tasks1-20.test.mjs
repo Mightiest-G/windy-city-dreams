@@ -80,7 +80,7 @@ test("task 4 post-wheel scroll cue present in overlay", () => {
 });
 
 test("task 5 BUILD_TAG is current, not stale rc7-diner-mall", () => {
-  assert.equal(BUILD_TAG, "rc8-tasks1-20");
+  assert.equal(BUILD_TAG, "rc9-tasks21-40");
 });
 
 test("task 6 server installs ProgressEvent polyfill before importing Nitro build", () => {
@@ -212,8 +212,8 @@ test("task 19 autosave on day advance (rest) and floor checkpoint", () => {
 
 test("task 20 settings accessibility: scales, toggles, separate record, apply", () => {
   mem.clear();
-  assert.deepEqual(SET.loadSettings(), { textScale: 100, reduceMotion: false, highDistinction: false });
-  const saved = SET.saveSettings({ textScale: 130, reduceMotion: true, highDistinction: true });
+  assert.deepEqual(SET.loadSettings(), SET.DEFAULT_SETTINGS);
+  const saved = SET.saveSettings({ ...SET.DEFAULT_SETTINGS, textScale: 130, reduceMotion: true, highDistinction: true });
   assert.deepEqual(SET.loadSettings(), saved);
   assert.ok(mem.has(SET.SETTINGS_KEY));
   assert.ok(![...mem.keys()].some((k) => k.startsWith("wcd-slot-")), "settings separate from slots");

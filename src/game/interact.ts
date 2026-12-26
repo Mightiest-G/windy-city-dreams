@@ -57,6 +57,9 @@ export function escapeKey(): void {
     return;
   }
   if (st.mode === "title") return;
+  // 1-20 flaw: Esc in combat/dialogue/results fell through to closePanels(), which
+  // dropped to "play" and orphaned the fight/dialogue. Those modes own Esc.
+  if (st.mode === "combat" || st.mode === "dialogue" || st.mode === "popup" || st.mode === "results") return;
   if (st.mode === "play") st.setMode("pause");
   else st.closePanels();
 }

@@ -39,7 +39,7 @@ import { cityLoading, useCityLoading } from "./loading";
 import { cityGroundY } from "./city-ground";
 import { DungeonFloor } from "./dungeon-view";
 import { npcVisible } from "./content";
-import { autosaveIfFloorCheckpoint, useGame } from "./store";
+import { gridResults, autosaveIfFloorCheckpoint, useGame } from "./store";
 import { SKY_PATH } from "./story-packs";
 import { assetUrl } from "./asset-url";
 import type { CharacterId, SceneId } from "./types";
@@ -518,8 +518,13 @@ function Simulation() {
         return;
       }
       const rawStepped = stepDream(st.save, input, gridStats(st.save));
-      // Task 19: floor checkpoint (stairs to a new floor / hall cleared) autosaves.
-      const stepped = { ...rawStepped, save: autosaveIfFloorCheckpoint(st.save, rawStepped.save) };
+      // Tasks 30-34: hall end / floor clear / defeat on a step routes to Results;
+      // a defeat is never a floor checkpoint, so it must not autosave (1-20 flaw).
+      const stepResults = gridResults(st.save, rawStepped.save, stepBanner(rawStepped));
+      const stepped = {
+        ...rawStepped,
+        save: stepResults?.kind === "defeat" ? rawStepped.save : autosaveIfFloorCheckpoint(st.save, rawStepped.save),
+      };
       if (stepped.save.scene !== st.save.scene) {
         const p = spawnPose(
           stepped.save.scene,
@@ -533,10 +538,11 @@ function Simulation() {
         sim.speed = 0;
         useGame.setState({
           save: stepped.save,
-          banner: stepBanner(stepped),
+          banner: stepResults ? null : stepBanner(stepped),
           hop: st.hop + 1,
           entryFrom: "dungeon",
-          mode: "play",
+          mode: stepResults ? "results" : "play",
+          results: stepResults,
         });
         return;
       }
@@ -544,9 +550,10 @@ function Simulation() {
       sim.speed = input === "forward" ? 2.2 : 0;
       useGame.setState({
         save: stepped.save,
-        banner: stepBanner(stepped),
+        banner: stepResults ? null : stepBanner(stepped),
         hop: st.hop,
         entryFrom: st.entryFrom,
+        ...(stepResults ? { mode: "results" as const, results: stepResults } : {}),
       });
       return;
     }

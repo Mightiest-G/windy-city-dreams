@@ -9,6 +9,10 @@ import { GROK_SCENES, SCENE_COUNT } from "./scenes";
 import type { Save } from "./types";
 
 export type SlotId = 1 | 2 | 3 | "auto";
+const SCENE_IDS = new Set([
+  "bronzeville", "basement", "store", "theater", "laundry", "cafe", "argyle", "track",
+  "wells", "edgewater", "crossroads", "factory", "city", "train", "dungeon",
+]);
 export const MANUAL_SLOTS: readonly SlotId[] = [1, 2, 3];
 export const ALL_SLOTS: readonly SlotId[] = [1, 2, 3, "auto"];
 export const slotKey = (id: SlotId) => `wcd-slot-${id}-v1`;
@@ -69,6 +73,16 @@ function isRecord(x: unknown): x is SlotRecord {
     Boolean(save) &&
     typeof save === "object" &&
     typeof save!.day === "number" &&
+    Number.isFinite(save!.day) &&
+    save!.day >= 1 &&
+    typeof save!.xp === "number" &&
+    Number.isFinite(save!.xp) &&
+    typeof save!.money === "number" &&
+    Number.isFinite(save!.money) &&
+    typeof save!.scene === "string" &&
+    SCENE_IDS.has(save!.scene) &&
+    Array.isArray(save!.journal) &&
+    Array.isArray(save!.bag) &&
     Boolean(save!.affinity) &&
     typeof save!.affinity === "object" &&
     Object.values(save!.affinity as Record<string, unknown>).every(

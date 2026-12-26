@@ -22,7 +22,7 @@ export type SceneId =
   | "train"
   | "dungeon";
 
-export type Mode = "title" | "play" | "phone" | "map" | "journal" | "dialogue" | "combat" | "pause" | "popup";
+export type Mode = "title" | "play" | "phone" | "map" | "journal" | "bonds" | "dialogue" | "combat" | "pause" | "popup" | "results";
 
 export type Pose = { x: number; z: number; yaw: number };
 

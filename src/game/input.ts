@@ -1,6 +1,10 @@
 const real = new Set<string>();
 let override: Set<string> | null = null;
 let interactHandler: (() => void) | null = null;
+/** Interact bind (task 22 Controls remap); settings.applySettings keeps this current. */
+let interactCode = "KeyE";
+export function setInteractCode(code: string) { if (code) interactCode = code; }
+export function getInteractCode() { return interactCode; }
 
 export const stick = { x: 0, y: 0 };
 /** Right stick. x orbits the camera, y tilts it. */
@@ -117,9 +121,7 @@ export function blockInteract(fn: (() => boolean) | null) {
 
 export function attachInput() {
   const down = (e: KeyboardEvent) => {
-    if (e.repeat) {
-      if (e.code === "KeyE") return;
-    }
+    if (e.repeat && e.code === interactCode) return;
     real.add(e.code);
     if (!e.repeat) queuePress(e.code, stamp(e));
     if (!downAt.has(e.code)) downAt.set(e.code, stamp(e));
@@ -132,7 +134,8 @@ export function attachInput() {
     ) {
       e.preventDefault();
     }
-    if (e.code === "KeyE" && !e.repeat && !interactBlocked()) interactHandler?.();
+    // Panel binds ignore Ctrl/Meta/Alt chords (task 22); interact does too.
+    if (e.code === interactCode && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !interactBlocked()) interactHandler?.();
   };
   const up = (e: KeyboardEvent) => {
     real.delete(e.code);
