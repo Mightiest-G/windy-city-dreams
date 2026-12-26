@@ -96,7 +96,7 @@ export function victoryResults(opts: {
     statusLine: opts.statusLine ?? "The floor's bosses are down. The stairs open.",
     foesBroken: opts.foesBroken ?? [],
     thisFloor: opts.thisFloor ?? [],
-    checkpointSaved: opts.checkpointSaved ?? true,
+    checkpointSaved: opts.checkpointSaved ?? false,
     levelUp: levelUpBlock("victory", opts.prevXp, opts.save, opts.maxHpBefore, opts.maxHpAfter, opts.points),
     continueLabel: opts.continueLabel ?? "Continue",
   };

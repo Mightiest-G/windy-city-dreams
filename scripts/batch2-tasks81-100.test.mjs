@@ -42,7 +42,7 @@ test("81/150 Jess166/Sarah93/Amber83/Lily134 home gates wired + turn away <20", 
 });
 test("81 wired home gates behave: Anya52/Riley65 turn away <20, enter at 20", () => {
   let st = open(mk({ anya_room: true }, { anya: 19 }), "anya_room");
-  assert.equal(st.mode, "play"); assert.ok(st.banner); assert.ok(st.save.flags.anya_home_turnaway && st.save.flags.anya_room_done);
+  assert.equal(st.mode, "play"); assert.ok(st.banner); assert.ok(st.save.flags.anya_home_turnaway && st.save.flags.anya_home_played && !st.save.flags.anya_room_done);
   st = open(mk({ anya_room: true }, { anya: 20 }), "anya_room");
   assert.equal(st.mode, "dialogue"); assert.equal(st.node, "anya_room");
   st = open(mk({ riley_home: true }, { riley: 0 }), "riley_home");
@@ -169,5 +169,5 @@ test("97/98/100 npm scripts and README build tag", () => {
     assert.ok(pkg.scripts["test:game"].includes(f), f);
   assert.equal(pkg.scripts["smoke:headless"], "node scripts/headless-smoke.mjs");
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-  assert.match(readme, /rc16-tasks161-180/);
+  assert.match(readme, /rc17-tasks181-200/);
 });

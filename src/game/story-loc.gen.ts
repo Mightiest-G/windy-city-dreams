@@ -408,6 +408,18 @@ export const LOC_STRINGS: Record<string,string> = {
   "LOC_S052_ANYA_TURNAWAY_02": "Time is a suggestion. Tonight it's suggesting no.",
   "LOC_S054_ALEXA_AFTER_TURNAWAY_01": "Don't flatter yourself. I just needed a break from watching you get a door shut in your face. It was nauseating.",
   "LOC_S065_ALEX_TURNAWAY_03": "The door stayed half-open long enough to make the point. Then it closed.",
+  "LOC_S083_AMBER_TURNAWAY_01": "I have a pitch in forty-eight hours and zero minutes for whatever this is.",
+  "LOC_S083_AMBER_TURNAWAY_02": "I don't have a slot for useful, and I don't have one for you.",
+  "LOC_S083_ALEX_TURNAWAY_03": "She was typing again before the door finished shutting.",
+  "LOC_S093_SARAH_TURNAWAY_01": "It's a room full of donors and volunteers, Alex. Tonight isn't about you.",
+  "LOC_S093_SARAH_TURNAWAY_02": "Change doesn't happen without action. Tonight I don't have any more of it to spend on you.",
+  "LOC_S093_ALEX_TURNAWAY_03": "Through the window, people were cheering for her. She didn't look back at the porch.",
+  "LOC_S134_LILY_TURNAWAY_01": "Sorry, I— no. I'm not sorry. I just can't tonight.",
+  "LOC_S134_LILY_TURNAWAY_02": "It's not you. Okay, it's a little you. Sorry.",
+  "LOC_S134_ALEX_TURNAWAY_03": "She apologized twice more through the door before she stopped.",
+  "LOC_S166_JESS_TURNAWAY_01": "I'm not doing sympathy. I'm doing this alone.",
+  "LOC_S166_JESS_TURNAWAY_02": "Somebody put that stuff in my locker. Until I know who, nobody comes in.",
+  "LOC_S166_ALEX_TURNAWAY_03": "She shut the door like it was the last rep of a set.",
   "LOC_S065_RILEY_TURNAWAY_01": "Not tonight, Alex. You'd just pretend you watched it.",
   "LOC_S065_RILEY_TURNAWAY_02": "I'm editing. Alone. That's how it works now.",
   "LOC_S005_ALEX_OPTAGGRESSIVE_01": "Fine. Bet I don't quit before you do.",
@@ -642,12 +654,8 @@ export const dedupePost=(reaction:string|undefined,post:string):string=>{
 export const sceneLoc=(scene:number,flavor?:string)=>{const p=sceneLocParts(scene);
  return [p.pre||p.post,flavor?p.wheel[flavor]:'',flavor?(p.reaction[flavor]??p.reaction[{aggressive:'agg',deflect:'def',direct:'dir',empathetic:'emp',flirt:'fli',sigma:'sig',witty:'wit'}[flavor]??'']):'',p.pre?dedupePost(flavor?(p.reaction[flavor]??p.reaction[{aggressive:'agg',deflect:'def',direct:'dir',empathetic:'emp',flirt:'fli',sigma:'sig',witty:'wit'}[flavor]??'']):undefined,p.post):''].filter(Boolean).join(' ')};
 // GM5: v4.3.3 later-gates home turn-aways for scenes 83/93/134/166, keyed to the
-// pack's loc ids (LOC_S<scene>_<WHO>_TURNAWAY_01/02 + LOC_S<scene>_ALEX_TURNAWAY_03,
-// same shape as Anya 52 / Riley 65). The v4.3.3 pack (docs/story-packs/
-// v4.3.3_handoff/loc/en.later_gates.v4_3_3.json) is not in this tree yet, so those
-// keys are unresolved: turnawayText drops unresolved LOC_ keys instead of showing
-// a raw key, and the lines light up verbatim once the pack's strings land in
-// LOC_STRINGS. Jess's two lines are the already-restored in-tree text. No
-// turn-away prose is invented here.
-export const TURNAWAY_LINES: Record<string,string[]> = { amber:[loc('LOC_S083_AMBER_TURNAWAY_01'),loc('LOC_S083_AMBER_TURNAWAY_02'),loc('LOC_S083_ALEX_TURNAWAY_03')], anya:[loc('LOC_S052_ANYA_TURNAWAY_01'),loc('LOC_S052_ANYA_TURNAWAY_02'),loc('LOC_S052_ALEX_TURNAWAY_03')], jess:["Not today. You don't get to watch me lose a split and call it support.","Taylor. Dawn. If you're late, you're absent."], lily:[loc('LOC_S134_LILY_TURNAWAY_01'),loc('LOC_S134_LILY_TURNAWAY_02'),loc('LOC_S134_ALEX_TURNAWAY_03')], riley:[loc('LOC_S065_RILEY_TURNAWAY_01'),loc('LOC_S065_RILEY_TURNAWAY_02'),loc('LOC_S065_ALEX_TURNAWAY_03')], sarah:[loc('LOC_S093_SARAH_TURNAWAY_01'),loc('LOC_S093_SARAH_TURNAWAY_02'),loc('LOC_S093_ALEX_TURNAWAY_03')] };
+// v4.3.3 pack (docs/story-packs/v4.3.3_handoff/loc/en.later_gates.v4_3_3.json,
+// on main since c69ba69): its 12 later-gate turn-away strings are loaded above.
+// No turn-away prose is invented here.
+export const TURNAWAY_LINES: Record<string,string[]> = { amber:[loc('LOC_S083_AMBER_TURNAWAY_01'),loc('LOC_S083_AMBER_TURNAWAY_02'),loc('LOC_S083_ALEX_TURNAWAY_03')], anya:[loc('LOC_S052_ANYA_TURNAWAY_01'),loc('LOC_S052_ANYA_TURNAWAY_02'),loc('LOC_S052_ALEX_TURNAWAY_03')], jess:[loc('LOC_S166_JESS_TURNAWAY_01'),loc('LOC_S166_JESS_TURNAWAY_02'),loc('LOC_S166_ALEX_TURNAWAY_03')], lily:[loc('LOC_S134_LILY_TURNAWAY_01'),loc('LOC_S134_LILY_TURNAWAY_02'),loc('LOC_S134_ALEX_TURNAWAY_03')], riley:[loc('LOC_S065_RILEY_TURNAWAY_01'),loc('LOC_S065_RILEY_TURNAWAY_02'),loc('LOC_S065_ALEX_TURNAWAY_03')], sarah:[loc('LOC_S093_SARAH_TURNAWAY_01'),loc('LOC_S093_SARAH_TURNAWAY_02'),loc('LOC_S093_ALEX_TURNAWAY_03')] };
 export const turnawayText=(who:string)=> (TURNAWAY_LINES[who]??[]).filter(t=>t&&!/^LOC_/.test(t)).join(' ') || 'She turns you away.';

@@ -75,7 +75,7 @@ function marchOut(from: { x: number; z: number }, tx: number, tz: number, hit: (
     // boom is never a hit; otherwise a wall at his back pinned the camera inside his head.
     if (t * len > 0.5 && hit(from.x + (tx - from.x) * t, from.z + (tz - from.z) * t)) {
       // Back off along the boom, then keep stepping in until the point itself is clear (Alex's own tile counts as clear).
-      for (let d = Math.max(0, t * len - CAMERA_BACKOFF); d > 0; d -= 0.05) {
+      for (let d = Math.max(0, t * len - CAMERA_BACKOFF); d > 0; d -= 0.02) {
         const c = { x: from.x + ((tx - from.x) * d) / len, z: from.z + ((tz - from.z) * d) / len };
         if (!hit(c.x, c.z)) return c;
       }
@@ -113,7 +113,7 @@ export function pullCityCamera(x: number, z: number, from: { x: number; z: numbe
   // March OUT from Alex and stop before the first blocked sample (like Bronzeville).
   // The old far-end pull could land on the far side of a building when the orbit target
   // was past it, filming the inside/back of the geometry.
-  const pull = (tx: number, tz: number) => marchOut(from, tx, tz, (cx, cz) => blocked(cx, cz, 0.3, boxes));
+  const pull = (tx: number, tz: number) => marchOut(from, tx, tz, (cx, cz) => blocked(cx, cz, 0.38, boxes)); // task 189: >=0.30m clearance at slow lerp
   const best = pull(x, z);
   const boom = (c: { x: number; z: number }) => Math.hypot(c.x - from.x, c.z - from.z);
   // A wall right behind Alex must not collapse the boom into his back: swing the boom

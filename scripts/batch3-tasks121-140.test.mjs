@@ -136,5 +136,5 @@ test("121-140 interacts gating story order incl existing scenes", () => {
   const quiet=(save)=>interacts("factory").some(i=>i.id==="quiet"&&i.when(save));
   // GM5: Quiet floor restored to act2_s044_done.
   assert.ok(!quiet(mk({mirror_dead:true})));
-  assert.ok(quiet(mk({act2_s044_done:true})));
+  assert.ok(!quiet(mk({act2_s044_done:true}))); assert.ok(quiet(mk({act2_s044_done:true,mirror_dead:true})));
 });

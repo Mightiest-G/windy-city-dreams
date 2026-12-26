@@ -80,7 +80,7 @@ test("task 4 post-wheel scroll cue present in overlay", () => {
 });
 
 test("task 5 BUILD_TAG is current, not stale rc7-diner-mall", () => {
-  assert.equal(BUILD_TAG, "rc16-tasks161-180");
+  assert.equal(BUILD_TAG, "rc17-tasks181-200");
 });
 
 test("task 6 server installs ProgressEvent polyfill before importing Nitro build", () => {
@@ -124,7 +124,7 @@ test("task 10 gamepad D-pad + right stick scroll the open log", () => {
 test("tasks 13-14 Pause has Save/Load/Settings/Journal + Quit to title with confirm", () => {
   const o = src("overlay.tsx");
   const pause = o.slice(o.indexOf("function PausePanel"), o.indexOf("export function Overlay"));
-  for (const label of [">Save<", ">Load<", ">Settings<", ">Journal<", "Quit to title", "Unsaved progress will be lost"]) {
+  for (const label of [">Save<", ">Load<", ">Settings<", ">Journal<", "Quit to title", "Unsaved progress since"]) {
     assert.ok(pause.includes(label), label);
   }
   assert.doesNotMatch(pause, />Notes</);

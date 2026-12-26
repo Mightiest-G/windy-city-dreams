@@ -1066,7 +1066,7 @@ function PhonePanel() {
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-medium">{c.name}</span>
                         <span className="block truncate text-sm text-mute">
-                          {arc.stage} · {bondLabel(save.affinity[c.id])} · {phaseBlurb(c.id, save)}
+                          {arc.stage} · {bondLabel(save.affinity[c.id])} ({save.affinity[c.id] >= 0 ? "+" : ""}{save.affinity[c.id]}){pending ? " · 1 unread" : ""} · {phaseBlurb(c.id, save)}
                         </span>
                       </span>
                       {pending && <span className="h-2 w-2 rounded-full bg-amber" />}
@@ -2357,6 +2357,7 @@ function SettingsPanel({ back }: { back: () => void }) {
           {toggle("Romance framing", settings.gameplay.romanceFraming, () => setSettings({ gameplay: { ...settings.gameplay, romanceFraming: !settings.gameplay.romanceFraming } }))}
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-paper">Difficulty</p>
+            <p className="text-sm text-mute">Preview only — awaiting balance lock; no gameplay effect yet.</p>
             <div className="flex gap-2">
               {(["story", "normal"] as const).map((d) => (
                 <Btn key={d} tone={settings.gameplay.difficulty === d ? "solid" : "ghost"}
@@ -2479,7 +2480,6 @@ function ResultsPanel() {
             {levelUpLines(results.levelUp).map((line) => (
               <p key={line} className="text-sm font-medium text-paper">{line}</p>
             ))}
-            {badge && <p className="mt-1 text-sm text-amber">Journal · {badge} to spend</p>}
           </div>
         )}
         {results.kind === "defeat" && (
@@ -2565,12 +2565,12 @@ function PausePanel() {
           <Btn tone="solid" onClick={closePanels}>Resume</Btn>
           <Btn onClick={() => setView("save")}>Save</Btn>
           <Btn onClick={() => setView("load")}>Load</Btn>
+          <Btn onClick={() => setView("settings")}>Settings</Btn>
           <Btn onClick={() => setMode("journal")}>Journal</Btn>
           <Btn onClick={() => setMode("bonds")}>Bonds</Btn>
-          <Btn onClick={() => setView("settings")}>Settings</Btn>
           {confirmQuit ? (
             <div className="rounded-card border border-amber bg-panel p-3" role="alertdialog" aria-label="Quit to title">
-              <p className="text-sm text-paper">Quit to title? Unsaved progress will be lost.</p>
+              <p className="text-sm text-paper">Quit to title? Unsaved progress since {(() => { const n = newestSlot(); return n?.state === "used" ? new Date(n.record.savedAt).toLocaleString() : "your last local save"; })()} will be lost.</p>
               <div className="mt-2 flex gap-2">
                 <Btn tone="danger" onClick={toTitle}>Quit to title</Btn>
                 <Btn onClick={() => setConfirmQuit(false)}>Stay</Btn>

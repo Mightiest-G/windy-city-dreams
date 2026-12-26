@@ -123,6 +123,8 @@ export type DreamRun = {
   positions: Record<string, { x: number; z: number }>;
   /** Enemies finished on this floor. Soul Gate asks for three. */
   kills: number;
+  /** Task 185: structured names of foes broken this floor (Results, no log regex). */
+  brokenFoes?: string[];
   /** rc5-bal: max HP the run's hp was stored against. Missing = a pre-rc5 save (L1 max 52); normalizeSave scales it. */
   hpBasis?: number;
   /** rc5-bal4: Alex's turn on this floor, from 1 (status line "T n"). Missing on old saves = 1. */

@@ -118,6 +118,6 @@ export function hoodStreets(hood: Hood): { collector: string; cross: string[]; e
     >= Math.max(...peers.map((h) => h.z)) - Math.min(...peers.map((h) => h.z));
   const sorted = [...peers].sort((a, b) => (eastWest ? a.x - b.x : a.z - b.z));
   const i = sorted.findIndex((h) => h.id === hood.id);
-  const cross = [sorted[i - 1], sorted[i + 1]].filter(Boolean).map((h) => `${h!.name} ${eastWest ? "Ave" : "St"}`);
-  return { collector: `${hood.name} collector`, cross, eastWest };
+  const cross = [sorted[i - 1], sorted[i + 1]].filter(Boolean).map((h) => h!.name);
+  return { collector: hood.name, cross, eastWest };
 }

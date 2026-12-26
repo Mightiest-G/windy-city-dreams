@@ -102,9 +102,10 @@ test("pre81 secondDate gates 8/15/22: below 0 skipped, at 0 opens", () => {
 
 const ACT1 = { lily_date_done: true, lily_romcom_done: true, lily_visit_done: true, lily_lockout_missed: true, lily_inside_done: true, lily_sink_done: true };
 test("pre81 scene 66 gated after Lily Act I scenes, not after first date", () => {
-  assert.notEqual(C.talkNode("lily", mk({ lily_date_done: true })), "lily_bench");
-  assert.notEqual(C.talkNode("lily", mk({ ...ACT1, lily_sink_done: false })), "lily_bench");
-  assert.equal(C.talkNode("lily", mk(ACT1)), "lily_bench");
+  assert.equal(C.talkNode("lily", mk({ lily_date_done: true })), "lily_chocolate"); // early offer, pre-181
+  assert.notEqual(C.talkNode("lily", mk({ ...ACT1, lily_sink_done: false, lily_chocolate_done: true })), "lily_bench");
+  assert.notEqual(C.talkNode("lily", mk({ ...ACT1, lily_chocolate_done: true })), "lily_bench"); // waits 57/64/65
+  assert.equal(C.talkNode("lily", mk({ ...ACT1, lily_chocolate_done: true, amber_failed_done: true, sarah_flyers_done: true, riley_home_done: true })), "lily_bench");
   assert.notEqual(C.talkNode("lily", mk({ ...ACT1, lily_bench_done: true, lily_chocolate_done: true })), "lily_bench");
 });
 test("pre81 scene 66 chocolate choice before wheel: accept +5 then deflect +10", () => {

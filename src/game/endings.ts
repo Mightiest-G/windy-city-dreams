@@ -4,9 +4,9 @@
 // Grok wiring (adv-4): save.tally collects the special-ending inputs. earned = positive money effects (jobs,
 // quests, shifts); dreamDays = dream days per isDreamDay (Proposal, pending user; counted at sleep); noShows = the
 // -15 no-shows actually applied (Grok's -6 misses only behind COUNT_GROK_PROMISE_NOSHOWS, default off); leaves =
-// pop-up Leaves (dialogue v2); firstMet (in-person meeting order) and skippableAttended come from attendScene. Nothing plays an ending yet: scenes 253-255 (the Alexa choice) and the
-// ending scenes 288-293 are wired as data in act9-10.gen.ts (verbatim prose, scenes 217-293); the playable
-// dialogue nodes are content.ts's hookup. selectEnding is the evaluation, endingCard the summary card the
+// pop-up Leaves (dialogue v2); firstMet (in-person meeting order) and skippableAttended come from attendScene. Scenes 253-255 (Alexa choice) and finale 288-293 are playable via
+// act9-10-nodes.ts (verbatim prose 217-293, in-play entry at the basement crack after Jess home resolves);
+// finale terminal Continue feeds playEnding before the summary card. selectEnding is the evaluation, endingCard the summary card the
 // ending flow shows before Return to Title, and the Journal EndingsPanel lists all 25 spoiler-safe.
 import { band, type Band } from "./affinity";
 import {

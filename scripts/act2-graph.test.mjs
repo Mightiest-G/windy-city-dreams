@@ -99,9 +99,9 @@ test("157 actTitle progression", () => {
 // GM5: home pass prose chains, turn-away log/flags/deltas, in-play triggers,
 // actTitle IV-VIII, Quiet floor restore.
 const HOME = [["amber_home","amber",83,7,"Amber’s studio apartment","stress of the pitch"],
-  ["sarah_home","sarah",93,8,"Sarah invited me to her house","moral support"],
-  ["lily_home","lily",134,17,"bass from the speaker","too afraid to push further"],
-  ["jess_home","jess",166,24,"walking through the park","ready for what we might uncover"]];
+  ["sarah_home","sarah",93,9,"Sarah invited me to her house","drinks flowed"],
+  ["lily_home","lily",134,12,"night wore on","too afraid to push further"],
+  ["jess_home","jess",166,21,"next few days","clears your name"]];
 test("GM5 home prose: verbatim chains, speakers, terminal flags, no placeholder", () => {
   for (const [node,who,scene,count,first,last] of HOME) {
     let id=node, seen=[];
@@ -115,11 +115,13 @@ test("GM5 home prose: verbatim chains, speakers, terminal flags, no placeholder"
     const term=seen.at(-1); assert.deepEqual(term.choices.map(c=>c.label),["Continue"],node);
     const eff=term.choices[0].effects;
     assert.ok(eff.some(e=>e.op==="flag"&&e.id===node+"_done"),node);
-    assert.ok(eff.some(e=>e.op==="flag"&&e.id===who+"_room_done"),node);
+    assert.ok(eff.some(e=>e.op==="flag"&&e.id===who+"_home_played"),node);
     assert.ok(!eff.some(e=>e.op==="affinity"),node+" invents no affinity delta");
   }
-  // Sarah stops before the scene-94 lead (prose L3878).
-  assert.ok(!Object.values(C.LINES).some(l=>l.text.startsWith("As the drinks flowed")));
+  // Pre-181 corrected ranges: Sarah includes L3878, Lily excludes 133 dancing, Jess apartment not park.
+  assert.ok(Object.values(C.LINES).some(l=>l.text.startsWith("As the drinks flowed")));
+  assert.ok(!/bass from the speaker/.test(C.LINES.lily_home.text));
+  assert.ok(!/walking through the park/.test(C.LINES.jess_home.text));
 });
 test("GM5 home pass behavioral: log lines/choice, flags, zero affinity delta", () => {
   for (const [node,who,scene,count] of HOME) {
@@ -135,7 +137,7 @@ test("GM5 home pass behavioral: log lines/choice, flags, zero affinity delta", (
     assert.match(CL.sceneHeader(lines[0]),new RegExp(`Scene ${scene} · Act ${SC.actOf(scene)}`),node);
     useGame.getState().pickChoice("Continue"); st=useGame.getState();
     assert.equal(st.mode,"play",node); assert.equal(st.node,null,node);
-    assert.ok(st.save.flags[node+"_done"]&&st.save.flags[who+"_room_done"],node);
+    assert.ok(st.save.flags[node+"_done"]&&st.save.flags[who+"_home_played"],node);
     assert.equal(st.save.flags[node],undefined,node+" invite closed");
     assert.equal(st.save.affinity[who],20,node+" affinity delta 0");
     const choice=st.log.filter(e=>e.kind==="choice").at(-1);
@@ -149,7 +151,7 @@ test("GM5 home turn-away: banner+log line, permanent flags, zero delta, no raw l
     assert.equal(st.mode,"play",node); assert.equal(st.node,null,node);
     assert.equal(st.banner,LOC.turnawayText(who),node);
     assert.ok(!/LOC_/.test(st.banner),node+" raw loc key leaked");
-    assert.ok(st.save.flags[who+"_home_turnaway"]&&st.save.flags[node+"_done"]&&st.save.flags[who+"_room_done"],node);
+    assert.ok(st.save.flags[who+"_home_turnaway"]&&st.save.flags[node+"_done"]&&st.save.flags[who+"_home_played"]&&!st.save.flags[who+"_room_done"],node);
     assert.equal(st.save.flags[node],undefined,node);
     assert.equal(st.save.affinity[who],19,node+" affinity delta 0");
     const lines=st.log.filter(e=>e.kind==="line");
@@ -157,7 +159,7 @@ test("GM5 home turn-away: banner+log line, permanent flags, zero delta, no raw l
     assert.equal(lines[0].scene,scene,node); assert.equal(lines[0].text,st.banner,node);
     assert.equal(lines[0].speaker,who[0].toUpperCase()+who.slice(1),node);
   }
-  assert.match(LOC.turnawayText("jess"),/Taylor/);
+  assert.match(LOC.turnawayText("jess"),/sympathy/);
   for (const who of ["amber","sarah","lily","jess"]) assert.ok(LOC.TURNAWAY_LINES[who]?.length>=2,who+" v4.3.3 lines wired");
 });
 test("GM5 home triggers: locations, story-order gating, resolved closes", () => {
@@ -196,6 +198,6 @@ test("GM5 actTitle Acts IV-VIII from flags/scenes", () => {
 test("GM5 Quiet floor restored to act2_s044_done", () => {
   assert.equal(live("factory",mk({}),"quiet"),false);
   assert.equal(live("factory",mk({mirror_dead:true}),"quiet"),false);
-  assert.equal(live("factory",mk({act2_s044_done:true}),"quiet"),true);
+  assert.equal(live("factory",mk({act2_s044_done:true}),"quiet"),false); assert.equal(live("factory",mk({act2_s044_done:true,mirror_dead:true}),"quiet"),true);
   assert.equal(L.interacts("factory").find(i=>i.id==="quiet")?.node,"factory_quiet");
 });

@@ -209,3 +209,10 @@ Status counts across 77 scenes: adapted ×3, summary-only ×3, verbatim ×71.
    50/52/57 loc, 60/64/66/67 PRE81, scene 53 flavors, 48/53 pop-up labels).
 3. MISSING_DRAFT placement/identification check (Act II table).
 4. Wire-or-drop ruling for unwired Act I script adapted tables (scenes 1/2/3/7).
+
+## Pre-181 review notes
+- Scene 52: post-wheel dedupe (dedupePost) + pagination scroll cue in place;
+  duplicate-line regression covered by task 3 test.
+- Gift extra: data/helper only; $25 price is an unapproved proposal — not wired
+  for sale pending Gabriel approval.
+- dialogue.gen now covers scenes 1–293 (78–216 titles only, focus unscored).

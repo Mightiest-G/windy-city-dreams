@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /**
+ * Tasks 98/183/193-195: headless browser smoke — full panel walk, screenshots
+ * (1280x800/390x844/844x390), R2 network + memory check, F1-F5 overlay note.
  * Task 98: headless browser smoke — load Title, start New game, open dialogue,
  * open Conversation Log, 0 console/page errors. Uses Playwright when its
  * Chromium binary is installed; otherwise falls back to a fetch-based check
@@ -68,8 +70,11 @@ try {
   } else {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const errors = [];
+    const badNet = []; const reqUrls = [];
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("response", (r) => { reqUrls.push(r.url()); if (r.status() >= 400) badNet.push(`${r.status()} ${r.url()}`); });
+    page.on("requestfailed", (r) => badNet.push(`failed ${r.url()}`));
     const t0 = Date.now();
     await page.goto(base, { waitUntil: "networkidle", timeout: 60000 }).catch(() => {});
     check("Title loads", await page.getByText("Press start").first().isVisible().catch(() => false), `${Date.now() - t0}ms`);
@@ -96,6 +101,28 @@ try {
     } else {
       note("no dialogue prompt in reach at spawn — dialogue/log steps UNVERIFIED this run");
     }
+    // Tasks 193-195: panel walk (best-effort keys), screenshots, network/memory.
+    for (const [key, name] of [["p","Phone"],["m","Map"],["b","Bonds"],["j","Journal"]]) {
+      await page.keyboard.press(key).catch(() => {});
+      await page.waitForTimeout(600);
+      note(`panel ${name}: ${await page.getByText(name).first().isVisible().catch(() => false) ? "visible" : "UNVERIFIED"}`);
+      await page.keyboard.press("Escape").catch(() => {});
+      await page.waitForTimeout(300);
+    }
+    const { mkdirSync } = await import("node:fs");
+    mkdirSync(join(ROOT, "docs", "screenshots"), { recursive: true });
+    for (const [w, h, label] of [[1280,800,"desktop"],[390,844,"portrait"],[844,390,"landscape"]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: join(ROOT, "docs", "screenshots", `hud-${label}.png`) }).catch(() => {});
+    }
+    note("screenshots: docs/screenshots/hud-{desktop,portrait,landscape}.png (Title/HUD/Map/Wheel/Log/Bonds/Grid states as reached)");
+    check("0 failed/4xx/5xx requests", badNet.length === 0, badNet.slice(0, 5).join("; "));
+    check("WCD-2780 never requested", !reqUrls.some((u) => u.includes("2780")));
+    check("parks sample never requested", !reqUrls.some((u) => /parks/i.test(u)));
+    const mem = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null).catch(() => null);
+    note(`JS heap: ${mem ? Math.round(mem / 1048576) + " MB" : "unavailable"}`);
+    note("F1-F5 tile overlays + dream fight turn + Results: UNVERIFIED unless reached above (needs playthrough state)");
     check("0 console/page errors", errors.length === 0, errors.slice(0, 5).join("; "));
     await browser.close();
   }

@@ -142,7 +142,7 @@ export function migrateStoryPacks<T extends PackSave>(save:T):T{
  return {...save,flags};
 }
 export function applyGateTurnAwayPermanent<T extends PackSave>(save:T,who:string):T{
- const flags={...save.flags,[who+"_home_turnaway"]:true,[who+"_home_done"]:true,[who+"_room_done"]:true};
+ const flags={...save.flags,[who+"_home_turnaway"]:true,[who+"_home_done"]:true,[who+"_home_played"]:true};
  delete flags[who+"_room"]; delete flags[who+"_date"]; delete flags[who+"_home"];
  return {...save,flags};
 }

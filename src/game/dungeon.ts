@@ -946,7 +946,7 @@ function fellBoss(save: Save, run: DreamRun, foe: FloorEnt, left: number): { sav
         dreamRun: run2,
       };
     }
-    if (next.dreamRun) pushRunLog(next.dreamRun, `${book.name} breaks.`);
+    if (next.dreamRun) { pushRunLog(next.dreamRun, `${book.name} breaks.`); next.dreamRun.brokenFoes = [...(next.dreamRun.brokenFoes ?? []), book.name]; }
     return { save: next, banner: `${book.name} breaks.` };
   }
   run.wounds[foe.id] = left;
@@ -1070,7 +1070,7 @@ function strikeFoe(
       delete run.wounds[guardian.id];
       save = onDreamWin({ ...save, dreamRun: run }, guardian.enemyId ?? "");
       run = save.dreamRun ?? run;
-      pushRunLog(run, `${bookFor(guardian.enemyId ?? "").name} breaks.`);
+      { const bn = bookFor(guardian.enemyId ?? "").name; pushRunLog(run, `${bn} breaks.`); run.brokenFoes = [...(run.brokenFoes ?? []), bn]; }
     } else run.wounds[guardian.id] = gLeft;
   }
   let left = curHp - n;

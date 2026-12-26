@@ -84,11 +84,19 @@ function markSaved(save: Save) {
 }
 /** Task 19: autosave when a floor checkpoint is reached (new floor, or hall cleared). */
 export function autosaveIfFloorCheckpoint(prev: Save, next: Save): Save {
+  return checkpointAutosave(prev, next).save;
+}
+/** Task 185: actual autosave result for Results checkpointSaved (write + toggle + started). */
+export function checkpointAutosave(prev: Save, next: Save): { save: Save; saved: boolean } {
   const checkpoint =
     Boolean(prev.dreamRun) &&
     ((next.dreamRun != null && next.dreamRun.floor > prev.dreamRun!.floor) ||
       (next.dreamRun == null && next.scene === "crossroads" && prev.scene === "dungeon"));
-  return checkpoint ? autosaveRecord(next) : next;
+  if (!checkpoint || !next.started || !loadSettings().gameplay.autosave) return { save: next, saved: false };
+  const folded = foldPlayTime(next);
+  const saved = writeSlot("auto", folded) != null;
+  if (saved) markSaved(folded);
+  return { save: folded, saved };
 }
 function autosaveRecord(save: Save): Save {
   if (!save.started) return save;
@@ -194,7 +202,7 @@ export function levelNote(prevXp: number, save: Save, banner: string | null, def
  * defeat (run cleared to the crossroads any other way). Snapshot for Defeat is
  * taken from `prev`, before dreamDefeat cleared the run (task 31).
  */
-export function gridResults(prev: Save, next: Save, banner: string | null): ResultsData | null {
+export function gridResults(prev: Save, next: Save, banner: string | null, checkpointSaved = false): ResultsData | null {
   const run = prev.dreamRun;
   if (!run) return null;
   const hallEnd = !next.dreamRun && next.scene === "crossroads" && banner === hallEpilogue(run.dungeon);
@@ -214,7 +222,7 @@ export function gridResults(prev: Save, next: Save, banner: string | null): Resu
     stonesGained: Math.max(0, next.stones - prev.stones),
     continueLabel: hallEnd ? "Return to the crossroads" : "Continue",
     hallName: HALL_NAME[run.dungeon], floor: run.floor,
-    foesBroken: (next.dreamRun?.log ?? run.log ?? []).filter((l:string)=>/breaks\./.test(l)),
+    foesBroken: [...(next.dreamRun?.brokenFoes ?? run.brokenFoes ?? [])],
     statusLine: hallEnd ? (banner ?? "") : "The floor's bosses are down. The stairs open.",
     thisFloor: [
       {label:"Foes broken", value:String(next.dreamRun?.kills ?? run.kills ?? 0)},
@@ -223,7 +231,7 @@ export function gridResults(prev: Save, next: Save, banner: string | null): Resu
       {label:"DE left", value:`${next.dreamRun?.de ?? run.de} / ${sheet(next).de}`},
       {label:"Stairs", value: hallEnd ? "Hall cleared" : "Open"},
     ],
-    checkpointSaved: true,
+    checkpointSaved,
     log: [...(next.dreamRun?.log ?? run.log ?? [])],
   });
 }
@@ -1153,9 +1161,11 @@ export const useGame = create<State>()(
         if (save.scene !== "dungeon" || !save.dreamRun) return;
         const result = runGrid(save, act, gridStats(save));
         playSfx(act === "strike" || act === "soul" ? "baseball-bat-crack" : act === "guard" ? "shield-block" : act === "stone" || act === "dreamstone" ? "thunder-crack-close" : "footsteps-concrete", 0.25, 0.8);
-        const results = gridResults(save, result.save, result.banner);
+        const defeated0 = Boolean(save.dreamRun) && !result.save.dreamRun && result.save.scene === "crossroads" && result.banner !== hallEpilogue(save.dreamRun!.dungeon);
+        const ck = defeated0 ? { save: result.save, saved: false } : checkpointAutosave(save, result.save);
+        result.save = ck.save;
+        const results = gridResults(save, result.save, result.banner, ck.saved);
         const defeated = results?.kind === "defeat";
-        if (!defeated) result.save = autosaveIfFloorCheckpoint(save, result.save);
         // RG7 B/D: Results carries the level-up block; no banner while it is open.
         const banner = results ? null : levelNote(save.xp, result.save, result.banner, defeated);
         const left = result.save.scene !== save.scene;

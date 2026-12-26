@@ -1639,6 +1639,10 @@ export function interacts(scene: SceneId): Interact[] {
       // Tasks 122-135 resume points: waking Act II scenes 46-63, gated in chain
       // order (see act2Resume above); at most one is live at a time.
       ...act2Resume([46, 47, 48, 49, 51, 53, 54, 55, 56, 58, 59, 61, 62, 63, 77], 0, 0.6),
+      // Pre-181: in-play Act IX entry. Acts III-VIII scenes are unwired, so once
+      // the home-gate chain resolves (Jess 166 pass or turn-away) the crack
+      // offers scene 217 directly instead of leaving Acts IX-X unreachable.
+      { id: "act9-entry", x: -1.2, z: 0.6, label: "The crack — deeper", when: (s) => homeResolved(s, "jess_home") && !s.flags.act9_s217_done, run: "talk", node: "act9_s217" },
       {
         id: "up",
         x: 0,
@@ -1747,7 +1751,7 @@ export function interacts(scene: SceneId): Interact[] {
       ...(scene === "wells"
         ? [{ id: "sarah-home", x: 1.8, z: -1.6, label: "Sarah's house", when: homeWhen("sarah_home", (s: Save) => homeResolved(s, "amber_home")), run: "talk" as const, node: "sarah_home" }]
         : scene === "track"
-          ? [{ id: "jess-home", x: 1.8, z: -1.6, label: "Jess in the park", when: homeWhen("jess_home", (s: Save) => homeResolved(s, "lily_home")), run: "talk" as const, node: "jess_home" }]
+          ? [{ id: "jess-home", x: 1.8, z: -1.6, label: "Jess's apartment", when: homeWhen("jess_home", (s: Save) => homeResolved(s, "lily_home")), run: "talk" as const, node: "jess_home" }]
           : []),
       {
         id: "out",
@@ -2086,7 +2090,7 @@ export function interacts(scene: SceneId): Interact[] {
       // GM5: restored to act2_s044_done (the Reality door). It shares this spot
       // with the scene 45 resume point above, which is listed first, so nearest()
       // keeps offering scene 45 until it resolves, then the Quiet floor.
-      when: (s) => Boolean(s.flags.act2_s044_done),
+      when: (s) => Boolean(s.flags.act2_s044_done) && Boolean(s.flags.mirror_dead),
       run: "talk",
       node: "factory_quiet",
     },

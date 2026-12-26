@@ -39,7 +39,7 @@ import { cityLoading, useCityLoading } from "./loading";
 import { cityGroundY } from "./city-ground";
 import { DungeonFloor } from "./dungeon-view";
 import { npcVisible } from "./content";
-import { gridResults, autosaveIfFloorCheckpoint, useGame } from "./store";
+import { gridResults, autosaveIfFloorCheckpoint, checkpointAutosave, useGame } from "./store";
 import { SKY_PATH } from "./story-packs";
 import { assetUrl } from "./asset-url";
 import type { CharacterId, SceneId } from "./types";
@@ -528,11 +528,10 @@ function Simulation() {
       const rawStepped = stepDream(st.save, input, gridStats(st.save));
       // Tasks 30-34: hall end / floor clear / defeat on a step routes to Results;
       // a defeat is never a floor checkpoint, so it must not autosave (1-20 flaw).
-      const stepResults = gridResults(st.save, rawStepped.save, stepBanner(rawStepped));
-      const stepped = {
-        ...rawStepped,
-        save: stepResults?.kind === "defeat" ? rawStepped.save : autosaveIfFloorCheckpoint(st.save, rawStepped.save),
-      };
+      const ck = checkpointAutosave(st.save, rawStepped.save);
+      const stepResults0 = gridResults(st.save, ck.save, stepBanner(rawStepped), ck.saved);
+      const stepResults = stepResults0?.kind === "defeat" ? gridResults(st.save, rawStepped.save, stepBanner(rawStepped), false) : stepResults0;
+      const stepped = { ...rawStepped, save: stepResults?.kind === "defeat" ? rawStepped.save : ck.save };
       if (stepped.save.scene !== st.save.scene) {
         const p = spawnPose(
           stepped.save.scene,

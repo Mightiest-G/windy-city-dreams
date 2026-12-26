@@ -62,3 +62,12 @@ R2 models was **not** measured; do not read these numbers as FPS.
 - FPS, city load time with live R2 models, and rendered touch targets were
   **NOT measured** (no launchable browser); dialogue/log steps remain
   UNVERIFIED. The fetch checks above are not FPS/load/touch numbers.
+
+## rc17-tasks181-200 (2026-12-26)
+- Build 10.0 s wall, `.output` 7.5 MB, 0 GLBs. `VERCEL=1` build same 7.5 MB.
+- Tests 402 + 55 pass locally; clean-room `npm ci` (workspace temp): tsc clean,
+  build 7.5 MB/0 GLBs, tests 398 pass / 4 skipped + 55/55.
+- Online smoke pass (109 BGM/SFX + samples). Headless Chromium still blocked
+  on this VM (launch closed; no system chrome) — FPS/load/screenshots/touch
+  targets/F1-F5 overlays UNVERIFIED; smoke script now covers panel walk,
+  screenshots, network/memory when a browser exists.

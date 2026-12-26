@@ -33,7 +33,7 @@ test("full wheels anya/riley + no Skip31/65",()=>{for(const n of ["anya_gig","an
 test("sky/mp3 wired",()=>{assert.match(P.SKY_PATH,/sky_equi_fiend\.jpg/);assert.match(P.AMBIENT_LOOP.file,/ambient_fiend\.mp3/)});
 // gate scope + P2 remaining
 test("gate scope: secondDate only node, home permanent, repair separate",()=>{assert.equal(A.gateTurnAway(mk({},{},{anya:-1}),"anya_lake","anya").gate,"secondDate");assert.equal(A.gateTurnAway(mk({},{},{anya:30}),"anya_room","anya"),null);assert.equal(A.gateTurnAway(mk({},{},{jess:-1}),"jess_room","jess"),null)});
-test("jess turnaway text restored",async()=>{const LOC=await import("../src/game/story-loc.gen.ts");assert.match(LOC.turnawayText("jess"),/Taylor/)});
+test("jess turnaway text restored",async()=>{const LOC=await import("../src/game/story-loc.gen.ts");assert.match(LOC.turnawayText("jess"),/sympathy/)});
 test("sceneLoc order pre/wheel/reaction/post not blob",async()=>{const LOC=await import("../src/game/story-loc.gen.ts");const p=LOC.sceneLocParts(4);assert.ok(p.pre&&p.post&&p.wheel.sigma&&p.reaction.sig);assert.ok(!LOC.sceneLoc(4).includes(p.wheel.sigma));const ordered=LOC.sceneLoc(4,"sigma");assert.ok(ordered.indexOf(p.pre)<ordered.indexOf(p.wheel.sigma)&&ordered.indexOf(p.wheel.sigma)<ordered.indexOf(p.post))});
 test("sigma not Leave riley_landing",()=>assert.notEqual(C.LINES.riley_landing.wheel.outcome.sigma,"Leave"));
 test("anya_room scene52 wheel skip53 reachable",()=>{assert.equal(C.LINES.anya_room.wheel.scene,52);const D=require=>0;assert.ok(C.LINES.anya_room.choices.length>=2)});
@@ -45,7 +45,7 @@ test("Anya C7 turnaway marker only",async()=>{const SP=await import("../src/game
 test("store real: Jess/Sarah turnaway, skip53 popup, labels, postWheel dialogue",async()=>{
  globalThis.localStorage??={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};globalThis.window??=globalThis;
  const {useGame}=await import("../src/game/store.ts");const LOC=await import("../src/game/story-loc.gen.ts");
- assert.match(LOC.turnawayText("jess"),/Taylor/);assert.equal(A.gatePasses(mk({sarah_room_done:true},1,{sarah:0}),"home","sarah"),false);
+ assert.match(LOC.turnawayText("jess"),/sympathy/);assert.equal(A.gatePasses(mk({sarah_room_done:true},1,{sarah:0}),"home","sarah"),false);
  assert.equal(beat("anya_lake_invite").choices[0].label,"I'm in.");assert.equal(beat("riley_helipad_invite").choices.length,1);
  // scene52 wheel -> popup -> Leave sets skip53, postWheel queued then dialogue
  useGame.setState({save:mk({anya_met:true,anya_room:true},6,{anya:25}),mode:"dialogue",node:"anya_room",popup:null,toast:null,postWheel:null,banner:null});
@@ -77,7 +77,7 @@ test("store Jess/Sarah home + exact Riley invite labels",async()=>{
  // room_done does not fake a home-gate pass, turnaway text stays available for Jess.
  useGame.setState({save:mk({jess_room:true},6,{jess:-1}),mode:"play",node:null,popup:null,toast:null,postWheel:null,banner:null});
  useGame.getState().openTalk("jess_room");let st=useGame.getState();
- assert.equal(st.mode,"dialogue");assert.equal(st.node,"jess_room");assert.match(LOC.turnawayText("jess"),/Taylor/);
+ assert.equal(st.mode,"dialogue");assert.equal(st.node,"jess_room");assert.match(LOC.turnawayText("jess"),/sympathy/);
  useGame.setState({save:mk({sarah_room:true,sarah_room_done:true},6,{sarah:0}),mode:"play",node:null,popup:null,toast:null,postWheel:null,banner:null});
  useGame.getState().openTalk("sarah_room");st=useGame.getState();
  assert.equal(st.node,"sarah_room");assert.equal(A.gatePasses(st.save,"home","sarah"),false);

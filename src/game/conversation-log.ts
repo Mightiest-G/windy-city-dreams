@@ -77,6 +77,8 @@ export const PLACE_LABEL: Record<SceneId, string> = {
 export function sceneHeader(entry: Pick<LogEntry, "scene" | "place">): string {
   if (entry.scene == null) return PLACE_LABEL[entry.place];
   const spec = specScene(entry.scene)?.title;
+  // Act IX-X spec titles are full "Location — Title" from act9-10.gen; keep whole.
+  if (entry.scene >= 217 && spec) return [`Scene ${entry.scene}`, `Act ${actOf(entry.scene)}`, PLACE_LABEL[entry.place], spec].join(" · ");
   const dash = spec?.indexOf(" — ") ?? -1;
   const location = dash > 0 ? spec!.slice(0, dash) : PLACE_LABEL[entry.place];
   const title = dash > 0 ? spec!.slice(dash + 3) : (sceneRow(entry.scene)?.title ?? "");
