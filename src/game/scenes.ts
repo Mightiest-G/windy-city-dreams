@@ -93,7 +93,8 @@ export const GROK_SCENES: Readonly<Record<string, number>> = {
   act2_s045: 45, act2_s046: 46, act2_s047: 47, act2_s048: 48, act2_s049: 49, act2_s051: 51,
   act2_s053: 53, act2_s054: 54, act2_s055: 55, act2_s056: 56, act2_s058: 58, act2_s059: 59,
   act2_s061: 61, act2_s062: 62, act2_s063: 63, act2_s068: 68, act2_s069: 69, act2_s070: 70,
-  act2_s071: 71, act2_s072: 72,
+  act2_s071: 71, act2_s072: 72, act2_s073: 73, act2_s074: 74, act2_s075: 75, act2_s076: 76, act2_s077: 77,
+  amber_home: 83, sarah_home: 93, lily_home: 134, jess_home: 166,
   act2_s053_flirt: 53, act2_s053_sigma: 53, act2_s053_direct: 53, act2_s053_deflect: 53,
   act2_s053_witty: 53, act2_s053_aggressive: 53, act2_s053_empathetic: 53,
   mirror_gate: 42, // medium-high: mirror chamber, Mirror Self

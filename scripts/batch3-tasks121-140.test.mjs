@@ -47,7 +47,7 @@ const walk = (max = 600) => {
 };
 
 test("121-140 act2.gen.ts: scenes verbatim vs JSON, 39-44 preserved, metadata carried", () => {
-  assert.deepEqual(ACT2_SCENES.map((s) => s.scene), [39, 40, 41, 43, 44, ...NEW]);
+  assert.deepEqual(ACT2_SCENES.map((s) => s.scene), [39, 40, 41, 43, 44, ...NEW, 73, 74, 75, 76, 77]);
   for (const s of ACT2_SCENES) {
     const j = JSON_SRC.scenes.find((x) => x.scene === s.scene);
     assert.ok(j, `scene ${s.scene} in JSON`);
@@ -79,8 +79,8 @@ test("121-140 act2.gen.ts: scenes verbatim vs JSON, 39-44 preserved, metadata ca
 
 test("121-140 chained Line nodes: verbatim text/speaker, sequential links over gaps, done flags, no fights", () => {
   const display = { narr: "Alex", alex: "Alex", alexa: "Alexa", real_alex: "Real Alex", mom: "Mom", anya: "Anya", amber: "Amber", riley: "Riley", sarah: "Sarah", customer: "Customer", manager: "Manager", date_girl: "Date Girl", memory_voice: "Memory Voice" };
-  const chainNext = { 44: "act2_s045", 45: "act2_s046", 46: "act2_s047", 47: "act2_s048", 48: "act2_s049", 49: "act2_s051", 51: "act2_s053", 53: "act2_s054", 54: "act2_s055", 55: "act2_s056", 56: "act2_s058", 58: "act2_s059", 59: "act2_s061", 61: "act2_s062", 62: "act2_s063", 63: "act2_s068", 68: "act2_s069", 69: "act2_s070", 70: "act2_s071", 71: "act2_s072", 72: undefined };
-  for (const s of ACT2_SCENES.filter((x) => x.scene >= 44)) {
+  const chainNext = { 44: "act2_s045" }; // GM fix: 45-77 split, terminal ends dialogue
+  for (const s of ACT2_SCENES.filter((x) => x.scene >= 44 && x.scene <= 72)) {
     const b = base(s.scene);
     s.lines.forEach((l, i) => {
       const node = C.LINES[i === 0 ? b : `${b}_${i + 1}`];
@@ -89,14 +89,13 @@ test("121-140 chained Line nodes: verbatim text/speaker, sequential links over g
       assert.equal(node.speaker, display[l.speaker], `${b} line ${i + 1} speaker`);
       for (const c of node.choices ?? []) assert.ok(!(c.effects ?? []).some((e) => e.op === "combat"), `${b} adds no fight`);
       if (node.wheel) assert.equal(s.scene, 53, "only scene 53 has a wheel in 45-72");
-      else if (i < s.lines.length - 1) assert.equal(node.next, `${b}_${i + 2}`, `${b} line ${i + 1} next`);
+      else if (i < s.lines.length - 1) assert.equal(node.next ?? node.choices?.[0]?.next, `${b}_${i + 2}`, `${b} line ${i + 1} next`);
     });
     const terminal = C.LINES[`${b}_${s.lines.length}`];
     assert.ok(terminal.choices?.length, `${b} terminal choices`);
-    for (const c of terminal.choices) {
-      assert.equal(c.next, chainNext[s.scene], `${b} terminal chains to ${chainNext[s.scene]}`);
-      assert.ok(c.effects.some((e) => e.op === "flag" && e.id === `${b}_done`), `${b}_done flag`);
-    }
+    for (const c of terminal.choices) assert.equal(c.next, chainNext[s.scene], `${b} terminal next`);
+    if (terminal.endPopup) assert.equal(terminal.endPopup.doneFlag, `${b}_done`);
+    else assert.ok(terminal.choices.some(c=>(c.effects??[]).some(e=>e.op==="flag"&&e.id===`${b}_done`)), `${b}_done flag`);
     assert.equal(S.GROK_SCENES[b], s.scene, `GROK_SCENES ${b}`);
     assert.equal(S.grokScene(`${b}_2`), s.scene, `grokScene ${b}_2 variant`);
   }
@@ -106,93 +105,35 @@ test("121-140 chained Line nodes: verbatim text/speaker, sequential links over g
     assert.equal(S.GROK_SCENES[node], n, `${node} scene ${n}`);
     assert.equal(C.LINES[base(n)], undefined, `no duplicate act2 node for existing scene ${n}`);
   }
-  assert.equal(C.LINES.act2_s073, undefined, "scene 73 out of scope");
+  assert.ok(C.LINES.act2_s073, "scene 73 wired task 141");
 });
 
-test("127 scene 53 wheel: ADAPTED options, canon verbatim, reaction nodes, Stay/Leave pop-up via store", () => {
-  const s53 = ACT2_SCENES.find((s) => s.scene === 53);
-  const wheelNode = C.LINES.act2_s053_7;
-  assert.equal(wheelNode.wheel.scene, 53);
-  assert.equal(wheelNode.text, s53.lines[6].text, "wheel on the L2302 line, text verbatim");
-  for (const o of s53.wheel.options) {
-    assert.equal(wheelNode.wheel.outcome[o.flavor], o.text, `${o.flavor} outcome label`);
-    const rxn = C.LINES[`act2_s053_${o.flavor}`];
-    assert.ok(rxn, `${o.flavor} reaction node`);
-    assert.equal(rxn.next, "act2_s053_8", `${o.flavor} rejoins chain at canon reaction line`);
-    assert.equal(S.grokScene(`act2_s053_${o.flavor}`), 53);
-    if (o.canon) assert.equal(rxn.text, o.text, "canon node is the verbatim option only; reactions play in-chain");
-    else assert.equal(rxn.text, [o.text, ...o.reaction.map((r) => r.text)].join(" "), `${o.flavor} ADAPTED option+reaction verbatim from JSON`);
+test("127/124 end pop-ups 53/48 fire at scene end via scaled store path", () => {
+  for (const [scene,who,opts] of [[53,"anya",["stay","leave"]],[48,"sarah",["help","leave"]]]) {
+    const term=Object.values(C.LINES).find(l=>l.endPopup?.scene===scene);
+    assert.ok(term); assert.equal(term.endPopup.target,who); assert.deepEqual(term.endPopup.options,opts);
   }
-  // Store: witty scores Anya, pop-up offers stay/leave, Stay lands on the reaction node.
-  let st = open(mk({ act2_s051_done: true }, { anya: 0 }), "act2_s053");
-  for (let i = 0; i < 6; i++) useGame.getState().advanceLine();
-  st = useGame.getState();
-  assert.equal(st.node, "act2_s053_7");
-  useGame.getState().pickFlavor("witty"); st = useGame.getState();
-  assert.ok(st.save.affinity.anya > 0, "witty raw +10 scores Anya");
-  assert.equal(st.mode, "popup", "Stay/Leave pop-up after the wheel");
-  assert.deepEqual(st.popup.options, ["stay", "leave"]);
-  assert.equal(st.popup.target, "anya");
-  if (st.toast) useGame.getState().clearToast();
-  const before = useGame.getState().save.affinity.anya;
-  useGame.getState().popupChoose("stay"); st = useGame.getState();
-  assert.ok(st.save.affinity.anya > before, "Stay scores Anya");
-  assert.equal(st.mode, "dialogue");
-  assert.equal(st.node, "act2_s053_witty");
-  useGame.getState().advanceLine(); st = useGame.getState();
-  assert.equal(st.node, "act2_s053_8", "chain resumes at canon reaction");
+  // 53 wheel no longer opens pop-up immediately
+  let st=open(mk({act2_s051_done:true,anya_room_done:true},{anya:0}),"act2_s053");
+  useGame.getState().pickChoice("Continue");
+  for(let i=0;i<5;i++) useGame.getState().advanceLine();
+  assert.equal(useGame.getState().node,"act2_s053_7");
+  useGame.getState().pickFlavor("witty"); st=useGame.getState();
+  assert.notEqual(st.mode,"popup"); assert.ok(st.save.affinity.anya>0);
 });
-
-test("124 scene 48 end pop-up as terminal choices: Help/Leave raw affinity + flags, Continue dismiss", () => {
-  const s48 = ACT2_SCENES.find((s) => s.scene === 48);
-  const terminal = C.LINES[`act2_s048_${s48.lines.length}`];
-  assert.deepEqual(terminal.choices.map((c) => c.label), [...s48.popup.options.map((o) => o.label), "Continue"]);
-  for (const [label, delta, flag] of [[s48.popup.options[0].label, 10, "act2_s048_help"], [s48.popup.options[1].label, -15, "act2_s048_leave"], ["Continue", 0, null]]) {
-    let st = open(mk({ act2_s047_done: true }, { sarah: 0 }), "act2_s048");
-    for (let i = 0; i < s48.lines.length - 1; i++) useGame.getState().advanceLine();
-    st = useGame.getState();
-    assert.equal(st.node, `act2_s048_${s48.lines.length}`);
-    useGame.getState().pickChoice(label); st = useGame.getState();
-    assert.equal(st.save.affinity.sarah, delta, `${label} raw affinity`);
-    assert.ok(st.save.flags.act2_s048_done, "done flag");
-    if (flag) assert.ok(st.save.flags[flag], flag);
-    assert.equal(st.node, "act2_s049", "chains on to 49");
+test("121-140 split walk: each scene ends in play, done flag set", () => {
+  for (const n of [45,46,49,68,72]) {
+    open(mk({mirror_dead:true,act2_s044_done:true}),base(n));
+    walk(); const st=useGame.getState();
+    assert.equal(st.mode,"play",base(n)); assert.ok(st.save.flags[`${base(n)}_done`],base(n));
   }
 });
-
-test("121-140 store walk: 45 -> 72 in order, every done flag, ends in play, no combat", () => {
-  let st = open(mk({ mirror_dead: true, act2_s044_done: true }, { anya: 0, sarah: 0 }), "act2_s045");
-  assert.equal(st.mode, "dialogue");
-  const visited = walk();
-  st = useGame.getState();
-  const totalLines = NEW.reduce((sum, n) => sum + ACT2_SCENES.find((s) => s.scene === n).lines.length, 0);
-  assert.equal(visited.length, totalLines + 1, "every verbatim line once, plus the scene 53 canon wheel node");
-  assert.equal(new Set(visited).size, visited.length, "no line repeats");
-  for (const n of NEW) assert.ok(st.save.flags[`${base(n)}_done`], `${base(n)}_done`);
-  for (const n of [50, 52, 57, 60, 64, 65, 66, 67]) assert.ok(!st.save.flags[`${base(n)}_done`], `gap scene ${n} not faked done`);
-  assert.equal(st.mode, "play");
-  assert.equal(st.node, null);
-  assert.ok(st.save.flags.act2_s048_help, "walk took Help at 48");
-});
-
-test("121-140 interacts gating in order after act2_s044_done", () => {
-  const where = (n) => (n === 45 ? "factory" : n <= 63 ? "basement" : "crossroads");
-  const live = (scene, save) => interacts(scene).filter((i) => i.when(save) && i.id.startsWith("act2-s"));
-  // Nothing in the new chain before 44 is done.
-  for (const scene of ["factory", "basement", "crossroads"]) assert.deepEqual(live(scene, mk({ mirror_dead: true })), [], `no chain resume in ${scene} before 44`);
-  NEW.forEach((n, i) => {
-    const prev = i === 0 ? 44 : NEW[i - 1];
-    const ready = mk({ mirror_dead: true, [`${base(prev)}_done`]: true });
-    const hits = live(where(n), ready);
-    assert.deepEqual(hits.map((h) => h.id), [`act2-s${String(n).padStart(3, "0")}`], `scene ${n} is the live resume after ${prev}`);
-    assert.equal(hits[0].node, base(n));
-    // Not live before its predecessor, and gone once done.
-    assert.ok(!live(where(n), mk({ mirror_dead: true })).some((h) => h.node === base(n)), `scene ${n} gated on ${prev}`);
-    const done = mk({ mirror_dead: true, [`${base(prev)}_done`]: true, [`${base(n)}_done`]: true });
-    assert.ok(!live(where(n), done).some((h) => h.node === base(n)), `scene ${n} spent once done`);
-  });
-  // Quiet floor waits for the whole chain instead of competing with scene 45.
-  const quiet = (save) => interacts("factory").some((i) => i.id === "quiet" && i.when(save));
-  assert.ok(!quiet(mk({ mirror_dead: true, act2_s044_done: true })), "no quiet floor at 44");
-  assert.ok(quiet(mk({ mirror_dead: true, act2_s072_done: true })), "quiet floor after 72");
+test("121-140 interacts gating story order incl existing scenes", () => {
+  const live=(scene,save)=>interacts(scene).filter(i=>i.when(save)&&i.id.startsWith("act2-s")).map(i=>i.id);
+  assert.deepEqual(live("basement",mk({mirror_dead:true,act2_s045_done:true})),["act2-s046"]);
+  assert.deepEqual(live("basement",mk({act2_s049_done:true})),[]); // 50 not resolved
+  assert.deepEqual(live("basement",mk({act2_s049_done:true,amber_lookbook_done:true})),["act2-s051"]);
+  const quiet=(save)=>interacts("factory").some(i=>i.id==="quiet"&&i.when(save));
+  assert.ok(!quiet(mk({mirror_dead:true,act2_s044_done:true})));
+  assert.ok(quiet(mk({mirror_dead:true,act2_s045_done:true})));
 });

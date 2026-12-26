@@ -314,7 +314,9 @@ type Emote = { id: string; clip: string; token: number };
  * Task 108: `preWheel` pop-ups (scenes 18/26) sit BEFORE the wheel — openTalk parks one
  * not-ready behind the scene text, Continue (advanceLine) opens it, Help/dismiss returns to
  * the wheel node (`next`), Leave ends the scene and the wheel never plays. */
-export type Popup = { scene: number; target: CharacterId; options: PopupOption[]; armed: boolean; ready: boolean; next: string | null; preWheel?: boolean };
+export type Popup = { scene: number; target: CharacterId; options: PopupOption[]; armed: boolean; ready: boolean; next: string | null; preWheel?: boolean; doneFlag?: string };
+/** GM fix: end-placement pop-ups (48/53) fire at scene end, not after the wheel. */
+export const END_POPUP_SCENES: readonly number[] = [48, 53];
 export const PRE_WHEEL_POPUP_SCENES: readonly number[] = [18, 26];
 
 type Scored = { save: Save; toast: Toast | null; popup: Popup | null };
@@ -671,6 +673,12 @@ export const useGame = create<State>()(
         if (line?.wheel) return;
         const choice = line?.choices?.find((c) => c.label === label);
         if (!choice) return;
+        // GM fix: terminal Continue opens the end pop-up (48/53); doneFlag lands on resolve.
+        if (line?.endPopup) {
+          set({ mode: "popup", node: null, popup: { scene: line.endPopup.scene, target: line.endPopup.target,
+            options: line.endPopup.options, armed: false, ready: true, next: null, doneFlag: line.endPopup.doneFlag } });
+          return;
+        }
         if (choice.need && checkStat(save, choice.need.stat) < choice.need.min) return;
         const deltas = (choice.effects ?? [])
           .filter((e) => e.op === "affinity")
@@ -716,7 +724,7 @@ export const useGame = create<State>()(
           const target = spec.popup?.target as CharacterId | null | undefined;
           const options = (spec.popup?.options ?? []).filter((o): o is PopupOption => o in POPUP_DELTA);
           // Task 108: 18/26 already had their pop-up before the wheel — never a second one after.
-          const popup = target && target in out.affinity && options.length && !PRE_WHEEL_POPUP_SCENES.includes(spec.scene)
+          const popup = target && target in out.affinity && options.length && !PRE_WHEEL_POPUP_SCENES.includes(spec.scene) && !END_POPUP_SCENES.includes(spec.scene)
             ? { scene: spec.scene, target, options, armed: false, ready: !toast, next: null }
             : null;
           return { save: out, toast, popup };
@@ -761,6 +769,7 @@ export const useGame = create<State>()(
         const label = { stay: "Stay", help: "Help", leave: "Leave" }[option];
         // A Leave counts for LONER and makes today a dream day (endings.ts countLeave).
         let next = option === "leave" ? { ...r.save, tally: countLeave(r.save.tally, r.save.day) } : r.save;
+        if (popup.doneFlag) next = { ...next, flags: { ...next.flags, [popup.doneFlag]: true } };
         // Anya scene 52 popup Leave: route flag only, no setlist/outcome journal.
         if (popup.target === "anya" && popup.scene === 52) {
           next = applyAnyaRoomPopupResolution(next, lastFlavor ?? "", option) as Save;
@@ -802,7 +811,8 @@ export const useGame = create<State>()(
         if (get().logOpen) return;
         const { popup, save } = get();
         if (!popup?.ready) return;
-        const next = popup.target === "anya" && popup.scene === 52 ? (applyAnyaRoomPopupResolution(save, lastFlavor ?? "", "dismiss") as Save) : save;
+        let next = popup.target === "anya" && popup.scene === 52 ? (applyAnyaRoomPopupResolution(save, lastFlavor ?? "", "dismiss") as Save) : save;
+        if (popup.doneFlag) next = { ...next, flags: { ...next.flags, [popup.doneFlag]: true } };
         const pw = get().postWheel;
         // Pre-wheel dismiss (task 108) returns to the wheel node already logged on open.
         const log = pw ? appendPostWheel(get().log, pw, next) : popup.next && !popup.preWheel ? appendShown(get().log, popup.next, next) : get().log;

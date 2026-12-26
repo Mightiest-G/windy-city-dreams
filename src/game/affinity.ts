@@ -218,6 +218,7 @@ export function gateTurnAway(
   who: CharacterId | null,
 ): { gate: GateId; need: number; scene: number } | null {
   if (!who) return null;
+  if (save.flags?.[`${node}_done`]) return null; // already attended: never re-gated (151)
   const scene = grokScene(node);
   if (scene == null) return null;
   for (const { gate, pass } of gatesAt(save, scene, who)) {

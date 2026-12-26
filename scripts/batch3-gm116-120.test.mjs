@@ -114,7 +114,7 @@ test("116-120 factory trigger gating in interacts", () => {
   assert.equal(nodeOf(mk({ mirror_dead: true, act2_s043_done: true }), "act2-reality-door"), "act2_s044", "resume 44");
   assert.ok(!ids(mk({ mirror_dead: true })).includes("quiet"), "quiet floor waits for the chain");
   assert.ok(!ids(mk({ mirror_dead: true, act2_s043_done: true, act2_s044_done: true })).includes("quiet"), "quiet floor waits past 44 (tasks 121-140)");
-  assert.ok(ids(mk({ mirror_dead: true, act2_s072_done: true })).includes("quiet"), "quiet floor after 72");
+  assert.ok(ids(mk({ mirror_dead: true, act2_s045_done: true, act2_s072_done: true })).includes("quiet"), "quiet floor after 72");
 });
 
 test("108 pop-ups for 18/26 sit before the wheel; Leave ends the scene", () => {

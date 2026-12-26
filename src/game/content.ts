@@ -212,7 +212,7 @@ const BENCH_OPENER_CANON = "Amber was still mad, Sarah didn’t trust me, and Ri
 const ACT2_SPEAKER: Record<string, string> = {
   narr: "Alex", alex: "Alex", alexa: "Alexa", real_alex: "Real Alex",
   mom: "Mom", anya: "Anya", amber: "Amber", riley: "Riley", sarah: "Sarah",
-  customer: "Customer", manager: "Manager", date_girl: "Date Girl", memory_voice: "Memory Voice",
+  customer: "Customer", manager: "Manager", date_girl: "Date Girl", memory_voice: "Memory Voice", puppetmaster: "Puppetmaster", lily: "Lily",
 };
 const act2Chain = (scene: number, nextNode: string | null): Record<string, Line> => {
   const data = ACT2_SCENES.find((s) => s.scene === scene)!;
@@ -259,67 +259,45 @@ const act2Chain = (scene: number, nextNode: string | null): Record<string, Line>
       };
     } else if (i < data.lines.length - 1) {
       out[nodeId(i)] = { speaker, text: l.text, next: nodeId(i + 1) };
-    } else if (data.popup && !data.wheel) {
-      // End pop-up with no wheel (scene 48, Help/Leave for Sarah): the store only
-      // fires pop-ups after a wheel (or pre-wheel for 18/26/27), so the JSON
-      // options play as terminal choices with their ADAPTED UI labels and raw
-      // affinity values, plus a Continue dismiss (JSON dismiss = no change).
-      // Caveat: raw values are unscaled here (store pop-ups scale via
-      // applyAffinity) and Leave does not count toward the leave tally.
-      out[nodeId(i)] = {
-        speaker,
-        text: l.text,
-        choices: [
-          ...data.popup.options.map((o) => ({
-            label: o.label,
-            ...(nextNode ? { next: nextNode } : {}),
-            effects: [
-              { op: "affinity", id: data.popup!.target as CharacterId, n: o.raw } as Effect,
-              { op: "flag", id: `${base}_${o.id}` } as Effect,
-              { op: "flag", id: `${base}_done` } as Effect,
-            ],
-          })),
-          { label: "Continue", ...(nextNode ? { next: nextNode } : {}), effects: [{ op: "flag", id: `${base}_done` } as Effect] },
-        ],
-      };
+    } else if (data.popup) {
+      // GM fix: end-placement pop-up (48 Help/Leave, 53 Stay/Leave) via store's scaled
+      // v2 popupChoose path (Leave counted); done flag set there. No raw terminal choices.
+      out[nodeId(i)] = { speaker, text: l.text, choices: [{ label: "Continue", effects: [{ op: "flag", id: `${base}_popup_pending` }] }],
+        endPopup: { scene, target: data.popup.target as CharacterId,
+          options: data.popup.options.map((o) => o.id as "stay"|"help"|"leave"), doneFlag: `${base}_done` } };
     } else {
       out[nodeId(i)] = { speaker, text: l.text, choices: [{ label: "Continue", ...(nextNode ? { next: nextNode } : {}), effects: [{ op: "flag", id: `${base}_done` }] }] };
     }
   });
+  // GM fix: skippable scenes 47-63 are not mandatory links — Skip on the first line
+  // sets act2_sNNN_skipped (sequence gate reads done|skipped) and ends the dialogue.
+  if (!data.mandatory && scene >= 47 && scene <= 63 && out[base] && !out[base].wheel) {
+    const first = out[base];
+    out[base] = { ...first, choices: [
+      { label: "Continue", ...(first.next ? { next: first.next } : {}), ...(first.choices?.[0]?.effects ? { effects: first.choices[0].effects } : {}) },
+      { label: "Skip scene", effects: [{ op: "flag", id: `${base}_skipped` }] },
+    ], next: undefined };
+  }
   return out;
 };
 const ACT2_LINES: Record<string, Line> = {
   ...act2Chain(39, "act2_s040"),
   ...act2Chain(40, "act2_s041"),
   ...act2Chain(41, "mirror_gate"),
-  // 43/44/45 identification pending confirmation (tasks 119-121).
   ...act2Chain(43, "act2_s044"),
   ...act2Chain(44, "act2_s045"),
-  ...act2Chain(45, "act2_s046"),
-  ...act2Chain(46, "act2_s047"),
-  ...act2Chain(47, "act2_s048"),
-  ...act2Chain(48, "act2_s049"),
-  // Gap: existing scene 50 (amber_lookbook) is not in this chain.
-  ...act2Chain(49, "act2_s051"),
-  // Gap: existing scene 52 (anya_room) is not in this chain; 53 followon noted above.
-  ...act2Chain(51, "act2_s053"),
-  ...act2Chain(53, "act2_s054"),
-  ...act2Chain(54, "act2_s055"),
-  ...act2Chain(55, "act2_s056"),
-  // Gap: existing scene 57 (amber_failed) is not in this chain; 58 followon noted above.
-  ...act2Chain(56, "act2_s058"),
-  ...act2Chain(58, "act2_s059"),
-  // Gap: existing scene 60 (jess_door) is not in this chain; 61 followon noted above.
-  ...act2Chain(59, "act2_s061"),
-  ...act2Chain(61, "act2_s062"),
-  ...act2Chain(62, "act2_s063"),
-  // Gap: existing scenes 64-67 (sarah_flyers, riley_home, lily_bench, olivia_criticism).
-  ...act2Chain(63, "act2_s068"),
-  ...act2Chain(68, "act2_s069"),
-  ...act2Chain(69, "act2_s070"),
-  ...act2Chain(70, "act2_s071"),
-  ...act2Chain(71, "act2_s072"),
-  ...act2Chain(72, null),
+  // GM fix: 45-77 each end their own dialogue (next=null); logic.ts interacts trigger
+  // each at its location/phase in story order, incl. existing 50/52/57/60/64-67.
+  ...act2Chain(45, null), ...act2Chain(46, null), ...act2Chain(47, null),
+  ...act2Chain(48, null), ...act2Chain(49, null), ...act2Chain(51, null),
+  ...act2Chain(53, null), ...act2Chain(54, null), ...act2Chain(55, null),
+  ...act2Chain(56, null), ...act2Chain(58, null), ...act2Chain(59, null),
+  ...act2Chain(61, null), ...act2Chain(62, null), ...act2Chain(63, null),
+  ...act2Chain(68, null), ...act2Chain(69, null), ...act2Chain(70, null),
+  ...act2Chain(71, null), ...act2Chain(72, null),
+  // Tasks 141-145: Act II 73-77 (Puppetmaster chamber, awakening).
+  ...act2Chain(73, null), ...act2Chain(74, null), ...act2Chain(75, null),
+  ...act2Chain(76, null), ...act2Chain(77, null),
 };
 
 
@@ -813,6 +791,13 @@ export const LINES: Record<string, Line> = {
   // home invite + turnaway loc; S065_PASS is an end node, docs/story-packs/riley_pre65_v3/).
   // Confirmed stub: approved invite line only, no invented prose, nothing post-wheel.
   riley_home: { speaker: "Riley", text: loc("LOC_RILEY_PRE65_HOME_INVITE_01"), wheel: { scene: 65, outcome: { default: "Stay with it", aggressive: "Leave" } }, choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "slot" }] }] },
+  // Tasks 146-149 home gates: gate/turn-away enforced in store openTalk (affinity >=+20,
+  // old-save no grandfathering). Pass-path prose GAP: WCD_Story_Prose.txt has no scene
+  // markers, so exact 83/93/134/166 ranges are unidentified — no prose invented here.
+  amber_home: { speaker: "Amber", text: "Amber's place. (Scene 83 pass prose pending extraction.)", choices: [{ label: "Continue", effects: [{ op: "flag", id: "amber_home_done" }, { op: "flag", id: "amber_room_done" }] }] },
+  sarah_home: { speaker: "Sarah", text: "Sarah's place. (Scene 93 pass prose pending extraction.)", choices: [{ label: "Continue", effects: [{ op: "flag", id: "sarah_home_done" }, { op: "flag", id: "sarah_room_done" }] }] },
+  lily_home: { speaker: "Lily", text: "Lily's place. (Scene 134 pass prose pending extraction.)", choices: [{ label: "Continue", effects: [{ op: "flag", id: "lily_home_done" }, { op: "flag", id: "lily_room_done" }] }] },
+  jess_home: { speaker: "Jess", text: "Jess's place. (Scene 166 pass prose pending extraction.)", choices: [{ label: "Continue", effects: [{ op: "flag", id: "jess_home_done" }, { op: "flag", id: "jess_room_done" }] }] },
   riley_later: {
     speaker: "Riley",
     text: "If the bag stays closed, don't open it for me. And don't get boring.",

@@ -30,16 +30,14 @@ const open = (save, node) => { useGame.setState({ save, mode: "play", node: null
 // 81: Jess 166 / Sarah 93 home nodes are NOT wired (no LINES node, no GROK_SCENES
 // mapping, no loc) — gate data exists but nothing can turn away yet. Assert current
 // state so wiring them later fails this test loudly and gets real behavioral tests.
-test("81 Jess166/Sarah93 home turn-away not wired yet; gate data present", () => {
+test("81/150 Jess166/Sarah93/Amber83/Lily134 home gates wired + turn away <20", () => {
   assert.equal(P.JESS_HOME_SCENE, 166); assert.equal(P.SARAH_HOME_SCENE, 93);
-  assert.equal(AF.gateScene("home", "jess"), 166); assert.equal(AF.gateScene("home", "sarah"), 93);
-  assert.equal(AF.gateEnforced("home", "jess"), true); assert.equal(AF.gateEnforced("home", "sarah"), true);
-  for (const [node, who] of [["jess_home", "jess"], ["sarah_home", "sarah"], ["amber_home", "amber"], ["lily_home", "lily"]]) {
-    assert.equal(C.LINES[node], undefined, node);
-    assert.equal(SC.grokScene(node), null, node);
-    assert.equal(AF.gateTurnAway(mk({}, { [who]: -50 }), node, who), null, node);
-    const st = open(mk({ [node]: true }, { [who]: -50 }), node);
-    assert.equal(st.mode, "play", node); assert.equal(st.banner, null, node);
+  for (const [node, who, scene] of [["jess_home","jess",166],["sarah_home","sarah",93],["amber_home","amber",83],["lily_home","lily",134]]) {
+    assert.ok(C.LINES[node], node); assert.equal(SC.grokScene(node), scene, node);
+    assert.ok(AF.gateTurnAway(mk({}, { [who]: 19 }), node, who), node);
+    assert.equal(AF.gateTurnAway(mk({}, { [who]: 20 }), node, who), null, node);
+    const st = open(mk({ [node]: true }, { [who]: 19 }), node);
+    assert.equal(st.mode, "play", node); assert.ok(st.banner, node);
   }
 });
 test("81 wired home gates behave: Anya52/Riley65 turn away <20, enter at 20", () => {
@@ -171,5 +169,5 @@ test("97/98/100 npm scripts and README build tag", () => {
     assert.ok(pkg.scripts["test:game"].includes(f), f);
   assert.equal(pkg.scripts["smoke:headless"], "node scripts/headless-smoke.mjs");
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-  assert.match(readme, /rc14-tasks121-140/);
+  assert.match(readme, /rc15-tasks141-160/);
 });

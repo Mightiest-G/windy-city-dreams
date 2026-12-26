@@ -493,6 +493,13 @@ export function checkStat(save: Save, stat: StatId): number {
   return n;
 }
 
+/** Task 157: act/chapter title progression from gate flags. */
+export function actTitle(save: Save): string {
+  const f = save.flags;
+  if (f.act2_s077_done) return "Act III";
+  if (f.mirror_dead || f.act2_s039_done) return "Act II";
+  return "Act I · The Mundane";
+}
 export function objective(save: Save): string {
   if (!save.flags.saw_computer) return "The computer in the basement is still on.";
   if (!save.flags.found_stone) return "Something in the desk drawer is warmer than the room.";
@@ -1424,29 +1431,36 @@ export type Interact = {
 // shortened from the JSON headings, not prose. Scene 45 sits on the factory floor with
 // 43/44; waking scenes 46-63 resume from the basement; dream scenes 68-72 from the
 // crossroads by the Memory Palace hall.
-const ACT2_CHAIN_ORDER = [45, 46, 47, 48, 49, 51, 53, 54, 55, 56, 58, 59, 61, 62, 63, 68, 69, 70, 71, 72] as const;
+// GM fix: full story order incl. existing scenes; each act2 scene triggers only after
+// its predecessor is resolved (done|skipped|missed), followons 53/58/61 additionally
+// require attended 52/57/60 (done, not missed/skipped/turned-away).
+const ACT2_EXISTING: Record<number,string> = {50:"amber_lookbook",52:"anya_room",57:"amber_failed",60:"jess_door",64:"sarah_flyers",65:"riley_home",66:"lily_bench",67:"olivia_criticism"};
+const ACT2_FOLLOWON: Record<number,number> = {53:52,58:57,61:60};
+const act2Flag = (n: number) => `act2_s${String(n).padStart(3, "0")}_done`;
+const act2Resolved = (s: Save, n: number): boolean => (ACT2_FOLLOWON[n] && act2Resolved(s, ACT2_FOLLOWON[n]) && !act2Attended(s, ACT2_FOLLOWON[n])) ? true
+  : ACT2_EXISTING[n]
+  ? Boolean(s.flags[ACT2_EXISTING[n]+"_done"] || s.flags[ACT2_EXISTING[n]+"_missed"])
+  : Boolean(s.flags[act2Flag(n)] || s.flags[`act2_s${String(n).padStart(3,"0")}_skipped`]);
+const act2Attended = (s: Save, n: number) => ACT2_EXISTING[n]
+  ? Boolean(s.flags[ACT2_EXISTING[n]+"_done"]) && !s.flags[ACT2_EXISTING[n]+"_home_turnaway"]
+  : Boolean(s.flags[act2Flag(n)]);
 const ACT2_LABEL: Record<number, string> = {
   45: "White-light threshold", 46: "Awakening", 47: "Family dinner", 48: "Sarah's speech",
   49: "Bus downtown", 51: "Bus to Anya's", 53: "Talking about dreams", 54: "Bus home",
   55: "Returning home", 56: "Processing the day", 58: "After the failure", 59: "Under pressure",
   61: "After Jess leaves", 62: "Next morning", 63: "Conversation with Mom",
   68: "Returning to the dream", 69: "Approaching the palace", 70: "Hall of Memories",
-  71: "First memories", 72: "Forgotten memories",
+  71: "First memories", 72: "Forgotten memories", 73: "Puppetmaster chamber",
+  74: "Refuse to surrender", 75: "Lily's appearance", 76: "Defeating the Puppetmaster",
+  77: "Awakening",
 };
-const act2Flag = (n: number) => `act2_s${String(n).padStart(3, "0")}_done`;
 const act2Resume = (scenes: readonly number[], x: number, z: number): Interact[] =>
-  scenes.map((n) => {
-    const prev = ACT2_CHAIN_ORDER[ACT2_CHAIN_ORDER.indexOf(n as (typeof ACT2_CHAIN_ORDER)[number]) - 1] ?? 44;
-    return {
-      id: `act2-s${String(n).padStart(3, "0")}`,
-      x,
-      z,
-      label: ACT2_LABEL[n],
-      when: (s: Save) => Boolean(s.flags[act2Flag(prev)]) && !s.flags[act2Flag(n)],
-      run: "talk" as const,
-      node: `act2_s${String(n).padStart(3, "0")}`,
-    };
-  });
+  scenes.map((n) => ({
+    id: `act2-s${String(n).padStart(3, "0")}`, x, z, label: ACT2_LABEL[n],
+    when: (s: Save) => act2Resolved(s, n - 1) && !act2Resolved(s, n)
+      && (!ACT2_FOLLOWON[n] || act2Attended(s, ACT2_FOLLOWON[n])),
+    run: "talk" as const, node: `act2_s${String(n).padStart(3, "0")}`,
+  }));
 
 export function interacts(scene: SceneId): Interact[] {
   if (scene === "bronzeville") {
@@ -1582,7 +1596,7 @@ export function interacts(scene: SceneId): Interact[] {
       },
       // Tasks 122-135 resume points: waking Act II scenes 46-63, gated in chain
       // order (see act2Resume above); at most one is live at a time.
-      ...act2Resume([46, 47, 48, 49, 51, 53, 54, 55, 56, 58, 59, 61, 62, 63], 0, 0.6),
+      ...act2Resume([46, 47, 48, 49, 51, 53, 54, 55, 56, 58, 59, 61, 62, 63, 77], 0, 0.6),
       {
         id: "up",
         x: 0,
@@ -1920,7 +1934,7 @@ export function interacts(scene: SceneId): Interact[] {
       },
       // Tasks 136-140 resume points: dream Act II scenes 68-72 by the Memory
       // Palace hall, gated in chain order after scene 63 (see act2Resume above).
-      ...act2Resume([68, 69, 70, 71, 72], 2.8, 1.4),
+      ...act2Resume([68, 69, 70, 71, 72, 73, 74, 75, 76], 2.8, 1.4),
       {
         id: "stall",
         x: 2.2,
@@ -2022,7 +2036,7 @@ export function interacts(scene: SceneId): Interact[] {
       label: "Quiet floor",
       // Tasks 121-140: waits for the whole 45-72 chain, so it never competes with
       // the scene 45 resume point at this spot.
-      when: (s) => Boolean(s.flags.mirror_dead) && Boolean(s.flags.act2_s072_done),
+      when: (s) => Boolean(s.flags.mirror_dead) && Boolean(s.flags.act2_s045_done),
       run: "talk",
       node: "factory_quiet",
     },

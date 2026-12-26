@@ -31,6 +31,7 @@ import {
   isLate,
   nearest,
   objective,
+  actTitle,
   pendingPhone,
   sheet,
   slotLabel,
@@ -432,7 +433,7 @@ function Title({ started }: { started: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0 flex items-end p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-8">
       <section className="pointer-events-auto max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-card border border-line bg-ink p-5 sm:p-7">
-        <p className="text-sm tracking-widest text-amber uppercase">Act I · The Mundane</p>
+        <p className="text-sm tracking-widest text-amber uppercase">{actTitle(save)}</p>
         <h1 className="mt-2 font-display text-4xl leading-tight text-paper sm:text-5xl">
           Windy City Dreams
         </h1>

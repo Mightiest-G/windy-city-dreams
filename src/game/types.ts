@@ -75,6 +75,9 @@ export type Line = {
    * `default` for the flavors not listed.
    */
   wheel?: { scene: number; outcome: { default: string } & Partial<Record<FlavorId, string>> };
+  /** GM fix (48/53): end-placement Stay/Help/Leave pop-up, resolved by store popupChoose
+   * (scaled v2 delta, Leave counted); doneFlag set on choose/dismiss. */
+  endPopup?: { scene: number; target: CharacterId; options: ("stay"|"help"|"leave")[]; doneFlag: string };
 };
 
 export type CombatState = {
