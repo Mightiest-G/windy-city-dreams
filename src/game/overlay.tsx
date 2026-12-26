@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { BookOpen, Map as MapIcon, Moon, Phone, SunMedium, User } from "lucide-react";
+import { BookOpen, Map as MapIcon, Minus, Moon, Phone, SunMedium, TrendingDown, TrendingUp, User } from "lucide-react";
 import {
   CAST,
   STATS,
@@ -14,9 +14,10 @@ import {
 import { calendar } from "./calendar";
 import { POPUP_DELTA, TOAST_MS, WHEEL, name as personName, specScene, type FlavorId } from "./dialogue";
 import { sceneLocParts } from "./story-loc.gen";
-import { DungeonMinimap, MapButton } from "./minimap-view";
-import { DUNGEON_BLURB, HALL_NAME, aheadName, exitBlocked, threatChip, floorHeader, hallLock, restVitals, shownPressLog, stairsHint } from "./dungeon";
-import { CURRENCY, ELEMENT_CHART, ENEMY_BOOK, bagName, bagQty, gearById, packCounts } from "./dream";
+import { DungeonMinimap, LandscapeMinimapInset, MapButton } from "./minimap-view";
+import { visibleFrom } from "./minimap";
+import { DUNGEON_BLURB, HALL_NAME, aheadName, dreamEnemy, exitBlocked, floorOf, foeInFront, threatChip, floorHeader, hallLock, restVitals, shownPressLog, stairsHint, whereFrom } from "./dungeon";
+import { CURRENCY, ELEMENT_CHART, ENEMY_BOOK, bagName, bagQty, bookFor, elementMod, gearById, packCounts } from "./dream";
 import { nearestWard, wardById } from "./city";
 import { blockInteract, look, onInteract, sim, stick } from "./input";
 import { useTouchSticks } from "./touch";
@@ -65,8 +66,8 @@ import {
 import { BUILD_TAG } from "./build";
 import { listSlots, newestSlot, slotHeader, saveSlotLabel, slotActions, type SlotId, type SlotState } from "./save-slots";
 import { PANEL_TABS, panelTabKey, signedAffinity, bondPct, BOND_TICKS, bondUnlocks, nextBondGate, bondHistory, type PanelTabId } from "./bonds";
-import { districtLock, districtPins, isFogged, travelOptions, zoomBack, type MapZoom } from "./city-map";
-import { gridMenu, weaveRows, itemRows, GRID_REGIONS } from "./grid-ui";
+import { cityMapPoint, districtLock, districtMapPoint, districtPins, hoodStreets, isFogged, minimapPoint, recordWalkedCollector, travelOptions, withWalked, zoomBack, type MapZoom } from "./city-map";
+import { gridMenu, weaveRows, itemRows, itemActionId, GRID_REGIONS, alexStatusPips, bestNet, damagePreview, enrageLine, enemyPhaseBanner, foeCards, foeStatusPips, offScreenChip, phaseStepMs, phaseSummary, pipText, reflectApplies, reflectChip, splitPips, turnOrder, weavingReadout } from "./grid-ui";
 import type { GridAct } from "./dungeon";
 import { BIND_ACTIONS, DEFAULT_BINDS, TEXT_SCALES, applySettings, bindLabel, isBindableCode, panelKeyAction, rebind, scaledPt, type BindAction } from "./settings";
 import { journalBadge, levelUpLines } from "./results";
@@ -95,6 +96,23 @@ function hoodAt(x: number, z: number): Hood | null {
     }
   }
   return best;
+}
+
+/** Gamepad B (button 1) as Back/cancel while `active` (tasks 27, 47): edge-detected poll. */
+function useGamepadBack(active: boolean, onBack: () => void) {
+  const ref = useRef(onBack);
+  ref.current = onBack;
+  useEffect(() => {
+    if (!active) return;
+    let prev = false;
+    const id = window.setInterval(() => {
+      const pad = navigator.getGamepads?.().find((g) => g?.connected);
+      const pressed = Boolean(pad?.buttons[1]?.pressed);
+      if (pressed && !prev) ref.current();
+      prev = pressed;
+    }, 80);
+    return () => window.clearInterval(id);
+  }, [active]);
 }
 
 /** Top-right narration. Dream scenes speak for the dream; the city adds the block you are on. */
@@ -131,11 +149,13 @@ function Btn({
   onClick,
   disabled,
   tone = "ghost",
+  autoFocus,
 }: {
   children: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
   tone?: "ghost" | "solid" | "danger";
+  autoFocus?: boolean;
 }) {
   const look =
     tone === "solid"
@@ -146,6 +166,7 @@ function Btn({
   return (
     <button
       type="button"
+      autoFocus={autoFocus}
       disabled={disabled}
       onClick={onClick}
       className={`min-h-11 rounded-card px-3 py-2 text-left text-sm font-medium disabled:opacity-40 ${look}`}
@@ -199,7 +220,7 @@ function PanelShell({
       >
         <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <div className="min-w-0">
-            <p className="text-xs tracking-widest text-amber uppercase">{eyebrow}</p>
+            <p className="text-sm tracking-widest text-amber uppercase">{eyebrow}</p>
             <h2 id="panel-title" ref={titleRef} tabIndex={-1} className="truncate font-display text-2xl">{title}</h2>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -213,7 +234,7 @@ function PanelShell({
               <button key={t.id} type="button" role="tab" aria-selected={t.id === tab}
                 onClick={() => setMode(t.id)}
                 className={`min-h-11 flex-1 rounded-chip px-2 text-sm ${t.id === tab ? "bg-amber font-medium text-ink" : "bg-panel text-paper"}`}>
-                {t.label} <span className="text-xs opacity-70">{t.key}</span>
+                {t.label} <span className="text-sm opacity-70">{t.key}</span>
               </button>
             ))}
           </nav>
@@ -370,6 +391,16 @@ function Title({ started }: { started: boolean }) {
   const [slots, setSlots] = useState<SlotState[]>(() => listSlots());
   const [confirmSlot, setConfirmSlot] = useState<SlotState | null>(null);
   useEffect(() => { if (view !== "press") setSlots(listSlots()); }, [view]);
+  // Task 27: Esc / gamepad B cancels the overwrite confirm (never starts the new game).
+  useEffect(() => {
+    if (!confirmSlot) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "Escape") { e.preventDefault(); e.stopPropagation(); setConfirmSlot(null); }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [confirmSlot]);
+  useGamepadBack(Boolean(confirmSlot), () => setConfirmSlot(null));
   const pressStart = () => { unlockAudio(); setView("menu"); };
   useEffect(() => {
     if (view !== "press") return;
@@ -388,7 +419,7 @@ function Title({ started }: { started: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0 flex items-end p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-8">
       <section className="pointer-events-auto max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-card border border-line bg-ink p-5 sm:p-7">
-        <p className="text-xs tracking-widest text-amber uppercase">Act I · The Mundane</p>
+        <p className="text-sm tracking-widest text-amber uppercase">Act I · The Mundane</p>
         <h1 className="mt-2 font-display text-4xl leading-tight text-paper sm:text-5xl">
           Windy City Dreams
         </h1>
@@ -406,11 +437,11 @@ function Title({ started }: { started: boolean }) {
         {view === "menu" && (
           <div className="mt-5 flex flex-col gap-2">
             <Btn tone="solid" disabled={!continueSummary} onClick={() => { unlockAudio(); continueGame(); }}>
-              Continue{continueSummary ? <span className="block text-xs font-normal opacity-80">{continueSummary}</span> : null}
+              Continue{continueSummary ? <span className="block text-sm font-normal opacity-80">{continueSummary}</span> : null}
             </Btn>
             <Btn onClick={() => (hasSaves ? setView("new") : newGame())}>New game</Btn>
             <Btn disabled={!hasSaves} onClick={() => setView("load")}>
-              Load{!hasSaves ? <span className="block text-xs font-normal text-mute">No saves yet</span> : null}
+              Load{!hasSaves ? <span className="block text-sm font-normal text-mute">No saves yet</span> : null}
             </Btn>
             <Btn onClick={() => setView("settings")}>Settings</Btn>
             <Btn onClick={() => setView("credits")}>Credits</Btn>
@@ -422,13 +453,13 @@ function Title({ started }: { started: boolean }) {
             {slots.map((slot) => (
               <div key={String(slot.id)} className="rounded-card border border-line bg-panel p-3">
                 <p className="text-sm font-medium text-paper">{saveSlotLabel(slot.id)}</p>
-                <p className="mt-0.5 text-xs text-mute">
+                <p className="mt-0.5 text-sm text-mute">
                   {slot.state === "empty" && "Empty"}
                   {slot.state === "damaged" && "Damaged save"}
                   {slot.state === "used" && slotHeader(slot.record)}
                 </p>
                 {slot.id === "auto" ? (
-                  <p className="mt-2 text-xs text-amber">Read-only. A new run replaces this autosave at its first checkpoint.</p>
+                  <p className="mt-2 text-sm text-amber">Read-only. A new run replaces this autosave at its first checkpoint.</p>
                 ) : (
                 <div className="mt-2">
                   <Btn tone="solid" onClick={() => (slot.state === "empty" ? newGame(slot.id) : setConfirmSlot(slot))}>
@@ -444,11 +475,11 @@ function Title({ started }: { started: boolean }) {
                   {confirmSlot.state === "used" ? `The save in ${saveSlotLabel(confirmSlot.id)} (${slotHeader(confirmSlot.record)}) will be replaced by the new game. This cannot be undone.` : "The damaged save there will be replaced. This cannot be undone."}
                 </p>
                 <div className="mt-2 flex gap-2">
-                  <Btn onClick={() => setConfirmSlot(null)}>Cancel</Btn><Btn tone="danger" onClick={() => newGame(confirmSlot.id)}>Overwrite and start</Btn>
+                  <Btn autoFocus onClick={() => setConfirmSlot(null)}>Cancel</Btn><Btn tone="danger" onClick={() => newGame(confirmSlot.id)}>Overwrite and start</Btn>
                 </div>
               </div>
             )}
-            <Btn onClick={() => setView("menu")}>Back</Btn>
+            <Btn onClick={() => (confirmSlot ? setConfirmSlot(null) : setView("menu"))}>Back</Btn>
           </div>
         )}
         {view === "load" && <div className="mt-5"><SaveLoadPanel kind="load" back={() => setView("menu")} /></div>}
@@ -464,7 +495,7 @@ function Title({ started }: { started: boolean }) {
           </div>
         )}
       </section>
-      <p className="absolute right-2 bottom-1 text-[10px] text-mute">build {BUILD_TAG}</p>
+      <p className="absolute right-2 bottom-1 text-sm text-mute">build {BUILD_TAG}</p>
     </div>
   );
 }
@@ -497,7 +528,7 @@ function LoadingScreen({ place }: { place: string }) {
       aria-label="Loading the city"
     >
       <section className="w-full max-w-md rounded-card border border-line bg-ink p-5 sm:p-7">
-        <p className="text-xs tracking-widest text-amber uppercase">{place}</p>
+        <p className="text-sm tracking-widest text-amber uppercase">{place}</p>
         <h2 className="mt-2 font-display text-3xl leading-tight text-paper sm:text-4xl">
           The city is waking up
         </h2>
@@ -506,7 +537,7 @@ function LoadingScreen({ place }: { place: string }) {
         </p>
         <div className="mt-5">
           <Bar value={pct} max={100} tone="amber" />
-          <p className="mt-2 text-xs text-mute">
+          <p className="mt-2 text-sm text-mute">
             {total > 0 ? `${pct}% · ${loaded} of ${total} pieces` : "Starting…"}
           </p>
         </div>
@@ -526,16 +557,15 @@ function LoadingScreen({ place }: { place: string }) {
           </div>
         )}
       </section>
-      <p className="absolute right-2 bottom-1 text-[10px] text-mute">build {BUILD_TAG}</p>
+      <p className="absolute right-2 bottom-1 text-sm text-mute">build {BUILD_TAG}</p>
     </div>
   );
 }
 
 /** Seven-flavor wheel (dialogue-wheel.md): all seven always pickable, scores hidden. Focus, then commit. */
-function FlavorWheel({ scene }: { scene?: number }) {
+function FlavorWheel({ scene, focus, setFocus }: { scene?: number; focus: FlavorId | null; setFocus: (f: FlavorId | null) => void }) {
   const parts = scene ? sceneLocParts(scene) : null;
   const pick = useGame((s) => s.pickFlavor);
-  const [focus, setFocus] = useState<FlavorId | null>(null);
   const choose = (id: FlavorId) => (focus === id ? pick(id) : setFocus(id));
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -555,11 +585,11 @@ function FlavorWheel({ scene }: { scene?: number }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [focus, pick]);
+  }, [focus, pick, setFocus]);
   const focused = WHEEL.find((w) => w.id === focus);
   return (
-    <div className="mt-3 flex flex-col items-center gap-3">
-      <div role="radiogroup" aria-label="Dialogue tone" className="relative h-56 w-56 landscape:h-52 landscape:w-52 sm:h-80 sm:w-80">
+    <div className="wheel-wrap mt-3 flex flex-col items-center gap-3">
+      <div role="radiogroup" aria-label="Dialogue tone" className="tone-wheel relative h-56 w-56 sm:h-80 sm:w-80">
         {WHEEL.map((w, i) => {
           const a = (i / WHEEL.length) * Math.PI * 2;
           return (
@@ -580,13 +610,14 @@ function FlavorWheel({ scene }: { scene?: number }) {
             </button>
           );
         })}
-        <p className="absolute inset-x-14 top-1/2 -translate-y-1/2 text-center text-sm text-mute-strong">
+        <p className="wheel-hub absolute inset-x-14 top-1/2 -translate-y-1/2 text-center text-sm text-mute-strong">
           {focused ? (parts?.wheel[focused.id] ?? focused.hint) : "Pick a tone"}
         </p>
       </div>
-      <Btn tone="solid" disabled={!focus} onClick={() => focus && pick(focus)}>
-        {focused ? `Say it · ${parts?.wheel[focused.id] ?? focused.label}` : "Say it"}
-      </Btn>
+      <button type="button" disabled={!focus} onClick={() => focus && pick(focus)}
+        className="say-it min-h-14 rounded-card bg-amber px-4 py-2 text-sm font-medium text-ink disabled:opacity-40">
+        {focused ? `Say it · ${focused.label}` : "Say it"}
+      </button>
     </div>
   );
 }
@@ -599,6 +630,19 @@ function AffinityPopup() {
   const confirmLeave = useGame((s) => s.settings.gameplay.confirmLeave);
   const [focusIdx, setFocusIdx] = useState(0);
   useEffect(() => { setFocusIdx(0); }, [popup?.scene, popup?.ready]);
+  // Gamepad: B dismisses (no change), A chooses the focused option (dialogue-wheel §6).
+  useGamepadBack(Boolean(popup?.ready), dismiss);
+  useEffect(() => {
+    if (!popup?.ready) return;
+    let prevA = false;
+    const id = window.setInterval(() => {
+      const pad = navigator.getGamepads?.().find((g) => g?.connected);
+      const a = Boolean(pad?.buttons[0]?.pressed);
+      if (a && !prevA) { const o = popup.options[focusIdx]; if (o) choose(o); }
+      prevA = a;
+    }, 80);
+    return () => window.clearInterval(id);
+  }, [popup, focusIdx, choose]);
   useEffect(() => {
     if (!popup?.ready) return;
     const onKey = (e: KeyboardEvent) => {
@@ -625,15 +669,15 @@ function AffinityPopup() {
   } as const;
   return (
     <div className="safe-pad pointer-events-auto absolute inset-0 flex items-end justify-center bg-scrim sm:items-center" onClick={(e) => { if (e.target === e.currentTarget) dismiss(); }}>
-      <section role="dialog" aria-label="Optional affinity choice" className="max-h-[94dvh] w-full max-w-xl overflow-y-auto rounded-card border border-amber bg-ink p-5 landscape:max-w-3xl">
-        <div className="flex items-start justify-between gap-3">
+      <section role="dialog" aria-label="Optional affinity choice" className="affinity-card max-h-[94dvh] w-full max-w-xl overflow-y-auto rounded-card border border-amber bg-ink p-5 landscape:max-w-3xl">
+        <div className="affinity-head flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs tracking-widest text-amber uppercase">Optional · not part of the tone wheel</p>
+            <p className="text-sm tracking-widest text-amber uppercase">Optional · not part of the tone wheel</p>
             <h2 className="mt-1 font-display text-2xl">{specScene(popup.scene)?.title.split(" — ")[1] ?? "Before you go"}</h2>
           </div>
           <LogButton />
         </div>
-        <div role="radiogroup" aria-label="Stay, help, or leave" className="mt-4 grid gap-2 landscape:grid-cols-3">
+        <div role="radiogroup" aria-label="Stay, help, or leave" className="affinity-options mt-4 grid gap-2 landscape:grid-cols-3">
           {popup.options.map((o) => {
             // What the pick actually moves: v2 value, half before m (GDD §7.1(c1)); shown to one decimal.
             const d = scaleDelta(popup.target, o, POPUP_DELTA[o]);
@@ -652,7 +696,7 @@ function AffinityPopup() {
             );
           })}
         </div>
-        <div className="mt-3">
+        <div className="affinity-dismiss mt-3">
           <Btn onClick={dismiss}>Not now · no change</Btn>
         </div>
       </section>
@@ -665,30 +709,30 @@ function ToastView() {
   const showToasts = useGame((s) => s.settings.gameplay.showToasts);
   const clear = useGame((s) => s.clearToast);
   const logOpen = useGame((s) => s.logOpen);
+  const [paused, setPaused] = useState(false);
+  const remaining = useRef(TOAST_MS);
+  useEffect(() => { remaining.current = TOAST_MS; setPaused(false); }, [toast]);
   useEffect(() => {
     // Conversation Log open pauses dialogue (L1): the toast (and the pop-up it gates) waits.
-    if (!toast || logOpen) return;
-    // Count the 4 s from the first painted frame, not from the React commit: on slow (software GL)
-    // frames the commit-to-paint gap ate most of the old timer and the toast was gone before it was seen.
-    let t = 0;
-    let r2 = 0;
-    const r1 = window.requestAnimationFrame(() => {
-      r2 = window.requestAnimationFrame(() => {
-        t = window.setTimeout(clear, TOAST_MS);
-      });
-    });
+    // Hover/focus pauses the countdown too (dialogue-wheel §8); remaining time is kept.
+    if (!toast || logOpen || paused) return;
+    const startedAt = performance.now();
+    const t = window.setTimeout(clear, remaining.current);
     return () => {
-      window.cancelAnimationFrame(r1);
-      window.cancelAnimationFrame(r2);
       window.clearTimeout(t);
+      remaining.current = Math.max(0, remaining.current - (performance.now() - startedAt));
     };
-  }, [toast, clear, logOpen]);
+  }, [toast, clear, logOpen, paused]);
   if (!toast || !showToasts) return null;
   const rim = toast.tone === "up" ? "border-good" : toast.tone === "down" ? "border-dashed border-brick-hi" : "border-line-strong";
+  const Icon = toast.tone === "up" ? TrendingUp : toast.tone === "down" ? TrendingDown : Minus;
   return (
     <div className="safe-x absolute inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-40 flex justify-center">
-      <button type="button" role="status" onClick={clear} className={`pointer-events-auto rounded-card border-2 bg-ink px-4 py-2 text-left ${rim}`}>
-        <span className="block text-sm font-medium">{toast.tone === "up" ? "↗ " : toast.tone === "down" ? "↘ " : "− "}{toast.text}</span>
+      <button type="button" role="status" onClick={clear}
+        onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
+        className={`pointer-events-auto rounded-card border-2 bg-ink px-4 py-2 text-left ${rim}`}>
+        <span className="flex items-center gap-1.5 text-sm font-medium"><Icon className="size-4 shrink-0" aria-hidden />{toast.text}</span>
         <span className="block text-sm text-mute-strong">{toast.sub}</span>
       </button>
     </div>
@@ -710,14 +754,15 @@ function LogButton() {
   );
 }
 
-function LogRow({ entry }: { entry: LogEntry }) {
+function LogRow({ entry, textScale }: { entry: LogEntry; textScale: number }) {
+  const rowStyle = { fontSize: `${scaledPt(16, textScale as 100 | 115 | 130)}pt` };
   if (entry.kind === "choice") {
     return (
       <li className="rounded-card border border-line bg-panel px-3 py-2">
-        <p className="text-[16pt] leading-relaxed text-paper sm:text-[18px]">
+        <p className="leading-relaxed text-paper" style={rowStyle}>
           You chose · {entry.label}
           {entry.flavor && (
-            <span className="ml-2 rounded-full border border-amber px-2 py-0.5 align-middle text-xs text-amber">
+            <span className="ml-2 rounded-full border border-amber px-2 py-0.5 align-middle text-sm text-amber">
               {entry.flavor}
             </span>
           )}
@@ -738,7 +783,7 @@ function LogRow({ entry }: { entry: LogEntry }) {
         {alex && <User className="size-4" aria-hidden />}
         {narration ? "Narration" : entry.speaker}
       </p>
-      <p className={`mt-0.5 text-[16pt] leading-relaxed text-paper sm:text-[18px] ${narration ? "italic" : ""}`}>
+      <p className={`mt-0.5 leading-relaxed text-paper ${narration ? "italic" : ""}`} style={rowStyle}>
         {entry.text}
       </p>
     </li>
@@ -752,6 +797,7 @@ function LogRow({ entry }: { entry: LogEntry }) {
  */
 function ConversationLog() {
   const log = useGame((s) => s.log);
+  const textScale = useGame((s) => s.settings.textScale);
   const closeLog = useGame((s) => s.closeLog);
   const scrollRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -803,11 +849,11 @@ function ConversationLog() {
         role="dialog"
         aria-modal="true"
         aria-label="Conversation log"
-        className="flex h-dvh w-full flex-col border border-line bg-ink pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:h-[min(940px,calc(100dvh-2rem))] sm:w-[min(1200px,calc(100vw-2rem))] sm:rounded-card sm:pt-0 sm:pb-0"
+        className="flex h-dvh w-full flex-col border border-line bg-ink pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] sm:h-[min(940px,calc(100dvh-2rem))] sm:w-[min(1200px,calc(100vw-2rem))] sm:rounded-card sm:pt-0 sm:pr-0 sm:pb-0 sm:pl-0"
       >
         <header className="flex items-center gap-3 border-b border-line px-4 py-3">
           <h2 className="font-display text-2xl text-paper">Conversation log</h2>
-          <span className="rounded-full border border-amber px-2 py-0.5 text-xs text-amber">
+          <span className="rounded-full border border-amber px-2 py-0.5 text-sm text-amber">
             Dialogue paused
           </span>
           <button
@@ -827,7 +873,7 @@ function ConversationLog() {
           className="min-h-0 flex-1 overflow-y-auto px-4 py-3"
         >
           {log.length === 0 ? (
-            <p className="text-[16pt] text-mute sm:text-[18px]">Nothing has been said yet.</p>
+            <p className="text-mute" style={{ fontSize: `${scaledPt(16, textScale)}pt` }}>Nothing has been said yet.</p>
           ) : (
             <ol className="flex flex-col gap-3">
               {log.map((entry, i) => {
@@ -837,11 +883,11 @@ function ConversationLog() {
                 return (
                   <Fragment key={i}>
                     {showHeader && (
-                      <li className="mt-2 text-xs tracking-widest text-mute uppercase first:mt-0">
+                      <li className="mt-2 text-sm tracking-widest text-mute uppercase first:mt-0">
                         {header}
                       </li>
                     )}
-                    <LogRow entry={entry} />
+                    <LogRow entry={entry} textScale={textScale} />
                   </Fragment>
                 );
               })}
@@ -860,9 +906,14 @@ function ConversationLog() {
 }
 
 /** Task 4: post-wheel text capped at 45dvh gets a visible fade + scroll cue while more text is below. */
-function PostWheelText({ text }: { text: string }) {
+function PostWheelText({ text, textScale }: { text: string; textScale: number }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const [more, setMore] = useState(false);
+  const phaseSpeed = useGame((s) => s.settings.gameplay.enemyPhaseSpeed);
+  const reduceMotion = useGame((s) => s.settings.reduceMotion);
+  const [phaseShown, setPhaseShown] = useState(0);
+  const [phaseFast, setPhaseFast] = useState(false);
+  const [phaseDone, setPhaseDone] = useState(true);
   const check = () => {
     const el = ref.current;
     if (el) setMore(el.scrollHeight > el.clientHeight + 4 && el.scrollTop + el.clientHeight < el.scrollHeight - 4);
@@ -879,13 +930,14 @@ function PostWheelText({ text }: { text: string }) {
         onScroll={check}
         tabIndex={0}
         aria-label="Story text, scrollable"
-        className="mt-1 max-h-[45dvh] overflow-y-auto pr-2 text-sm leading-relaxed text-paper [scrollbar-width:thin]"
+        className="mt-1 max-h-[45dvh] overflow-y-auto pr-2 leading-relaxed text-paper [scrollbar-width:thin]"
+        style={{ fontSize: `${scaledPt(12, textScale as 100 | 115 | 130)}pt` }}
       >
         {text}
       </p>
       {more && (
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-center bg-gradient-to-t from-ink via-ink/80 to-transparent pt-8 pb-0.5">
-          <span className="rounded-full border border-amber px-2 py-0.5 text-[11px] text-amber">Scroll ↓</span>
+          <span className="rounded-full border border-amber px-2 py-0.5 text-sm text-amber">Scroll ↓</span>
         </div>
       )}
     </div>
@@ -899,6 +951,8 @@ function Dialogue() {
   const pick = useGame((s) => s.pickChoice);
   const advance = useGame((s) => s.advanceLine);
   const postWheel = useGame((s) => s.postWheel);
+  const [wheelFocus, setWheelFocus] = useState<FlavorId | null>(null);
+  useEffect(() => { setWheelFocus(null); }, [node]);
   if (postWheel) return (
     <div className="safe-pad pointer-events-none absolute inset-x-0 bottom-0">
       <section className="pointer-events-auto mx-auto max-h-[92dvh] max-w-2xl overflow-y-auto rounded-card border border-line bg-ink p-4">
@@ -906,7 +960,7 @@ function Dialogue() {
           <p className="font-display text-lg text-amber">{postWheel.speaker}</p>
           <LogButton />
         </div>
-        <PostWheelText text={postWheel.text} />
+        <PostWheelText text={postWheel.text} textScale={textScale} />
         <div className="mt-3"><Btn onClick={advance}>Continue</Btn></div>
       </section>
     </div>
@@ -915,16 +969,25 @@ function Dialogue() {
   const line = resolveLine(node, save);
   if (!line) return null;
   const choices = shownChoices(line, save);
+  const parts = line.wheel ? sceneLocParts(line.wheel.scene) : null;
+  const focusedFlavor = WHEEL.find((w) => w.id === wheelFocus);
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3">
-      <section className="pointer-events-auto mx-auto max-w-2xl rounded-card border border-line bg-ink p-4">
-        <div className="flex items-start justify-between gap-3">
-          <p className="font-display text-lg text-amber">{line.speaker}</p>
-          <LogButton />
+    <div className="safe-pad pointer-events-none absolute inset-x-0 bottom-0">
+      <section className={`dialogue-card pointer-events-auto mx-auto max-w-2xl rounded-card border border-line bg-ink p-4 ${line.wheel ? "has-wheel" : ""}`}>
+        <div className="dialogue-main">
+          <div className="flex items-start justify-between gap-3">
+            <p className="font-display text-lg text-amber">{line.speaker}</p>
+            <LogButton />
+          </div>
+          <p className="mt-1 leading-relaxed text-paper" style={{ fontSize: `${scaledPt(12, textScale)}pt` }}>{line.text}</p>
+          {line.wheel && (
+            <p className="wheel-preview mt-2 text-sm text-mute-strong" aria-live="polite">
+              {focusedFlavor ? (parts?.wheel[focusedFlavor.id] ?? focusedFlavor.hint) : "Pick a tone"}
+            </p>
+          )}
         </div>
-        <p className="mt-1 leading-relaxed text-paper" style={{ fontSize: `${scaledPt(12, textScale)}pt` }}>{line.text}</p>
         {line.wheel ? (
-          <FlavorWheel scene={line.wheel.scene} />
+          <FlavorWheel scene={line.wheel.scene} focus={wheelFocus} setFocus={setWheelFocus} />
         ) : (
         <div className="mt-3 flex flex-col gap-2">
           {choices.length === 0 && <Btn onClick={advance}>Continue</Btn>}
@@ -978,7 +1041,7 @@ function PhonePanel() {
                       />
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-medium">{c.name}</span>
-                        <span className="block truncate text-xs text-mute">
+                        <span className="block truncate text-sm text-mute">
                           {arc.stage} · {bondLabel(save.affinity[c.id])} · {phaseBlurb(c.id, save)}
                         </span>
                       </span>
@@ -1086,7 +1149,7 @@ function MapPanel() {
                 return (
                   <li key={id} className="rounded-card border border-line bg-panel p-3">
                     <p className="font-medium">{HALL_NAME[id]}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-mute">
+                    <p className="mt-1 text-sm leading-relaxed text-mute">
                       {locked ?? DUNGEON_BLURB[id]}
                     </p>
                     <div className="mt-2">
@@ -1112,7 +1175,7 @@ function MapPanel() {
   const [confirm, setConfirm] = useState<{ hood: Hood; how: "walk"|"ride"|"bus"|"taxi"; label: string; cost: number } | null>(null);
   const picked = NINE.find((d) => d.id === selected)!;
   const lock = districtLock(selected, save);
-  const origin = save.scene === "city" ? { x: sim.x, z: sim.z } : wardById(save.ward);
+  const origin = save.scene === "city" ? { x: sim.x, z: sim.z } : save.scene === "bronzeville" ? (HOODS.find((h) => h.id === "south-0") ?? wardById(save.ward)) : wardById(save.ward);
   const hereHood = hoodAt(origin.x, origin.z);
   const hood = hoodsIn(selected).find((h) => h.id === hoodId) ?? hoodsIn(selected)[0]!;
   const back = () => { if (confirm) setConfirm(null); else if (zoom > 0) setZoom(zoomBack(zoom)); else close(); };
@@ -1159,7 +1222,9 @@ function MapPanel() {
                     </button>
                   );
                 })}
-                <span className="absolute rounded-chip bg-ink px-2 py-1 text-sm text-amber" style={{ left: "46%", top: "78%" }}>▲ You{hereHood ? ` · ${hereHood.name}` : ""}</span>
+                {(() => { const pt = cityMapPoint(origin.x, origin.z); return (
+                  <span data-testid="you-are-here" className="absolute -translate-x-1/2 -translate-y-1/2 rounded-chip border border-amber bg-ink px-2 py-1 text-sm text-amber" style={{ left: `${pt.left}%`, top: `${pt.top}%` }}>▲ You{hereHood ? ` · ${hereHood.name}` : ""}</span>
+                ); })()}
               </div>
               <p className="mt-1 text-sm text-mute-strong">Stand-in art: painted labels are not approved geography. Arrows move · Enter opens · − / + zooms.</p>
               <ul className="mt-2 flex max-h-48 flex-col gap-1 overflow-y-auto sm:hidden">
@@ -1189,37 +1254,114 @@ function MapPanel() {
           </div>
         )}
         {zoom === 1 && (
-          <ul className="flex flex-col gap-2">
-            {hoodsIn(selected).map((h) => (
-              <li key={h.id} className={`rounded-card border border-line bg-panel p-3 ${isFogged(save, h.id) ? "bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(243,234,220,0.08)_6px,rgba(243,234,220,0.08)_12px)]" : ""}`}>
-                <button type="button" className="min-h-11 w-full text-left" onClick={() => { setHoodId(h.id); setZoom(2); }}>
-                  <span className="font-medium">{h.name}</span>
-                  {h.who ? " · ★ her block" : h.kind === "unique" ? " · ● its own block" : h.kind === "notable" ? " · landmark" : ""}
-                  {h.event ? " · ◆ event" : ""}{h.job ? " · shift" : ""}{h.quest ? " · errand" : ""}
-                  {isFogged(save, h.id) ? " · fog" : ""}
-                  <span className="block text-sm text-mute-strong">{isFogged(save, h.id) ? "Fog — walk its collector to clear." : h.blurb}</span>
-                </button>
-                {travelBtns(h)}
-              </li>
-            ))}
-          </ul>
+          <div className="grid gap-3 lg:grid-cols-[1.5fr_1fr]">
+            <div>
+              <div className="relative h-[320px] overflow-hidden rounded-card border border-line-strong sm:h-96" role="group" aria-label={`${picked.name} district map`}>
+                <img src={assetUrl(picked.img)} alt="" className="h-full w-full object-cover" />
+                <div aria-hidden className="absolute inset-0 bg-ink/55" />
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
+                  <polyline fill="none" stroke="#e2a04a" strokeWidth="1.2" strokeDasharray="3 2"
+                    points={hoodsIn(selected).map((h, pinIdx) => { const pt = districtMapPoint(h); return `${pt.left},${pt.top}`; }).join(" ")} />
+                </svg>
+                {hoodsIn(selected).map((h, pinIdx) => {
+                  const pt = districtMapPoint(h);
+                  const fogged = isFogged(save, h.id);
+                  return (
+                    <button key={h.id} type="button" aria-pressed={h.id === hood.id}
+                      aria-label={`${h.name}${fogged ? ", fogged" : ""}${h.who ? ", her block" : ""}`}
+                      onClick={() => setHoodId(h.id)} onDoubleClick={() => { setHoodId(h.id); setZoom(2); }}
+                      className={`absolute min-h-11 -translate-x-1/2 -translate-y-1/2 rounded-chip border-2 px-1.5 py-0.5 text-sm ${h.id === hood.id ? "border-amber bg-amber font-medium text-ink" : "border-paper bg-ink/85 text-paper"} ${fogged ? "bg-[repeating-linear-gradient(45deg,transparent,transparent_5px,rgba(243,234,220,0.25)_5px,rgba(243,234,220,0.25)_10px)]" : ""}`}
+                      style={{ left: `${pt.left}%`, top: `${pt.top}%`, transform: `translate(-50%, calc(-50% + ${pinIdx % 2 ? 20 : -20}px))` }}>
+                      {h.home ? "⌂ " : h.who ? "★ " : h.event ? "◆ " : "● "}{h.kind === "unique" || h.id === hood.id ? h.name : ""}
+                    </button>
+                  );
+                })}
+                {selected === "south" && (
+                  <>
+                    <span className="absolute rounded-chip bg-ink px-2 py-1 text-sm text-paper" style={{ left: "6%", top: "62%" }}>🚆 Sox-35th</span>
+                    <span className="absolute rounded-chip bg-ink px-2 py-1 text-sm text-paper" style={{ left: "52%", top: "88%" }}>🚆 35th-Bronzeville-IIT</span>
+                  </>
+                )}
+                {hereHood && hereHood.district === selected && (() => { const pt = districtMapPoint(hereHood); return (
+                  <span data-testid="you-are-here-district" className="absolute -translate-x-1/2 translate-y-3 rounded-chip border border-amber bg-ink px-2 py-1 text-sm text-amber" style={{ left: `${pt.left}%`, top: `${pt.top}%` }}>▲ You · {hereHood.name}</span>
+                ); })()}
+              </div>
+              <p className="mt-1 text-sm text-mute-strong">Collector dashed · fog hatch = walk it to clear · tap a neighborhood, double-tap to zoom.</p>
+            </div>
+            <article className="rounded-card border border-line bg-panel p-3">
+              <p className="font-display text-2xl">{hood.name}</p>
+              <p className="mt-1 text-sm text-mute-strong">{isFogged(save, hood.id) ? "Fog — walk its collector to clear." : hood.blurb}</p>
+              <ul className="mt-2 flex max-h-56 flex-col gap-1 overflow-y-auto" aria-label="Neighborhoods">
+                {hoodsIn(selected).filter((h) => h.kind === "unique").map((h) => (
+                  <li key={h.id}>
+                    <Btn tone={h.id === hood.id ? "solid" : "ghost"} onClick={() => setHoodId(h.id)}>
+                      {h.name}{h.who ? " · ★ her block" : ""}{isFogged(save, h.id) ? " · fog" : ""}
+                    </Btn>
+                  </li>
+                ))}
+              </ul>
+              {travelBtns(hood)}
+              <div className="mt-2"><Btn tone="solid" onClick={() => setZoom(2)}>Open neighborhood</Btn></div>
+            </article>
+          </div>
         )}
-        {zoom === 2 && (
-          <article className="rounded-card border border-line bg-panel p-4">
-            <p className="font-display text-2xl">{hood.name}</p>
-            <p className="mt-1 text-sm text-mute-strong">{hood.blurb}</p>
-            <p className="mt-2 text-sm">{isFogged(save, hood.id) ? "Fogged — streets clear after you walk the collector." : "Collector walked — streets clear."}</p>
-            <ul className="mt-2 text-sm">{districtPins(selected).filter((pin) => pin.hoodId === hood.id).map((pin) => <li key={pin.label}>{pin.icon} {pin.label}</li>)}</ul>
-            {travelBtns(hood)}
-          </article>
-        )}
+        {zoom === 2 && (() => {
+          const streets = hoodStreets(hood);
+          const fogged = isFogged(save, hood.id);
+          const alex = minimapPoint(origin.x, origin.z, hood, 36);
+          return (
+          <div className="grid gap-3 lg:grid-cols-[1.5fr_1fr]">
+            <div className="relative h-[320px] overflow-hidden rounded-card border border-line-strong bg-ink-2 sm:h-96" role="group" aria-label={`${hood.name} neighborhood map`}>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
+                {[20, 40, 60, 80].map((n) => (
+                  <g key={n} stroke="#5d6f86" strokeWidth="1.4">
+                    <line x1={n} y1="0" x2={n} y2="100" /><line x1="0" y1={n} x2="100" y2={n} />
+                  </g>
+                ))}
+                {streets.eastWest
+                  ? <line x1="0" y1="50" x2="100" y2="50" stroke="#e2a04a" strokeWidth="3" />
+                  : <line x1="50" y1="0" x2="50" y2="100" stroke="#e2a04a" strokeWidth="3" />}
+                {hood.quest && <line x1="20" y1="80" x2="80" y2="20" stroke="#b8afa1" strokeWidth="1.2" strokeDasharray="3 3" />}
+                {fogged && (
+                  <g stroke="#9c9386" strokeWidth="0.7" opacity="0.55">
+                    {Array.from({ length: 13 }, (_, i) => <line key={i} x1={i * 10 - 40} y1="100" x2={i * 10 + 40} y2="0" />)}
+                  </g>
+                )}
+              </svg>
+              <span className="absolute rounded-chip bg-ink px-2 py-1 text-sm text-amber" style={streets.eastWest ? { left: "4%", top: "44%" } : { left: "54%", top: "4%" }}>{streets.collector}</span>
+              {streets.cross.map((name, i) => (
+                <span key={name} className="absolute rounded-chip bg-ink/85 px-2 py-1 text-sm text-paper"
+                  style={streets.eastWest ? { left: i === 0 ? "16%" : "68%", top: "8%" } : { left: "6%", top: i === 0 ? "16%" : "72%" }}>{name}</span>
+              ))}
+              <span className="absolute -translate-x-1/2 -translate-y-1/2 rounded-card border-2 border-amber bg-panel px-2 py-1 text-sm text-paper" style={{ left: "50%", top: "50%" }}>
+                {hood.home ? "⌂ Parents' bungalow" : hood.who ? `★ ${hood.name} · her block` : hood.event ? `◆ ${hood.name} · event` : `● ${hood.name}`}
+              </span>
+              {hereHood?.id === hood.id && alex.visible && (
+                <span data-testid="you-are-here-hood" className="absolute -translate-x-1/2 -translate-y-1/2 rounded-chip border border-amber bg-ink px-2 py-1 text-sm text-amber" style={{ left: `${alex.left}%`, top: `${alex.top}%` }}>▲ You</span>
+              )}
+              {fogged && <span className="absolute right-2 bottom-2 rounded-chip bg-ink px-2 py-1 text-sm text-paper">Fog — unexplored</span>}
+            </div>
+            <article className="rounded-card border border-line bg-panel p-4">
+              <p className="font-display text-2xl">{hood.name}</p>
+              <p className="mt-1 text-sm text-mute-strong">{hood.blurb}</p>
+              <p className="mt-2 text-sm">{fogged ? "Fogged — streets clear after you walk the collector." : "Collector walked — streets clear."}</p>
+              <ul className="mt-2 text-sm">
+                <li>Collector: {streets.collector}</li>
+                {streets.cross.map((name) => <li key={name}>Cross street: {name}</li>)}
+                {districtPins(selected).filter((pin) => pin.hoodId === hood.id).map((pin) => <li key={pin.label}>{pin.icon} {pin.label}</li>)}
+              </ul>
+              {travelBtns(hood)}
+            </article>
+          </div>
+          );
+        })()}
         <footer className="text-sm text-mute-strong">⌂ house · ★ her block · ◆ event · ● place · 🚆 station · ▲ You</footer>
         {confirm && (
           <div role="alertdialog" aria-label="Travel confirm" className="rounded-card border border-amber bg-panel p-4">
             <p className="font-display text-xl">{confirm.hood.name}</p>
             <p className="mt-1 text-sm">{confirm.label}{confirm.cost ? ` · $${confirm.cost}` : ""} · Uses a time slot · slots per method placeholder. Nothing moves until you confirm.</p>
             <div className="mt-3 flex gap-2">
-              <Btn onClick={() => setConfirm(null)}>Cancel</Btn>
+              <Btn autoFocus onClick={() => setConfirm(null)}>Cancel</Btn>
               <Btn tone="solid" onClick={() => { const c = confirm; setConfirm(null); goHood(c.hood.id, c.how); }}>Confirm travel</Btn>
             </div>
           </div>
@@ -1229,29 +1371,44 @@ function MapPanel() {
   );
 }
 
-/** Waking HUD minimap (task 44): north-up, one neighborhood, N pip, place label, fog. */
-function WakingMinimap({ hood }: { hood: string }) {
+/** Waking HUD minimap (task 45): north-up, one neighborhood, live Alex position, N pip, fog. */
+function WakingMinimap({ hood, label, pos }: { hood: Hood | null; label: string; pos: { x: number; z: number } }) {
   const save = useGame((s) => s.save);
   const setMode = useGame((s) => s.setMode);
   if (save.scene !== "city" && save.scene !== "bronzeville") return null;
-  const fogged = HOODS.filter((h) => isFogged(save, h.id)).length;
+  const centre = hood ?? { x: pos.x, z: pos.z };
+  const place = hood?.name ?? label;
+  const nearby = HOODS.filter((h) => minimapPoint(h.x, h.z, centre).visible);
+  const alex = minimapPoint(pos.x, pos.z, centre);
+  const streetOff = (v: number) => ((v % 18) + 18) % 18;
   return (
-    <button type="button" onClick={() => setMode("map")} aria-label={`Minimap, ${hood}. Open city map`}
+    <button type="button" onClick={() => setMode("map")} aria-label={`Minimap, ${place}. Open city map`}
       className="pointer-events-auto relative h-28 w-28 shrink-0 overflow-hidden rounded-card border border-line-strong bg-ink/95 text-left sm:h-[200px] sm:w-[200px]">
       <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden>
         <rect width="100" height="100" fill="#1c2430" />
-        <path d="M0 50 H100 M50 0 V100 M0 25 H100 M0 75 H100" stroke="#5d6f86" strokeWidth="2" />
-        <path d="M20 100 C35 60 65 40 80 0" stroke="#72b8f0" strokeWidth="3" fill="none" />
-        {HOODS.slice(0, 40).map((h, i) => (
-          <circle key={h.id} cx={10 + (i % 8) * 11} cy={12 + Math.floor(i / 8) * 18} r="2"
-            fill={isFogged(save, h.id) ? "#9c9386" : "#e2a04a"} opacity={isFogged(save, h.id) ? 0.4 : 1} />
+        {[0, 25, 50, 75, 100].map((n) => (
+          <g key={n} stroke="#5d6f86" strokeWidth="1.6">
+            <line x1={n - streetOff(pos.x)} y1="0" x2={n - streetOff(pos.x)} y2="100" />
+            <line x1="0" y1={n - streetOff(pos.z)} x2="100" y2={n - streetOff(pos.z)} />
+          </g>
         ))}
-        <path d="M50 42 L56 58 L50 54 L44 58 Z" fill="#e2a04a" stroke="#141820" />
+        {nearby.map((h) => {
+          const pt = minimapPoint(h.x, h.z, centre);
+          const fogged = isFogged(save, h.id);
+          return (
+            <g key={h.id} opacity={fogged ? 0.45 : 1}>
+              <circle cx={pt.left} cy={pt.top} r={h.id === hood?.id ? 3.4 : 2.2} fill={fogged ? "#9c9386" : "#e2a04a"} stroke="#141820" />
+              {fogged && <path d={`M${pt.left - 4} ${pt.top + 4} L${pt.left + 4} ${pt.top - 4}`} stroke="#9c9386" strokeWidth="1" />}
+              {(h.home || h.who) && <text x={pt.left + 4} y={pt.top + 3} fontSize="7" fill="#f3eadc">{h.home ? "⌂" : "★"}</text>}
+            </g>
+          );
+        })}
+        <path data-testid="minimap-alex" d={`M${alex.left} ${alex.top - 5} L${alex.left + 4} ${alex.top + 4} L${alex.left} ${alex.top + 1.6} L${alex.left - 4} ${alex.top + 4} Z`}
+          fill="#e2a04a" stroke="#141820" strokeWidth="0.8" />
       </svg>
       <span className="absolute top-1 right-2 text-sm font-bold text-paper">N ↑</span>
-      <span className="absolute bottom-1 left-2 rounded-chip bg-ink/85 px-1 text-sm text-paper">{hood}</span>
-      <span className="absolute right-1 bottom-1 rounded-chip bg-amber px-1 text-xs font-medium text-ink">Map ⤢</span>
-      <span className="sr-only">{fogged} neighborhoods fogged</span>
+      <span className="absolute bottom-1 left-2 max-w-[70%] truncate rounded-chip bg-ink/85 px-1 text-sm text-paper">{place}</span>
+      <span className="absolute right-1 bottom-1 rounded-chip bg-amber px-1 text-sm font-medium text-ink">Map ⤢</span>
     </button>
   );
 }
@@ -1265,7 +1422,7 @@ function JournalPanel() {
   const badge = journalBadge(stats.points);
   return (
     <PanelShell tab="journal" eyebrow="Notebook" title="What you kept" onClose={close}
-      headerRight={badge ? <span className="rounded-full bg-amber px-2 py-1 text-xs font-medium text-ink">{badge} to spend</span> : undefined}>
+      headerRight={badge ? <span className="rounded-full bg-amber px-2 py-1 text-sm font-medium text-ink">{badge} to spend</span> : undefined}>
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-2">
           <Btn tone={tab === "notes" ? "solid" : "ghost"} onClick={() => setTab("notes")}>
@@ -1319,7 +1476,7 @@ function JournalPanel() {
               Waking stones {packCounts(save).stones}. {CURRENCY} {save.dreamCoins}. Dreamstones{" "}
               {packCounts(save).dreamStones}.
             </p>
-            <p className="text-xs text-mute">
+            <p className="text-sm text-mute">
               HP {stats.hp} · DE {stats.de} · DH {stats.dhMax} · STR {stats.atk} · DEF {stats.def} ·
               INT {stats.intAtk} · Willpower {stats.willpower} · HIT {stats.hit} · SPD {stats.spd} · MV{" "}
               {stats.mov}
@@ -1333,7 +1490,7 @@ function JournalPanel() {
                   <p className="text-sm font-medium">
                     {stat.name} · {stats[stat.id]}
                   </p>
-                  <p className="text-xs text-mute">{stat.hint}</p>
+                  <p className="text-sm text-mute">{stat.hint}</p>
                 </div>
                 <Btn disabled={stats.points <= 0} tone="solid" onClick={() => spend(stat.id)}>
                   Plus
@@ -1373,19 +1530,19 @@ function JournalPanel() {
                               ? " · stands with you"
                               : ""}
                       </p>
-                      <p className="text-xs text-mute">{entry.look}</p>
-                      <p className="mt-1 text-xs text-mute">
+                      <p className="text-sm text-mute">{entry.look}</p>
+                      <p className="mt-1 text-sm text-mute">
                         HP {entry.hp} · DE {entry.de} · ATK {entry.atk} · DEF {entry.def} · INT{" "}
                         {entry.int} · RES {entry.res} · SPD {entry.spd} · HIT {entry.hit} · MOV{" "}
                         {entry.mov}
                       </p>
                       {entry.phases?.map((phase) => (
-                        <p key={phase.name} className="text-xs text-mute">
+                        <p key={phase.name} className="text-sm text-mute">
                           {phase.name} · HP {phase.hp} · ATK {phase.atk} · DEF {phase.def} · INT{" "}
                           {phase.int} · RES {phase.res} · SPD {phase.spd} · HIT {phase.hit}
                         </p>
                       ))}
-                      <p className="text-xs text-mute">
+                      <p className="text-sm text-mute">
                         {entry.element}
                         {entry.weak ? ` · weak to ${entry.weak}` : ""}
                         {entry.resist ? ` · resists ${entry.resist}` : ""}
@@ -1402,7 +1559,7 @@ function JournalPanel() {
               {ENEMY_BOOK.filter((entry) => !entry.hall).map((entry) => (
                 <article key={entry.id} className="rounded-card border border-line bg-panel p-3">
                   <p className="font-display text-lg">{entry.name}</p>
-                  <p className="text-xs text-mute">{entry.look}</p>
+                  <p className="text-sm text-mute">{entry.look}</p>
                   <p className="mt-1 text-sm leading-relaxed text-mute">{entry.note}</p>
                 </article>
               ))}
@@ -1460,7 +1617,7 @@ function BondsPanel() {
         </div>
       </div>
       <div className="mt-3">{bar(value)}</div>
-      <p className="mt-1 flex justify-between text-xs text-mute-strong"><span>−150 Bad</span><span>0</span><span>+20</span><span>+40</span><span>+290</span></p>
+      <p className="mt-1 flex justify-between text-sm text-mute-strong"><span>−150 Bad</span><span>0</span><span>+20</span><span>+40</span><span>+290</span></p>
       {next && <p className="mt-2 text-sm">{next.toGo} to go · {signedAffinity(next.at)} opens {next.label.toLowerCase()}</p>}
       <ul className="mt-3 flex flex-col gap-1">
         {bondUnlocks(value).map((g) => (
@@ -1521,7 +1678,7 @@ function CombatPanel() {
       <section className="pointer-events-auto mx-auto max-w-2xl rounded-card border border-line bg-ink p-4">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="text-xs tracking-widest text-amber uppercase">Dream</p>
+            <p className="text-sm tracking-widest text-amber uppercase">Dream</p>
             <h2 className="font-display text-2xl">{enemy.name}</h2>
           </div>
           <p className="text-sm text-mute">
@@ -1591,13 +1748,13 @@ function EndingsPanel({ save }: { save: Save }) {
         {who ? ` · ${who} (${pick.band})` : pick.id === "PER_WOMAN" ? " · nobody met yet" : ""}
         {pick.variant ? " · stays asleep" : ""}
       </p>
-      <p className="text-xs text-mute">
+      <p className="text-sm text-mute">
         Priority {(pick.refused ? ENDINGS_CONFIG.priority.refuse : ENDINGS_CONFIG.priority.general).join(" > ")}. The
         first tier that qualifies plays.
       </p>
       <ul className="flex flex-col gap-1">
         {endingChecks(save).map((row) => (
-          <li key={row.id} className="rounded-card border border-line bg-panel p-2 text-xs">
+          <li key={row.id} className="rounded-card border border-line bg-panel p-2 text-sm">
             <span className="font-medium">{ENDING_NAME[row.id]}</span> · {row.pass ? "qualifies" : "not yet"} ·{" "}
             <span className="text-mute">{row.why}</span>
             {row.reach && <span className="block text-amber">{row.reach}</span>}
@@ -1614,7 +1771,7 @@ const signed = (n: number) => (n > 0 ? `+${fmtAffinity(n)}` : fmtAffinity(n));
 function AffinityBreakdown({ who, save }: { who: CharacterId; save: Save }) {
   const b = breakdown(save, who);
   return (
-    <div className="mt-2 rounded-card border border-line p-2 text-xs text-mute">
+    <div className="mt-2 rounded-card border border-line p-2 text-sm text-mute">
       <p>
         Affinity {signed(b.value)} / ±{AFFINITY_RANGE.max} · {b.band[0]!.toUpperCase()}
         {b.band.slice(1)} (Good ≥ +{BANDS.good}, Bad ≤ {BANDS.bad})
@@ -1644,16 +1801,48 @@ function AffinityBreakdown({ who, save }: { who: CharacterId; save: Save }) {
 function DreamBar() {
   const save = useGame((s) => s.save);
   const act = useGame((s) => s.gridAct);
+  const leaveHall = useGame((s) => s.leaveHall);
   const equip = useGame((s) => s.equip);
   const [drawer, setDrawer] = useState<"pack" | "chart" | null>(null);
   const [sub, setSub] = useState<"weave" | "item" | null>(null);
   const [more, setMore] = useState(false);
+  const phaseSpeed = useGame((s) => s.settings.gameplay.enemyPhaseSpeed);
+  const reduceMotion = useGame((s) => s.settings.reduceMotion);
+  const [phaseShown, setPhaseShown] = useState(0);
+  const [phaseFast, setPhaseFast] = useState(false);
+  const [phaseDone, setPhaseDone] = useState(true);
   const pack = drawer === "pack";
   const chart = drawer === "chart";
   const run = save.dreamRun;
   // rc5-bal7 (PF: the Pack stayed open over the log): any press (step, turn, action) closes the drawer.
   const pressNo = run?.pressNo ?? 0;
   useEffect(() => { setDrawer(null); setSub(null); }, [pressNo]);
+  // Task 63 (§10): enemy phase already resolved in the engine; this only paces how its lines are shown.
+  const pressLines = run ? shownPressLog(run) : [];
+  useEffect(() => {
+    if (!pressNo || pressLines.length < 2) { setPhaseDone(true); return; }
+    setPhaseFast(false);
+    if (phaseSpeed === "instant") { setPhaseShown(pressLines.length); setPhaseDone(false); return; }
+    setPhaseShown(1); setPhaseDone(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pressNo]);
+  useEffect(() => {
+    if (phaseDone || phaseShown >= pressLines.length) return;
+    const id = window.setTimeout(() => setPhaseShown((n) => n + 1), phaseStepMs(phaseSpeed, phaseFast, reduceMotion));
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phaseShown, phaseDone, phaseFast, phaseSpeed, reduceMotion, pressNo]);
+  useEffect(() => {
+    if (phaseDone) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "ShiftLeft" || e.code === "ShiftRight") setPhaseFast(true);
+      if (e.code === "Enter") setPhaseShown(pressLines.length);
+    };
+    const offKey = (e: KeyboardEvent) => { if (e.code.startsWith("Shift")) setPhaseFast(false); };
+    window.addEventListener("keydown", onKey); window.addEventListener("keyup", offKey);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("keyup", offKey); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phaseDone, pressNo]);
   // RG7: level-up notice is the store banner only; no duplicate dream-panel HP note.
   if (!run || save.scene !== "dungeon") return null;
   const stats = sheet(save);
@@ -1671,137 +1860,211 @@ function DreamBar() {
           : "Soul Gate";
   const ready = gate === "Soul Gate";
   const food = bagQty(save, "food");
-  const pool = Math.min(stats.de, run.de + 4);
   const ahead = aheadName(save, stats.range);
+  const menu = gridMenu({ foeInReach: Boolean(ahead), weaveCost: stats.weaveCost, de: run.de, stones: packCounts(save).stones, food, dreamStones: packCounts(save).dreamStones, soulReady: ready, soulLabel: gate, mov: stats.mov, movesLeft: run.moves });
+  const map = floorOf(run, save);
+  const livingFoes = map.ents.filter((e) => (e.kind === "enemy" || e.kind === "boss") && !run.cleared.includes(e.id));
+  const focusedEnt = foeInFront(run, map, stats.range) ?? livingFoes[0] ?? null;
+  const sealed = livingFoes.length > 0 && livingFoes.every((e) => e.kind === "boss");
+  const cards = foeCards(livingFoes.map((e) => {
+    const book = bookFor(e.enemyId ?? "");
+    const enemy = dreamEnemy(e.enemyId ?? "", run.scripts[`ph:${e.id}`] ?? 0);
+    const pos = run.positions?.[e.id] ?? { x: e.x, z: e.z };
+    return { id: e.id, name: enemy?.name ?? book.name, role: e.kind === "boss" ? "Boss" as const : "Mob" as const,
+      hp: run.wounds[e.id] ?? enemy?.hp ?? book.hp, hpMax: enemy?.hp ?? book.hp, dePool: book.de,
+      pips: foeStatusPips(run.foeFx?.[e.id]), reflect: reflectChip(book.trick),
+      seesYou: visibleFrom(map, pos.x, pos.z).includes(run.z * map.w + run.x),
+      enrage: book.id === "real-alex" ? enrageLine(run.scripts[`own:${e.id}`] ?? 0) : null };
+  }), focusedEnt?.id ?? null);
+  const focusedCard = cards.find((c) => c.focused) ?? null;
+  const focusedBook = focusedEnt ? bookFor(focusedEnt.enemyId ?? "") : null;
+  const focusedEnemy = focusedEnt ? dreamEnemy(focusedEnt.enemyId ?? "", run.scripts[`ph:${focusedEnt.id}`] ?? 0) : null;
+  const previewFor = (mental: boolean, power: number, hit: number) => focusedEnemy && focusedBook ? damagePreview({
+    power, hit, foeSpd: focusedEnemy.spd, foeDef: mental ? focusedEnemy.res : focusedEnemy.def,
+    mult: elementMod(mental ? "dream" : stats.element, focusedBook.element) * (focusedBook.weak === (mental ? "dream" : stats.element) ? 1.25 : focusedBook.resist === (mental ? "dream" : stats.element) ? 0.35 : 1),
+    reflect: reflectApplies(focusedBook.trick, mental), mental, alexDef: stats.def, alexWillpower: stats.willpower, alexHp: run.hp,
+  }) : null;
+  const strikePreview = previewFor(false, stats.atk, stats.hit);
+  const weavePreview = previewFor(true, stats.intAtk * stats.weavePower, stats.hit);
+  const star = bestNet([
+    { id: "strike", net: strikePreview?.net ?? 0, legal: Boolean(ahead) },
+    { id: "weave", net: weavePreview?.net ?? 0, legal: Boolean(ahead) && run.de >= stats.weaveCost },
+  ]);
+  const weaving = weavingReadout(save.gear?.weapon, { de: run.de, foeInReach: Boolean(ahead) });
+  const order = turnOrder(run.turnNo ?? 1, livingFoes.map((e) => ({ id: e.id, name: bookFor(e.enemyId ?? "").name,
+    skips: (run.scripts[`lost:${e.id}`] ?? 0) > 0 })), run.turn === "enemy" ? (livingFoes[0]?.id ?? null) : "alex");
+  const [alexDebuffs, alexBuffs] = splitPips(alexStatusPips(run));
+  const summary = phaseSummary(pressLines);
+  const phaseBanner = !phaseDone && focusedCard ? enemyPhaseBanner({ letter: focusedCard.letter, name: focusedCard.name,
+    index: Math.min(cards.length - 1, Math.max(0, phaseShown - 1)), total: Math.max(1, cards.length), sealed }) : null;
+  const menuBtn = (row: (typeof menu)[number]) => (
+    <button key={row.id} type="button" disabled={row.disabled} title={row.reason}
+      onClick={() => {
+        if (row.id === "weave-menu") setSub(sub === "weave" ? null : "weave");
+        else if (row.id === "item-menu") setSub(sub === "item" ? null : "item");
+        else if (row.id === "move") setSub(null);
+        else act(row.id as GridAct);
+      }}
+      className="min-h-14 rounded-card border-2 border-line-strong bg-panel px-3 py-2 text-left text-sm font-medium text-paper disabled:opacity-50">
+      <span aria-hidden>{row.key} </span>{row.label}{row.sub ? ` · ${row.sub}` : ""}
+      {row.reason && <span className="block text-sm font-normal text-mute-strong">{row.reason}</span>}
+    </button>
+  );
+  const card = "pointer-events-auto min-w-0 rounded-card border border-line bg-ink/95 p-2 sm:p-3";
   return (
-    <div data-hud="dream-panel" data-regions={GRID_REGIONS.join(" ")} className="pointer-events-auto max-h-[42dvh] w-full max-w-xl overflow-y-auto rounded-card border border-line bg-ink/95 p-2 sm:max-h-[60vh] sm:p-3">
-      <p data-region="turn-banner" className="text-sm font-medium text-amber">{run.turn === "enemy" ? "Enemy turn" : "Your turn"} · Turn {run.turnNo ?? 1}</p>
-      <div data-region="alex-plate" className="mt-1">
-        <p className="text-sm font-medium">Alex</p>
+    <div data-hud="dream-panel" data-regions={GRID_REGIONS.join(" ")} className="combat-regions pointer-events-none fixed inset-0 z-20">
+      <p data-region="turn-banner" className={`${card} text-center text-sm font-medium text-amber`}>
+        {phaseBanner ?? `${run.turn === "enemy" ? "Enemy turn" : "Your turn"} · Turn ${run.turnNo ?? 1}`}
+        <span className="block text-sm font-normal text-mute-strong">{floorHeader(run, save)}{exitBlocked(save) ? " · ◉ Spotted" : ""}</span>
+        <span className="mt-1 flex flex-wrap justify-center gap-1" data-testid="turn-order" aria-label={`Round ${order.round}. ${order.caption}`}>
+          <span className="text-sm">Round {order.round}</span>
+          {order.chips.map((c) => (
+            <span key={c.id} data-current={c.current || undefined}
+              className={`rounded-full border px-2 text-sm ${c.current ? "border-amber text-amber" : "border-line text-mute-strong"}`}>
+              {c.current ? "▶ " : ""}{c.label}
+            </span>
+          ))}
+        </span>
+        <span className="block text-sm font-normal text-mute-strong">{order.caption}</span>
+      </p>
+      <div data-region="alex-plate" className={card}>
+        <p className="text-sm font-medium">Alex · MOV {stats.mov}</p>
         <div className="mt-1 h-2 rounded-full bg-panel" aria-label={`HP ${run.hp} of ${stats.hp}`}><div className="h-full rounded-full bg-hp" style={{ width: `${Math.max(0, Math.min(100, (run.hp / stats.hp) * 100))}%` }} /></div>
         <div className="mt-1 h-2 rounded-full bg-panel" aria-label={`DE ${run.de} of ${stats.de}`}><div className="h-full rounded-full bg-de" style={{ width: `${Math.max(0, Math.min(100, (run.de / stats.de) * 100))}%` }} /></div>
         <p className="tabular mt-1 text-sm text-mute-strong">HP {run.hp}/{stats.hp} · DE {run.de}/{stats.de} · DH {run.dh}/{stats.dhMax} · Moves {run.moves}/{stats.mov}</p>
-      </div>
-      <p className="text-xs text-mute">
-        STR {stats.atk} · DEF {stats.def} · INT {stats.intAtk} · Willpower {stats.willpower} · HIT {stats.hit} ·
-        SPD {stats.spd} · {stats.element}
-      </p>
-      <div data-region="foe-stack">{ahead && <p className="text-sm text-paper">Foe in reach · {ahead}</p>}</div>
-      {threat && (
-        <p className="mt-1 text-xs text-red-300" data-testid="threat-chip">
-          ⚠ {threat}
+        <p className="text-sm text-mute-strong">
+          STR {stats.atk} · DEF {stats.def} · INT {stats.intAtk} · Willpower {stats.willpower} · HIT {stats.hit} · SPD {stats.spd} · {stats.element}
         </p>
-      )}
-      {run.log.length > 0 && (
-        // Last three lines (rc4 PF pass 3): the enemy phase's fear lines ("It's already on you.", "Alex shakes
-        // off the fear.") land just before the next turn's "Fear takes the action", so one line hid them.
-        <div data-region="log" aria-label="Combat log" className="mt-1 text-sm text-mute-strong">
-          {/* rc5-bal5: the whole last press (player line first), not the last three lines of the buffer. */}
-          {/* rc5-bal7: the last press's lines, cleared PRESS_LOG_PRESSES presses later (no stale "The floor is clear"). */}
-          {(run.pressLog ? shownPressLog(run) : run.log.slice(-3)).map((line, i) => (
-            <p key={`${run.log.length}-${i}`}>{line}</p>
-          ))}
-        </div>
-      )}
-      {chart && (
-        <ul className="mb-2 max-h-[28vh] overflow-y-auto text-xs text-mute">
-          {ELEMENT_CHART.map((row) => (
-            <li key={row.from}>
-              {row.from} beats {row.beats}.
-            </li>
-          ))}
-        </ul>
-      )}
-      {pack && (
-        <ul className="mb-2 flex max-h-[28vh] flex-col gap-2 overflow-y-auto">
-          {(["weapon", "head", "chest", "arms", "legs", "feet"] as const).map((slot) => {
-            const worn = save.gear?.[slot];
-            const piece = worn ? gearById(worn) : undefined;
-            return (
-              <li key={slot} className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-mute">
-                  {slot} · {piece?.name ?? "empty"}
-                </span>
-                {worn && <Btn onClick={() => equip(worn)}>Put away</Btn>}
-              </li>
-            );
-          })}
-          {packCounts(save).rows.map((row) => {
-            const piece = gearById(row.id);
-            return (
-              <li key={row.id} className="flex items-center justify-between gap-2 text-xs">
-                <span>
-                  {bagName(row.id)} · {row.qty}
-                </span>
-                {piece && <Btn onClick={() => equip(row.id)}>Equip</Btn>}
-              </li>
-            );
-          })}
-          {/* rc5-bal5: waking stones and Dreamstones are counters on the save, not bag rows, so the Pack never
-              listed them (PF: "Pack lists only food · 2"). */}
-          <li className="flex items-center justify-between gap-2 text-xs">
-            <span>Waking stone · {packCounts(save).stones}</span>
-          </li>
-          <li className="flex items-center justify-between gap-2 text-xs">
-            <span>Dreamstone · {packCounts(save).dreamStones}</span>
-          </li>
-          {packCounts(save).rows.length === 0 && (
-            <li className="text-xs text-mute">The pack is empty.</li>
-          )}
-        </ul>
-      )}
-      <div data-region="confirm-bar" className="mt-2 text-sm text-mute-strong" aria-live="polite">
-        {sub === "weave" ? "Weave — pick a weave, or Back." : sub === "item" ? "Item — pick an item, or Back." : ahead ? `Attack ${ahead}?` : "Pick an action. Move with the stick or WASD."}
+        {(alexDebuffs.length > 0 || alexBuffs.length > 0) && (
+          <p className="mt-1 flex flex-wrap items-center gap-1" data-testid="alex-pips">
+            {alexDebuffs.map((pip) => <span key={pip.name} className="rounded-full border border-line px-2 text-sm" title={pip.icon}>● {pipText(pip)}</span>)}
+            {alexDebuffs.length > 0 && alexBuffs.length > 0 && <span aria-hidden className="mx-1 border-l border-line pl-1" />}
+            {alexBuffs.map((pip) => <span key={pip.name} className="rounded-full border border-amber px-2 text-sm" title={pip.icon}>● {pipText(pip)}</span>)}
+          </p>
+        )}
       </div>
-      <nav data-region="action-menu" aria-label="Combat actions" className="mt-2 grid grid-cols-2 gap-2 landscape:grid-cols-4 sm:grid-cols-4">
-        {gridMenu({ foeInReach: Boolean(ahead), weaveCost: stats.weaveCost, de: pool, stones: packCounts(save).stones, food, dreamStones: packCounts(save).dreamStones, soulReady: ready, soulLabel: gate, mov: stats.mov, movesLeft: run.moves })
-          .filter((row) => row.group === "core" || more)
-          .map((row) => (
-            <button key={row.id} type="button" disabled={row.disabled} title={row.reason}
-              onClick={() => {
-                if (row.id === "weave-menu") setSub(sub === "weave" ? null : "weave");
-                else if (row.id === "item-menu") setSub(sub === "item" ? null : "item");
-                else if (row.id === "move") setSub(null);
-                else act(row.id as GridAct);
-              }}
-              className="min-h-14 rounded-card border-2 border-line-strong bg-panel px-3 py-2 text-left text-sm font-medium text-paper disabled:opacity-50">
-              <span aria-hidden>{row.key} </span>{row.label}{row.sub ? ` · ${row.sub}` : ""}
-              {row.reason && <span className="block text-sm font-normal text-mute-strong">{row.reason}</span>}
+      <div data-region="minimap" aria-hidden className="pointer-events-none" />
+      <div data-region="foe-stack" className={`${card} overflow-y-auto`}>
+        {cards.length === 0 && <p className="text-sm text-paper">No foes left on this floor.</p>}
+        {cards.map((c) => c.focused ? (
+          <div key={c.id} data-testid="foe-card">
+            <p className="text-sm font-medium text-paper">{c.letter} · {c.name} · {c.role}</p>
+            <div className="mt-1 h-2 rounded-full bg-panel" aria-label={`HP ${c.hp} of ${c.hpMax}`}><div className="h-full rounded-full bg-hp" style={{ width: `${Math.max(0, Math.min(100, (c.hp / c.hpMax) * 100))}%` }} /></div>
+            <p className="tabular mt-1 text-sm text-mute-strong">HP {c.hp} / {c.hpMax}</p>
+            <div className="mt-1 h-1 rounded-full bg-panel" aria-label={`DE pool ${c.dePool}`}><div className="h-full w-full rounded-full bg-de" /></div>
+            <p className="text-sm text-mute-strong">DE pool {c.dePool} · a casting pool, not a second health bar</p>
+            {c.pips.length > 0 && <p className="mt-1 flex flex-wrap gap-1">{c.pips.map((pip) => <span key={pip.name} className="rounded-full border border-line px-2 text-sm" title={pip.icon}>● {pipText(pip)}</span>)}</p>}
+            {c.reflect && <p className="mt-1 text-sm text-red-300" data-testid="reflect-chip">{c.reflect}</p>}
+            {c.enrage && <p className="mt-1 text-sm text-amber">{c.enrage}</p>}
+            <p className="mt-1 text-sm text-mute-strong">{c.seesYou ? "◉ Sees you" : "○ Doesn't see you"}</p>
+          </div>
+        ) : (
+          <p key={c.id} className="mt-1 text-sm text-mute-strong" data-testid="foe-compact">{c.compact}</p>
+        ))}
+        {threat && <p className="mt-1 text-sm text-red-300" data-testid="threat-chip">⚠ {threat}</p>}
+        {livingFoes.filter((e) => { const pos = run.positions?.[e.id] ?? e; return !visibleFrom(map, run.x, run.z).includes(pos.z * map.w + pos.x); })
+          .slice(0, 3).map((e) => <p key={`off-${e.id}`} className="mt-1 text-sm text-mute-strong">{offScreenChip(bookFor(e.enemyId ?? "").name, whereFrom(run, run.positions?.[e.id] ?? e))}</p>)}
+      </div>
+      <div data-region="log" aria-label="Combat log" className={`${card} text-sm text-mute-strong`}>
+        {(run.pressLog ? shownPressLog(run) : run.log.slice(-3)).map((line, i) => (
+          <p key={`${run.log.length}-${i}`}>{line}</p>
+        ))}
+        {run.log.length === 0 && <p>Pick an action.</p>}
+      </div>
+      <div data-region="confirm-bar" className={`${card} flex items-center justify-between gap-2 text-sm text-mute-strong`} aria-live="polite">
+        <span>
+          {sub === "weave" ? "Weave — pick a weave, or Back." : sub === "item" ? "Item — pick an item, or Back." : ahead ? `Attack ${ahead}?` : "Pick an action. Move with the stick or WASD."}
+          {ahead && strikePreview && <span className="block" data-testid="damage-preview">Attack{star === "strike" ? " ★ best net" : ""}: {strikePreview.line} · {strikePreview.sub}{strikePreview.lethalReflect ? " · ⚠ Reflect could drop you" : ""}</span>}
+          {ahead && weavePreview && <span className="block">Weave{star === "weave" ? " ★ best net" : ""}: {weavePreview.line} · {weavePreview.sub}{weavePreview.lethalReflect ? " · ⚠ Reflect could drop you" : ""}</span>}
+          {!phaseDone && <span className="block" data-testid="phase-summary">{summary.title}: {summary.lines.slice(0, phaseShown).join(" ")}</span>}
+        </span>
+        {!phaseDone && (
+          <span className="flex gap-1">
+            <Btn onClick={() => setPhaseFast(!phaseFast)}>Fast</Btn>
+            <Btn onClick={() => setPhaseShown(pressLines.length)}>Skip</Btn>
+            <Btn onClick={() => setPhaseDone(true)}>Close</Btn>
+          </span>
+        )}
+        {sub && <Btn onClick={() => setSub(null)}>Back</Btn>}
+      </div>
+      <nav data-region="action-menu" aria-label="Combat actions" className={`${card} flex min-h-0 flex-col gap-2 overflow-y-auto`}>
+        {chart && (
+          <ul className="flex flex-col gap-1 text-sm text-mute-strong">
+            {ELEMENT_CHART.map((row) => <li key={row.from}>{row.from} beats {row.beats}.</li>)}
+          </ul>
+        )}
+        {pack && (
+          <ul className="flex flex-col gap-2">
+            {(["weapon", "head", "chest", "arms", "legs", "feet"] as const).map((slot) => {
+              const worn = save.gear?.[slot];
+              const piece = worn ? gearById(worn) : undefined;
+              return (
+                <li key={slot} className="flex items-center justify-between gap-2 text-sm">
+                  <span className="text-mute-strong">{slot} · {piece?.name ?? "empty"}</span>
+                  {worn && <Btn onClick={() => equip(worn)}>Put away</Btn>}
+                </li>
+              );
+            })}
+            {packCounts(save).rows.map((row) => {
+              const piece = gearById(row.id);
+              return (
+                <li key={row.id} className="flex items-center justify-between gap-2 text-sm">
+                  <span>{bagName(row.id)} · {row.qty}</span>
+                  {piece && <Btn onClick={() => equip(row.id)}>Equip</Btn>}
+                </li>
+              );
+            })}
+            <li className="flex items-center justify-between gap-2 text-sm"><span>Waking stone · {packCounts(save).stones}</span></li>
+            <li className="flex items-center justify-between gap-2 text-sm"><span>Dreamstone · {packCounts(save).dreamStones}</span></li>
+            {packCounts(save).rows.length === 0 && <li className="text-sm text-mute-strong">The pack is empty.</li>}
+          </ul>
+        )}
+        {!drawer && !sub && (
+          <>
+            <div className="combat-core grid grid-cols-2 gap-2">{menu.filter((r) => r.group === "core").map(menuBtn)}</div>
+            <button type="button" aria-expanded={more} onClick={() => setMore(!more)}
+              className="min-h-11 rounded-card border-2 border-line-strong bg-panel px-3 py-1 text-left text-sm font-medium">
+              {more ? "MORE ▴" : "MORE ▾"}
             </button>
-          ))}
-        <button type="button" aria-expanded={more} onClick={() => setMore(!more)}
-          className="min-h-14 rounded-card border-2 border-line-strong bg-panel px-3 py-2 text-left text-sm font-medium">
-          {more ? "Less ▴" : "MORE ▾"}
-        </button>
-        <Btn tone={pack ? "solid" : "ghost"} onClick={() => setDrawer(pack ? null : "pack")}>Pack</Btn>
-        <Btn tone={chart ? "solid" : "ghost"} onClick={() => setDrawer(chart ? null : "chart")}>Chart</Btn>
+            {more && <div className="combat-more grid grid-cols-3 gap-2">{menu.filter((r) => r.group === "more").map(menuBtn)}</div>}
+          </>
+        )}
+        {sub === "weave" && (
+          <ul className="flex flex-col gap-2" aria-label="Weave submenu">
+            {weaving && (
+              <li className={`rounded-card border px-3 py-2 text-sm ${weaving.disabled ? "border-dashed border-line text-mute-strong" : "border-line-strong text-paper"}`} data-testid="weaving-readout">
+                {weaving.line}{weaving.reason ? ` · ${weaving.reason}` : ""}
+                {weavePreview && <span className="block">{weavePreview.line}</span>}
+              </li>
+            )}
+            {weaveRows({ de: run.de, weaveCost: stats.weaveCost, foeInReach: Boolean(ahead), focusReach: Boolean(aheadName(save, 2)) }).map((row) => (
+              <li key={row.id}>
+                <button type="button" disabled={row.disabled} onClick={() => act(row.id as GridAct)}
+                  className="min-h-14 w-full rounded-card border border-line-strong bg-panel px-3 py-2 text-left text-sm disabled:opacity-50">
+                  {row.label} · {row.cost} DE · {row.reach}{row.reason ? ` · ${row.reason}` : ""}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {sub === "item" && (
+          <ul className="flex flex-col gap-2" aria-label="Item submenu">
+            {itemRows({ stones: packCounts(save).stones, food, dreamStones: packCounts(save).dreamStones, hpFull: run.hp >= stats.hp, deFull: run.de >= stats.de, spotted: exitBlocked(save) }).map((row) => (
+              <li key={row.id}>
+                <button type="button" disabled={row.disabled}
+                  onClick={() => (itemActionId(row.id) === "exit" ? leaveHall() : act(itemActionId(row.id) as GridAct))}
+                  className="min-h-14 w-full rounded-card border border-line-strong bg-panel px-3 py-2 text-left text-sm disabled:opacity-50">
+                  {row.label} · {row.effect}{row.reason ? ` · ${row.reason}` : ""}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex gap-2">
+          <Btn tone={pack ? "solid" : "ghost"} onClick={() => setDrawer(pack ? null : "pack")}>Pack</Btn>
+          <Btn tone={chart ? "solid" : "ghost"} onClick={() => setDrawer(chart ? null : "chart")}>Chart</Btn>
+        </div>
       </nav>
-      {sub === "weave" && (
-        <ul className="mt-2 flex flex-col gap-2" aria-label="Weave submenu">
-          {weaveRows({ de: pool, weaveCost: stats.weaveCost, foeInReach: Boolean(ahead), focusReach: Boolean(aheadName(save, 2)) }).map((row) => (
-            <li key={row.id}>
-              <button type="button" disabled={row.disabled} onClick={() => act(row.id as GridAct)}
-                className="min-h-14 w-full rounded-card border border-line-strong bg-panel px-3 py-2 text-left text-sm disabled:opacity-50">
-                {row.label} · {row.cost} DE · {row.reach}{row.reason ? ` · ${row.reason}` : ""}
-              </button>
-            </li>
-          ))}
-          <li><Btn onClick={() => setSub(null)}>Back</Btn></li>
-        </ul>
-      )}
-      {sub === "item" && (
-        <ul className="mt-2 flex flex-col gap-2" aria-label="Item submenu">
-          {itemRows({ stones: packCounts(save).stones, food, dreamStones: packCounts(save).dreamStones, hpFull: run.hp >= stats.hp, deFull: run.de >= stats.de, spotted: Boolean(threat) }).map((row) => (
-            <li key={row.id}>
-              <button type="button" disabled={row.disabled} onClick={() => act((row.id === "exit" ? "dreamstone" : row.id) as GridAct)}
-                className="min-h-14 w-full rounded-card border border-line-strong bg-panel px-3 py-2 text-left text-sm disabled:opacity-50">
-                {row.label} · {row.effect}{row.reason ? ` · ${row.reason}` : ""}
-              </button>
-            </li>
-          ))}
-          <li><Btn onClick={() => setSub(null)}>Back</Btn></li>
-        </ul>
-      )}
     </div>
   );
 }
@@ -1816,14 +2079,14 @@ function RestPack({ save }: { save: Save }) {
   const v = restVitals(save, { hp: s.hp, de: s.de });
   return (
     <span className="inline-flex flex-col items-start gap-1">
-      <span className="text-xs text-mute" data-testid="rest-vitals">
+      <span className="text-sm text-mute" data-testid="rest-vitals">
         HP {v.hp}/{v.hpMax} · DE {v.de}/{v.deMax}
       </span>
       <Btn tone={open ? "solid" : "ghost"} onClick={() => setOpen(!open)}>
         Pack
       </Btn>
       {open && (
-        <ul className="flex flex-col gap-1 text-xs" data-testid="rest-pack">
+        <ul className="flex flex-col gap-1 text-sm" data-testid="rest-pack">
           {packCounts(save).rows.map((row) => (
             <li key={row.id}>
               {bagName(row.id)} · {row.qty}
@@ -1854,6 +2117,7 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [confirm]);
+  useGamepadBack(Boolean(confirm), () => setConfirm(null));
   const act = (slot: SlotState) => {
     const policy = slotActions(slot, kind);
     if (kind === "save") {
@@ -1883,7 +2147,7 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
             {slotActions(slot, kind).canDelete && (
               <Btn tone="danger" onClick={() => setConfirm({ action: "delete", id: slot.id })}>Delete</Btn>
             )}
-            {slot.id === "auto" && <span className="text-xs text-mute-strong">Autosave · read-only</span>}
+            {slot.id === "auto" && <span className="text-sm text-mute-strong">Autosave · read-only</span>}
           </div>
         </div>
       ))}
@@ -1987,6 +2251,17 @@ function SettingsPanel({ back }: { back: () => void }) {
               ))}
             </div>
           </div>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-paper">Enemy phase speed</p>
+            <div className="flex gap-2">
+              {(["normal", "fast", "instant"] as const).map((v) => (
+                <Btn key={v} tone={settings.gameplay.enemyPhaseSpeed === v ? "solid" : "ghost"}
+                  onClick={() => setSettings({ gameplay: { ...settings.gameplay, enemyPhaseSpeed: v } })}>
+                  {v[0]!.toUpperCase() + v.slice(1)}
+                </Btn>
+              ))}
+            </div>
+          </div>
           {toggle("Objective hints", settings.gameplay.objectiveHints, () => setSettings({ gameplay: { ...settings.gameplay, objectiveHints: !settings.gameplay.objectiveHints } }))}
           {toggle("Autosave (day + floor checkpoint)", settings.gameplay.autosave, () => setSettings({ gameplay: { ...settings.gameplay, autosave: !settings.gameplay.autosave } }))}
           {toggle("Confirm before quitting", settings.gameplay.confirmQuit, () => setSettings({ gameplay: { ...settings.gameplay, confirmQuit: !settings.gameplay.confirmQuit } }))}
@@ -1995,7 +2270,7 @@ function SettingsPanel({ back }: { back: () => void }) {
       )}
       {tab === "controls" && (
         <>
-          <p className="text-xs text-mute">Tap a key, then press the new one. Movement (WASD / arrows) and Esc stay fixed; Ctrl, Meta and Alt chords never open panels.</p>
+          <p className="text-sm text-mute">Tap a key, then press the new one. Movement (WASD / arrows) and Esc stay fixed; Ctrl, Meta and Alt chords never open panels.</p>
           {BIND_ACTIONS.map((action) => (
             <div key={action} className="flex items-center justify-between gap-3">
               <p className="text-sm text-paper">{bindName[action]}</p>
@@ -2026,7 +2301,7 @@ function SettingsPanel({ back }: { back: () => void }) {
             </label>
           ))}
           {toggle("Mute", settings.audio.muted, () => setSettings({ audio: { ...settings.audio, muted: !settings.audio.muted } }))}
-          <p className="text-xs text-mute">Mute silences everything without moving the sliders.</p>
+          <p className="text-sm text-mute">Mute silences everything without moving the sliders.</p>
         </>
       )}
       <Btn onClick={back}>Back</Btn>
@@ -2052,7 +2327,7 @@ function ResultsPanel() {
     <div className="pointer-events-auto absolute inset-0 z-30 flex items-end justify-center bg-ink/70 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center" data-results={results.kind}>
       <section role="dialog" aria-modal="true" aria-label={results.title} className="flex max-h-[92dvh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-card border border-line bg-ink-2 p-5">
         <div>
-          <p className="text-xs tracking-widest text-amber uppercase">{results.kind === "victory" ? "Victory" : "Defeat"}</p>
+          <p className="text-sm tracking-widest text-amber uppercase">{results.kind === "victory" ? "Victory" : "Defeat"}</p>
           <h2 className="mt-1 font-display text-3xl">{results.title}</h2>
           {results.header && <p className="mt-1 text-sm font-medium text-paper">{results.header}</p>}
           {results.statusLine && <p className="mt-1 text-sm leading-relaxed text-mute-strong">{results.statusLine}</p>}
@@ -2089,7 +2364,7 @@ function ResultsPanel() {
             {levelUpLines(results.levelUp).map((line) => (
               <p key={line} className="text-sm font-medium text-paper">{line}</p>
             ))}
-            {badge && <p className="mt-1 text-xs text-amber">Journal · {badge} to spend</p>}
+            {badge && <p className="mt-1 text-sm text-amber">Journal · {badge} to spend</p>}
           </div>
         )}
         {results.kind === "defeat" && (
@@ -2116,7 +2391,7 @@ function ResultsPanel() {
             </div>
             {results.log.length > 0 && (
               <div className="rounded-card border border-line bg-panel p-3">
-                {results.log.map((line, i) => <p key={i} className="text-xs text-mute">{line}</p>)}
+                {results.log.map((line, i) => <p key={i} className="text-sm text-mute">{line}</p>)}
               </div>
             )}
           </>
@@ -2160,7 +2435,7 @@ function PausePanel() {
       ) : (
         <section className="flex w-full max-w-xs flex-col gap-2 rounded-card border border-line bg-ink-2 p-4">
           <h2 className="font-display text-2xl">Paused</h2>
-          <p className="text-xs text-mute">
+          <p className="text-sm text-mute">
             WASD or the left stick to walk. Drag the view, Q and R, or the right stick to orbit all the way
             around. E or Talk when a name shows. M map, J journal, P phone, B bonds. The bar under the clock is energy;
             each phase of the day spends some.
@@ -2202,6 +2477,7 @@ export function Overlay() {
   const [prompt, setPrompt] = useState<string | null>(null);
   const [hood, setHood] = useState("Bronzeville");
   const [here, setHere] = useState<Hood | null>(null);
+  const [pos, setPos] = useState({ x: sim.x, z: sim.z });
   const [bed, setBed] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
 
@@ -2217,6 +2493,15 @@ export function Overlay() {
       setPrompt((prev) => (prev === next ? prev : next));
       const at = st.save.scene === "city" ? hoodAt(sim.x, sim.z) : null;
       setHere((prev) => (prev?.id === at?.id ? prev : at));
+      setPos((prev) => (Math.hypot(prev.x - sim.x, prev.z - sim.z) > 0.4 ? { x: sim.x, z: sim.z } : prev));
+      // Fog (task 44): walking a collector in the world clears it, not only map-travel Walk.
+      if (st.save.scene === "city" && st.mode === "play") {
+        const walked = recordWalkedCollector(st.save, sim.x, sim.z);
+        if (walked !== st.save) useGame.setState({ save: walked, dirtySinceSave: true });
+      } else if (st.save.scene === "bronzeville" && st.mode === "play") {
+        const walked = withWalked(st.save, "south-0");
+        if (walked !== st.save) useGame.setState({ save: walked, dirtySinceSave: true });
+      }
       setBed(atBed(st.save.scene, sim.x, sim.z));
       const door = st.mode === "play" ? doorHint(st.save, sim.x, sim.z, sim.yaw + sim.orbit) : null;
       const line = door ? `Basement door · ${door.m} m ${door.arrow}` : null;
@@ -2357,16 +2642,16 @@ export function Overlay() {
       {mode === "title" && <Title started={save.started} />}
       {playing && mode !== "dialogue" && mode !== "combat" && (
         <>
-          <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:p-3" data-hud="top">
-            <div className="pointer-events-auto max-w-[10.5rem] rounded-card border border-line bg-ink/95 p-2 sm:max-w-[14rem] sm:p-3">
+          <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2 pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] sm:p-3 sm:pr-[max(0.75rem,env(safe-area-inset-right))] sm:pl-[max(0.75rem,env(safe-area-inset-left))]" data-hud="top">
+            <div className={`pointer-events-auto max-w-[10.5rem] rounded-card border border-line bg-ink/95 p-2 sm:max-w-[14rem] sm:p-3 ${save.scene === "dungeon" ? "invisible" : ""}`}>
               <p className="font-display text-base leading-none sm:text-xl">
                 {calendar(save.day).short}
                 <span className="text-base text-mute"> · {slotLabel(save.slot)}</span>
               </p>
-              <p className="hidden text-xs text-mute sm:block">
+              <p className="hidden text-sm text-mute sm:block">
                 {calendar(save.day).label} · {slotRange(save.slot)}
               </p>
-              <p className="mt-1 text-xs text-mute">
+              <p className="mt-1 text-sm text-mute">
                 {hood}
                 {save.drive && save.scene === "city"
                   ? ` · ${CAST.find((c) => c.id === save.drive)?.name ?? "she"} driving`
@@ -2377,7 +2662,7 @@ export function Overlay() {
                 {packCounts(save).dreamStones > 0 ? ` · Dreamstones ${packCounts(save).dreamStones}` : ""}
               </p>
               <div className="mt-2" title="Energy. Each phase of the day spends some; sleep restores it.">
-                <p className="mb-1 flex justify-between text-[10px] tracking-widest text-mute uppercase">
+                <p className="mb-1 flex justify-between text-sm tracking-widest text-mute uppercase">
                   <span>Energy</span>
                   <span>{Math.round(save.energy)}/100</span>
                 </p>
@@ -2390,7 +2675,7 @@ export function Overlay() {
                 <Btn onClick={passHour}>Pass hour</Btn>
               </div>
               <div className="mt-2 hidden sm:block" title="Dream energy. Lily's chocolate, food and Dreamstones refill it; the dream spends it.">
-                <p className="mb-1 flex justify-between text-[10px] tracking-widest text-mute uppercase" data-testid="carried-de">
+                <p className="mb-1 flex justify-between text-sm tracking-widest text-mute uppercase" data-testid="carried-de">
                   <span>Dream energy</span>
                   <span>
                     {carriedDe(save).de}/{carriedDe(save).max}
@@ -2401,22 +2686,17 @@ export function Overlay() {
             </div>
             {/* rc5-bal9-minimap: the dungeon minimap rides in this column under the story card (card not re-indented, to keep the diff small). */}
             <div className="flex flex-col items-end gap-2">
-            {settings.gameplay.objectiveHints && (
+            {settings.gameplay.objectiveHints && save.scene !== "dungeon" && (
             <div className="pointer-events-auto max-w-[9.5rem] rounded-card border border-line bg-ink/95 p-2 sm:max-w-xs sm:p-3" data-hud="objective">
-              <p className="text-xs leading-snug sm:text-sm">{story.line}</p>
-              {story.sub && <p className="mt-1 hidden text-xs text-mute sm:block">{story.sub}</p>}
-              {hint && <p className="mt-1 text-xs text-amber">{hint}</p>}
-              {!isDreamScene(save.scene) && save.scene !== "dungeon" && (
-                <p className="mt-1 hidden text-xs text-mute sm:block">{weatherLine(save.day, save.slot)}</p>
-              )}
-              {save.scene === "dungeon" && (
-                <p className="mt-1 hidden text-xs text-mute sm:block">
-                  Grid. W steps. A turns left. D turns right. Strike what is in front. No city exit.
-                </p>
+              <p className="text-sm leading-snug sm:text-sm">{story.line}</p>
+              {story.sub && <p className="mt-1 hidden text-sm text-mute sm:block">{story.sub}</p>}
+              {hint && <p className="mt-1 text-sm text-amber">{hint}</p>}
+              {!isDreamScene(save.scene) && (
+                <p className="mt-1 hidden text-sm text-mute sm:block">{weatherLine(save.day, save.slot)}</p>
               )}
             </div>
             )}
-            {save.scene === "dungeon" && <DungeonMinimap />}
+            {save.scene === "dungeon" && <><DungeonMinimap /><LandscapeMinimapInset /></>}
             </div>
           </div>
           {banner && (
@@ -2430,7 +2710,7 @@ export function Overlay() {
               </button>
             </div>
           )}
-          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:gap-3 sm:p-3" data-hud="bottom">
+          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] sm:gap-3 sm:p-3 sm:pr-[max(0.75rem,env(safe-area-inset-right))] sm:pl-[max(0.75rem,env(safe-area-inset-left))]" data-hud="bottom">
           {/* rc4-fix2: the dream panel gets its own full-width row above the sticks. Squeezed between the two
               touch sticks it was ~130px wide, grew past the top of the screen and slid under the top cards, so
               taps on Strike/Focus/Weave missed. */}
@@ -2448,7 +2728,8 @@ export function Overlay() {
               </div>
             ) : (
               <div className="flex flex-col items-start gap-2">
-                <WakingMinimap hood={hood} />
+                <WakingMinimap hood={save.scene === "bronzeville" ? (HOODS.find((h) => h.id === "south-0") ?? here) : here} label={hood}
+                  pos={save.scene === "bronzeville" ? { x: (HOODS.find((h) => h.id === "south-0")?.x ?? 0) + pos.x, z: (HOODS.find((h) => h.id === "south-0")?.z ?? 0) + pos.z } : pos} />
                 <Joystick />
               </div>
             )}
@@ -2463,7 +2744,7 @@ export function Overlay() {
                 </button>
               )}
               {!shownPrompt && sleepHour(save.slot, save.scene) && !bed && (
-                <p className="pointer-events-none text-center text-xs text-mute">{SLEEP_HINT}</p>
+                <p className="pointer-events-none text-center text-sm text-mute">{SLEEP_HINT}</p>
               )}
               <div
                 className="hidden flex-nowrap justify-start gap-2 overflow-x-auto pb-1 sm:flex sm:flex-wrap sm:justify-center sm:overflow-visible" data-hud="actions"
@@ -2481,7 +2762,7 @@ export function Overlay() {
                     {/* Mail badge pinned to the button's corner: takes no width, so the row neither shifts
                         when mail arrives (Oct 12 #9) nor carries an empty gap after Phone (fix11 #2). */}
                     <span
-                      className={`pointer-events-none absolute -top-4 -right-3 rounded-full bg-amber px-1.5 text-[10px] leading-4 text-ink ${unread ? "" : "invisible"}`}
+                      className={`pointer-events-none absolute -top-4 -right-3 rounded-full bg-amber px-1.5 text-sm leading-4 text-ink ${unread ? "" : "invisible"}`}
                     >
                       <span className={unread ? "" : "invisible"} aria-hidden={!unread}>new</span>
                     </span>
@@ -2496,7 +2777,7 @@ export function Overlay() {
                   <span className="relative inline-flex items-center gap-1">
                     <BookOpen className="size-4" /> <span className="hidden sm:inline">Journal</span>
                     {journalBadge(sheet(save).points) && (
-                      <span className="rounded-full bg-amber px-1.5 text-[10px] leading-4 text-ink">{journalBadge(sheet(save).points)}</span>
+                      <span className="rounded-full bg-amber px-1.5 text-sm leading-4 text-ink">{journalBadge(sheet(save).points)}</span>
                     )}
                   </span>
                 </Btn>

@@ -111,6 +111,15 @@ export const CAST: {
   },
 ];
 
+
+// Batch2 tasks 71-78 staged nodes: same shape as the Anya/Riley one-liners above
+// (wheel scoring replaces the +8/-6 outcome affinity via wheelChoice; flags/slot kept).
+// canon=true nodes read sceneLocParts(scene).pre; blocked-stub nodes pass the canon
+// scene title as text (no prose in packs — see story-packs.ts BLOCKED_STUB_SCENES).
+const packChoice=(label:string,who:CharacterId,node:string,next?:string):Choice=>({label,...(next?{next}:{}),effects:[{op:"affinity",id:who,n:label==="Leave"?-6:8},{op:"flag",id:node+"_done"},{op:"flag",id:node,on:false},...(label==="Leave"?[]:[{op:"clearDate",id:who} as Effect]),{op:"slot"}]});
+const packNode=(speaker:string,scene:number,who:CharacterId,node:string,stubTitle?:string):Line=>({speaker,text:stubTitle??sceneLocParts(scene).pre,wheel:{scene,outcome:{default:"Stay with it",aggressive:"Leave"}},choices:[packChoice("Stay with it",who,node),packChoice("Leave",who,node)]});
+const inviteBeat=(node:string,prev:string,incoming:string,accept:string,decline:string):PhoneBeat=>({id:node+"_invite",needFlag:prev+"_done",hideAny:[node,node+"_done",node+"_missed"],incoming,choices:[{id:"yes",label:accept,reply:"Show up.",effects:[{op:"flag",id:node}]},{id:"no",label:decline,reply:"Your loss.",effects:[{op:"flag",id:node+"_missed"}]}]});
+
 export const LINES: Record<string, Line> = {
   computer: {
     speaker: "Alex",
@@ -768,12 +777,14 @@ export const LINES: Record<string, Line> = {
     speaker: "Anya",
     text: "The chair is still here. The song is still unfinished. That's the point. Don't rush it.",
   },
+  // Task 71: canon scene 5 script+wheel (pack 01); live flags/journal/xp/energy kept.
   jess_room: {
     speaker: "Jess",
-    text: "Don't narrate it. I missed the split, so I'm running it again. That's the whole plan. Stay if you can watch that and not tell me to take it easy.",
+    text: sceneLocParts(5).pre,
+    wheel: { scene: 5, outcome: { default: "Show up at six", flirt: "Try to get out of it", sigma: "Try to get out of it", deflect: "Try to get out of it" } },
     choices: [
       {
-        label: "I'll watch. No speech",
+        label: "Show up at six",
         effects: [
           { op: "affinity", id: "jess", n: 14 },
           { op: "bonus", id: "phy", n: 1 },
@@ -793,7 +804,7 @@ export const LINES: Record<string, Line> = {
         ],
       },
       {
-        label: "You should rest",
+        label: "Try to get out of it",
         effects: [
           { op: "affinity", id: "jess", n: -6 },
           { op: "flag", id: "jess_room_done" },
@@ -815,12 +826,14 @@ export const LINES: Record<string, Line> = {
     speaker: "Jess",
     text: "Lane's not a conversation. Tomorrow starts early. Don't expect a cooldown chat.",
   },
+  // Task 72: canon scene 10 script+wheel (pack 01); live flags/journal/xp/energy kept.
   sarah_room: {
     speaker: "Sarah",
-    text: "Plain clothes. Don't relax, I'm not good at it. Three neighbors and a bad speaker, because I check this corner even off duty. If you brought a speech, or a complaint with no fix, swallow it.",
+    text: sceneLocParts(10).pre,
+    wheel: { scene: 10, outcome: { default: "Say you're in", flirt: "Brush it off", witty: "Brush it off", aggressive: "Brush it off" } },
     choices: [
       {
-        label: "Learn their names",
+        label: "Say you're in",
         effects: [
           { op: "affinity", id: "sarah", n: 14 },
           { op: "bonus", id: "per", n: 1 },
@@ -840,7 +853,7 @@ export const LINES: Record<string, Line> = {
         ],
       },
       {
-        label: "You should run for it",
+        label: "Brush it off",
         effects: [
           { op: "affinity", id: "sarah", n: -4 },
           { op: "flag", id: "sarah_room_done" },
@@ -909,6 +922,33 @@ export const LINES: Record<string, Line> = {
     speaker: "Olivia",
     text: "You already used your twenty minutes. Don't practice a newer version of it.",
   },
+  // Task 74: Amber pre-83 canon scenes (pack 04). Pop-ups (28/50/57 help/leave) come from dialogue.gen spec.
+  amber_dinner: packNode("Amber",12,"amber","amber_dinner"),
+  amber_testing: packNode("Amber",17,"amber","amber_testing"),
+  amber_pressure: packNode("Amber",28,"amber","amber_pressure"),
+  amber_lookbook: packNode("Amber",50,"amber","amber_lookbook"),
+  amber_failed: packNode("Amber",57,"amber","amber_failed"),
+  // Task 75: Sarah pre-93 BLOCKED-STUB (no canon prose/wheel lines in packs; title stub, real scoring/gate/popup).
+  sarah_protest: packNode("Sarah",22,"sarah","sarah_protest","City Hall — Sarah's protest"),
+  sarah_reform: packNode("Sarah",27,"sarah","sarah_reform","Police station — Sarah's reform meeting"),
+  sarah_flyers: packNode("Sarah",64,"sarah","sarah_flyers","Sarah's campaign office — Unfinished flyers"),
+  // Task 76: Lily pre-134 BLOCKED-STUB + scene 66 wheel stub feeding the canon chocolate offer.
+  lily_romcom: packNode("Lily",8,"lily","lily_romcom","Lily's apartment — Rom-com night"),
+  lily_visit: packNode("Lily",13,"lily","lily_visit","Lily's apartment — Another chaotic visit"),
+  lily_lockout: packNode("Lily",18,"lily","lily_lockout","Outside Lily's apartment — Locked out again"),
+  lily_inside: packNode("Lily",19,"lily","lily_inside","Inside Lily's apartment — After the lockout"),
+  lily_sink: packNode("Lily",26,"lily","lily_sink","Lily's apartment — The broken sink"),
+  lily_bench: { speaker: "Lily", text: "Coffee-shop bench — Lily finds Alex", wheel: { scene: 66, outcome: { default: "Stay with it" } }, choices: [packChoice("Stay with it","lily","lily_bench","lily_chocolate")] },
+  // Task 77: Jess pre-166 BLOCKED-STUB.
+  jess_5k: packNode("Jess",15,"jess","jess_5k","Jess's training area — Preparing for the 5K"),
+  jess_hills: packNode("Jess",21,"jess","jess_hills","Hill-training area — Jess's hill sprints"),
+  jess_bootcamp: packNode("Jess",25,"jess","jess_bootcamp","Park — Jess's military-style boot camp"),
+  jess_hill: packNode("Jess",36,"jess","jess_hill","Park — Jess's hill workout"),
+  jess_door: packNode("Jess",60,"jess","jess_door","Upstairs/front door — Jess arrives"),
+  // Tasks 73+78: Olivia scene 30 mandatory first phone call (canon pack 01, single outcome);
+  // scene 67 BLOCKED-STUB. olivia_room legacy extra kept (strip decision pending Gabriel).
+  olivia_call: { speaker: "Olivia", text: sceneLocParts(30).pre, wheel: { scene: 30, outcome: { default: "Stay with it" } }, choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "olivia", n: 8 }, { op: "flag", id: "olivia_call_done" }, { op: "flag", id: "olivia_call", on: false }, { op: "flag", id: "olivia_met" }, { op: "clearDate", id: "olivia" }, { op: "slot" }] }] },
+  olivia_criticism: packNode("Olivia",67,"olivia","olivia_criticism","Alex's bedroom — Olivia's criticism"),
 };
 
 export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
@@ -995,6 +1035,12 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
           },
         ],
       },
+      // Task 76 invites (blocked-stub titles; chain via INVITE_PREV done||missed).
+      inviteBeat("lily_romcom","lily_date","Lily's apartment — Rom-com night","I'm in.","Not this time."),
+      inviteBeat("lily_visit","lily_romcom","Lily's apartment — Another chaotic visit","I'm in.","Not this time."),
+      inviteBeat("lily_lockout","lily_visit","Outside Lily's apartment — Locked out again","I'm in.","Not this time."),
+      inviteBeat("lily_inside","lily_lockout","Inside Lily's apartment — After the lockout","I'm in.","Not this time."),
+      inviteBeat("lily_sink","lily_inside","Lily's apartment — The broken sink","I'm in.","Not this time."),
       {
         id: "lily_2_fold",
         dayMin: 2,
@@ -1112,6 +1158,12 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
           },
         ],
       },
+      // Task 74 invites: canon incoming/accept/decline from pack 04 (50 has no invite text: title stub).
+      inviteBeat("amber_dinner","amber_date","I need you to come with me to this dinner. It’s important. I need someone to back me up.","What exactly am I supposed to say? I don’t know much about lingerie or business.","I can't make the dinner."),
+      inviteBeat("amber_testing","amber_dinner","I need you to test this for me. Wear it for a day and let me know how it feels.","I'll wear it.","I'll pass on the shirt."),
+      inviteBeat("amber_pressure","amber_testing","Investor meeting at noon. Don’t be late.","I'll be there.","I can't make noon."),
+      inviteBeat("amber_lookbook","amber_pressure","Downtown café — Amber's meeting","I'm in.","Not this time."),
+      inviteBeat("amber_failed","amber_lookbook","Update: I need your help tomorrow. Investor follow-up meeting, 3 p.m. BE THERE.","I'll be there.","Not this time."),
       {
         id: "amber_2_stood",
         dayMin: 2,
@@ -1338,6 +1390,12 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
           },
         ],
       },
+      // Task 77 invites (blocked-stub titles).
+      inviteBeat("jess_5k","jess_room","Jess's training area — Preparing for the 5K","I'm in.","Not this time."),
+      inviteBeat("jess_hills","jess_5k","Hill-training area — Jess's hill sprints","I'm in.","Not this time."),
+      inviteBeat("jess_bootcamp","jess_hills","Park — Jess's military-style boot camp","I'm in.","Not this time."),
+      inviteBeat("jess_hill","jess_bootcamp","Park — Jess's hill workout","I'm in.","Not this time."),
+      inviteBeat("jess_door","jess_hill","Upstairs/front door — Jess arrives","I'm in.","Not this time."),
     ],
   },
   {
@@ -1427,6 +1485,10 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
           },
         ],
       },
+      // Task 75 invites (blocked-stub titles).
+      inviteBeat("sarah_protest","sarah_room","City Hall — Sarah's protest","I'm in.","Not this time."),
+      inviteBeat("sarah_reform","sarah_protest","Police station — Sarah's reform meeting","I'm in.","Not this time."),
+      inviteBeat("sarah_flyers","sarah_reform","Sarah's campaign office — Unfinished flyers","I'm in.","Not this time."),
     ],
   },
   {
@@ -1462,6 +1524,8 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
           },
         ],
       },
+      // Task 73: mandatory scene-30 call surfaces once Olivia is met; no decline (mandatory).
+      { id: "olivia_call_beat", needFlag: "olivia_met", hideAny: ["olivia_call", "olivia_call_done"], incoming: "Olivia called. Not texted. Called.", choices: [{ id: "answer", label: "Answer", reply: "Nice to hear from you, too, Olivia.", effects: [{ op: "flag", id: "olivia_call" }] }] },
       {
         id: "olivia_2_spine",
         dayMin: 4,
@@ -1520,6 +1584,7 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
           },
         ],
       },
+      inviteBeat("olivia_criticism","olivia_call","Alex's bedroom — Olivia's criticism","I'm in.","Not this time."),
     ],
   },
 ];
@@ -1872,6 +1937,15 @@ export function activeStory(id: CharacterId, save: Save): string | null {
     for (const n of ["riley_date","riley_wings","riley_rooftop","riley_wrigley","riley_vip","riley_helipad","riley_heli","riley_landing","riley_car","riley_home"]) if (f[n] && !f[n+"_done"]) return n;
     return null;
   }
+  // Staged pre-gate scenes (tasks 74-78) take priority over legacy return padding.
+  const staged: Record<string,string[]> = {
+    lily: ["lily_romcom","lily_visit","lily_lockout","lily_inside","lily_sink","lily_bench"],
+    amber: ["amber_dinner","amber_testing","amber_pressure","amber_lookbook","amber_failed"],
+    jess: ["jess_5k","jess_hills","jess_bootcamp","jess_hill","jess_door"],
+    sarah: ["sarah_protest","sarah_reform","sarah_flyers"],
+    olivia: ["olivia_call","olivia_criticism"],
+  };
+  for (const n of staged[id] ?? []) if (f[n] && !f[n+"_done"]) return n;
   if (id === "lily") {
     if (f.lily_return && !f.lily_return_done) return "lily_return";
     if (f.lily_date && !f.lily_date_done) return "lily_date";
@@ -1905,7 +1979,7 @@ export function talkNode(id: CharacterId, save: Save): string {
   if (story) return story;
   if (scheduleBeat(id, save).avail === "gone") return `away_${id}`;
   // rc5-bal: Lily's chocolate (scene 66 item) is offered once, the next time Alex talks to her after her first date.
-  if (id === "lily" && save.flags.lily_date_done && !save.flags.lily_chocolate_done) return "lily_chocolate";
+  if (id === "lily" && save.flags.lily_date_done && !save.flags.lily_chocolate_done) return save.flags.lily_bench_done ? "lily_chocolate" : "lily_bench";
   const link = linkNode(id, save);
   if (link) return link;
   const f = save.flags;

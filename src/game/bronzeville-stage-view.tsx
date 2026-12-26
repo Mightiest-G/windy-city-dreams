@@ -398,7 +398,7 @@ export function BronzevilleStageView() {
     >
       <div ref={host} className="absolute inset-0" />
       {q?.hud !== false && (
-        <div className="pointer-events-none absolute bottom-1 left-2 text-[10px] leading-tight text-white/80 [text-shadow:0_1px_2px_#000]">
+        <div className="pointer-events-none absolute bottom-1 left-2 text-sm leading-tight text-white/80 [text-shadow:0_1px_2px_#000]">
           TEST-ONLY staging &middot; Bronzeville batch &middot; set {q?.set}
           {q?.focus ? ` / ${q.focus}` : ""} &middot; not in the game &middot; grey post = Alex{" "}
           {ALEX_HEIGHT} m

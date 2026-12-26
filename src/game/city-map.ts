@@ -49,3 +49,56 @@ export function travelOptions(save: Save, hood: Hood, origin: { x: number; z: nu
 export const districtCard = (id: DistrictId) => NINE.find((d) => d.id === id)!;
 /** Zoom step helper: Back/Esc returns one step (city-map §3). */
 export const zoomBack = (z: MapZoom): MapZoom => (z === 2 ? 1 : 0);
+
+/** Zoom-0 projection (task 41): world x east / z south -> % on the city map, north up. */
+export const WORLD_BOUNDS = {
+  minX: Math.min(...HOODS.map((h) => h.x)), maxX: Math.max(...HOODS.map((h) => h.x)),
+  minZ: Math.min(...HOODS.map((h) => h.z)), maxZ: Math.max(...HOODS.map((h) => h.z)),
+};
+const clampPct = (n: number) => Math.max(3, Math.min(97, n));
+export function mapPointInBounds(x: number, z: number, b: typeof WORLD_BOUNDS): { left: number; top: number } {
+  return {
+    left: clampPct(((x - b.minX) / Math.max(1, b.maxX - b.minX)) * 100),
+    top: clampPct(((z - b.minZ) / Math.max(1, b.maxZ - b.minZ)) * 100),
+  };
+}
+export const cityMapPoint = (x: number, z: number) => mapPointInBounds(x, z, WORLD_BOUNDS);
+/** Zoom-1 projection: a hood's place inside its own district's bounds (padded so edge pins stay on the map). */
+export function districtMapPoint(hood: Hood): { left: number; top: number } {
+  const peers = HOODS.filter((h) => h.district === hood.district);
+  const pad = 24;
+  return mapPointInBounds(hood.x, hood.z, {
+    minX: Math.min(...peers.map((h) => h.x)) - pad, maxX: Math.max(...peers.map((h) => h.x)) + pad,
+    minZ: Math.min(...peers.map((h) => h.z)) - pad, maxZ: Math.max(...peers.map((h) => h.z)) + pad,
+  });
+}
+/** Nearest neighborhood pin to a world position, or null past maxDist. */
+export function nearestHoodAt(x: number, z: number, maxDist = 16): Hood | null {
+  let best: Hood | null = null; let bestD = maxDist;
+  for (const h of HOODS) { const d = Math.hypot(h.x - x, h.z - z); if (d < bestD) { bestD = d; best = h; } }
+  return best;
+}
+/** Fog (task 44): walking a neighborhood's collector in the world clears it, not only map-travel Walk. */
+export const COLLECTOR_RADIUS = 14;
+export const collectorHoodAt = (x: number, z: number) => nearestHoodAt(x, z, COLLECTOR_RADIUS);
+export function recordWalkedCollector(save: Save, x: number, z: number): Save {
+  const hood = collectorHoodAt(x, z);
+  return hood ? withWalked(save, hood.id) : save;
+}
+/** Waking minimap projection (task 45): one-neighborhood window centred on the current hood, north up. */
+export const MINIMAP_RANGE = 72;
+export function minimapPoint(x: number, z: number, centre: { x: number; z: number }, range = MINIMAP_RANGE) {
+  const left = 50 + ((x - centre.x) / range) * 50;
+  const top = 50 + ((z - centre.z) / range) * 50;
+  return { left, top, visible: left >= -4 && left <= 104 && top >= -4 && top <= 104 };
+}
+/** Zoom-2 street labels: the collector through the hood plus its cross streets (neighbouring hoods). */
+export function hoodStreets(hood: Hood): { collector: string; cross: string[]; eastWest: boolean } {
+  const peers = HOODS.filter((h) => h.district === hood.district);
+  const eastWest = Math.max(...peers.map((h) => h.x)) - Math.min(...peers.map((h) => h.x))
+    >= Math.max(...peers.map((h) => h.z)) - Math.min(...peers.map((h) => h.z));
+  const sorted = [...peers].sort((a, b) => (eastWest ? a.x - b.x : a.z - b.z));
+  const i = sorted.findIndex((h) => h.id === hood.id);
+  const cross = [sorted[i - 1], sorted[i + 1]].filter(Boolean).map((h) => `${h!.name} ${eastWest ? "Ave" : "St"}`);
+  return { collector: `${hood.name} collector`, cross, eastWest };
+}

@@ -84,7 +84,7 @@ function MapSvg({ mini, win, floor, style, className }: { mini: Minimap; win: Re
   return (
     <svg
       role="img"
-      aria-label={`Minimap, floor ${floor}: ${mini.seen} tiles explored, facing ${FACING[Math.round(((360 - mini.arrowDeg) % 360) / 90)]}, stairs ${stairs ? (stairs.open ? "found, open" : "found, locked: foes remain") : "not found yet"}`}
+      aria-label={`Minimap, floor ${floor}: ${mini.seen} tiles explored, facing ${FACING[Math.round(((360 - mini.arrowDeg) % 360) / 90)]}, stairs ${stairs ? (stairs.open ? "found, open" : "found, locked: foes remain") : "not found yet"}${mini.foes.length ? `, foes in sight: ${mini.foes.map((f) => f.letter).join(", ")}` : ""}`}
       viewBox={`${px(win.x0)} ${px(win.z0)} ${px(win.w)} ${px(win.h)}`}
       // Sized by the window's own aspect ratio, and the dark backdrop is a rect INSIDE the viewBox (not the element's
       // background), so it is exactly the map: no empty band under or beside it, even when a max-size letterboxes the svg.
@@ -101,6 +101,12 @@ function MapSvg({ mini, win, floor, style, className }: { mini: Minimap; win: Re
         ),
       )}
       {stairs && <StairsMark x={stairs.x} z={stairs.z} open={stairs.open} />}
+      {mini.foes.map((f) => (
+        <g key={`${f.letter}-${f.x}-${f.z}`} data-testid="minimap-foe" data-letter={f.letter}>
+          <polygon points={`${px(f.x) + CELL / 2},${px(f.z) + 0.4} ${px(f.x) + CELL - 0.4},${px(f.z) + CELL / 2} ${px(f.x) + CELL / 2},${px(f.z) + CELL - 0.4} ${px(f.x) + 0.4},${px(f.z) + CELL / 2}`} fill="#c4503c" stroke="#f4efe2" strokeWidth={0.6} />
+          <text x={px(f.x) + CELL / 2} y={px(f.z) + CELL / 2 + 1.6} textAnchor="middle" fontSize={4.4} fill="#f4efe2">{f.letter}</text>
+        </g>
+      ))}
       <g transform={`translate(${px(mini.player.x) + CELL / 2} ${px(mini.player.z) + CELL / 2}) rotate(${mini.arrowDeg})`} data-testid="minimap-player" data-deg={mini.arrowDeg}>
         <polygon points={`0,${-CELL * 0.95} ${CELL * 0.7},${CELL * 0.65} 0,${CELL * 0.25} ${-CELL * 0.7},${CELL * 0.65}`} fill="#67b0c4" stroke="#f4efe2" strokeWidth={0.8} />
       </g>
@@ -110,7 +116,7 @@ function MapSvg({ mini, win, floor, style, className }: { mini: Minimap; win: Re
 
 function Legend({ mini }: { mini: Minimap }) {
   return (
-    <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-mute" data-testid="minimap-legend">
+    <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-mute" data-testid="minimap-legend">
       <li className="flex items-center gap-1">
         <svg width="14" height="14" viewBox="-6 -6 12 12" aria-hidden>
           <polygon points="0,-5.5 4,3.5 0,1.5 -4,3.5" fill="#67b0c4" stroke="#f4efe2" strokeWidth="0.8" />
@@ -129,7 +135,13 @@ function Legend({ mini }: { mini: Minimap }) {
         </svg>
         Stairs, open
       </li>
-      <li className="text-[11px]">{mini.stairs ? "" : "Stairs not found yet. "}Dark = unexplored.</li>
+      <li className="flex items-center gap-1">
+        <svg width="14" height="14" viewBox="0 0 6 6" aria-hidden>
+          <polygon points="3,0.4 5.6,3 3,5.6 0.4,3" fill="#c4503c" stroke="#f4efe2" strokeWidth="0.6" />
+        </svg>
+        Foe you can see (letter)
+      </li>
+      <li className="text-sm">{mini.stairs ? "" : "Stairs not found yet. "}Dark = unexplored.</li>
     </ul>
   );
 }
@@ -138,6 +150,21 @@ function Legend({ mini }: { mini: Minimap }) {
  * Phone only (< 640px): the "Map" button. It sits in the bottom row above the move stick, in normal flow, so it is
  * never covered by (and never covers) the dream panel / log, even on a 375x667 screen where that panel fills the top.
  */
+/** Phone landscape (§8): always-on explored-tiles inset, floor top-left corner. Hidden except landscape short screens (styles.css). */
+export function LandscapeMinimapInset() {
+  const run = useGame((s) => s.save.dreamRun);
+  const save = useGame((s) => s.save);
+  const map = useMemo(() => (run ? floorOf(run, save) : null), [run?.dungeon, run?.floor, run?.seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mini = useMemo(() => (run && map ? minimapOf(run, map) : null), [run, map]);
+  if (!run || !mini) return null;
+  const win = focusWindow(mini.view, mini.player, INLINE.cols, INLINE.rows);
+  return (
+    <div className="minimap-landscape-inset pointer-events-none fixed top-2 left-2 z-30 rounded-card border border-line bg-ink/90 p-1" data-testid="minimap-landscape-inset">
+      <MapSvg mini={mini} win={win} floor={run.floor} style={{ width: 147 }} />
+    </div>
+  );
+}
+
 export function MapButton() {
   return (
     <button
@@ -241,7 +268,7 @@ export function DungeonMinimap() {
             onClick={onChip}
             aria-expanded={inline}
             aria-haspopup={fits ? undefined : "dialog"}
-            className="flex w-full items-center justify-between gap-3 px-1 text-[10px] tracking-widest text-mute uppercase"
+            className="flex w-full items-center justify-between gap-3 px-1 text-sm tracking-widest text-mute uppercase"
             data-testid="minimap-toggle"
           >
             <span>Map · F{run.floor}</span>
@@ -287,7 +314,7 @@ export function DungeonMinimap() {
             </div>
             <MapSvg mini={mini} win={mini.view} floor={run.floor} className="mx-auto w-full" style={{ maxWidth: mini.view.w * 24 }} />
             <Legend mini={mini} />
-            <p className="text-center text-[11px] text-mute">Tap outside the card, press Close, or Esc to go back.</p>
+            <p className="text-center text-sm text-mute">Tap outside the card, press Close, or Esc to go back.</p>
           </div>
         </div>
       )}

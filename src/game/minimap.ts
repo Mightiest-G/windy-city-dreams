@@ -110,6 +110,8 @@ export type Minimap = {
   /** Once explored. `open` = the stairs can be taken (run.bossDown, the flag takeTile checks); false = foes remain. */
   stairs: { x: number; z: number; open: boolean } | null;
   seen: number;
+  /** Task 62 (§8 proposal adopted as display): diamond+letter for foes Alex can see right now (visibleFrom). */
+  foes: { x: number; z: number; letter: string }[];
 };
 
 /** Everything the overlay draws, from the run + the floor's map. Unexplored = fog; stairs only once their tile is explored. */
@@ -144,9 +146,15 @@ export function minimapOf(run: DreamRun, map: FloorMap): Minimap {
       cells.push(!set.has(i) ? "fog" : map.floor[z][x] ? "floor" : isWallTile(map, x, z) ? "wall" : "fog");
     }
   }
+  const living = map.ents.filter((e) => (e.kind === "enemy" || e.kind === "boss") && !run.cleared.includes(e.id));
+  const visible = new Set(visibleFrom(map, run.x, run.z));
+  const foes = living.flatMap((e, i) => {
+    const p = run.positions?.[e.id] ?? { x: e.x, z: e.z };
+    return visible.has(tileIndex(map, p.x, p.z)) ? [{ x: p.x, z: p.z, letter: String.fromCharCode(65 + (i % 26)) }] : [];
+  });
   const st = map.ents.find((e) => e.kind === "stairs");
   const stairs = st && set.has(tileIndex(map, st.x, st.z)) ? { x: st.x, z: st.z, open: Boolean(run.bossDown) } : null;
-  return { w: map.w, h: map.h, cells, view: floorBounds(map), player: { x: run.x, z: run.z }, arrowDeg: (((-run.facing * 90) % 360) + 360) % 360, stairs, seen: set.size };
+  return { w: map.w, h: map.h, cells, view: floorBounds(map), player: { x: run.x, z: run.z }, arrowDeg: (((-run.facing * 90) % 360) + 360) % 360, stairs, seen: set.size, foes };
 }
 
 export type Rect = { x0: number; z0: number; w: number; h: number };

@@ -56,3 +56,209 @@ export function contrastRatio(a: string, b: string) {
 export function overlayContrastOk() {
   return TILE_LAYERS.every((l) => Object.values(FLOOR_COLORS).every((f) => Math.max(contrastRatio(l.color, f), contrastRatio(l.keyline, f)) >= 3));
 }
+
+/** Item row -> action (task 59): the exit row is its own action, never the DE-restore "dreamstone". */
+export type ItemActionId = "stone" | "food" | "dreamstone" | "exit";
+export const itemActionId = (rowId: string): ItemActionId => (rowId === "exit" ? "exit" : (rowId as ItemActionId));
+
+/** Combat region layouts (§3.2-3.4): grid areas per form factor; styles.css mirrors these. */
+export const COMBAT_LAYOUTS = {
+  desktop: ["alex-plate turn-banner minimap", "alex-plate . foe-stack", ". . confirm-bar", "log . action-menu"],
+  portrait: ["turn-banner", "alex-plate", "foe-stack", ".", "log", "confirm-bar", "action-menu"],
+  landscape: ["alex-plate turn-banner turn-banner", "foe-stack . action-menu", "log confirm-bar action-menu"],
+} as const;
+
+/** Tile overlay pattern geometry (§5.1), in tile-local units (-0.5..0.5): hatch, dots, cross-hatch, brackets. */
+export type Seg = { x1: number; z1: number; x2: number; z2: number };
+export function hatchSegments(step = 0.22): Seg[] {
+  const lines: Seg[] = [];
+  for (let c = -0.75; c <= 0.75; c += step) {
+    const pts: [number, number][] = [];
+    for (const [x, z] of [[-0.5, c + 0.5], [0.5, c - 0.5], [c + 0.5, -0.5], [c - 0.5, 0.5]] as [number, number][])
+      if (x >= -0.5 && x <= 0.5 && z >= -0.5 && z <= 0.5) pts.push([x, z]);
+    if (pts.length >= 2) lines.push({ x1: pts[0]![0], z1: pts[0]![1], x2: pts[1]![0], z2: pts[1]![1] });
+  }
+  return lines;
+}
+export const crossHatchSegments = (step = 0.3): Seg[] => [
+  ...hatchSegments(step),
+  ...hatchSegments(step).map((s) => ({ x1: s.x1, z1: -s.z1, x2: s.x2, z2: -s.z2 })),
+];
+export function dotGridPoints(step = 0.25): { x: number; z: number }[] {
+  const out: { x: number; z: number }[] = [];
+  for (let x = -step; x <= step + 1e-9; x += step) for (let z = -step; z <= step + 1e-9; z += step) out.push({ x, z });
+  return out;
+}
+export function cornerBracketSegments(half = 0.52, arm = 0.2): Seg[] {
+  const out: Seg[] = [];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    out.push({ x1: sx * half, z1: sz * half, x2: sx * (half - arm), z2: sz * half });
+    out.push({ x1: sx * half, z1: sz * half, x2: sx * half, z2: sz * (half - arm) });
+  }
+  return out;
+}
+
+/** Tasks 61-66: foe info/pips (§7), enemy-phase pacing (§10), damage preview/reflect (combat §11),
+ * Dream Weaving readouts (§12.3), fixed turn-order strip (combat §2). Display models only: no mechanics. */
+export type StatusPip = { name: string; turns: number | null; kind: "debuff" | "buff"; icon: string };
+export const pipText = (p: StatusPip) => `${p.name} ${p.turns ?? "—"}`;
+/** Debuffs left of the divider, buffs right (§7): returns [debuffs, buffs]. */
+export const splitPips = (pips: StatusPip[]): [StatusPip[], StatusPip[]] => [
+  pips.filter((p) => p.kind === "debuff"),
+  pips.filter((p) => p.kind === "buff"),
+];
+type AlexPipRun = {
+  fear?: number; blur?: number; poison?: number; bleed?: number; webbed?: number; guard?: boolean;
+  fearImmune?: number | boolean;
+  status?: { confusion?: number; stun?: number; defDown?: number; defDownTurns?: number; spdDown?: number;
+    spdDownTurns?: number; curse?: number; disarm?: number; barrier?: string };
+};
+export function alexStatusPips(run: AlexPipRun): StatusPip[] {
+  const st = run.status ?? {};
+  const out: StatusPip[] = [];
+  const add = (name: string, turns: number | undefined, icon: string, kind: StatusPip["kind"] = "debuff") => {
+    if ((turns ?? 0) > 0) out.push({ name, turns: turns!, kind, icon });
+  };
+  add("Fear", run.fear, "Ghost");
+  add("Confusion", st.confusion, "Shell");
+  add("Stun", st.stun, "Clock");
+  add("Immobilize", run.webbed, "Grid2x2X");
+  add("Poison", run.poison, "FlaskConical");
+  add("Bleed", run.bleed, "Droplet");
+  add("Blur", run.blur, "EyeOff");
+  if ((st.defDown ?? 0) > 0) out.push({ name: `DEF −${5 * st.defDown!}%`, turns: st.defDownTurns ?? null, kind: "debuff", icon: "ShieldMinus" });
+  if ((st.spdDown ?? 0) > 0) out.push({ name: `SPD −${5 * st.spdDown!}%`, turns: st.spdDownTurns ?? null, kind: "debuff", icon: "Snail" });
+  add("Curse", st.curse, "Hexagon");
+  add("Disarm", st.disarm, "HandMetal");
+  if (st.barrier) out.push({ name: "Barrier", turns: null, kind: "debuff", icon: "Grid2x2X" });
+  if (run.guard) out.push({ name: "Guard", turns: 1, kind: "buff", icon: "Shield" });
+  const immune = typeof run.fearImmune === "number" ? run.fearImmune : run.fearImmune ? 1 : 0;
+  if (immune > 0) out.push({ name: "Fear immunity", turns: immune, kind: "buff", icon: "ShieldCheck" });
+  return out;
+}
+type FoeFxLike = { overclock?: number; allyBuff?: number; hot?: number; invuln?: number; mresUp?: boolean; atkDark?: number; spdDark?: number };
+export function foeStatusPips(fx: FoeFxLike | undefined): StatusPip[] {
+  if (!fx) return [];
+  const out: StatusPip[] = [];
+  const add = (name: string, turns: number | undefined, icon: string) => {
+    if ((turns ?? 0) > 0) out.push({ name, turns: turns!, kind: "buff", icon });
+  };
+  add("Overclock", fx.overclock, "Gauge");
+  add("Ally Buff", fx.allyBuff, "ChevronsUp");
+  add("Regen", fx.hot, "HeartPulse");
+  add("Invulnerable", fx.invuln, "ShieldCheck");
+  if (fx.mresUp) out.push({ name: "Magic Res Up", turns: null, kind: "buff", icon: "Gem" });
+  if ((fx.atkDark ?? 0) > 0) out.push({ name: `ATK up ×${fx.atkDark}`, turns: null, kind: "buff", icon: "ChevronsUp" });
+  if ((fx.spdDark ?? 0) > 0) out.push({ name: `SPD up ×${fx.spdDark}`, turns: null, kind: "buff", icon: "Gauge" });
+  return out;
+}
+export type FoeCardInput = {
+  id: string; name: string; role: "Boss" | "Mob"; hp: number; hpMax: number; dePool: number;
+  pips: StatusPip[]; reflect: string | null; seesYou: boolean; enrage?: string | null;
+};
+export type FoeCard = FoeCardInput & { letter: string; focused: boolean; compact: string };
+/** §7: focused foe = full card, every other foe one compact row. Letters follow floor list order. */
+export function foeCards(foes: FoeCardInput[], focusedId: string | null): FoeCard[] {
+  return foes.map((f, i) => {
+    const letter = String.fromCharCode(65 + (i % 26)) + (i >= 26 ? String(Math.floor(i / 26)) : "");
+    const n = f.pips.length;
+    return { ...f, letter, focused: f.id === focusedId,
+      compact: `${letter} · ${f.name} · HP ${f.hp}/${f.hpMax} · ${n} status${n === 1 ? "" : "es"}` };
+  });
+}
+/** Real Alex enrage line from data (§7): own turns taken so far, enrages on his turn 8. */
+export function enrageLine(ownTurns: number, enrageTurn = 8): string {
+  if (ownTurns >= enrageTurn) return "⚠ Enraged";
+  const toGo = enrageTurn - ownTurns;
+  return `Enrages on his turn ${enrageTurn} · ${toGo} to go`;
+}
+/** Reflect chip text from data (combat §11.2), softer live lock: 25% of the hit, typed like the attack,
+ * reduced by Alex's DEF (physical) or Willpower (dream) — status.ts reflectDamage. */
+export function reflectChip(trick: string | undefined): string | null {
+  switch (trick) {
+    case "reflect": case "gallery": return "↻ Reflects 25% of the hit · typed like your attack, cut by your DEF/Willpower";
+    case "reflectMind": return "↻ Reflects 25% of a mental hit · cut by your Willpower";
+    case "reflectAny": return "↻ Reflects 25% of any hit · typed like your attack, cut by your DEF/Willpower";
+    default: return null;
+  }
+}
+export const reflectApplies = (trick: string | undefined, mental: boolean) =>
+  trick === "reflect" || trick === "gallery" || trick === "reflectAny" || (trick === "reflectMind" && mental);
+/** Expected-value damage preview (combat §11) on live formulas: hit = HIT/(HIT+SPD);
+ * avg hit = max(1, round(power − 0.45×def)) + 1 (mean of the 0–2 roll), then element/weak/resist rounding;
+ * expected reflect uses the softer reflectDamage reduction. Preview only, never feeds resolution. */
+export function damagePreview(opts: {
+  power: number; hit: number; foeSpd: number; foeDef: number; mult?: number;
+  reflect: boolean; mental: boolean; alexDef: number; alexWillpower: number; alexHp: number;
+}) {
+  const hitPct = opts.hit / (opts.hit + Math.max(1, opts.foeSpd));
+  const base = Math.max(1, Math.round(opts.power - opts.foeDef * 0.45)) + 1;
+  const avg = Math.max(1, Math.round(base * (opts.mult ?? 1)));
+  const maxHit = Math.max(1, Math.round((base + 1) * (opts.mult ?? 1)));
+  const stat = opts.mental ? opts.alexWillpower : opts.alexDef;
+  const back = (n: number) => (opts.reflect ? Math.max(0, Math.round((n * 25 - stat * 45) / 100)) : 0);
+  const expected = hitPct * avg;
+  const expectedReflect = hitPct * back(avg);
+  const maxReflect = back(maxHit);
+  return {
+    hitPct, avg, expected, expectedReflect, maxReflect, net: expected - expectedReflect,
+    lethalReflect: maxReflect >= opts.alexHp,
+    line: `Expected dmg ≈${expected.toFixed(2)}${opts.reflect ? ` / ↻ Reflected ≈−${expectedReflect.toFixed(2)}` : ""} / Expected net ≈${(expected - expectedReflect).toFixed(2)}`,
+    sub: `hit ${(hitPct * 100).toFixed(1)}% · avg, not guaranteed${opts.reflect ? ` · max reflect ${maxReflect}/hit` : ""}`,
+  };
+}
+/** Best-net star (combat §11.1 rev 7): highest expected net among legal actions; ties keep list order. */
+export function bestNet<T extends { id: string; net: number; legal: boolean }>(rows: T[]): string | null {
+  let best: T | null = null;
+  for (const r of rows) if (r.legal && (!best || r.net > best.net)) best = r;
+  return best?.id ?? null;
+}
+/** Dream Weavings per weapon (combat §12.1) with Dec 19 halved costs, round half up: Recall Volley 7, Lull Wave 8.
+ * Readout data only — live resolution still uses the generic Weave (sheet weaveCost/weavePower). */
+export const WEAVINGS: Record<string, { name: string; deCost: number; shape: string; power: number; status: string; cooldown: number; damageType: "physical" | "dream" }> = {
+  sword: { name: "Seam Cleave", deCost: 6, shape: "Close: 3-tile arc", power: 1.4, status: "none", cooldown: 0, damageType: "physical" },
+  axe: { name: "Sundering Drop", deCost: 5, shape: "Close: single adjacent", power: 2.4, status: "Defense Down, 2 turns", cooldown: 1, damageType: "physical" },
+  spear: { name: "Thought Lance", deCost: 6, shape: "Ranged: line 3", power: 1.2, status: "Immobilize 1 turn, first target", cooldown: 1, damageType: "physical" },
+  gloves: { name: "Lucid Flurry", deCost: 6, shape: "Close: single adjacent, 2 hits", power: 3.24, status: "Stun 1 turn, 25%", cooldown: 2, damageType: "physical" },
+  bow: { name: "Recall Volley", deCost: 7, shape: "Ranged: 3×3 area, centre ≤4 tiles", power: 0.9, status: "Blur / Accuracy Down 1 turn", cooldown: 2, damageType: "physical" },
+  staff: { name: "Lull Wave", deCost: 8, shape: "Ranged: cone 3", power: 1.15, status: "Speed Down 2 turns", cooldown: 1, damageType: "dream" },
+  claws: { name: "Ember Rake", deCost: 5, shape: "Close: single adjacent", power: 1.6, status: "Bleeding 3 turns", cooldown: 1, damageType: "physical" },
+  gun: { name: "Flare Shot", deCost: 7, shape: "Ranged: line 4, pierces", power: 1.1, status: "Fear 1 turn, 25%", cooldown: 1, damageType: "physical" },
+  rod: { name: "Waking Blow", deCost: 6, shape: "Close: single adjacent", power: 1.7, status: "Stun 1 turn, 30%", cooldown: 2, damageType: "physical" },
+};
+/** §12.3 readout + disabled states; reason is always text. Cooldown/Shaken are caller state (not in live engine). */
+export function weavingReadout(weaponId: string | null | undefined, opts: { de: number; foeInReach: boolean; cooldown?: number; shaken?: boolean }) {
+  const w = (weaponId && WEAVINGS[weaponId]) || null;
+  if (!w) return null;
+  const reason = opts.shaken ? "Shaken: no weaving today"
+    : (opts.cooldown ?? 0) > 0 ? `Cooldown: ${opts.cooldown} turn${opts.cooldown === 1 ? "" : "s"}`
+    : opts.de < w.deCost ? `Needs ${w.deCost} DE · have ${opts.de}`
+    : !opts.foeInReach ? "No target in reach" : undefined;
+  return { ...w, disabled: Boolean(reason), reason,
+    line: `${w.name} · ${w.deCost} DE (have ${opts.de}) · ${w.shape} · power ${w.power} · ${w.status} · cooldown ${w.cooldown}` };
+}
+/** Fixed turn-order strip (combat §2): Alex first, then enemies in list order; SPD never reorders.
+ * Dead foes drop out without renumbering; Stun/Confusion/Fear show "skips" but never move the chip. */
+export type TurnChip = { n: number; id: string; label: string; current: boolean; skips: boolean; dead: boolean };
+export function turnOrder(round: number, foes: { id: string; name: string; dead?: boolean; skips?: boolean }[], currentId: string | null) {
+  const chips: TurnChip[] = [{ n: 1, id: "alex", label: "1 · Alex", current: currentId === "alex", skips: false, dead: false }];
+  foes.forEach((f, i) => {
+    if (f.dead) return;
+    chips.push({ n: i + 2, id: f.id, label: `${i + 2} · ${f.name}${f.skips ? " (skips)" : ""}`,
+      current: currentId === f.id, skips: Boolean(f.skips), dead: false });
+  });
+  return { round, chips, caption: "Fixed order every round: Alex first, then enemies in list order · SPD never reorders (evasion only)" };
+}
+/** Enemy-phase pacing (§10): presentation only. Durations TBD in spec; playtest values, Instant = summary only. */
+export const ENEMY_PHASE_SPEEDS = ["normal", "fast", "instant"] as const;
+export type EnemyPhaseSpeed = (typeof ENEMY_PHASE_SPEEDS)[number];
+export const phaseStepMs = (speed: EnemyPhaseSpeed, fastForward = false, reduceMotion = false) =>
+  speed === "instant" ? 0 : fastForward || speed === "fast" ? 250 : reduceMotion ? 400 : 900;
+export function enemyPhaseBanner(opts: { letter: string; name: string; index: number; total: number; sealed?: boolean }) {
+  return `Enemy phase · ${opts.letter} · ${opts.name} (${opts.index + 1} of ${opts.total})${opts.sealed ? " · Sealed arena · only these foes act" : ""}`;
+}
+/** Phase summary card (§10): every foe action line in order; unseen foes collapse to their result lines. */
+export function phaseSummary(lines: string[]): { title: string; lines: string[] } {
+  return { title: "Enemy phase summary", lines: [...lines] };
+}
+export const offScreenChip = (name: string, where: string) => `${name} · ${where}`;

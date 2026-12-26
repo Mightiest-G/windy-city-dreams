@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { TILE, driverColor, floorOf, frontTile, wallTiles } from "./dungeon";
 import { useGame } from "./store";
 import type { DungeonId } from "./types";
-import { TILE_LAYERS } from "./grid-ui";
+import { TILE_LAYERS, cornerBracketSegments, crossHatchSegments, dotGridPoints, hatchSegments, type Seg } from "./grid-ui";
 
 const FLOOR_COLOR: Record<DungeonId, string> = {
   factory: "#5c4034",
@@ -80,8 +80,7 @@ export function DungeonFloor() {
   // rc5-bal7 (PF: "Strike says Nothing in front while he seems to face the enemy"): mark the tile W and Strike act
   // on. Amber outline = open floor, red = a foe there, a dark red block face = wall ("Wall.").
   const front = frontTile(run, map);
-  const frontColor = front.foe ? "#c4503c" : front.open ? "#e2a04a" : "#8a2a20";
-  // Tile overlays (task 60): move / reach / sight / danger / cursor / facing, pattern+edge per TILE_LAYERS.
+  // Tile overlays (§5.1): each layer has its own pattern + edge shape, two-tone (colour + ink keyline).
   const layer = Object.fromEntries(TILE_LAYERS.map((l) => [l.id, l]));
   const openAt = (x: number, z: number) => Boolean(map.floor[z]?.[x]);
   const moveTiles: { x: number; z: number }[] = [];
@@ -105,46 +104,93 @@ export function DungeonFloor() {
       if (openAt(x, z)) danger.set(`${x},${z}`, { x, z });
     }
   }
-  const sightTiles: { x: number; z: number }[] = [];
-  for (let dz = -3; dz <= 3; dz += 1) for (let dx = -3; dx <= 3; dx += 1) {
-    if (Math.abs(dx) + Math.abs(dz) > 3 || (dx === 0 && dz === 0)) continue;
-    if (openAt(run.x + dx, run.z + dz)) sightTiles.push({ x: run.x + dx, z: run.z + dz });
+  // Enemy sight: tiles a foe can see (Manhattan 3), walls block the line.
+  const sight = new Map<string, { x: number; z: number }>();
+  for (const e of foes) {
+    const at = run.positions?.[e.id] ?? e;
+    for (let dz = -3; dz <= 3; dz += 1) for (let dx = -3; dx <= 3; dx += 1) {
+      if (Math.abs(dx) + Math.abs(dz) > 3 || (dx === 0 && dz === 0)) continue;
+      const x = at.x + dx, z = at.z + dz;
+      if (!openAt(x, z)) continue;
+      let blocked = false;
+      const steps = Math.max(Math.abs(dx), Math.abs(dz));
+      for (let i = 1; i < steps; i += 1) {
+        if (!openAt(Math.round(at.x + (dx * i) / steps), Math.round(at.z + (dz * i) / steps))) { blocked = true; break; }
+      }
+      if (!blocked) sight.set(`${x},${z}`, { x, z });
+    }
   }
-  const ring = (t: { x: number; z: number }, color: string, inner: number, outer: number, key: string, y = 0.12) => (
-    <mesh key={key} position={[t.x * TILE, y, t.z * TILE]} rotation={[-Math.PI / 2, 0, Math.PI / 4]} renderOrder={3}>
-      <ringGeometry args={[TILE * inner, TILE * outer, 4]} />
-      <meshBasicMaterial color={color} transparent opacity={0.9} toneMapped={false} />
-    </mesh>
-  );
+  const sightTiles = [...sight.values()];
+  const segMesh = (t: { x: number; z: number }, seg: Seg, color: string, width: number, key: string, y: number) => {
+    const dx = seg.x2 - seg.x1, dz = seg.z2 - seg.z1;
+    const len = Math.hypot(dx, dz);
+    if (len < 0.01) return null;
+    return (
+      <mesh key={key} position={[(t.x + (seg.x1 + seg.x2) / 2) * TILE, y, (t.z + (seg.z1 + seg.z2) / 2) * TILE]}
+        rotation={[0, -Math.atan2(dz, dx), 0]} renderOrder={3}>
+        <boxGeometry args={[len * TILE, 0.02, width]} />
+        <meshBasicMaterial color={color} transparent opacity={0.95} toneMapped={false} />
+      </mesh>
+    );
+  };
+  const frame = (half: number): Seg[] => [
+    { x1: -half, z1: -half, x2: half, z2: -half }, { x1: half, z1: -half, x2: half, z2: half },
+    { x1: half, z1: half, x2: -half, z2: half }, { x1: -half, z1: half, x2: -half, z2: -half },
+  ];
+  const layerSegs = (t: { x: number; z: number }, segs: Seg[], color: string, keyline: string, width: number, key: string, y: number) => [
+    ...segs.map((seg, i) => segMesh(t, seg, keyline, width * 1.9, `${key}-k-${i}`, y)),
+    ...segs.map((seg, i) => segMesh(t, seg, color, width, `${key}-${i}`, y + 0.01)),
+  ];
   return (
     <group>
-      <mesh
-        position={[front.x * TILE, front.open ? 0.1 : 1.0, front.z * TILE]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        renderOrder={2}
-      >
-        <ringGeometry args={[TILE * 0.36, TILE * 0.46, 4, 1, Math.PI / 4]} />
-        <meshBasicMaterial color={frontColor} transparent opacity={0.85} depthTest={front.open} toneMapped={false} />
-      </mesh>
-      {sightTiles.map((t) => ring(t, layer.sight!.keyline, 0.44, 0.47, `sight-k-${t.x}-${t.z}`, 0.1))}
-      {sightTiles.map((t) => ring(t, layer.sight!.color, 0.45, 0.46, `sight-${t.x}-${t.z}`, 0.11))}
+      {/* Sight: sparse dot grid + dotted edge (paper) */}
+      {sightTiles.flatMap((t) => dotGridPoints().map((d, i) => (
+        <mesh key={`sight-dot-${t.x}-${t.z}-${i}`} position={[(t.x + d.x) * TILE, 0.1, (t.z + d.z) * TILE]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
+          <circleGeometry args={[TILE * 0.045, 8]} />
+          <meshBasicMaterial color={layer.sight!.color} transparent opacity={0.8} toneMapped={false} />
+        </mesh>
+      )))}
+      {sightTiles.flatMap((t) => [-0.42, -0.14, 0.14, 0.42].flatMap((o, i) => [
+        { x: o, z: -0.46 }, { x: o, z: 0.46 }, { x: -0.46, z: o }, { x: 0.46, z: o },
+      ].map((d, j) => (
+        <mesh key={`sight-edge-${t.x}-${t.z}-${i}-${j}`} position={[(t.x + d.x) * TILE, 0.11, (t.z + d.z) * TILE]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
+          <circleGeometry args={[TILE * 0.05, 8]} />
+          <meshBasicMaterial color={layer.sight!.color} toneMapped={false} />
+        </mesh>
+      ))))}
+      {/* Move range: centre dot + solid edge (de) */}
       {moveTiles.map((t) => (
-        <mesh key={`move-${t.x}-${t.z}`} position={[t.x * TILE, 0.13, t.z * TILE]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
+        <mesh key={`move-dot-${t.x}-${t.z}`} position={[t.x * TILE, 0.13, t.z * TILE]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
           <circleGeometry args={[TILE * 0.09, 12]} />
           <meshBasicMaterial color={layer.move!.color} toneMapped={false} />
         </mesh>
       ))}
-      {moveTiles.map((t) => ring(t, layer.move!.keyline, 0.4, 0.44, `move-k-${t.x}-${t.z}`))}
-      {moveTiles.map((t) => ring(t, layer.move!.color, 0.41, 0.43, `move-r-${t.x}-${t.z}`, 0.14))}
-      {[...danger.values()].map((t) => ring(t, layer.danger!.keyline, 0.34, 0.46, `danger-k-${t.x}-${t.z}`, 0.15))}
-      {[...danger.values()].map((t) => ring(t, layer.danger!.color, 0.36, 0.44, `danger-${t.x}-${t.z}`, 0.16))}
-      {ring(front, layer.reach!.keyline, 0.4, 0.5, "reach-k", 0.17)}
-      {ring(front, layer.reach!.color, 0.42, 0.48, "reach", 0.18)}
-      {ring(front, layer.cursor!.color, 0.5, 0.54, "cursor", 0.19)}
+      {moveTiles.flatMap((t) => layerSegs(t, frame(0.44), layer.move!.color, layer.move!.keyline, 0.045, `move-edge-${t.x}-${t.z}`, 0.12))}
+      {/* Danger: cross-hatch (X) + double edge (brick-hi) */}
+      {[...danger.values()].flatMap((t) => layerSegs(t, crossHatchSegments(), layer.danger!.color, layer.danger!.keyline, 0.035, `danger-x-${t.x}-${t.z}`, 0.15))}
+      {[...danger.values()].flatMap((t) => layerSegs(t, [...frame(0.47), ...frame(0.4)], layer.danger!.color, layer.danger!.keyline, 0.03, `danger-edge-${t.x}-${t.z}`, 0.16))}
+      {/* Reach: 45-degree hatch + solid edge (amber) on the faced tile */}
+      {layerSegs(front, hatchSegments(), layer.reach!.color, layer.reach!.keyline, 0.04, "reach-hatch", 0.18)}
+      {layerSegs(front, frame(0.48), layer.reach!.color, layer.reach!.keyline, 0.05, "reach-edge", 0.19)}
+      {/* Cursor: four corner brackets (paper + ink keyline) */}
+      {layerSegs(front, cornerBracketSegments(), layer.cursor!.color, layer.cursor!.keyline, 0.06, "cursor-brackets", 0.21)}
+      {/* Facing: chevron on Alex; edge badge (disc + arrowhead) when a foe stands on the faced tile */}
       <mesh position={[run.x * TILE, 0.2, run.z * TILE]} rotation={[-Math.PI / 2, 0, (run.facing ?? 0) * (Math.PI / 2)]} renderOrder={4}>
         <coneGeometry args={[TILE * 0.16, TILE * 0.3, 3]} />
         <meshBasicMaterial color={layer.facing!.color} toneMapped={false} />
       </mesh>
+      {front.foe && (
+        <group position={[((run.x + front.x) / 2) * TILE, 0.24, ((run.z + front.z) / 2) * TILE]}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={5}>
+            <circleGeometry args={[TILE * 0.17, 20]} />
+            <meshBasicMaterial color="#141820" toneMapped={false} />
+          </mesh>
+          <mesh rotation={[-Math.PI / 2, 0, (run.facing ?? 0) * (Math.PI / 2)]} position={[0, 0.01, 0]} renderOrder={6}>
+            <coneGeometry args={[TILE * 0.1, TILE * 0.2, 3]} />
+            <meshBasicMaterial color="#e8765f" toneMapped={false} />
+          </mesh>
+        </group>
+      )}
       <instancedMesh ref={floors} args={[undefined, undefined, Math.max(1, counts.floor)]} frustumCulled={false}>
         <boxGeometry args={[TILE * 0.96, 0.16, TILE * 0.96]} />
         <meshStandardMaterial color={floorColor} roughness={0.9} />

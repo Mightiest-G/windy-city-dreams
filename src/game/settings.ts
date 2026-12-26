@@ -44,6 +44,8 @@ export type Settings = {
     confirmLeave: boolean;
     romanceFraming: boolean;
     difficulty: "story" | "normal";
+    /** Enemy-phase pacing (grid-combat §10, task 63): presentation only. */
+    enemyPhaseSpeed: "normal" | "fast" | "instant";
   };
   // Controls (§4.3, task 22)
   controls: {
@@ -59,7 +61,7 @@ export const DEFAULT_SETTINGS: Settings = {
   textScale: 100,
   reduceMotion: false,
   highDistinction: false,
-  gameplay: { objectiveHints: true, autosave: true, confirmQuit: true, showToasts: true, confirmLeave: true, romanceFraming: true, difficulty: "normal" },
+  gameplay: { objectiveHints: true, autosave: true, confirmQuit: true, showToasts: true, confirmLeave: true, romanceFraming: true, difficulty: "normal", enemyPhaseSpeed: "normal" },
   controls: { binds: { ...DEFAULT_BINDS }, joystickSide: "left" },
   audio: { master: 100, music: 100, sfx: 100, muted: false },
 };
@@ -123,6 +125,7 @@ export function normalizeSettings(x: unknown): Settings {
       confirmLeave: bool(g.confirmLeave, true),
       romanceFraming: bool(g.romanceFraming, true),
       difficulty: g.difficulty === "story" ? "story" : "normal",
+      enemyPhaseSpeed: g.enemyPhaseSpeed === "fast" || g.enemyPhaseSpeed === "instant" ? g.enemyPhaseSpeed : "normal",
     },
     controls: {
       binds: normalizeBinds(c.binds),

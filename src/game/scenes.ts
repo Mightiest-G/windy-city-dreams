@@ -88,6 +88,11 @@ export const GROK_SCENES: Readonly<Record<string, number>> = {
   anya_gig: 4, anya_lake: 9, anya_art: 14, anya_sound: 20, anya_mic: 29, // anya_pre52_v3_3
   riley_wings: 6, riley_rooftop: 11, riley_wrigley: 16, riley_vip: 23,
   riley_helipad: 31, riley_heli: 32, riley_landing: 33, riley_car: 34, // riley_pre65_v3
+  amber_dinner: 12, amber_testing: 17, amber_pressure: 28, amber_lookbook: 50, amber_failed: 57, // pack 04
+  sarah_protest: 22, sarah_reform: 27, sarah_flyers: 64, // blocked-stub (audit metadata only)
+  lily_romcom: 8, lily_visit: 13, lily_lockout: 18, lily_inside: 19, lily_sink: 26, lily_bench: 66, // blocked-stub; lily_chocolate extra stays unnumbered
+  jess_5k: 15, jess_hills: 21, jess_bootcamp: 25, jess_hill: 36, jess_door: 60, // blocked-stub
+  olivia_call: 30, olivia_criticism: 67, // 30 canon pack 01; 67 blocked-stub; olivia_room stays unnumbered
   anya_room: 52, riley_home: 65, riley_home_turnaway: 65, // medium: private performance; in Grok it is her first meeting (WCD's first is scene 4)
 };
 

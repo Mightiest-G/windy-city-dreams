@@ -22,6 +22,46 @@ export const RILEY_PRE65 = [
 ] as const;
 export const RILEY_HOME_SCENE = 65, RILEY_HOME_GATE = 20;
 export const RILEY_OLD_SAVE_POLICY = "turnaway" as const;
+
+// Batch2 tasks 71-78 (six_women_pregate_audit_v1 + muse_story_pack_v1_1 packs 01/04).
+// Canon script+wheel in packs: Jess 5, Sarah 10, Olivia 30, Amber 12/17/28/50/57.
+// BLOCKED-STUB: Sarah 22/27/64, Lily 8/13/18/19/26 + 66 wheel lines, Jess 15/21/25/36/60,
+// Olivia 67 have NO canon prose/wheel lines in the packs (audit metadata + dialogue.gen
+// scores only) — nodes carry the canon scene title as stub text, real wheel scoring,
+// pop-ups, gates and flags; no prose invented. Finish-by days are PENDING USER for all
+// five women (Amber proposal in pack 04), so no expiry is wired; second-date gates
+// (>=0 at 8/12/15/22) enforce at openTalk via gateTurnAway ("Second date skipped.").
+export type StagedScene={node:string;scene:number;who:string;mandatory:boolean;gate?:number;canon:boolean};
+export const AMBER_PRE83:StagedScene[]=[
+ {node:"amber_dinner",scene:12,who:"amber",mandatory:false,gate:0,canon:true},
+ {node:"amber_testing",scene:17,who:"amber",mandatory:false,canon:true},
+ {node:"amber_pressure",scene:28,who:"amber",mandatory:false,canon:true},
+ {node:"amber_lookbook",scene:50,who:"amber",mandatory:false,canon:true},
+ {node:"amber_failed",scene:57,who:"amber",mandatory:false,canon:true}];
+export const SARAH_PRE93:StagedScene[]=[
+ {node:"sarah_protest",scene:22,who:"sarah",mandatory:false,gate:0,canon:false},
+ {node:"sarah_reform",scene:27,who:"sarah",mandatory:false,canon:false},
+ {node:"sarah_flyers",scene:64,who:"sarah",mandatory:false,canon:false}];
+export const LILY_PRE134:StagedScene[]=[
+ {node:"lily_romcom",scene:8,who:"lily",mandatory:false,gate:0,canon:false},
+ {node:"lily_visit",scene:13,who:"lily",mandatory:false,canon:false},
+ {node:"lily_lockout",scene:18,who:"lily",mandatory:false,canon:false},
+ {node:"lily_inside",scene:19,who:"lily",mandatory:false,canon:false},
+ {node:"lily_sink",scene:26,who:"lily",mandatory:false,canon:false},
+ {node:"lily_bench",scene:66,who:"lily",mandatory:false,canon:false}];
+export const JESS_PRE166:StagedScene[]=[
+ {node:"jess_5k",scene:15,who:"jess",mandatory:false,gate:0,canon:false},
+ {node:"jess_hills",scene:21,who:"jess",mandatory:false,canon:false},
+ {node:"jess_bootcamp",scene:25,who:"jess",mandatory:false,canon:false},
+ {node:"jess_hill",scene:36,who:"jess",mandatory:false,canon:false},
+ {node:"jess_door",scene:60,who:"jess",mandatory:false,canon:false}];
+export const OLIVIA_STAGED:StagedScene[]=[
+ {node:"olivia_call",scene:30,who:"olivia",mandatory:true,canon:true},
+ {node:"olivia_criticism",scene:67,who:"olivia",mandatory:false,canon:false}];
+export const STAGED_PRE_GATE:StagedScene[]=[...AMBER_PRE83,...SARAH_PRE93,...LILY_PRE134,...JESS_PRE166,...OLIVIA_STAGED];
+export const BLOCKED_STUB_SCENES=STAGED_PRE_GATE.filter(x=>!x.canon).map(x=>x.scene);
+export const AMBER_HOME_SCENE=83,SARAH_HOME_SCENE=93,LILY_HOME_SCENE=134,JESS_HOME_SCENE=166;
+export const stagedResolved=(s:PackSave,node:string)=>stepResolved(s,node);
 export const RILEY_LEGACY_REMOVED = ["riley_2_true", "riley_2_bit", "riley_2_bail", "riley_return"] as const; // riley_later kept
 type Flags = Record<string, unknown>;
 const resolved = (f: Flags, n: string) => !!(f[n + "_done"] || f[n + "_missed"]);
@@ -62,7 +102,7 @@ export const rileyPre65Resolved=(s:PackSave)=>!!s.flags.riley_date_done&&RILEY_P
 export const anyaInviteReady=(s:PackSave)=>!!s.flags.anya_met&&anyaPre52Resolved(s)&&!s.flags.anya_room_done&&!s.flags.anya_room_missed&&!s.flags.anya_home_turnaway;
 export const rileyInviteReady=(s:PackSave)=>rileyPre65Resolved(s)&&!s.flags.riley_home_done&&!s.flags.riley_home_turnaway;
 // Invite progression: previous step done||missed opens next invite (incl. scene 65 via rileyInviteReady).
-export const INVITE_PREV:Record<string,string>={anya_lake_invite:"anya_gig",anya_art_invite:"anya_lake",anya_sound_invite:"anya_art",anya_mic_invite:"anya_sound",riley_wings_invite:"riley_date",riley_rooftop_invite:"riley_wings",riley_wrigley_invite:"riley_rooftop",riley_vip_invite:"riley_wrigley",riley_helipad_invite:"riley_vip"};
+export const INVITE_PREV:Record<string,string>={anya_lake_invite:"anya_gig",anya_art_invite:"anya_lake",anya_sound_invite:"anya_art",anya_mic_invite:"anya_sound",riley_wings_invite:"riley_date",riley_rooftop_invite:"riley_wings",riley_wrigley_invite:"riley_rooftop",riley_vip_invite:"riley_wrigley",riley_helipad_invite:"riley_vip",amber_dinner_invite:"amber_date",amber_testing_invite:"amber_dinner",amber_pressure_invite:"amber_testing",amber_lookbook_invite:"amber_pressure",amber_failed_invite:"amber_lookbook",sarah_protest_invite:"sarah_room",sarah_reform_invite:"sarah_protest",sarah_flyers_invite:"sarah_reform",lily_romcom_invite:"lily_date",lily_visit_invite:"lily_romcom",lily_lockout_invite:"lily_visit",lily_inside_invite:"lily_lockout",lily_sink_invite:"lily_inside",jess_5k_invite:"jess_room",jess_hills_invite:"jess_5k",jess_bootcamp_invite:"jess_hills",jess_hill_invite:"jess_bootcamp",jess_door_invite:"jess_hill",olivia_criticism_invite:"olivia_call"};
 export const invitePrevResolved=(s:PackSave,beatId:string)=>{const prev=INVITE_PREV[beatId];return prev?!!(s.flags[prev+"_done"]||s.flags[prev+"_missed"]):null};
 // Expiry timing: called on sleep with effectiveDay=day+1 (finish-by day itself still playable),
 // on burnout with current day. Accepted date scenes anya_lake/anya_mic: -15 once + no-show flag;

@@ -15,7 +15,7 @@ function Home() {
     return (
       <main className="grid h-dvh place-items-center bg-ink px-6 text-center text-paper">
         <div>
-          <p className="text-xs tracking-widest text-amber uppercase">Chicago</p>
+          <p className="text-sm tracking-widest text-amber uppercase">Chicago</p>
           <h1 className="mt-2 font-display text-4xl text-paper">Windy City Dreams</h1>
         </div>
       </main>
