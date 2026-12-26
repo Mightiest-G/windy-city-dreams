@@ -58,10 +58,13 @@ import {
   isNarration,
   logKeyAction,
   logPadAction,
+  logStickScroll,
   sceneHeader,
   type LogEntry,
 } from "./conversation-log";
 import { BUILD_TAG } from "./build";
+import { listSlots, slotHeader, saveSlotLabel, type SlotId, type SlotState } from "./save-slots";
+import { TEXT_SCALES, applySettings } from "./settings";
 import { useProgress } from "@react-three/drei";
 import { LOAD_STALL_MS, cityLoading, loadPercent, loadStalled, useCityLoading } from "./loading";
 import { PRELOAD_ART, escapeKey, interactNearest, trainStopName } from "./interact";
@@ -652,6 +655,7 @@ function ConversationLog() {
         </header>
         <div
           ref={scrollRef}
+          id="conversation-log-scroll"
           tabIndex={0}
           aria-label="Conversation history"
           className="min-h-0 flex-1 overflow-y-auto px-4 py-3"
@@ -678,7 +682,47 @@ function ConversationLog() {
             </ol>
           )}
         </div>
+        <footer className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-xs text-mute">
+          <span>K / Esc · close</span>
+          <span>↑ ↓ · scroll</span>
+          <span>PgUp / PgDn · page</span>
+          <span>Home / End · oldest / newest</span>
+          <span>Controller: View / B · close · D-pad / right stick · scroll</span>
+        </footer>
       </section>
+    </div>
+  );
+}
+
+/** Task 4: post-wheel text capped at 45dvh gets a visible fade + scroll cue while more text is below. */
+function PostWheelText({ text }: { text: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [more, setMore] = useState(false);
+  const check = () => {
+    const el = ref.current;
+    if (el) setMore(el.scrollHeight > el.clientHeight + 4 && el.scrollTop + el.clientHeight < el.scrollHeight - 4);
+  };
+  useEffect(() => {
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, [text]);
+  return (
+    <div className="relative">
+      <p
+        ref={ref}
+        onScroll={check}
+        tabIndex={0}
+        aria-label="Story text, scrollable"
+        className="mt-1 max-h-[45dvh] overflow-y-auto pr-2 text-sm leading-relaxed text-paper [scrollbar-width:thin]"
+      >
+        {text}
+      </p>
+      {more && (
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-center bg-gradient-to-t from-ink via-ink/80 to-transparent pt-8 pb-0.5">
+          <span className="rounded-full border border-amber px-2 py-0.5 text-[11px] text-amber">Scroll ↓</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -696,7 +740,7 @@ function Dialogue() {
           <p className="font-display text-lg text-amber">{postWheel.speaker}</p>
           <LogButton />
         </div>
-        <p className="mt-1 max-h-[45dvh] overflow-y-auto text-sm leading-relaxed text-paper">{postWheel.text}</p>
+        <PostWheelText text={postWheel.text} />
         <div className="mt-3"><Btn onClick={advance}>Continue</Btn></div>
       </section>
     </div>
@@ -1586,23 +1630,152 @@ function RestPack({ save }: { save: Save }) {
   );
 }
 
+/** Save/Load slot screen (tasks 16-18): empty / used / damaged, overwrite + delete confirms. */
+function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void }) {
+  const saveToSlot = useGame((s) => s.saveToSlot);
+  const loadFromSlot = useGame((s) => s.loadFromSlot);
+  const deleteSlot = useGame((s) => s.deleteSlot);
+  const [slots, setSlots] = useState<SlotState[]>(() => listSlots());
+  const [confirm, setConfirm] = useState<{ action: "overwrite" | "delete" | "load"; id: SlotId } | null>(null);
+  const refresh = () => setSlots(listSlots());
+  const act = (slot: SlotState) => {
+    if (kind === "save") {
+      if (slot.id === "auto") return;
+      if (slot.state === "used") setConfirm({ action: "overwrite", id: slot.id });
+      else if (saveToSlot(slot.id)) refresh();
+    } else if (slot.state === "used") {
+      setConfirm({ action: "load", id: slot.id });
+    }
+  };
+  return (
+    <section className="flex w-full max-w-md flex-col gap-2 rounded-card border border-line bg-ink-2 p-4" role="dialog" aria-label={kind === "save" ? "Save game" : "Load game"}>
+      <h2 className="font-display text-2xl">{kind === "save" ? "Save" : "Load"}</h2>
+      {slots.map((slot) => (
+        <div key={String(slot.id)} className="rounded-card border border-line bg-panel p-3">
+          <p className="text-sm font-medium text-paper">{saveSlotLabel(slot.id)}</p>
+          <p className="mt-0.5 text-xs text-mute">
+            {slot.state === "empty" && "Empty"}
+            {slot.state === "damaged" && "Damaged save — cannot be loaded. Saving over it or deleting it clears it."}
+            {slot.state === "used" && slotHeader(slot.record)}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {kind === "save" && slot.id !== "auto" && (
+              <Btn tone="solid" onClick={() => act(slot)}>{slot.state === "used" ? "Overwrite" : "Save here"}</Btn>
+            )}
+            {kind === "load" && (
+              <Btn tone="solid" disabled={slot.state !== "used"} onClick={() => act(slot)}>Load</Btn>
+            )}
+            {slot.state !== "empty" && (
+              <Btn tone="danger" onClick={() => setConfirm({ action: "delete", id: slot.id })}>Delete</Btn>
+            )}
+          </div>
+        </div>
+      ))}
+      {confirm && (
+        <div className="rounded-card border border-amber bg-panel p-3" role="alertdialog" aria-label="Confirm">
+          <p className="text-sm text-paper">
+            {confirm.action === "overwrite" && `Overwrite ${saveSlotLabel(confirm.id)}? The saved progress there will be replaced.`}
+            {confirm.action === "delete" && `Delete ${saveSlotLabel(confirm.id)}? This cannot be undone.`}
+            {confirm.action === "load" && `Load ${saveSlotLabel(confirm.id)}? Unsaved progress will be lost.`}
+          </p>
+          <div className="mt-2 flex gap-2">
+            <Btn
+              tone="danger"
+              onClick={() => {
+                if (confirm.action === "overwrite") saveToSlot(confirm.id);
+                else if (confirm.action === "delete") deleteSlot(confirm.id);
+                else loadFromSlot(confirm.id);
+                setConfirm(null);
+                refresh();
+              }}
+            >
+              {confirm.action === "overwrite" ? "Overwrite" : confirm.action === "delete" ? "Delete" : "Load"}
+            </Btn>
+            <Btn onClick={() => setConfirm(null)}>Cancel</Btn>
+          </div>
+        </div>
+      )}
+      <Btn onClick={back}>Back</Btn>
+    </section>
+  );
+}
+
+/** Settings — Accessibility tab (task 20): text scale, reduce motion, high-distinction palette. */
+function SettingsPanel({ back }: { back: () => void }) {
+  const settings = useGame((s) => s.settings);
+  const setSettings = useGame((s) => s.setSettings);
+  return (
+    <section className="flex w-full max-w-md flex-col gap-3 rounded-card border border-line bg-ink-2 p-4" role="dialog" aria-label="Settings">
+      <h2 className="font-display text-2xl">Settings</h2>
+      <div className="flex gap-2" role="tablist" aria-label="Settings tabs">
+        <Btn tone="solid">Accessibility</Btn>
+      </div>
+      <div>
+        <p className="text-sm font-medium text-paper">Text size</p>
+        <div className="mt-1 flex gap-2">
+          {TEXT_SCALES.map((scale) => (
+            <Btn key={scale} tone={settings.textScale === scale ? "solid" : "ghost"} onClick={() => setSettings({ textScale: scale })}>
+              {scale}%
+            </Btn>
+          ))}
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-paper">Reduce motion</p>
+        <Btn tone={settings.reduceMotion ? "solid" : "ghost"} onClick={() => setSettings({ reduceMotion: !settings.reduceMotion })}>
+          {settings.reduceMotion ? "On" : "Off"}
+        </Btn>
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-paper">High-distinction palette</p>
+        <Btn tone={settings.highDistinction ? "solid" : "ghost"} onClick={() => setSettings({ highDistinction: !settings.highDistinction })}>
+          {settings.highDistinction ? "On" : "Off"}
+        </Btn>
+      </div>
+      <Btn onClick={back}>Back</Btn>
+    </section>
+  );
+}
+
 function PausePanel() {
   const closePanels = useGame((s) => s.closePanels);
   const setMode = useGame((s) => s.setMode);
   const toTitle = useGame((s) => s.toTitle);
+  const dirty = useGame((s) => s.dirtySinceSave);
+  const [view, setView] = useState<"menu" | "save" | "load" | "settings">("menu");
+  const [confirmQuit, setConfirmQuit] = useState(false);
   return (
-    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-ink/70 p-3">
-      <section className="flex w-full max-w-xs flex-col gap-2 rounded-card border border-line bg-ink-2 p-4">
-        <h2 className="font-display text-2xl">Paused</h2>
-        <p className="text-xs text-mute">
-          WASD or the left stick to walk. Drag the view, Q and R, or the right stick to orbit all the way
-          around. E or Talk when a name shows. M map, J notes, P phone. The bar under the clock is energy;
-          each phase of the day spends some.
-        </p>
-        <Btn tone="solid" onClick={closePanels}>Resume</Btn>
-        <Btn onClick={() => setMode("journal")}>Notes</Btn>
-        <Btn onClick={toTitle}>Title</Btn>
-      </section>
+    <div className="pointer-events-auto absolute inset-0 grid place-items-center overflow-y-auto bg-ink/70 p-3">
+      {view === "save" || view === "load" ? (
+        <SaveLoadPanel kind={view} back={() => setView("menu")} />
+      ) : view === "settings" ? (
+        <SettingsPanel back={() => setView("menu")} />
+      ) : (
+        <section className="flex w-full max-w-xs flex-col gap-2 rounded-card border border-line bg-ink-2 p-4">
+          <h2 className="font-display text-2xl">Paused</h2>
+          <p className="text-xs text-mute">
+            WASD or the left stick to walk. Drag the view, Q and R, or the right stick to orbit all the way
+            around. E or Talk when a name shows. M map, J journal, P phone. The bar under the clock is energy;
+            each phase of the day spends some.
+          </p>
+          <Btn tone="solid" onClick={closePanels}>Resume</Btn>
+          <Btn onClick={() => setView("save")}>Save</Btn>
+          <Btn onClick={() => setView("load")}>Load</Btn>
+          <Btn onClick={() => setMode("journal")}>Journal</Btn>
+          <Btn onClick={() => setView("settings")}>Settings</Btn>
+          {confirmQuit ? (
+            <div className="rounded-card border border-amber bg-panel p-3" role="alertdialog" aria-label="Quit to title">
+              <p className="text-sm text-paper">Quit to title? Unsaved progress will be lost.</p>
+              <div className="mt-2 flex gap-2">
+                <Btn tone="danger" onClick={toTitle}>Quit to title</Btn>
+                <Btn onClick={() => setConfirmQuit(false)}>Stay</Btn>
+              </div>
+            </div>
+          ) : (
+            <Btn onClick={() => (dirty ? setConfirmQuit(true) : toTitle())}>Quit to title</Btn>
+          )}
+        </section>
+      )}
     </div>
   );
 }
@@ -1623,6 +1796,10 @@ export function Overlay() {
   const [here, setHere] = useState<Hood | null>(null);
   const [bed, setBed] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
+
+  useEffect(() => {
+    applySettings(useGame.getState().settings);
+  }, []);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -1701,13 +1878,21 @@ export function Overlay() {
         return;
       }
       const st = useGame.getState();
+      const logEl = st.logOpen ? document.getElementById("conversation-log-scroll") : null;
       pad.buttons.forEach((b, i) => {
         if (b.pressed && !prev[i]) {
           const action = logPadAction(i, st.logOpen, st.mode);
           if (action === "open") st.openLog();
           else if (action === "close") st.closeLog();
+          else if (action === "up") logEl?.scrollBy({ top: -72 });
+          else if (action === "down") logEl?.scrollBy({ top: 72 });
         }
       });
+      // Right stick (axis 3) scrolls the open log continuously (task 10).
+      if (logEl) {
+        const dy = logStickScroll(pad.axes[3] ?? 0);
+        if (dy) logEl.scrollBy({ top: dy });
+      }
       prev = pad.buttons.map((b) => b.pressed);
     }, 80);
     return () => window.clearInterval(id);
@@ -1884,7 +2069,7 @@ export function Overlay() {
                 </Btn>
                 <Btn onClick={() => setMode("journal")}>
                   <span className="inline-flex items-center gap-1">
-                    <BookOpen className="size-4" /> Notes
+                    <BookOpen className="size-4" /> Journal
                   </span>
                 </Btn>
                 {save.scene === "dungeon" && packCounts(save).dreamStones > 0 && (

@@ -39,7 +39,7 @@ import { cityLoading, useCityLoading } from "./loading";
 import { cityGroundY } from "./city-ground";
 import { DungeonFloor } from "./dungeon-view";
 import { npcVisible } from "./content";
-import { useGame } from "./store";
+import { autosaveIfFloorCheckpoint, useGame } from "./store";
 import { SKY_PATH } from "./story-packs";
 import { assetUrl } from "./asset-url";
 import type { CharacterId, SceneId } from "./types";
@@ -517,7 +517,9 @@ function Simulation() {
         sim.speed = 0;
         return;
       }
-      const stepped = stepDream(st.save, input, gridStats(st.save));
+      const rawStepped = stepDream(st.save, input, gridStats(st.save));
+      // Task 19: floor checkpoint (stairs to a new floor / hall cleared) autosaves.
+      const stepped = { ...rawStepped, save: autosaveIfFloorCheckpoint(st.save, rawStepped.save) };
       if (stepped.save.scene !== st.save.scene) {
         const p = spawnPose(
           stepped.save.scene,

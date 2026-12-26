@@ -1,0 +1,161 @@
+/**
+ * Save slots (tasks 16-19, save-settings.md G2/G3/G4): 3 manual slots + 1 autosave as
+ * separate localStorage records, independent of the legacy single persisted save
+ * (zustand `wcd-save-v1`, which stays as the Continue/autosave mirror so old saves and
+ * rollback keep working). Each record preserves the whole `Save` verbatim — including
+ * legal negative affinity — plus a header: timestamp, play_seconds, story-scene index.
+ */
+import { GROK_SCENES, SCENE_COUNT } from "./scenes";
+import type { Save } from "./types";
+
+export type SlotId = 1 | 2 | 3 | "auto";
+export const MANUAL_SLOTS: readonly SlotId[] = [1, 2, 3];
+export const ALL_SLOTS: readonly SlotId[] = [1, 2, 3, "auto"];
+export const slotKey = (id: SlotId) => `wcd-slot-${id}-v1`;
+export const saveSlotLabel = (id: SlotId) => (id === "auto" ? "Autosave" : `Slot ${id}`);
+
+export type SlotRecord = {
+  v: 1;
+  /** ISO timestamp of the write. */
+  savedAt: string;
+  play_seconds: number;
+  /** Story-scene index, 1..293. */
+  sceneIndex: number;
+  save: Save;
+};
+
+export type SlotState =
+  | { id: SlotId; state: "empty" }
+  | { id: SlotId; state: "used"; record: SlotRecord }
+  | { id: SlotId; state: "damaged" };
+
+export type SlotStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+export function defaultStorage(): SlotStorage | null {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Highest numbered story scene the save has reached: attended skippable scenes plus
+ * `*_done` flags for numbered nodes. Clamped to 1..293 (task 18).
+ */
+export function storySceneIndex(save: Save): number {
+  let best = 1;
+  for (const n of save.tally?.skippableAttended ?? []) if (Number.isFinite(n)) best = Math.max(best, n);
+  for (const [node, n] of Object.entries(GROK_SCENES)) {
+    if (save.flags?.[`${node}_done`] || save.flags?.[node]) best = Math.max(best, n);
+  }
+  return Math.max(1, Math.min(SCENE_COUNT, Math.round(best)));
+}
+
+function isRecord(x: unknown): x is SlotRecord {
+  if (!x || typeof x !== "object") return false;
+  const r = x as Partial<SlotRecord>;
+  const save = r.save as Partial<Save> | undefined;
+  return (
+    r.v === 1 &&
+    typeof r.savedAt === "string" &&
+    !Number.isNaN(Date.parse(r.savedAt)) &&
+    typeof r.play_seconds === "number" &&
+    Number.isFinite(r.play_seconds) &&
+    r.play_seconds >= 0 &&
+    typeof r.sceneIndex === "number" &&
+    r.sceneIndex >= 1 &&
+    r.sceneIndex <= SCENE_COUNT &&
+    Boolean(save) &&
+    typeof save === "object" &&
+    typeof save!.day === "number" &&
+    Boolean(save!.affinity) &&
+    typeof save!.affinity === "object" &&
+    Object.values(save!.affinity as Record<string, unknown>).every(
+      (v) => typeof v === "number" && Number.isFinite(v),
+    ) &&
+    Boolean(save!.flags) &&
+    typeof save!.flags === "object"
+  );
+}
+
+export function readSlot(id: SlotId, storage: SlotStorage | null = defaultStorage()): SlotState {
+  if (!storage) return { id, state: "empty" };
+  let raw: string | null;
+  try {
+    raw = storage.getItem(slotKey(id));
+  } catch {
+    return { id, state: "damaged" };
+  }
+  if (raw == null) return { id, state: "empty" };
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return isRecord(parsed) ? { id, state: "used", record: parsed } : { id, state: "damaged" };
+  } catch {
+    return { id, state: "damaged" };
+  }
+}
+
+export function listSlots(storage: SlotStorage | null = defaultStorage()): SlotState[] {
+  return ALL_SLOTS.map((id) => readSlot(id, storage));
+}
+
+export function writeSlot(
+  id: SlotId,
+  save: Save,
+  opts: { now?: Date; storage?: SlotStorage | null } = {},
+): SlotRecord | null {
+  const storage = opts.storage === undefined ? defaultStorage() : opts.storage;
+  if (!storage) return null;
+  const play_seconds = Math.max(0, Math.floor(save.play_seconds ?? 0));
+  const record: SlotRecord = {
+    v: 1,
+    savedAt: (opts.now ?? new Date()).toISOString(),
+    play_seconds,
+    sceneIndex: storySceneIndex(save),
+    save: { ...save, play_seconds },
+  };
+  try {
+    storage.setItem(slotKey(id), JSON.stringify(record));
+  } catch {
+    return null;
+  }
+  return record;
+}
+
+export function deleteSlot(id: SlotId, storage: SlotStorage | null = defaultStorage()): boolean {
+  if (!storage) return false;
+  try {
+    storage.removeItem(slotKey(id));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Newest used slot (manual or autosave), for Continue summaries. */
+export function newestSlot(storage: SlotStorage | null = defaultStorage()): SlotState | null {
+  const used = listSlots(storage).filter(
+    (s): s is Extract<SlotState, { state: "used" }> => s.state === "used",
+  );
+  if (!used.length) return null;
+  return used.sort((a, b) => b.record.savedAt.localeCompare(a.record.savedAt))[0]!;
+}
+
+export function formatPlayTime(play_seconds: number): string {
+  const s = Math.max(0, Math.floor(play_seconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return h > 0 ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m ${String(s % 60).padStart(2, "0")}s`;
+}
+
+/** Slot header line (task 18): timestamp · play time · story scene. */
+export function slotHeader(record: SlotRecord): string {
+  const when = new Date(record.savedAt).toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  return `${when} · ${formatPlayTime(record.play_seconds)} · Scene ${record.sceneIndex}/${SCENE_COUNT} · Day ${record.save.day}`;
+}

@@ -38,3 +38,27 @@
     transition: none !important;
   }
 }
+
+/* Accessibility settings (task 20): reduce motion + high-distinction palette. */
+html[data-reduce-motion="1"] .game-root *,
+html[data-reduce-motion="1"] .game-root *::before,
+html[data-reduce-motion="1"] .game-root *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html[data-high-distinction="1"] {
+  --color-ink: #000000;
+  --color-ink-2: #0a0a0a;
+  --color-panel: #111111;
+  --color-line: #f5f5f5;
+  --color-paper: #ffffff;
+  --color-mute: #d8d8d8;
+  --color-amber: #ffd23f;
+  --color-brick: #ff5a3c;
+}
+html[data-high-distinction="1"] .game-root button:focus-visible,
+html[data-high-distinction="1"] .game-root [tabindex]:focus-visible {
+  outline: 3px solid var(--color-amber);
+  outline-offset: 2px;
+}

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { sceneLocParts, turnawayText } from "./story-loc.gen";
+import { dedupePost, sceneLocParts, turnawayText } from "./story-loc.gen";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { THREADS, freshSave, resolveLine } from "./content";
 import { dreamDefeat, exitBlocked, gridAct as runGrid, onDreamWin, syncSim, type GridAct } from "./dungeon";
@@ -51,8 +51,37 @@ import { gateTurnAway } from "./affinity";
 import { applyGateTurnAwayPermanent } from "./story-packs";
 import { applyAnyaRoomPopupResolution } from "./act2-v11a";
 import { playSfx } from "./audio";
+import { readSlot, writeSlot, deleteSlot as deleteSlotRecord, type SlotId } from "./save-slots";
+import { applySettings, loadSettings, saveSettings, type Settings } from "./settings";
 
 let liveSession = false;
+/** Play-time folding (task 18): elapsed session seconds fold into save.play_seconds on slot writes. */
+let sessionStartedAt = Date.now();
+function foldPlayTime(save: Save): Save {
+  const now = Date.now();
+  const elapsed = Math.max(0, Math.floor((now - sessionStartedAt) / 1000));
+  sessionStartedAt = now;
+  return elapsed ? { ...save, play_seconds: (save.play_seconds ?? 0) + elapsed } : save;
+}
+/** Autosave record write (task 19); returns the folded save to keep in state. */
+let lastSavedJson = "";
+function markSaved(save: Save) {
+  lastSavedJson = JSON.stringify(save);
+}
+/** Task 19: autosave when a floor checkpoint is reached (new floor, or hall cleared). */
+export function autosaveIfFloorCheckpoint(prev: Save, next: Save): Save {
+  const checkpoint =
+    Boolean(prev.dreamRun) &&
+    ((next.dreamRun != null && next.dreamRun.floor > prev.dreamRun!.floor) ||
+      (next.dreamRun == null && next.scene === "crossroads" && prev.scene === "dungeon"));
+  return checkpoint ? autosaveRecord(next) : next;
+}
+function autosaveRecord(save: Save): Save {
+  if (!save.started) return save;
+  const folded = foldPlayTime(save);
+  if (writeSlot("auto", folded)) markSaved(folded);
+  return folded;
+}
 
 /** Refuse ledger (endings.data.ts REFUSE_LEDGER_KEY): a Refuse stays locked across manual loads (L316, open). */
 function readLedger(): { trueLocked: boolean } | null {
@@ -202,6 +231,14 @@ type State = {
   /** Conversation Log v0.2: session-only, never persisted (partialize keeps only `save`). */
   log: LogEntry[];
   logOpen: boolean;
+  /** True when progress changed since the last slot/autosave write (Quit-to-title confirm, task 14). */
+  dirtySinceSave: boolean;
+  /** Accessibility settings (task 20), device-local record separate from saves. */
+  settings: Settings;
+  setSettings: (next: Partial<Settings>) => void;
+  saveToSlot: (id: SlotId) => boolean;
+  loadFromSlot: (id: SlotId) => boolean;
+  deleteSlot: (id: SlotId) => boolean;
   openLog: () => void;
   closeLog: () => void;
   newGame: () => void;
@@ -256,7 +293,7 @@ function runChoice(get: Get, set: Set, node: string, choice: Choice, score?: (s:
     popup = r.popup;
   }
   if (applied.rest) {
-    const slept = sleep(applied.save);
+    const slept = autosaveRecord(sleep(applied.save)); // task 19: autosave on day advance
     place("basement", save.scene, slept.ward);
     const banner = levelNote(save.xp, slept, "Early morning. The block is still blue.");
     const next = { save: slept, mode: "play" as const, node: null, banner, entryFrom: null as SceneId | null, hop: get().hop + 1 };
@@ -335,6 +372,42 @@ export const useGame = create<State>()(
       postWheel: null,
       log: [],
       logOpen: false,
+      dirtySinceSave: false,
+      settings: loadSettings(),
+      setSettings: (next) => {
+        const settings = saveSettings({ ...get().settings, ...next });
+        applySettings(settings);
+        set({ settings });
+      },
+      saveToSlot: (id) => {
+        if (id === "auto" || !get().save.started) return false;
+        const folded = foldPlayTime(get().save);
+        if (!writeSlot(id, folded)) return false;
+        markSaved(folded);
+        set({ save: folded, dirtySinceSave: false, banner: `Saved to Slot ${id}.` });
+        return true;
+      },
+      loadFromSlot: (id) => {
+        const slot = readSlot(id);
+        if (slot.state !== "used") return false;
+        liveSession = true;
+        sessionStartedAt = Date.now();
+        const save = normalizeSave(slot.record.save);
+        markSaved(save);
+        place(save.scene, null, save.ward, save.dreamRun);
+        const next = {
+          save,
+          mode: (save.combat ? "combat" : "play") as Mode,
+          node: null,
+          banner: `Loaded ${id === "auto" ? "autosave" : `Slot ${id}`}.`,
+          entryFrom: null,
+          hop: get().hop + 1,
+        };
+        snap = next;
+        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false });
+        return true;
+      },
+      deleteSlot: (id) => deleteSlotRecord(id),
       // L5: dialogue (and its pop-up sub-state) only; opening pauses dialogue (L1) because
       // advance/choice/flavor/pop-up all refuse while logOpen, and mode/node/popup stay put,
       // so close returns the exact line, wheel focus and pending pop-up.
@@ -346,21 +419,25 @@ export const useGame = create<State>()(
         playSfx("jazz-sax-stinger", 0.35, 2.5);
         liveSession = true;
         writeLedger(null);
+        sessionStartedAt = Date.now();
         const save: Save = { ...freshSave(), started: true, scene: "bronzeville" };
+        markSaved(save);
         place("bronzeville", null);
         const next = { save, mode: "play" as const, node: null, banner: null, entryFrom: null, hop: 1 };
         snap = next;
-        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false });
+        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false });
       },
       continueGame: () => {
         liveSession = true;
+        sessionStartedAt = Date.now();
         const raw = get().save.started ? get().save : { ...freshSave(), started: true };
         const save = normalizeSave(raw);
+        markSaved(save);
         place(save.scene, null, save.ward, save.dreamRun);
         const mode: Mode = save.combat ? "combat" : "play";
         const next = { save, mode, node: null, banner: null, entryFrom: null, hop: get().hop + 1 };
         snap = next;
-        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false });
+        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false });
       },
       toTitle: () => set({ mode: "title", node: null, popup: null, postWheel: null, log: [], logOpen: false }),
       setMode: (mode) => {
@@ -487,7 +564,7 @@ export const useGame = create<State>()(
         // Queued behind the affinity popup when one opens; Continue then goes to next/play.
         const parts = sceneLocParts(line.wheel.scene);
         const reaction = parts.reaction[flavor] ?? parts.reaction[{ aggressive: "agg", deflect: "def", direct: "dir", empathetic: "emp", flirt: "fli", sigma: "sig", witty: "wit" }[flavor] ?? ""];
-        const text = [parts.wheel[flavor], reaction, parts.post].filter(Boolean).join(" ");
+        const text = [parts.wheel[flavor], reaction, dedupePost(reaction, parts.post)].filter(Boolean).join(" ");
         set({
           log: appendLog(get().log, {
             kind: "choice",
@@ -731,7 +808,7 @@ export const useGame = create<State>()(
       },
       rest: () => {
         playSfx("church-bell-toll", 0.3, 3);
-        const save = sleep(get().save);
+        const save = autosaveRecord(sleep(get().save)); // task 19: autosave on day advance
         place("basement", null);
         set((s) => ({
           save,
@@ -877,6 +954,7 @@ export const useGame = create<State>()(
         const result = runGrid(save, act, gridStats(save));
         playSfx(act === "strike" || act === "soul" ? "baseball-bat-crack" : act === "guard" ? "shield-block" : act === "stone" || act === "dreamstone" ? "thunder-crack-close" : "footsteps-concrete", 0.25, 0.8);
         const defeated = Boolean(save.dreamRun) && !result.save.dreamRun && result.save.scene === "crossroads";
+        if (!defeated) result.save = autosaveIfFloorCheckpoint(save, result.save);
         const banner = levelNote(save.xp, result.save, result.banner, defeated);
         const left = result.save.scene !== save.scene;
         const clip = dreamClip(save, act);
@@ -979,3 +1057,11 @@ export const useGame = create<State>()(
     },
   ),
 );
+
+// Quit-to-title unsaved-progress tracking (task 14): any save change after the last
+// slot/autosave write marks progress dirty; slot writes/loads clear it explicitly.
+useGame.subscribe((state, prev) => {
+  if (state.save === prev.save || !state.save.started) return;
+  const dirty = JSON.stringify(state.save) !== lastSavedJson;
+  if (dirty !== state.dirtySinceSave) useGame.setState({ dirtySinceSave: dirty });
+});

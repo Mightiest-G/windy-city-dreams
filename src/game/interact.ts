@@ -46,19 +46,14 @@ export function trainStopName(save: Pick<Save, "ward" | "mark">): string {
 
 
 /**
- * Escape (playtest Oct 18 #3): pause from play, close any panel otherwise, never skip the title card.
- * Grid fights run in mode "play" in the dungeon, so there Escape stays exactly Grok's: closePanels, which
- * in play only clears the talk node and closes nothing. No pause screen mid-fight (GM, Oct 18).
+ * Escape (playtest Oct 18 #3; task 15): pause from play — including during a dungeon run —
+ * close any panel otherwise, never skip the title card.
  */
 export function escapeKey(): void {
   const st = useGame.getState();
   // Conversation Log: Esc closes the log first, never ends dialogue or opens Pause behind it.
   if (st.logOpen) {
     st.closeLog();
-    return;
-  }
-  if (st.save.scene === "dungeon" && st.save.dreamRun) {
-    st.closePanels();
     return;
   }
   if (st.mode === "title") return;

@@ -2,7 +2,17 @@
 import { test } from "node:test"; import assert from "node:assert/strict"; import { register } from "node:module";
 import { readFileSync } from "node:fs";
 register("./ts-loader.mjs", import.meta.url);
+// Task 12: stubbed Audio + window installed before import so behavioral tests drive the real module.
+const instances = [];
+class StubAudio {
+  constructor(src) { this.src = src; this.volume = 1; this.loop = false; this.paused = true; this.playbackRate = 1; instances.push(this); }
+  play() { this.paused = false; return Promise.resolve(); }
+  pause() { this.paused = true; }
+}
+globalThis.Audio = StubAudio;
+globalThis.window = { addEventListener() {} };
 const A = await import("../src/game/audio.ts");
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 test("catalog: 6 BGM tracks, 103 unique SFX, R2 paths", () => {
   assert.equal(Object.keys(A.BGM_TRACKS).length, 6);
@@ -38,4 +48,55 @@ test("procedural oscillator music is gone; store/world wired to real audio", () 
     assert.ok(store.includes(`"${id}"`) || audio.includes(`"${id}"`), id);
   const world = readFileSync(new URL("../src/game/world.tsx", import.meta.url), "utf8");
   assert.match(world, /trackForScene/); assert.match(world, /tickAudio\(dt, \{/);
+});
+
+test("task 12 track choice: unlock starts pending music, setMusic switches track", async () => {
+  instances.length = 0;
+  A.setMusic("the-loop"); // before unlock: remembered, not started
+  assert.equal(instances.length, 0);
+  A.unlockAudio();
+  assert.equal(instances.length, 1);
+  assert.match(instances[0].src, /the-loop\.mp3$/);
+  assert.equal(instances[0].paused, false);
+  assert.equal(instances[0].loop, true);
+  A.setMusic("the-loop"); // same id: no-op
+  assert.equal(instances.length, 1);
+  A.setMusic("south-side-blues");
+  assert.equal(instances.length, 2);
+  assert.match(instances[1].src, /south-side-blues\.mp3$/);
+});
+
+test("tasks 11-12 crossfade: per-track timers, old fades out (no 900ms hard cut), rapid switch does not stall", async () => {
+  A.setMusic("main-theme");
+  const old = instances.at(-2), cur = instances.at(-1);
+  await wait(120);
+  assert.ok(cur.volume > 0, `new track fading in, vol=${cur.volume}`);
+  // Rapid switch mid-fade: the newest track must still reach full music volume.
+  A.setMusic("river-north-nights");
+  const newest = instances.at(-1);
+  await wait(1400);
+  assert.ok(Math.abs(newest.volume - 0.32) < 0.021, `newest vol=${newest.volume}`);
+  assert.equal(cur.paused, true, "previous track faded out then paused");
+  assert.equal(cur.volume, 0);
+  assert.equal(old.paused, true);
+});
+
+test("task 12 dur SFX slicing pauses after dur; volume/mute scale SFX + music", async () => {
+  A.setAudioVolumes({ master: 1, music: 1, sfx: 1, muted: false });
+  A.playSfx("atm-beep", 0.5, 0.1);
+  const sfx = instances.at(-1);
+  assert.match(sfx.src, /atm-beep\.mp3$/);
+  assert.equal(sfx.volume, 0.5);
+  assert.equal(sfx.paused, false);
+  await wait(220);
+  assert.equal(sfx.paused, true, "dur slice paused the clip");
+  // Mute silences without zeroing sliders; unmute restores.
+  A.setAudioVolumes({ muted: true });
+  A.playSfx("atm-beep", 0.5);
+  assert.equal(instances.at(-1).volume, 0);
+  assert.deepEqual(A.getAudioVolumes(), { master: 1, music: 1, sfx: 1, muted: true });
+  A.setAudioVolumes({ muted: false, master: 0.5, sfx: 0.5 });
+  A.playSfx("atm-beep", 0.8);
+  assert.equal(instances.at(-1).volume, 0.2);
+  A.setAudioVolumes({ master: 1, music: 1, sfx: 1, muted: false });
 });

@@ -234,6 +234,8 @@ export type Save = {
   scene: SceneId;
   combat: CombatState | null;
   avoidCount: number;
+  /** Accumulated play time in seconds (slot header, task 18). Absent on old saves = 0. */
+  play_seconds?: number;
   /** Ending inputs (save v2). Old saves get an empty tally on load. */
   tally: Tally;
 };

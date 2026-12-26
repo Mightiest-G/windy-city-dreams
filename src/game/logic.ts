@@ -293,6 +293,7 @@ export function normalizeSave(save: Save): Save {
     gear,
     bag,
     dreamPool,
+    play_seconds: Math.max(0, Math.floor(save.play_seconds ?? 0)),
   };
   const hadHp = typeof save.dreamRun?.hp === "number" && save.dreamRun.hp > 0;
   if (dreamRun && !hadHp) {

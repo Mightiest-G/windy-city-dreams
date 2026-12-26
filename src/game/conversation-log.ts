@@ -31,10 +31,10 @@ export function appendLog(entries: readonly LogEntry[], entry: LogEntry): LogEnt
   return next.length > LOG_CAP ? next.slice(next.length - LOG_CAP) : next;
 }
 
-/** L4 delta toast text without the trailing label: "▲ +10 Riley", "▼ -6 Riley", "0 Riley". */
+/** L4 delta toast text without the trailing label: "▲ +10 Riley", "▼ −6 Riley", "0 Riley" (true minus U+2212, task 8). */
 export function deltaText(delta: number, who: string): string {
-  const d = fmtAffinity(delta);
-  return delta > 0 ? `▲ +${d} ${who}` : delta < 0 ? `▼ ${d} ${who}` : `0 ${who}`;
+  const d = fmtAffinity(Math.abs(delta));
+  return delta > 0 ? `▲ +${d} ${who}` : delta < 0 ? `▼ −${d} ${who}` : `0 ${who}`;
 }
 
 /**
@@ -132,12 +132,22 @@ export function logKeyAction(e: LogKeyEvent, open: boolean, mode: Mode): LogKeyA
 export const PAD_A = 0;
 export const PAD_B = 1;
 export const PAD_VIEW = 8;
+export const PAD_DPAD_UP = 12;
+export const PAD_DPAD_DOWN = 13;
 
-/** Controller contract: View opens/closes, B closes while open, A is ignored while open. */
+/** Controller contract: View opens/closes, B closes while open, A ignored while open, D-pad ↑/↓ scrolls (task 10). */
 export function logPadAction(button: number, open: boolean, mode: Mode): LogKeyAction {
   if (button === PAD_VIEW) return open ? "close" : canOpenLog(mode) ? "open" : null;
   if (!open) return null;
   if (button === PAD_B) return "close";
   if (button === PAD_A) return "ignore";
+  if (button === PAD_DPAD_UP) return "up";
+  if (button === PAD_DPAD_DOWN) return "down";
   return null;
+}
+
+/** Right-stick scroll step (task 10): deadzone 0.25, proportional pixels per poll tick. */
+export function logStickScroll(axisY: number): number {
+  if (!Number.isFinite(axisY) || Math.abs(axisY) < 0.25) return 0;
+  return Math.round(axisY * 48);
 }

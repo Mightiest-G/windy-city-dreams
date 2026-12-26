@@ -2471,6 +2471,7 @@ export function freshSave(): Save {
     scene: "bronzeville",
     combat: null,
     avoidCount: 0,
+    play_seconds: 0,
     tally: emptyTally(),
   };
 }

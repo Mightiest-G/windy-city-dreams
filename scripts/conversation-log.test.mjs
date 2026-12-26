@@ -20,7 +20,7 @@ test("L2 cap: last 200, oldest dropped, oldest at top", () => {
 test("L4 delta toast text", () => {
   assert.equal(CL.deltaText(10, "Riley"), "▲ +10 Riley");
   assert.equal(CL.deltaText(0, "Riley"), "0 Riley");
-  assert.equal(CL.deltaText(-6, "Riley"), "▼ -6 Riley");
+  assert.equal(CL.deltaText(-6, "Riley"), "▼ −6 Riley");
   assert.equal(CL.deltaText(2.5, "Anya"), "▲ +2.5 Anya");
 });
 

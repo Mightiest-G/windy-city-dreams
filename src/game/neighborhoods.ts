@@ -325,6 +325,10 @@ export function hoodLine(id: string, save: Save): Line {
   const quest = hood.quest ? QUEST_BY_DISTRICT.get(hood.district) : undefined;
   const choices: Choice[] = [];
   let text = hood.blurb;
+  // Task 7: once Riley's date is set (riley_date), Uptown stops saying the door is shut.
+  if (id === "far-north-0" && (save.flags.riley_date || save.flags.riley_date_done)) {
+    text = "Uptown theater. The marquee is lit for the shot she asked you into. The door is open when she's there.";
+  }
   if (hood.event) text = `${text} Something is already happening. The five-dollar bus stops here.`;
   if (job && job.slots.includes(save.slot) && !save.flags[`job_${job.district}_${save.day}`] && (!job.needFlag || save.flags[job.needFlag])) {
     text = `${job.title}. ${job.body}`;

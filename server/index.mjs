@@ -9,6 +9,18 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+// Node v24 has no DOM ProgressEvent; a bundled dependency references it during SSR of
+// GET /, logging "[unhandledRejection] ReferenceError: ProgressEvent is not defined".
+// Install a minimal spec-shaped polyfill before importing the Nitro build (task 6).
+globalThis.ProgressEvent ??= class ProgressEvent extends Event {
+  constructor(type, init = {}) {
+    super(type, init);
+    this.lengthComputable = Boolean(init.lengthComputable);
+    this.loaded = init.loaded ?? 0;
+    this.total = init.total ?? 0;
+  }
+};
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const entry = join(root, ".output", "server", "index.mjs");
 if (!existsSync(entry)) {

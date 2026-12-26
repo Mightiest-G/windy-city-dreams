@@ -193,23 +193,50 @@ let ambEl: HTMLAudioElement | null = null;
 let ambId: SfxId | null = null;
 let dreamEl: HTMLAudioElement | null = null;
 let stepEl: HTMLAudioElement | null = null;
-let fadeTimer: ReturnType<typeof setInterval> | null = null;
+// Task 11: each fading element owns its timer; a shared timer let a rapid track switch
+// cancel the new track's fade-in (volume stalled) and hard-cut the old track.
+const fadeTimers = new WeakMap<HTMLAudioElement, ReturnType<typeof setInterval>>();
 let eventTimer = 18;
 let sceneNow: SceneId = "bronzeville";
 let wardNow = "south";
 const MUSIC_VOL = 0.32, AMB_VOL = 0.14;
+/** Volume/mute (tasks 12/23): 0..1 scales; mute silences without zeroing the sliders. */
+export type AudioVolumes = { master: number; music: number; sfx: number; muted: boolean };
+let volumes: AudioVolumes = { master: 1, music: 1, sfx: 1, muted: false };
+const clamp01 = (n: number) => Math.max(0, Math.min(1, Number.isFinite(n) ? n : 1));
+export function getAudioVolumes(): AudioVolumes { return { ...volumes }; }
+const musicTarget = () => (volumes.muted ? 0 : MUSIC_VOL * volumes.master * volumes.music);
+const ambTarget = () => (volumes.muted ? 0 : AMB_VOL * volumes.master * volumes.sfx);
+export function setAudioVolumes(next: Partial<AudioVolumes>) {
+  volumes = {
+    master: clamp01(next.master ?? volumes.master),
+    music: clamp01(next.music ?? volumes.music),
+    sfx: clamp01(next.sfx ?? volumes.sfx),
+    muted: next.muted ?? volumes.muted,
+  };
+  if (musicEl) fadeTo(musicEl, musicTarget());
+  if (ambEl) ambEl.volume = ambTarget();
+  if (stepEl) stepEl.volume = volumes.muted ? 0 : 0.22 * volumes.master * volumes.sfx;
+  if (dreamEl) dreamEl.volume = volumes.muted ? 0 : 0.16 * volumes.master * volumes.music;
+}
 
 const hasAudio = () => typeof window !== "undefined" && typeof Audio !== "undefined";
 function el(src: string, loop: boolean, vol: number) {
   const a = new Audio(assetUrl(src)); a.loop = loop; a.volume = vol; a.preload = "auto"; return a;
 }
 function fadeTo(a: HTMLAudioElement, target: number, done?: () => void) {
-  if (fadeTimer) clearInterval(fadeTimer);
-  fadeTimer = setInterval(() => {
+  const prev = fadeTimers.get(a);
+  if (prev) clearInterval(prev);
+  const timer = setInterval(() => {
     const d = target - a.volume;
-    if (Math.abs(d) < 0.02) { a.volume = target; if (fadeTimer) clearInterval(fadeTimer); fadeTimer = null; done?.(); }
-    else a.volume = Math.max(0, Math.min(1, a.volume + Math.sign(d) * 0.02));
+    if (Math.abs(d) < 0.02) {
+      a.volume = target;
+      clearInterval(timer);
+      if (fadeTimers.get(a) === timer) fadeTimers.delete(a);
+      done?.();
+    } else a.volume = Math.max(0, Math.min(1, a.volume + Math.sign(d) * 0.02));
   }, 50);
+  fadeTimers.set(a, timer);
 }
 
 /** First user gesture: browsers block audio before it. Starts pending music/ambience. */
@@ -229,8 +256,9 @@ export function setMusic(next: BgmId | "off", force = false) {
   if (next === "off") { if (old) fadeTo(old, 0, () => old.pause()); musicEl = null; return; }
   musicEl = el(BGM_TRACKS[next], true, 0);
   void musicEl.play().catch(() => {});
-  fadeTo(musicEl, MUSIC_VOL);
-  if (old) { const o = old; setTimeout(() => o.pause(), 900); }
+  fadeTo(musicEl, musicTarget());
+  // Fade the old track out on its own timer instead of hard-cutting at 900 ms (task 11).
+  if (old) fadeTo(old, 0, () => old.pause());
 }
 
 export function setAmbience(next: SfxId | null, force = false) {
@@ -238,7 +266,7 @@ export function setAmbience(next: SfxId | null, force = false) {
   ambId = next;
   if (!hasAudio() || !unlocked) return;
   ambEl?.pause(); ambEl = null;
-  if (next) { ambEl = el(sfxPath(next), true, AMB_VOL); void ambEl.play().catch(() => {}); }
+  if (next) { ambEl = el(sfxPath(next), true, ambTarget()); void ambEl.play().catch(() => {}); }
 }
 
 /** One-shot SFX. Clips are 5-10s; `dur` slices short UI/combat hits. */
@@ -246,7 +274,7 @@ export function playSfx(id: SfxId, vol = 0.5, dur?: number) {
   if (!hasAudio()) return;
   unlocked = true; // called from user-gesture handlers; also unlocks pending music
   if (musicId !== "off" && (!musicEl || musicEl.paused)) setMusic(musicId, true);
-  const a = el(sfxPath(id), false, vol);
+  const a = el(sfxPath(id), false, volumes.muted ? 0 : clamp01(vol) * volumes.master * volumes.sfx);
   void a.play().catch(() => {});
   if (dur) setTimeout(() => { a.pause(); }, dur * 1000);
 }
@@ -256,11 +284,11 @@ export function tickAudio(dt: number, opts: { scene: SceneId; ward: string; mode
   sceneNow = opts.scene; wardNow = opts.ward;
   if (!hasAudio() || !unlocked) return;
   const dream = opts.scene === "crossroads" || opts.scene === "factory" || opts.scene === "dungeon";
-  if (dream && !dreamEl) { dreamEl = el("/audio/ambient_fiend.mp3", true, 0.16); void dreamEl.play().catch(() => {}); }
+  if (dream && !dreamEl) { dreamEl = el("/audio/ambient_fiend.mp3", true, volumes.muted ? 0 : 0.16 * volumes.master * volumes.music); void dreamEl.play().catch(() => {}); }
   if (!dream && dreamEl) { dreamEl.pause(); dreamEl = null; }
   // Footsteps: loop the concrete clip while actually walking in play mode.
   const walking = opts.mode === "play" && opts.speed > 0.4 && !dream;
-  if (walking && !stepEl) { stepEl = el(sfxPath("footsteps-concrete"), true, 0.22); void stepEl.play().catch(() => {}); }
+  if (walking && !stepEl) { stepEl = el(sfxPath("footsteps-concrete"), true, volumes.muted ? 0 : 0.22 * volumes.master * volumes.sfx); void stepEl.play().catch(() => {}); }
   if (!walking && stepEl) { stepEl.pause(); stepEl = null; }
   if (stepEl) stepEl.playbackRate = Math.min(1.5, 0.8 + opts.speed * 0.12);
   // Distant city life while outdoors.
@@ -273,7 +301,7 @@ export function tickAudio(dt: number, opts: { scene: SceneId; ward: string; mode
     }
   }
 }
-export const _audioState = () => ({ musicId, ambId, sceneNow, wardNow, unlocked });
+export const _audioState = () => ({ musicId, ambId, sceneNow, wardNow, unlocked, volumes: getAudioVolumes() });
 
 // First gesture anywhere unlocks title music (autoplay policy).
 if (typeof window !== "undefined" && typeof window.addEventListener === "function") {

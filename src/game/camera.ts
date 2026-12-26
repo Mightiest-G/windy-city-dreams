@@ -53,6 +53,10 @@ export function cameraOnlyAround(from: { x: number; z: number }): Box[] {
  * hits a wall, pull it in before that wall. Bronzeville only (the scene the alley is in).
  */
 export function keepCameraOut(scene: SceneId, x: number, z: number, from: { x: number; z: number }) {
+  // Tasks 1-2: the lerped city camera (orbit Q/R) is re-checked every frame, not just its
+  // desired endpoint, so the straight lerp line cannot cut through a building corner
+  // (Six Corners) or collapse into Alex's back at a pin like south-16.
+  if (scene === "city") return pullCityCamera(x, z, from);
   if (scene !== "bronzeville") return { x, z };
   const boxes = [...colliders(scene), ...cameraOnlyAround(from)];
   return marchOut(from, x, z, (cx, cz) => blocked(cx, cz, 0.3, boxes));
@@ -92,23 +96,38 @@ let cityBoxes: Box[] | null = null;
  * through buildings, so the screen filled with the inside of a lot model. Pull the camera in along the
  * Alex->camera line until it clears every collider; no swing, Grok's city framing is otherwise unchanged.
  */
-export function pullCityCamera(x: number, z: number, from: { x: number; z: number }) {
+export function cityBuildingBoxes(): Box[] {
   // Buildings only: street dress (hydrants, lamps, benches) would make the boom twitch as Alex walks by.
   cityBoxes ??= colliders("city").filter((b) => (b.maxX - b.minX) * (b.maxZ - b.minZ) >= 4);
-  const near = cityBoxes.filter(
-    (b) =>
-      b.maxX > Math.min(x, from.x) - 0.5 &&
-      b.minX < Math.max(x, from.x) + 0.5 &&
-      b.maxZ > Math.min(z, from.z) - 0.5 &&
-      b.minZ < Math.max(z, from.z) + 0.5,
+  return cityBoxes;
+}
+
+export function pullCityCamera(x: number, z: number, from: { x: number; z: number }) {
+  const dist = Math.hypot(x - from.x, z - from.z);
+  // Only boxes that can touch the boom/swing circle around Alex (per-frame cost).
+  const reach = Math.max(dist, MIN_BOOM) + 1;
+  const boxes = cityBuildingBoxes().filter(
+    (b) => b.maxX > from.x - reach && b.minX < from.x + reach && b.maxZ > from.z - reach && b.minZ < from.z + reach,
   );
-  if (!near.length) return { x, z };
-  for (let t = 1; t > 0; t -= 0.05) {
-    const cx = from.x + (x - from.x) * t;
-    const cz = from.z + (z - from.z) * t;
-    if (!blocked(cx, cz, 0.3, near)) return { x: cx, z: cz };
+  if (dist < 1e-6) return { x, z };
+  // March OUT from Alex and stop before the first blocked sample (like Bronzeville).
+  // The old far-end pull could land on the far side of a building when the orbit target
+  // was past it, filming the inside/back of the geometry.
+  const pull = (tx: number, tz: number) => marchOut(from, tx, tz, (cx, cz) => blocked(cx, cz, 0.3, boxes));
+  const best = pull(x, z);
+  const boom = (c: { x: number; z: number }) => Math.hypot(c.x - from.x, c.z - from.z);
+  // A wall right behind Alex must not collapse the boom into his back: swing the boom
+  // around him to the nearest clear angle, keeping at least MIN_BOOM of separation.
+  if (boom(best) >= Math.max(MIN_BOOM, dist * 0.5)) return best;
+  const radius = Math.max(dist, MIN_BOOM);
+  const base = Math.atan2(x - from.x, z - from.z);
+  let longest = best;
+  for (const da of [0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4, 1.75, -1.75, 2.1, -2.1, 2.45, -2.45, 2.8, -2.8, Math.PI]) {
+    const c = pull(from.x + Math.sin(base + da) * radius, from.z + Math.cos(base + da) * radius);
+    if (boom(c) >= Math.max(MIN_BOOM, radius * 0.5)) return c;
+    if (boom(c) > boom(longest)) longest = c;
   }
-  return { x: from.x, z: from.z };
+  return longest;
 }
 
 function blocked(x: number, z: number, r: number, boxes: Box[]) {
@@ -289,6 +308,12 @@ export function followPose(a: {
   if (!grid && Math.hypot(px - a.x, pz - a.z) < MIN_BOOM) {
     px = a.x - fx * MIN_BOOM;
     pz = a.z - fz * MIN_BOOM;
+    // Re-clamp the pushed-out point: the push itself must not put the camera in a wall.
+    const reclamped = rigCamera(scene, talking, px, pz, from);
+    if (reclamped && Math.hypot(reclamped.x - a.x, reclamped.z - a.z) >= Math.hypot(px - a.x, pz - a.z) * 0.5) {
+      px = reclamped.x;
+      pz = reclamped.z;
+    }
   }
   const aim = talking ? 0.2 : indoor ? a.roomCam.aim : 1.2;
   return { pos: [px, py, pz], look: [a.x, aim - a.pitch * 0.35, a.z] };

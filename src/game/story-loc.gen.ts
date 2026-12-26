@@ -432,7 +432,15 @@ export function sceneLocParts(scene:number):SceneLocParts{
   post:[by(k=>phase(k)==='INT01'),by(k=>phase(k)==='LINE'&&num(k)>=splitAt),by(k=>phase(k).startsWith('POST'))].filter(Boolean).join(' ')};
 }
 /** Ordered script: pre, then chosen wheel line + its reaction, then post. No flavor = pre+post (never all options blob). */
+/** Task 3: drop a reaction sentence repeated verbatim at the head of post (scene 52 Empathetic:
+ * RXNEMP == LINE_13, so post-wheel showed "She started playing..." twice). Wording unchanged. */
+export const dedupePost=(reaction:string|undefined,post:string):string=>{
+ if(!reaction||!post) return post;
+ const i=post.indexOf(reaction);
+ if(i<0) return post;
+ return (post.slice(0,i)+' '+post.slice(i+reaction.length)).replace(/\s+/g,' ').trim();
+};
 export const sceneLoc=(scene:number,flavor?:string)=>{const p=sceneLocParts(scene);
- return [p.pre||p.post,flavor?p.wheel[flavor]:'',flavor?(p.reaction[flavor]??p.reaction[{aggressive:'agg',deflect:'def',direct:'dir',empathetic:'emp',flirt:'fli',sigma:'sig',witty:'wit'}[flavor]??'']):'',p.pre?p.post:''].filter(Boolean).join(' ')};
+ return [p.pre||p.post,flavor?p.wheel[flavor]:'',flavor?(p.reaction[flavor]??p.reaction[{aggressive:'agg',deflect:'def',direct:'dir',empathetic:'emp',flirt:'fli',sigma:'sig',witty:'wit'}[flavor]??'']):'',p.pre?dedupePost(flavor?(p.reaction[flavor]??p.reaction[{aggressive:'agg',deflect:'def',direct:'dir',empathetic:'emp',flirt:'fli',sigma:'sig',witty:'wit'}[flavor]??'']):undefined,p.post):''].filter(Boolean).join(' ')};
 export const TURNAWAY_LINES: Record<string,string[]> = { anya:[loc('LOC_S052_ANYA_TURNAWAY_01'),loc('LOC_S052_ANYA_TURNAWAY_02'),loc('LOC_S052_ALEX_TURNAWAY_03')], jess:["Not today. You don't get to watch me lose a split and call it support.","Taylor. Dawn. If you're late, you're absent."], riley:[loc('LOC_S065_RILEY_TURNAWAY_01'),loc('LOC_S065_RILEY_TURNAWAY_02'),loc('LOC_S065_ALEX_TURNAWAY_03')] };
 export const turnawayText=(who:string)=> (TURNAWAY_LINES[who]??[]).join(' ') || 'She turns you away.';
