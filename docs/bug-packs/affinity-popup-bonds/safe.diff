@@ -1,0 +1,741 @@
+--- a/src/game/overlay.tsx
++++ b/src/game/overlay.tsx
+@@ -66,2 +66,3 @@
+ import { WakingMinimapSlot } from "./city-minimap-view"; // rc7-city-map
++import { AffinityPopupFollowups, BondsLandscape, usePhoneLandscape } from "./affinity-popup-bonds-view"; // rc7-affinity-popup-bonds
+ 
+@@ -906,2 +907,3 @@
+   const [sheetId, setSheetId] = useState<string | null>(null);
++  const bondsLandscape = usePhoneLandscape(); // rc7-affinity-popup-bonds
+   const [sheetFull, setSheetFull] = useState<string | null>(null);
+@@ -918,2 +920,3 @@
+   }, [sheetFull]);
++  if (tab === "bonds" && bondsLandscape) return <BondsLandscape save={save} close={close} />; // rc7-affinity-popup-bonds: hud-panels §6.2
+   return (
+@@ -1817,3 +1820,3 @@
+       {mode === "dialogue" && <Dialogue />}
+-      {mode === "popup" && <AffinityPopup />}
++      {mode === "popup" && <AffinityPopupFollowups />} {/* rc7-affinity-popup-bonds: §14 phone landscape + controller */}
+       <ToastView />
+--- /dev/null
++++ b/src/game/affinity-popup-bonds.ts
+@@ -0,0 +1,74 @@
++// rc7-affinity-popup-bonds (Windy City Dreams only): pure layout / input rules for the §14 follow-ups.
++// Phone-landscape affinity pop-up, controller pad-focus state, 44 pt phone-landscape Bonds.
++// The K / View conversation Log bind is decided but blocked and is not built here.
++import { POPUP_DELTA, type PopupOption } from "./dialogue";
++import { fmtAffinity, scaleDelta } from "./affinity";
++import { AFFINITY_RANGE } from "./endings.data";
++import type { CharacterId } from "./types";
++
++
++/** Phone landscape: short screens in landscape (844x390 and similar). Desktop and portrait keep their layouts. */
++export const PHONE_LANDSCAPE_QUERY = "(orientation: landscape) and (max-height: 500px)";
++
++/** Option rows on phone landscape are at least 56 pt (dialogue-wheel.md §6, §14). */
++export const POPUP_LANDSCAPE_ROW_MIN = 56;
++/** Bonds rows and Close on phone landscape are 44 pt (hud-panels.md §6.2). */
++export const BONDS_LANDSCAPE_TARGET_MIN = 44;
++
++/** Default focus: the first option, never Leave (§6). */
++export function defaultPopupFocus(options: readonly PopupOption[]): number {
++  const i = options.findIndex((o) => o !== "leave");
++  return i < 0 ? 0 : i;
++}
++
++/** Move focus by step, wrapping; an empty list stays at 0. */
++export function movePopupFocus(options: readonly PopupOption[], focus: number, step: number): number {
++  const n = options.length;
++  if (n === 0) return 0;
++  return (((focus + step) % n) + n) % n;
++}
++
++export type PadSnapshot = { buttons: boolean[]; axes: number[] };
++export type PadAction = "up" | "down" | "choose" | "dismiss" | null;
++
++/**
++ * Standard-mapping pad -> pop-up action. A (0) chooses, B (1) dismisses, D-pad up/down (12/13) or the left stick
++ * move focus. No other button is read: the View/Back button (8) is not bound (Log bind blocked).
++ */
++export function padAction(prev: PadSnapshot | null, now: PadSnapshot): PadAction {
++  const pressed = (i: number) => !!now.buttons[i] && !(prev && prev.buttons[i]);
++  const axis = (v: number) => (Math.abs(v) > 0.6 ? Math.sign(v) : 0);
++  const y = axis(now.axes[1] ?? 0);
++  const py = prev ? axis(prev.axes[1] ?? 0) : 0;
++  if (pressed(0)) return "choose";
++  if (pressed(1)) return "dismiss";
++  if (pressed(12) || (y < 0 && py >= 0)) return "up";
++  if (pressed(13) || (y > 0 && py <= 0)) return "down";
++  return null;
++}
++
++/** The signed pop-up delta as shown on the row (live scaleDelta; raw v2 value). */
++export function popupDeltaText(target: CharacterId, option: PopupOption): string {
++  const d = scaleDelta(target, option, POPUP_DELTA[option]);
++  return (d > 0 ? "+" : d < 0 ? "−" : "") + fmtAffinity(Math.abs(d));
++}
++
++/** Signed affinity text, never clamped to 0: negatives keep their sign. */
++export function signedAffinity(n: number): string {
++  return n > 0 ? "+" + fmtAffinity(n) : n < 0 ? "−" + fmtAffinity(Math.abs(n)) : "0";
++}
++
++/** Bipolar bar geometry on -500..+500: the zero point and the fill from zero to the value. */
++export function bipolarBar(value: number): { zero: number; left: number; width: number; negative: boolean } {
++  const span = AFFINITY_RANGE.max - AFFINITY_RANGE.min;
++  const pct = (v: number) => ((Math.max(AFFINITY_RANGE.min, Math.min(AFFINITY_RANGE.max, v)) - AFFINITY_RANGE.min) / span) * 100;
++  const zero = pct(0);
++  const at = pct(value);
++  return { zero, left: Math.min(zero, at), width: Math.abs(at - zero), negative: value < 0 };
++}
++
++/** Which list rows are fully below the visible fold (for the More cue). */
++export function rowsBelowFold(scrollTop: number, clientHeight: number, scrollHeight: number): boolean {
++  return scrollTop + clientHeight < scrollHeight - 1;
++}
++
+--- /dev/null
++++ b/src/game/affinity-popup-bonds-view.tsx
+@@ -0,0 +1,501 @@
++// rc7-affinity-popup-bonds (Windy City Dreams only): dialogue-wheel.md §14 follow-ups, Game Master review
++// wcd_wheel_bonds_1129_review.md §9. Phone-landscape affinity pop-up (two-column card, option rows >= 56 pt),
++// controller pad-focus state for the pop-up (A chooses, B dismisses, default focus on the first option, never Leave),
++// and the 44 pt phone-landscape Bonds (two panes, scrolling list, fade + More cue, selected row kept in view).
++// The conversation Log bind (K / View) is decided but blocked: no KeyK, no View bind, no Log screen here.
++// Affinity stays -500..+500 (affinity.ts clampAffinity); nothing here clamps to 0.
++import { useEffect, useRef, useState, type ReactNode } from "react";
++import { Armchair, ChevronDown, DoorOpen, LifeBuoy, Lock, Check, TrendingDown, TrendingUp, X } from "lucide-react";
++import { CAST } from "./content";
++import { POPUP_DELTA, name as personName, specScene, type PopupOption } from "./dialogue";
++import {
++  BONDS_LANDSCAPE_TARGET_MIN,
++  PHONE_LANDSCAPE_QUERY,
++  POPUP_LANDSCAPE_ROW_MIN,
++  bipolarBar,
++  defaultPopupFocus,
++  movePopupFocus,
++  padAction,
++  popupDeltaText,
++  rowsBelowFold,
++  signedAffinity,
++  type PadSnapshot,
++} from "./affinity-popup-bonds"; // rc7-affinity-popup-bonds
++import { GATE_LABEL, breakdown, fmtAffinity, scaleDelta } from "./affinity";
++import { GATES } from "./endings.data";
++import { useGame } from "./store";
++import type { CharacterId, Save } from "./types";
++
++// ---------------------------------------------------------------- hooks
++
++function useMediaQuery(query: string): boolean {
++  const [on, setOn] = useState(() => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia(query).matches);
++  useEffect(() => {
++    if (typeof window === "undefined" || !window.matchMedia) return;
++    const mq = window.matchMedia(query);
++    const sync = () => setOn(mq.matches);
++    sync();
++    mq.addEventListener("change", sync);
++    return () => mq.removeEventListener("change", sync);
++  }, [query]);
++  return on;
++}
++
++function usePadConnected(): boolean {
++  const [on, setOn] = useState(false);
++  useEffect(() => {
++    if (typeof navigator === "undefined" || !navigator.getGamepads) return;
++    const scan = () => setOn(Array.from(navigator.getGamepads() ?? []).some((p) => !!p && p.connected));
++    const id = window.setInterval(scan, 500);
++    scan();
++    window.addEventListener("gamepadconnected", scan);
++    window.addEventListener("gamepaddisconnected", scan);
++    return () => {
++      window.clearInterval(id);
++      window.removeEventListener("gamepadconnected", scan);
++      window.removeEventListener("gamepaddisconnected", scan);
++    };
++  }, []);
++  return on;
++}
++
++const safePad = {
++  paddingLeft: "max(12px, env(safe-area-inset-left))",
++  paddingRight: "max(12px, env(safe-area-inset-right))",
++  paddingTop: "max(8px, env(safe-area-inset-top))",
++  paddingBottom: "max(8px, env(safe-area-inset-bottom))",
++} as const;
++
++// ---------------------------------------------------------------- affinity pop-up
++
++const LABEL = { stay: "Stay", help: "Help", leave: "Leave" } as const;
++const WHAT = {
++  stay: "Remain present and spend the scene time.",
++  help: "Actively help with the task, problem, or need.",
++  leave: "Go now · asks once more before it applies.",
++} as const;
++
++function OptionIcon({ option }: { option: PopupOption }) {
++  const cls = "h-5 w-5";
++  if (option === "stay") return <Armchair className={cls} aria-hidden />;
++  if (option === "help") return <LifeBuoy className={cls} aria-hidden />;
++  return <DoorOpen className={cls} aria-hidden />;
++}
++
++function Glyph({ children, tone }: { children: ReactNode; tone: "a" | "b" | "start" }) {
++  const color = tone === "a" ? "border-emerald-400 text-emerald-300" : tone === "b" ? "border-brick text-red-300" : "border-line text-paper";
++  return (
++    <span aria-hidden className={"ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full border px-1 text-[11px] font-semibold " + color}>
++      {children}
++    </span>
++  );
++}
++
++/** style-tokens §5 focus ring: 3 px amber ring, offset, ink halo. */
++const FOCUS_RING = "outline outline-[3px] outline-amber outline-offset-2 shadow-[0_0_0_5px_var(--color-ink)]";
++
++/**
++ * Pop-up for every layout. Desktop / phone portrait keep the live card; phone landscape gets the two-column card;
++ * a connected controller adds the pad-focus state (ring on the focused option, A / B glyphs).
++ */
++export function AffinityPopupFollowups() {
++  const popup = useGame((s) => s.popup);
++  const choose = useGame((s) => s.popupChoose);
++  const dismiss = useGame((s) => s.popupDismiss);
++  const landscape = useMediaQuery(PHONE_LANDSCAPE_QUERY);
++  const pad = usePadConnected();
++  const options = popup?.options ?? [];
++  const key = popup ? popup.scene + ":" + popup.target : "";
++  const [focus, setFocus] = useState(() => defaultPopupFocus(options));
++  const [navKeys, setNavKeys] = useState(false);
++  useEffect(() => {
++    setFocus(defaultPopupFocus(options));
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [key]);
++  const ready = !!popup?.ready;
++  const focusRef = useRef(focus);
++  focusRef.current = focus;
++  const optsRef = useRef(options);
++  optsRef.current = options;
++
++  useEffect(() => {
++    if (!ready) return;
++    const onKey = (e: KeyboardEvent) => {
++      const opts = optsRef.current;
++      if (e.ctrlKey || e.metaKey || e.altKey) return;
++      const n = Number(e.key);
++      if (Number.isInteger(n) && n >= 1 && n <= opts.length && e.key !== " ") {
++        setFocus(n - 1);
++        setNavKeys(true);
++      } else if (e.code === "ArrowDown" || e.code === "ArrowUp") {
++        e.preventDefault();
++        setFocus((f) => movePopupFocus(opts, f, e.code === "ArrowDown" ? 1 : -1));
++        setNavKeys(true);
++      } else if (e.code === "Enter" || e.code === "Space") {
++        const o = opts[focusRef.current];
++        if (o) {
++          e.preventDefault();
++          choose(o);
++        }
++      } else if (e.code === "Escape") {
++        e.preventDefault();
++        dismiss();
++      }
++    };
++    window.addEventListener("keydown", onKey);
++    return () => window.removeEventListener("keydown", onKey);
++  }, [ready, choose, dismiss]);
++
++  useEffect(() => {
++    if (!ready || typeof navigator === "undefined" || !navigator.getGamepads) return;
++    let prev: PadSnapshot | null = null;
++    let raf = 0;
++    const tick = () => {
++      const gp = Array.from(navigator.getGamepads() ?? []).find((p) => !!p && p.connected);
++      if (gp) {
++        const now: PadSnapshot = { buttons: gp.buttons.map((b) => b.pressed), axes: Array.from(gp.axes) };
++        const a = padAction(prev, now);
++        const opts = optsRef.current;
++        if (a === "choose") {
++          const o = opts[focusRef.current];
++          if (o) choose(o);
++        } else if (a === "dismiss") dismiss();
++        else if (a === "up" || a === "down") setFocus((f) => movePopupFocus(opts, f, a === "down" ? 1 : -1));
++        prev = now;
++      } else prev = null;
++      raf = window.requestAnimationFrame(tick);
++    };
++    raf = window.requestAnimationFrame(tick);
++    return () => window.cancelAnimationFrame(raf);
++  }, [ready, choose, dismiss]);
++
++  if (!popup?.ready) return null;
++  const who = personName(popup.target);
++  const title = specScene(popup.scene)?.title.split(" — ")[1] ?? "Before you go";
++  const showFocus = pad || navKeys;
++  const rowText = (o: PopupOption) => {
++    const d = scaleDelta(popup.target, o, POPUP_DELTA[o]);
++    const shown = fmtAffinity(d);
++    if (o === "leave" && popup.armed) return "Press again to leave · " + shown + " " + who;
++    return LABEL[o] + " · " + WHAT[o] + " " + (d > 0 ? "▲ +" : "▼ ") + shown + " " + who;
++  };
++
++  if (landscape) {
++    return (
++      <div
++        className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-ink/50"
++        style={safePad}
++        onClick={(e) => {
++          if (e.target === e.currentTarget) dismiss();
++        }}
++        data-apb="popup-landscape"
++      >
++        <section
++          role="dialog"
++          aria-modal="true"
++          aria-label="Optional affinity choice"
++          className="flex h-full max-h-[310px] w-full max-w-[804px] flex-col rounded-[20px] border-2 border-amber bg-ink-2 px-[18px] py-4"
++        >
++          <p className="text-[11px] tracking-widest text-amber uppercase">Optional · not part of the tone wheel</p>
++          <div className="mt-2 flex min-h-0 flex-1 gap-4">
++            <div className="flex w-[250px] flex-none flex-col">
++              <div className="flex items-center gap-2.5">
++                <img src={"/art/avatars/" + popup.target + ".jpg"} alt="" className="h-12 w-12 flex-none rounded-xl object-cover" />
++                <h2 className="font-display text-[22px] leading-tight">What do you do with this scene?</h2>
++              </div>
++              <p className="mt-2 text-sm leading-snug text-mute">
++                {title} · {who}. Skip it and nothing changes.
++              </p>
++              <button
++                type="button"
++                onClick={dismiss}
++                className="mt-auto flex h-12 min-h-12 items-center justify-center gap-2 rounded-card border border-line bg-panel px-3 text-sm font-medium"
++              >
++                <X className="h-4 w-4" aria-hidden /> Not now · no change {pad && <Glyph tone="b">B</Glyph>}
++              </button>
++            </div>
++            <div role="radiogroup" aria-label="Optional affinity choice" className="flex min-h-0 flex-1 flex-col justify-center gap-2">
++              {options.map((o, i) => {
++                const d = scaleDelta(popup.target, o, POPUP_DELTA[o]);
++                const armed = o === "leave" && popup.armed;
++                const focused = showFocus && focus === i;
++                return (
++                  <button
++                    key={o}
++                    type="button"
++                    role="radio"
++                    aria-checked={focus === i}
++                    onClick={() => choose(o)}
++                    onFocus={() => setFocus(i)}
++                    style={{ minHeight: POPUP_LANDSCAPE_ROW_MIN }}
++                    className={
++                      "flex items-center gap-2.5 rounded-[14px] border-2 bg-panel px-3 py-2 text-left " +
++                      (o === "leave" ? "border-brick " : "border-line ") +
++                      (focused ? FOCUS_RING : "")
++                    }
++                  >
++                    <span className={"flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-ink " + (o === "leave" ? "text-red-300" : "text-amber")}>
++                      <OptionIcon option={o} />
++                    </span>
++                    <span className="min-w-0 flex-1">
++                      <b className="block text-base">{LABEL[o]}</b>
++                      <span className="block text-[13px] text-mute">{armed ? "Press again to leave · " + popupDeltaText(popup.target, o) + " " + who : WHAT[o]}</span>
++                    </span>
++                    <span className={"flex flex-none items-center gap-1 text-sm font-semibold tabular-nums " + (d < 0 ? "text-red-300" : "text-emerald-300")}>
++                      {d < 0 ? <TrendingDown className="h-4 w-4" aria-hidden /> : <TrendingUp className="h-4 w-4" aria-hidden />}
++                      {popupDeltaText(popup.target, o)} {who}
++                    </span>
++                  </button>
++                );
++              })}
++            </div>
++          </div>
++        </section>
++      </div>
++    );
++  }
++
++  // Desktop and phone portrait: the live card, plus the pad-focus state when a controller is connected.
++  return (
++    <div
++      className="pointer-events-auto absolute inset-0 flex items-end justify-center bg-ink/55 p-3 sm:items-center"
++      onClick={(e) => {
++        if (e.target === e.currentTarget) dismiss();
++      }}
++      data-apb={pad ? "popup-controller" : "popup"}
++    >
++      <section role="dialog" aria-modal="true" aria-label="Optional affinity choice" className={"w-full rounded-card border border-amber bg-ink p-5 " + (pad ? "max-w-[800px] sm:p-7" : "max-w-xl")}>
++        {pad ? (
++          <div className="flex items-center gap-3.5">
++            <img src={"/art/avatars/" + popup.target + ".jpg"} alt="" className="h-14 w-14 flex-none rounded-[14px] object-cover" />
++            <div>
++              <p className="text-xs tracking-widest text-amber uppercase">Optional · not part of the tone wheel</p>
++              <h2 className="font-display text-3xl">What do you do with this scene?</h2>
++            </div>
++          </div>
++        ) : (
++          <>
++            <p className="text-xs tracking-widest text-amber uppercase">Optional · not part of the tone wheel</p>
++            <h2 className="mt-1 font-display text-2xl">{title}</h2>
++          </>
++        )}
++        {pad && (
++          <p className="mt-2 text-base text-mute">
++            {title} · {who}. Or skip this and nothing changes.
++          </p>
++        )}
++        <div role="radiogroup" aria-label="Optional affinity choice" className="mt-4 flex flex-col gap-2">
++          {options.map((o, i) => {
++            const focused = showFocus && focus === i;
++            if (!pad) {
++              return (
++                <button
++                  key={o}
++                  type="button"
++                  role="radio"
++                  aria-checked={focus === i}
++                  onClick={() => choose(o)}
++                  className={
++                    "min-h-11 rounded-card px-3 py-2 text-left text-sm font-medium " +
++                    (o === "leave" ? "bg-brick text-paper " : "border border-line bg-panel text-paper ") +
++                    (focused ? FOCUS_RING : "")
++                  }
++                >
++                  {rowText(o)}
++                </button>
++              );
++            }
++            const d = scaleDelta(popup.target, o, POPUP_DELTA[o]);
++            const armed = o === "leave" && popup.armed;
++            return (
++              <button
++                key={o}
++                type="button"
++                role="radio"
++                aria-checked={focus === i}
++                onClick={() => choose(o)}
++                className={
++                  "flex min-h-16 items-center gap-3.5 rounded-[14px] border-2 bg-panel px-4 py-3 text-left " +
++                  (o === "leave" ? "border-brick " : "border-line ") +
++                  (focused ? FOCUS_RING : "")
++                }
++              >
++                <span aria-hidden className="flex h-7 w-7 flex-none items-center justify-center rounded-md border border-line text-xs text-mute">
++                  {i + 1}
++                </span>
++                <span className={"flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-ink " + (o === "leave" ? "text-red-300" : "text-amber")}>
++                  <OptionIcon option={o} />
++                </span>
++                <span className="min-w-0 flex-1">
++                  <b className="block text-lg">{LABEL[o]}</b>
++                  <span className="block text-[15px] text-mute">{armed ? "Press again to leave · " + popupDeltaText(popup.target, o) + " " + who : WHAT[o]}</span>
++                </span>
++                <span className={"flex flex-none items-center gap-1.5 font-semibold tabular-nums " + (d < 0 ? "text-red-300" : "text-emerald-300")}>
++                  {d < 0 ? <TrendingDown className="h-5 w-5" aria-hidden /> : <TrendingUp className="h-5 w-5" aria-hidden />}
++                  {popupDeltaText(popup.target, o)} {who}
++                </span>
++              </button>
++            );
++          })}
++        </div>
++        <div className="mt-3 flex items-center gap-3">
++          <button type="button" onClick={dismiss} className="flex min-h-11 items-center rounded-card border border-line bg-panel px-3 py-2 text-left text-sm font-medium">
++            Not now · no change {pad && <Glyph tone="b">B</Glyph>}
++          </button>
++          {pad && (
++            <span className="ml-auto flex items-center gap-2 text-sm whitespace-nowrap text-mute">
++              1–{options.length} / D-pad / stick · <Glyph tone="a">A</Glyph> choose · <Glyph tone="b">B</Glyph> skip
++            </span>
++          )}
++        </div>
++      </section>
++    </div>
++  );
++}
++
++// ---------------------------------------------------------------- Bonds, phone landscape
++
++function BipolarBar({ value }: { value: number }) {
++  const g = bipolarBar(value);
++  return (
++    <div className="relative mt-0.5 h-2 rounded-full bg-ink" aria-hidden>
++      <div className={"absolute top-0 h-full " + (g.negative ? "bg-brick" : "bg-amber")} style={{ left: g.left + "%", width: g.width + "%" }} />
++      <div className="absolute -top-0.5 h-3 w-px bg-paper/60" style={{ left: g.zero + "%" }} />
++      <div className="absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink bg-paper" style={{ left: g.left + g.width * (g.negative ? 0 : 1) + "%" }} />
++    </div>
++  );
++}
++
++const GATE_ORDER = ["secondDate", "home", "actVIIIRepair"] as const;
++const GATE_SHORT: Record<string, string> = { secondDate: "Second date", home: "Home interior", actVIIIRepair: "Act VIII repair" };
++
++export function BondsLandscape({ save, close }: { save: Save; close: () => void }) {
++  const [sel, setSel] = useState<CharacterId>(CAST[0]!.id as CharacterId);
++  const listRef = useRef<HTMLUListElement>(null);
++  const [more, setMore] = useState(false);
++  const measure = () => {
++    const el = listRef.current;
++    if (el) setMore(rowsBelowFold(el.scrollTop, el.clientHeight, el.scrollHeight));
++  };
++  useEffect(() => {
++    const el = listRef.current;
++    const row = el?.querySelector<HTMLElement>('[aria-current="true"]');
++    row?.scrollIntoView({ block: "nearest" });
++    measure();
++    window.addEventListener("resize", measure);
++    return () => window.removeEventListener("resize", measure);
++  }, [sel]);
++  const c = CAST.find((x) => x.id === sel) ?? CAST[0]!;
++  const b = breakdown(save, sel);
++  const value = save.affinity[sel] ?? 0;
++  return (
++    <section role="dialog" aria-label="Bonds" className="pointer-events-auto absolute inset-0 flex flex-col bg-ink-2" style={safePad} data-apb="bonds-landscape">
++      <header className="flex flex-none items-center gap-3 border-b border-line" style={{ height: BONDS_LANDSCAPE_TARGET_MIN }}>
++        <h2 className="font-display text-xl">Bonds</h2>
++        <span className="text-xs tracking-widest text-amber uppercase">Notebook</span>
++        <button
++          type="button"
++          onClick={close}
++          aria-label="Close"
++          className="ml-auto flex items-center justify-center rounded-card border border-line bg-panel"
++          style={{ height: BONDS_LANDSCAPE_TARGET_MIN, width: BONDS_LANDSCAPE_TARGET_MIN, minHeight: BONDS_LANDSCAPE_TARGET_MIN, minWidth: BONDS_LANDSCAPE_TARGET_MIN }}
++        >
++          <X className="h-5 w-5" aria-hidden />
++        </button>
++      </header>
++      <div className="grid min-h-0 flex-1 gap-2 py-1.5" style={{ gridTemplateColumns: "1fr 300px" }}>
++        <div className="flex min-h-0 min-w-0 flex-col">
++          <div className="relative min-h-0 flex-1">
++            <ul ref={listRef} role="listbox" aria-label="Bonds" onScroll={measure} className="flex h-full flex-col gap-1.5 overflow-y-auto overscroll-contain">
++              {CAST.map((p) => {
++                const v = save.affinity[p.id as CharacterId] ?? 0;
++                const on = p.id === sel;
++                return (
++                  <li key={p.id} role="presentation" className="flex-none">
++                    <button
++                      type="button"
++                      role="option"
++                      aria-selected={on}
++                      aria-current={on ? "true" : undefined}
++                      onClick={() => setSel(p.id as CharacterId)}
++                      className={"flex w-full items-center gap-2 rounded-[10px] border-2 bg-panel px-2 text-left " + (on ? "border-amber bg-[#2c3a4c]" : "border-transparent")}
++                      style={{ height: BONDS_LANDSCAPE_TARGET_MIN, minHeight: BONDS_LANDSCAPE_TARGET_MIN }}
++                    >
++                      <img src={"/art/avatars/" + p.id + ".jpg"} alt="" className="h-7 w-7 flex-none rounded-[7px] object-cover" />
++                      <span className="min-w-0 flex-1">
++                        <span className="block font-display text-base leading-none">{p.name}</span>
++                        <BipolarBar value={v} />
++                      </span>
++                      <span className="flex-none text-base tabular-nums whitespace-nowrap">{signedAffinity(v)}</span>
++                    </button>
++                  </li>
++                );
++              })}
++            </ul>
++            {more && <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-7 bg-gradient-to-b from-transparent to-ink-2" />}
++          </div>
++          {more && (
++            <div aria-hidden className="mt-0.5 flex h-5 flex-none items-center gap-0.5 self-center rounded-lg border border-line bg-ink-2 px-2 text-[11px] font-bold tracking-wider text-amber uppercase">
++              <ChevronDown className="h-3.5 w-3.5" aria-hidden /> More
++            </div>
++          )}
++        </div>
++        <aside className="flex min-h-0 flex-col overflow-y-auto rounded-xl bg-panel px-3 py-2.5">
++          <div className="flex gap-2.5">
++            <img src={"/art/avatars/" + c.id + ".jpg"} alt="" className="h-[70px] w-14 flex-none rounded-lg object-cover" />
++            <div className="min-w-0 flex-1">
++              <div className="font-display text-xl leading-tight">{c.name}</div>
++              <div className="text-sm text-mute">
++                {c.role} · {c.place.split(",")[0]}
++              </div>
++              <div className="mt-0.5 flex items-baseline gap-1">
++                <span className="text-2xl leading-none tabular-nums">{signedAffinity(value)}</span>
++                <span className="text-sm text-mute">affinity</span>
++              </div>
++            </div>
++          </div>
++          <BipolarBar value={value} />
++          <div className="mt-2 text-sm">
++            {(() => {
++              // Next unmet gate on the Canon §6 L205 list (0 second date, +20 home interior, +40 Act VIII repair, +290 ending slide).
++              const gates = [
++                { at: GATES.secondDate, label: "opens the second date" },
++                { at: GATES.home, label: "opens the home interior" },
++                { at: GATES.actVIIIRepair, label: "opens the Act VIII repair" },
++                { at: 290, label: "opens her ending slide" },
++              ];
++              const nx = gates.find((g) => value < g.at);
++              return nx ? (
++                <>
++                  <b className="text-amber">{fmtAffinity(nx.at - value)} to go</b> · {nx.at} {nx.label}
++                </>
++              ) : (
++                "Her ending slide is open."
++              );
++            })()}
++          </div>
++          <div className="mt-1 text-[11px] tracking-widest text-mute uppercase">Unlocks</div>
++          {b.gates
++            .filter((g) => (GATE_ORDER as readonly string[]).includes(g.gate))
++            .map((g) => (
++              <div key={g.gate} className="flex items-center gap-2 border-b border-white/5 py-0.5 text-sm">
++                <span className={"w-7 flex-none font-semibold tabular-nums " + (g.pass ? "text-emerald-300" : "")}>{signedAffinity(GATES[g.gate]).replace("+", "")}</span>
++                {GATE_SHORT[g.gate] ?? GATE_LABEL[g.gate]}
++                <span className="ml-auto">{g.pass ? <Check className="h-4 w-4 text-emerald-300" aria-label="met" /> : <Lock className="h-4 w-4 text-mute" aria-label="locked" />}</span>
++              </div>
++            ))}
++          <div className="flex items-center gap-2 py-0.5 text-sm">
++            <span className="w-7 flex-none font-semibold tabular-nums">290</span>Her ending slide
++            <span className="ml-auto">{value >= 290 ? <Check className="h-4 w-4 text-emerald-300" aria-label="met" /> : <Lock className="h-4 w-4 text-mute" aria-label="locked" />}</span>
++          </div>
++        </aside>
++      </div>
++    </section>
++  );
++}
++
++/** True on phone landscape (used by the Journal panel to switch the Bonds tab to the two-pane layout). */
++export function usePhoneLandscape(): boolean {
++  return useMediaQuery(PHONE_LANDSCAPE_QUERY);
++}
++
+--- /dev/null
++++ b/scripts/wcd-rc7-affinity-popup-bonds.test.mjs
+@@ -0,0 +1,138 @@
++// rc7-affinity-popup-bonds (Windy City Dreams only): dialogue-wheel.md §14 follow-ups (phone-landscape and controller
++// affinity pop-ups, 44 pt phone-landscape Bonds). The K / View conversation Log bind is NOT part of this package.
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync, readdirSync } from "node:fs";
++import { createJiti } from "jiti";
++
++const mem = new Map();
++globalThis.localStorage ??= {
++  getItem: (k) => mem.get(k) ?? null,
++  setItem: (k, v) => void mem.set(k, String(v)),
++  removeItem: (k) => void mem.delete(k),
++};
++globalThis.window ??= globalThis;
++const jiti = createJiti(import.meta.url);
++const P = await jiti.import("../src/game/affinity-popup-bonds.ts");
++const A = await jiti.import("../src/game/affinity.ts");
++const D = await jiti.import("../src/game/endings.data.ts");
++const { useGame } = await jiti.import("../src/game/store.ts");
++const { freshSave } = await jiti.import("../src/game/content.ts");
++const { normalizeSave } = await jiti.import("../src/game/logic.ts");
++const { BUILD_TAG } = await jiti.import("../src/game/build.ts");
++
++const src = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
++const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
++const MOD = "src/game/affinity-popup-bonds-view.tsx";
++
++test("BUILD_TAG is rc7-affinity-popup-bonds", () => {
++  assert.equal(BUILD_TAG, "rc7-affinity-popup-bonds");
++});
++
++test("phone landscape: option rows are at least 56 pt, and the two-column card is used", () => {
++  assert.ok(P.POPUP_LANDSCAPE_ROW_MIN >= 56);
++  const m = code(src(MOD));
++  assert.match(m, /data-apb="popup-landscape"/);
++  assert.match(m, /style=\{\{ minHeight: POPUP_LANDSCAPE_ROW_MIN \}\}/);
++  assert.match(P.PHONE_LANDSCAPE_QUERY, /orientation: landscape/);
++  assert.match(m, /env\(safe-area-inset-left\)/);
++});
++
++test("controller: pad-focus state exists; A chooses, B dismisses; default focus is the first option, never Leave", () => {
++  const m = code(src(MOD));
++  assert.match(m, /data-apb=\{pad \? "popup-controller" : "popup"\}/);
++  assert.match(m, /navigator\.getGamepads/);
++  assert.equal(P.defaultPopupFocus(["stay", "help", "leave"]), 0);
++  assert.equal(P.defaultPopupFocus(["help", "leave"]), 0);
++  assert.equal(P.defaultPopupFocus(["leave", "stay"]), 1);
++  const snap = (b, y = 0) => ({ buttons: Array.from({ length: 17 }, (_, i) => b.includes(i)), axes: [0, y] });
++  assert.equal(P.padAction(null, snap([0])), "choose");
++  assert.equal(P.padAction(null, snap([1])), "dismiss");
++  assert.equal(P.padAction(null, snap([13])), "down");
++  assert.equal(P.padAction(null, snap([12])), "up");
++  assert.equal(P.padAction(snap([0]), snap([0])), null, "held button is not repeated");
++  assert.equal(P.padAction(null, snap([], 0.9)), "down");
++  assert.equal(P.padAction(snap([], 0.9), snap([], 0.9)), null);
++  assert.equal(P.movePopupFocus(["stay", "help", "leave"], 2, 1), 0);
++  assert.equal(P.movePopupFocus(["stay", "help", "leave"], 0, -1), 2);
++});
++
++// Files this package adds or edits. city-map.ts keeps an unused reserved constant WHEEL_LOG_KEY_PROPOSED = "KeyK"
++// (city-map package); that reservation is not a handler, so the check looks for KeyK used as input, and for Log screens.
++const APB_FILES = ["src/game/affinity-popup-bonds.ts", "src/game/affinity-popup-bonds-view.tsx", "src/game/overlay.tsx"];
++export function logBindFindings(files) {
++  const out = [];
++  for (const [f, raw] of files) {
++    const c = code(raw);
++    if (/(code|key)\s*(===|==|!==)\s*["']KeyK["']|["']KeyK["']\s*(===|==)\s*(e|ev|event)\.(code|key)|case\s+["']KeyK["']|\bKeyK\s*:/.test(c)) out.push(f + ": KeyK handler");
++    if (/buttons\s*\??\.?\s*\[\s*8\s*\]|buttons\s*\.\s*at\s*\(\s*8\s*\)/.test(c)) out.push(f + ": View/Back pad button read");
++    if (/ConversationLog|LogScreen|DialogueLog|conversation-log|data-log-screen/.test(c)) out.push(f + ": Log screen");
++  }
++  return out;
++}
++
++test("no conversation Log bind: no KeyK handler, no View/Back pad bind, no Log screen", () => {
++  assert.deepEqual(logBindFindings(APB_FILES.map((f) => [f, src(f)])), []);
++  const snap = (b) => ({ buttons: Array.from({ length: 17 }, (_, i) => b.includes(i)), axes: [0, 0] });
++  assert.equal(P.padAction(null, snap([8])), null, "View/Back is not read");
++  assert.equal(P.padAction(null, snap([9])), null, "Start is not handled here");
++});
++
++test("affinity stays -500..+500 and negatives are never clamped to 0", () => {
++  assert.equal(D.AFFINITY_RANGE.min, -500);
++  assert.equal(D.AFFINITY_RANGE.max, 500);
++  assert.equal(A.clampAffinity(-150.5), -150.5);
++  assert.equal(A.clampAffinity(-600), -500);
++  assert.equal(A.clampAffinity(600), 500);
++  assert.equal(P.signedAffinity(-15), "−15");
++  assert.equal(P.signedAffinity(-500), "−500");
++  assert.equal(P.signedAffinity(10), "+10");
++  assert.ok(P.bipolarBar(-250).negative);
++  assert.ok(P.bipolarBar(-250).left < P.bipolarBar(0).zero);
++  const c = code(src(MOD));
++  assert.ok(!/Math\.max\(\s*0\s*,\s*(value|v|n|save\.affinity)/.test(c), "no clamp to 0 in the follow-ups");
++});
++
++test("old saves load: negatives kept, version 1 (-20..100) migrates, nothing new is required in the save", () => {
++  const old = { ...freshSave(), started: true, version: 2, affinity: { ...freshSave().affinity, riley: -150.5, lily: -3 } };
++  const n = normalizeSave(JSON.parse(JSON.stringify(old)));
++  assert.equal(n.affinity.riley, -150.5);
++  assert.equal(n.affinity.lily, -3);
++  const v1 = { ...freshSave(), started: true, version: 1, affinity: { ...freshSave().affinity, amber: -20 } };
++  const m = normalizeSave(JSON.parse(JSON.stringify(v1)));
++  assert.equal(m.version, 2);
++  assert.ok(m.affinity.amber < 0, "legacy negative stays negative");
++});
++
++test("Leave still asks once more and dismiss makes no change (store behaviour unchanged)", () => {
++  const save = { ...freshSave(), started: true, version: 2 };
++  useGame.setState({ save, mode: "popup", node: null, toast: null, popup: { scene: 3, target: "lily", options: ["stay", "leave"], armed: false, ready: true, next: null } });
++  const before = useGame.getState().save.affinity.lily;
++  useGame.getState().popupChoose("leave");
++  assert.equal(useGame.getState().popup.armed, true);
++  assert.equal(useGame.getState().save.affinity.lily, before);
++  useGame.getState().popupDismiss();
++  assert.equal(useGame.getState().save.affinity.lily, before);
++  assert.equal(useGame.getState().popup, null);
++});
++
++test("Bonds phone landscape: 44 pt rows and a 44 pt Close, two panes, scrolling list with More cue", () => {
++  assert.equal(P.BONDS_LANDSCAPE_TARGET_MIN, 44);
++  const m = code(src(MOD));
++  assert.match(m, /data-apb="bonds-landscape"/);
++  assert.match(m, /height: BONDS_LANDSCAPE_TARGET_MIN, minHeight: BONDS_LANDSCAPE_TARGET_MIN/);
++  assert.match(m, /overflow-y-auto/);
++  assert.match(m, /More/);
++  assert.match(m, /scrollIntoView/);
++  assert.equal(P.rowsBelowFold(0, 250, 350), true);
++  assert.equal(P.rowsBelowFold(100, 250, 350), false);
++  const o = code(src("src/game/overlay.tsx"));
++  assert.match(o, /if \(tab === "bonds" && bondsLandscape\) return <BondsLandscape save=\{save\} close=\{close\} \/>;/);
++  assert.match(o, /\{mode === "popup" && <AffinityPopupFollowups \/>\}/);
++});
++
++test("Grok extras kept: the live AffinityPopup and the stacked Bonds cards are still in overlay.tsx", () => {
++  const o = code(src("src/game/overlay.tsx"));
++  assert.match(o, /function AffinityPopup\(\)/);
++  assert.match(o, /\{tab === "bonds" && \(/);
++});

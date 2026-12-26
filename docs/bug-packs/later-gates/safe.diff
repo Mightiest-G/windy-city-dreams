@@ -1,0 +1,1218 @@
+--- a/src/game/affinity.ts
++++ b/src/game/affinity.ts
+@@ -165,7 +165,8 @@
+ 
+ /** False when an enforced gate at this scene fails (secondDate: skip at < 0, play at >= 0), or the skip flag is already set (no make-up). Unenforced scenes always play. */
+ export function mayPlayGateScene(save: Pick<Save, "affinity"> & { flags?: Save["flags"] }, scene: number, who: CharacterId): boolean {
+-  const hits = enforcedGatesAt(scene).filter((h) => h.who === who);
++  // rc7-later-gates: home / repair never skip the gate scene itself (a turn-away plays there; later-gates.ts).
++  const hits = enforcedGatesAt(scene).filter((h) => h.who === who && h.gate === "secondDate");
+   if (!hits.length) return true;
+   if (save.flags && hits.some((h) => save.flags![gateSkipFlag(h.gate, h.who)])) return false;
+   return hits.every((h) => gatePasses(save, h.gate, h.who));
+@@ -218,7 +219,8 @@
+  * Home and Act VIII are not enforced here.
+  */
+ export function enterGateScene(save: Save, scene: number, who?: CharacterId): GateEntry {
+-  const hits = enforcedGatesAt(scene).filter((h) => (who ? h.who === who : true));
++  // rc7-later-gates: second date only here; home / repair turn-aways are later-gates.ts enterLaterGateScene.
++  const hits = enforcedGatesAt(scene).filter((h) => h.gate === "secondDate" && (who ? h.who === who : true));
+   if (!hits.length) return { save, skipped: false, gate: null, who: who ?? null };
+   const hit = hits[0]!;
+   const key = gateSkipFlag(hit.gate, hit.who);
+--- a/src/game/content.ts
++++ b/src/game/content.ts
+@@ -7,6 +7,7 @@
+ import { emptyTally } from "./endings";
+ import { SAVE_VERSION, START_AFFINITY } from "./endings.data";
+ import { ACT2_LINES, ANYA_2_INCOMING, ANYA_TURNING_LINE, anyaActiveStory, anyaHomeMode } from "./act2-v11a"; // rc7-act2-v11a
++import { LATER_GATE_LINES } from "./later-gates"; // rc7-later-gates
+ import type {
+   CharacterId,
+   Choice,
+@@ -940,6 +941,7 @@
+     text: "You already used your twenty minutes. Don't practice a newer version of it.",
+   },
+   ...ACT2_LINES, // rc7-act2-v11a: replaces alexa_intro, mirror_gate, anya_room; adds chains, real_alex_gate, alexa_palace, anya_meet
++  ...LATER_GATE_LINES, // rc7-later-gates: 13 three-line turn-away chains (lg_* nodes); scene 52 keeps its Act II chain
+ };
+ 
+ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
+--- a/src/game/dialogue.ts
++++ b/src/game/dialogue.ts
+@@ -8,6 +8,7 @@
+ import { band, clampAffinity, fmtAffinity, isCanonPick, scaleDelta } from "./affinity";
+ import { AFFINITY_RANGE, TOAST_MILESTONES } from "./endings.data";
+ import type { FlavorId } from "./scenes";
++import { laterSceneScores } from "./later-gates"; // rc7-later-gates
+ import type { CharacterId, Choice, Line, Save } from "./types";
+ 
+ export type { FlavorId };
+@@ -52,8 +53,10 @@
+  * Applies one affinity event to a copy of the save: raw v2 value -> cap -> POPUP_FACTOR (now 1) and canon bonus
+  * for a flavor pick that matches her canon pick in `pick.scene` -> clamp ±500 (affinity.ts). No per-woman multiplier.
+  */
+-export function applyAffinity(save: Save, who: CharacterId, kind: AffinityEvent, n: number, pick?: { scene: number; flavor: FlavorId }) {
++export function applyAffinity(save: Save, who: CharacterId, kind: AffinityEvent, n: number, pick?: { scene: number; flavor: FlavorId }, scene?: number) {
+   const before = save.affinity[who] ?? 0;
++  // rc7-later-gates: a scene skipped by a turn-away scores nobody (Riley included), wheel and pop-up alike.
++  if (!laterSceneScores(save, pick?.scene ?? scene)) return { save, delta: 0, score: 0, value: before, raw: 0, canon: false };
+   const raw = capDelta(kind, n);
+   const canon = kind === "flavor" && pick ? isCanonPick(pick.scene, who, pick.flavor) : false;
+   const score = scaleDelta(who, kind, raw, canon);
+--- a/src/game/endings.data.ts
++++ b/src/game/endings.data.ts
+@@ -252,9 +252,15 @@
+  *
+  * rc7-affinity-raw (user Nov 15; GM Nov 29): secondDate >= 0 is enforced for all seven women. A failed gate skips
+  * that date and the story continues (no turn-away scene, no affinity change, no no-show).
++ *
++ * rc7-later-gates (SE v4.3.3, user Nov 22; GM Dec 5): home >= +20 and Act VIII repair >= +40 are enforced as
++ * turn-aways (later-gates.ts), which supersedes the "unenforced" note above. Anya's home gate is NOT listed while
++ * scene 52 is on hold (act2-v11a.ts ACT2_ANYA_HOME_MODE); add "anya" only with the future 52 build (N5 / N6).
+  */
+ export const GATES_ENFORCED: Readonly<Partial<Record<GateId, readonly CharacterId[]>>> = {
+   secondDate: WOMEN,
++  home: ["riley", "amber", "lily", "jess", "sarah", "olivia"], // rc7-later-gates: no "anya" while 52 holds
++  actVIIIRepair: WOMEN, // rc7-later-gates
+ };
+ 
+ /**
+--- a/src/game/logic.ts
++++ b/src/game/logic.ts
+@@ -27,6 +27,7 @@
+ import { clampAffinity, freeGain, migrateAffinity } from "./affinity";
+ import { migrateAct1V42b } from "./act1-v42b"; // rc7-act1-v42b
+ import { ANYA_ROOM_OBJECTIVE, act2CrossroadsPose, anya2SmileReopened, anyaHomeMode, anyaInviteOpen, migrateAct2V11a } from "./act2-v11a"; // rc7-act2-v11a
++import { migrateLaterGates } from "./later-gates"; // rc7-later-gates
+ import { countDreamPhase, countNoShow, isDreamDay, normalizeTally } from "./endings";
+ import { COUNT_GROK_PROMISE_NOSHOWS, SAVE_VERSION, WOMEN } from "./endings.data";
+ import { NO_SHOW_DELTA, applyAffinity, specScene } from "./dialogue";
+@@ -400,7 +401,7 @@
+     "shop" in save &&
+     !stamped;
+   // rc7-act2-v11a: after Act I, reopen the removed anya_2 commercial reply without dropping the smile choice
+-  return migrateAct2V11a(migrateAct1V42b(complete ? save : drafted)); // rc7-act1-v42b: reopen scene-1 lockouts, re-text old Act I journals
++  return migrateLaterGates(migrateAct2V11a(migrateAct1V42b(complete ? save : drafted))); // rc7-act1-v42b: reopen scene-1 lockouts, re-text old Act I journals; rc7-later-gates: resolve gates whose phase already happened
+ }
+ 
+ function migrateCombat(combat: CombatState | null, save: Save): CombatState | null {
+--- a/src/game/store.ts
++++ b/src/game/store.ts
+@@ -45,6 +45,7 @@
+ import { REFUSE_LEDGER_KEY, SAVE_BACKUP_KEY, SAVE_VERSION } from "./endings.data";
+ import { attendScene, countLeave, reconcileManualLoad, refuseAlexa, sacrificeAlexa } from "./endings";
+ import { enterGateScene } from "./affinity";
++import { enterLaterGateScene, laterGateTurnedAway, laterSceneSkipped } from "./later-gates"; // rc7-later-gates
+ import { afterDreamWin, anya2SmileReopened, anyaHomeMode, anyaNeedsHomeTurnaway, applyAnyaHomeTurnaway, applyAnyaRoomPopupResolution, isAnya2ReplyOpen, isAnya52EntryNode, popupLeaveEndsScene, ANYA_HOME_TURNAWAY_NODE } from "./act2-v11a"; // rc7-act2-v11a
+ import { grokScene } from "./scenes";
+ import { persistScene } from "./house";
+@@ -354,6 +355,17 @@
+             return;
+           }
+           opened = entry.save;
++          // rc7-later-gates: a skipped phase does not play; a turned-away gate is not re-offered (no make-up).
++          if (laterSceneSkipped(opened, scene) || laterGateTurnedAway(opened, scene, who ?? undefined)) {
++            set({ mode: "play", node: null });
++            return;
++          }
++          const later = enterLaterGateScene(opened, scene, who ?? undefined);
++          if (later.outcome === "turnaway" && later.node) {
++            set({ save: later.save, mode: "dialogue", node: later.node });
++            return;
++          }
++          opened = later.save;
+         }
+         const token = (get().emote?.token ?? 0) + 1;
+         // Talking to her in person is meeting her (tally.firstMet order).
+@@ -427,7 +439,7 @@
+           set({ popup: { ...popup, armed: true } });
+           return;
+         }
+-        const r = applyAffinity(save, popup.target, option, POPUP_DELTA[option]);
++        const r = applyAffinity(save, popup.target, option, POPUP_DELTA[option], undefined, popup.scene); // rc7-later-gates: scene for the skip guard
+         const label = { stay: "Stay", help: "Help", leave: "Leave" }[option];
+         // A Leave counts for LONER and makes today a dream day (endings.ts countLeave).
+         const next = option === "leave" ? { ...r.save, tally: countLeave(r.save.tally, r.save.day) } : r.save;
+--- a/scripts/wcd-adv-affinity.test.mjs
++++ b/scripts/wcd-adv-affinity.test.mjs
+@@ -162,8 +162,8 @@
+ 
+ test("gate rows are 'in build' only when the game enforces them, not when the scene is mapped", () => {
+   assert.deepEqual(D.GATES_ENFORCED.secondDate, D.WOMEN);
+-  assert.equal(D.GATES_ENFORCED.home, undefined);
+-  assert.equal(D.GATES_ENFORCED.actVIIIRepair, undefined);
++  assert.deepEqual(D.GATES_ENFORCED.home, D.WOMEN.filter((w) => w !== "anya")); // rc7-later-gates: no anya while 52 holds
++  assert.deepEqual(D.GATES_ENFORCED.actVIIIRepair, D.WOMEN); // rc7-later-gates
+   // Anya's home gate is scene 52, which is mapped (anya_room), but anya_room opens at any affinity.
+   assert.equal(A.gateScene("home", "anya"), 52);
+   assert.equal(A.inBuild(52), true, "the scene itself is mapped");
+--- a/scripts/wcd-affinity-raw.test.mjs
++++ b/scripts/wcd-affinity-raw.test.mjs
+@@ -75,10 +75,10 @@
+   }
+ });
+ 
+-test("home and Act VIII gates are not enforced (no turn-away in this package)", () => {
++test("home and Act VIII gates never skip the gate scene itself (rc7-later-gates turn-aways; Anya home unenforced while 52 holds)", () => {
+   const s = { affinity: { ...freshSave().affinity, anya: 14, riley: 19 } };
+   assert.equal(A.gateEnforced("home", "anya"), false);
+-  assert.equal(A.gateEnforced("actVIIIRepair", "riley"), false);
++  assert.equal(A.gateEnforced("actVIIIRepair", "riley"), true); // rc7-later-gates
+   assert.equal(A.mayPlayGateScene(s, 52, "anya"), true, "Anya home at +14 still plays");
+   assert.equal(A.mayPlayGateScene(s, 65, "riley"), true, "Riley home at +19 still plays");
+   assert.equal(A.enterGateScene(freshSave(), 193, "riley").skipped, false);
+--- /dev/null
++++ b/src/game/later-gates.data.ts
+@@ -0,0 +1,387 @@
++// rc7-later-gates: GENERATED from Story Editor's later-gates handoff v4.3.3 (GM approved for handoff Dec 5, 2026,
++// 4:00 PM CT; the five ADAPTED lines are user approved). Do not hand-edit: text and keys are verbatim from
++// later_gates.v4_3_3.json and loc/en.later_gates.v4_3_3.json. Data only; the engine is later-gates.ts.
++import type { CharacterId } from "./types";
++
++export const LATER_GATES_SOURCE = {
++  version: "v4.3.3",
++  gatesJson: "49cf3ec83f724d172a1e76d84392370979278c1de9ae381421e7e31e686bc5e2",
++  locJson: "d3ae1ccb1d1a370c3f012b75c5591abbcf8707a2cd70eaa196312153b388ec33",
++  routeJson: "adb97bd1b81b2a8aab69332dbf42fd77a4a4aec76aeb44c8b7f84b4dc3a7e7e4",
++  /** sha256 of JSON.stringify(LATER_GATES_LOC) (compact, key order as shipped). */
++  locCanonical: "bea4ba5bb758f8d3aef727fb02b7dcae83c60b0651c809e0c05f957a17c451d2",
++} as const;
++
++export type LaterGateKind = "home" | "repair";
++export type LaterGateLine = { speaker: string; key: string };
++export type LaterGateRow = {
++  id: string;
++  woman: CharacterId;
++  gate: LaterGateKind;
++  scene: number;
++  threshold: number;
++  heading: string;
++  /** Three lines: two hers, one Alex narration. No wheel, no pop-up, affinity change 0. */
++  turnaway: readonly LaterGateLine[];
++  /** [<w>_<gate>_done, <w>_<gate>_turnaway] */
++  turnawayFlags: readonly string[];
++  /** [<w>_<gate>_done, <w>_<gate>_played] */
++  passFlags: readonly string[];
++  /** Same-visit follow-ons skipped with the phase after a turn-away (play as written on a pass). */
++  skips: readonly number[];
++  /** Scenes that still play after a turn-away (data only; informational). */
++  stillPlay: readonly number[];
++  followOn: readonly number[];
++};
++
++export const LATER_GATES: readonly LaterGateRow[] = [
++  {
++    id: "anya_home_052",
++    woman: "anya",
++    gate: "home",
++    scene: 52,
++    threshold: 20,
++    heading: "Anya's apartment: Private performance",
++    turnaway: [
++      { speaker: "Anya", key: "LOC_S052_ANYA_TURNAWAY_01" },
++      { speaker: "Anya", key: "LOC_S052_ANYA_TURNAWAY_02" },
++      { speaker: "Alex", key: "LOC_S052_ALEX_TURNAWAY_03" },
++    ],
++    turnawayFlags: ["anya_home_done", "anya_home_turnaway"],
++    passFlags: ["anya_home_done", "anya_home_played"],
++    skips: [53],
++    stillPlay: [54, 55],
++    followOn: [53],
++  },
++  {
++    id: "riley_home_065",
++    woman: "riley",
++    gate: "home",
++    scene: 65,
++    threshold: 20,
++    heading: "Riley's place: The unfinished video",
++    turnaway: [
++      { speaker: "Riley", key: "LOC_S065_RILEY_TURNAWAY_01" },
++      { speaker: "Riley", key: "LOC_S065_RILEY_TURNAWAY_02" },
++      { speaker: "Alex", key: "LOC_S065_ALEX_TURNAWAY_03" },
++    ],
++    turnawayFlags: ["riley_home_done", "riley_home_turnaway"],
++    passFlags: ["riley_home_done", "riley_home_played"],
++    skips: [],
++    stillPlay: [],
++    followOn: [],
++  },
++  {
++    id: "amber_home_083",
++    woman: "amber",
++    gate: "home",
++    scene: 83,
++    threshold: 20,
++    heading: "Amber's studio apartment: Pitch preparation",
++    turnaway: [
++      { speaker: "Amber", key: "LOC_S083_AMBER_TURNAWAY_01" },
++      { speaker: "Amber", key: "LOC_S083_AMBER_TURNAWAY_02" },
++      { speaker: "Alex", key: "LOC_S083_ALEX_TURNAWAY_03" },
++    ],
++    turnawayFlags: ["amber_home_done", "amber_home_turnaway"],
++    passFlags: ["amber_home_done", "amber_home_played"],
++    skips: [],
++    stillPlay: [],
++    followOn: [],
++  },
++  {
++    id: "sarah_home_093",
++    woman: "sarah",
++    gate: "home",
++    scene: 93,
++    threshold: 20,
++    heading: "Sarah's house: Celebration",
++    turnaway: [
++      { speaker: "Sarah", key: "LOC_S093_SARAH_TURNAWAY_01" },
++      { speaker: "Sarah", key: "LOC_S093_SARAH_TURNAWAY_02" },
++      { speaker: "Alex", key: "LOC_S093_ALEX_TURNAWAY_03" },
++    ],
++    turnawayFlags: ["sarah_home_done", "sarah_home_turnaway"],
++    passFlags: ["sarah_home_done", "sarah_home_played"],
++    skips: [94],
++    stillPlay: [],
++    followOn: [94],
++  },
++  {
++    id: "lily_home_134",
++    woman: "lily",
++    gate: "home",
++    scene: 134,
++    threshold: 20,
++    heading: "Lily's bedroom: Lily's emotional confession",
++    turnaway: [
++      { speaker: "Lily", key: "LOC_S134_LILY_TURNAWAY_01" },
++      { speaker: "Lily", key: "LOC_S134_LILY_TURNAWAY_02" },
++      { speaker: "Alex", key: "LOC_S134_ALEX_TURNAWAY_03" },
++    ],
++    turnawayFlags: ["lily_home_done", "lily_home_turnaway"],
++    passFlags: ["lily_home_done", "lily_home_played"],
++    skips: [135, 136, 137],
++    stillPlay: [138, 139, 140, 141, 142, 143, 144],
++    followOn: [135, 136, 137],
++  },
++  {
++    id: "jess_home_166",
++    woman: "jess",
++    gate: "home",
++    scene: 166,
++    threshold: 20,
++    heading: "Jess's apartment: Investigating the doping accusation",
++    turnaway: [
++      { speaker: "Jess", key: "LOC_S166_JESS_TURNAWAY_01" },
++      { speaker: "Jess", key: "LOC_S166_JESS_TURNAWAY_02" },
++      { speaker: "Alex", key: "LOC_S166_ALEX_TURNAWAY_03" },
++    ],
++    turnawayFlags: ["jess_home_done", "jess_home_turnaway"],
++    passFlags: ["jess_home_done", "jess_home_played"],
++    skips: [167, 168, 169, 170, 171, 172],
++    stillPlay: [],
++    followOn: [167, 168, 169, 170, 171, 172],
++  },
++  {
++    id: "jess_repair_192",
++    woman: "jess",
++    gate: "repair",
++    scene: 192,
++    threshold: 40,
++    heading: "Street: Jess's call: cleared",
++    turnaway: [
++      { speaker: "Jess", key: "LOC_S192_JESS_TURNAWAY_01" },
++      { speaker: "Jess", key: "LOC_S192_JESS_TURNAWAY_02" },
++      { speaker: "Alex", key: "LOC_S192_ALEX_TURNAWAY_03" },
++    ],
++    turnawayFlags: ["jess_repair_done", "jess_repair_turnaway"],
++    passFlags: ["jess_repair_done", "jess_repair_played"],
++    skips: [],
++    stillPlay: [],
++    followOn: [],
++  },
++  {
++    id: "riley_repair_193",
++    woman: "riley",
++    gate: "repair",
++    scene: 193,
++    threshold: 40,
++    heading: "Riley's apartment: Riley is struggling",
++    turnaway: [
++      { speaker: "Riley", key: "LOC_S193_RILEY_TURNAWAY_01" },
++      { speaker: "Riley", key: "LOC_S193_RILEY_TURNAWAY_02" },
++      { speaker: "Alex", key: "LOC_S193_ALEX_TURNAWAY_03" },
++    ],
++    turnawayFlags: ["riley_repair_done", "riley_repair_turnaway"],
++    passFlags: ["riley_repair_done", "riley_repair_played"],
++    skips: [194],
++    stillPlay: [],
++    followOn: [194],
++  },
++  {
++    id: "sarah_repair_195",
++    woman: "sarah",
++    gate: "repair",
++    scene: 195,
++    threshold: 40,
++    heading: "Sarah's house: Sarah's blackmail crisis",
++    turnaway: [
++      { speaker: "Sarah", key: "LOC_S195_SARAH_TURNAWAY_01" },
++      { speaker: "Sarah", key: "LOC_S195_SARAH_TURNAWAY_02" },
++      { speaker: "Alex", key: "LOC_S195_ALEX_TURNAWAY_03" },
++    ],
++    turnawayFlags: ["sarah_repair_done", "sarah_repair_turnaway"],
++    passFlags: ["sarah_repair_done", "sarah_repair_played"],
++    skips: [196],
++    stillPlay: [],
++    followOn: [196],
++  },
++  {
++    id: "olivia_repair_197",
++    woman: "olivia",
++    gate: "repair",
++    scene: 197,
++    threshold: 40,
++    heading: "Street: Olivia on the bench",
++    turnaway: [
++      { speaker: "Olivia", key: "LOC_S197_OLIVIA_TURNAWAY_01" },
++      { speaker: "Olivia", key: "LOC_S197_OLIVIA_TURNAWAY_02" },
++      { speaker: "Alex", key: "LOC_S197_ALEX_TURNAWAY_03" },
++    ],
++    turnawayFlags: ["olivia_repair_done", "olivia_repair_turnaway"],
++    passFlags: ["olivia_repair_done", "olivia_repair_played"],
++    skips: [198, 199],
++    stillPlay: [200],
++    followOn: [198, 199],
++  },
++  {
++    id: "amber_repair_201",
++    woman: "amber",
++    gate: "repair",
++    scene: 201,
++    threshold: 40,
++    heading: "Amber's apartment: Amber's illicit plan",
++    turnaway: [
++      { speaker: "Amber", key: "LOC_S201_AMBER_TURNAWAY_01" },
++      { speaker: "Amber", key: "LOC_S201_AMBER_TURNAWAY_02" },
++      { speaker: "Alex", key: "LOC_S201_ALEX_TURNAWAY_03" },
++    ],
++    turnawayFlags: ["amber_repair_done", "amber_repair_turnaway"],
++    passFlags: ["amber_repair_done", "amber_repair_played"],
++    skips: [202, 203, 204],
++    stillPlay: [],
++    followOn: [202, 203, 204],
++  },
++  {
++    id: "olivia_home_205",
++    woman: "olivia",
++    gate: "home",
++    scene: 205,
++    threshold: 20,
++    heading: "Olivia's new home: Alex offers help",
++    turnaway: [
++      { speaker: "Olivia", key: "LOC_S205_OLIVIA_TURNAWAY_01" },
++      { speaker: "Olivia", key: "LOC_S205_OLIVIA_TURNAWAY_02" },
++      { speaker: "Alex", key: "LOC_S205_ALEX_TURNAWAY_03" },
++    ],
++    turnawayFlags: ["olivia_home_done", "olivia_home_turnaway"],
++    passFlags: ["olivia_home_done", "olivia_home_played"],
++    skips: [206],
++    stillPlay: [207],
++    followOn: [206],
++  },
++  {
++    id: "anya_repair_208",
++    woman: "anya",
++    gate: "repair",
++    scene: 208,
++    threshold: 40,
++    heading: "Anya's apartment: Alex proposes a new plan",
++    turnaway: [
++      { speaker: "Anya", key: "LOC_S208_ANYA_TURNAWAY_01" },
++      { speaker: "Anya", key: "LOC_S208_ANYA_TURNAWAY_02" },
++      { speaker: "Alex", key: "LOC_S208_ALEX_TURNAWAY_03" },
++    ],
++    turnawayFlags: ["anya_repair_done", "anya_repair_turnaway"],
++    passFlags: ["anya_repair_done", "anya_repair_played"],
++    skips: [209, 210, 211],
++    stillPlay: [212, 213],
++    followOn: [209, 210, 211],
++  },
++  {
++    id: "lily_repair_214",
++    woman: "lily",
++    gate: "repair",
++    scene: 214,
++    threshold: 40,
++    heading: "Lily's apartment: Thank-you dinner",
++    turnaway: [
++      { speaker: "Lily", key: "LOC_S214_LILY_TURNAWAY_01" },
++      { speaker: "Lily", key: "LOC_S214_LILY_TURNAWAY_02" },
++      { speaker: "Alex", key: "LOC_S214_ALEX_TURNAWAY_03" },
++    ],
++    turnawayFlags: ["lily_repair_done", "lily_repair_turnaway"],
++    passFlags: ["lily_repair_done", "lily_repair_played"],
++    skips: [215, 216],
++    stillPlay: [],
++    followOn: [215, 216],
++  },
++];
++
++export type LaterVariant = {
++  gate: string;
++  /** Scene the line belongs to; null for a talk node (anya_later). */
++  scene: number | null;
++  speaker: string;
++  key: string;
++  /** Every flag must be set for the variant to replace the canon line. */
++  when: readonly string[];
++  replaces: string;
++};
++
++export const LATER_VARIANTS: Readonly<Record<string, LaterVariant>> = {
++  s054_alexa: {
++    gate: "anya_home_052",
++    scene: 54,
++    speaker: "Alexa",
++    key: "LOC_S054_ALEXA_AFTER_TURNAWAY_01",
++    when: ["anya_home_turnaway"],
++    replaces: "Alexa's line at WCD_Story_Prose.txt L2407: \"Don't flatter yourself. I just needed a break from all your heartfelt bonding. It was nauseating.\"",
++  },
++  anya_later: {
++    gate: "anya_home_052",
++    scene: null,
++    speaker: "Anya",
++    key: "LOC_S052_ANYA_LATER_AFTER_TURNAWAY_01",
++    when: ["anya_home_turnaway"],
++    replaces: "Live anya_later (content.ts): \"The chair is still here. The song is still unfinished…\" implies Alex was inside.",
++  },
++  s138_lily_bridge: {
++    gate: "lily_home_134",
++    scene: 138,
++    speaker: "Lily",
++    key: "LOC_S138_LILY_BRIDGE_01",
++    when: ["lily_home_turnaway"],
++    replaces: "Canon 138 opening (prose L5246): \"I just needed to see you. Being alone is…\"",
++  },
++  s286_olivia: {
++    gate: "olivia_home_205",
++    scene: 286,
++    speaker: "Olivia",
++    key: "LOC_S286_OLIVIA_AFTER_TURNAWAY_01",
++    when: ["olivia_repair_turnaway", "olivia_home_turnaway"],
++    replaces: "Scene 286 beat: \"Olivia sincerely thanks Alex for believing in her and helping her rebuild her life.\"",
++  },
++};
++
++/** en loc, verbatim (47 keys, shipped order). */
++export const LATER_GATES_LOC: Readonly<Record<string, string>> = {
++  LOC_S052_ANYA_TURNAWAY_01: "Not tonight. The song isn't in the mood for an audience.",
++  LOC_S052_ANYA_TURNAWAY_02: "Time is a suggestion. Tonight it's suggesting no.",
++  LOC_S052_ALEX_TURNAWAY_03: "A few chords came through the door after it closed. Unfinished, like everything she plays.",
++  LOC_S054_ALEXA_AFTER_TURNAWAY_01: "Don't flatter yourself. I just needed a break from watching you get a door shut in your face. It was nauseating.",
++  LOC_S052_ALEX_JOURNAL_ANYA_SINGLE_01: "I told her to make it pay. She heard a hobby. She finished the song like a sales pitch. There is no one else to blame.",
++  LOC_S052_ANYA_LATER_AFTER_TURNAWAY_01: "The song is still unfinished. I didn't let you in last time. The chair can wait.",
++  LOC_S065_RILEY_TURNAWAY_01: "Not tonight, Alex. You'd just pretend you watched it.",
++  LOC_S065_RILEY_TURNAWAY_02: "I'm editing. Alone. That's how it works now.",
++  LOC_S065_ALEX_TURNAWAY_03: "The door stayed half-open long enough to make the point. Then it closed.",
++  LOC_S083_AMBER_TURNAWAY_01: "I have a pitch in forty-eight hours and zero minutes for whatever this is.",
++  LOC_S083_AMBER_TURNAWAY_02: "I don't have a slot for useful, and I don't have one for you.",
++  LOC_S083_ALEX_TURNAWAY_03: "She was typing again before the door finished shutting.",
++  LOC_S093_SARAH_TURNAWAY_01: "It's a room full of donors and volunteers, Alex. Tonight isn't about you.",
++  LOC_S093_SARAH_TURNAWAY_02: "Change doesn't happen without action. Tonight I don't have any more of it to spend on you.",
++  LOC_S093_ALEX_TURNAWAY_03: "Through the window, people were cheering for her. She didn't look back at the porch.",
++  LOC_S134_LILY_TURNAWAY_01: "Sorry, I— no. I'm not sorry. I just can't tonight.",
++  LOC_S134_LILY_TURNAWAY_02: "It's not you. Okay, it's a little you. Sorry.",
++  LOC_S134_ALEX_TURNAWAY_03: "She apologized twice more through the door before she stopped.",
++  LOC_S138_LILY_BRIDGE_01: "I know I said I couldn't the other night. I just needed to see you anyway. Being alone is...",
++  LOC_S166_JESS_TURNAWAY_01: "I'm not doing sympathy. I'm doing this alone.",
++  LOC_S166_JESS_TURNAWAY_02: "Somebody put that stuff in my locker. Until I know who, nobody comes in.",
++  LOC_S166_ALEX_TURNAWAY_03: "She shut the door like it was the last rep of a set.",
++  LOC_S192_JESS_TURNAWAY_01: "Yeah. I'm cleared. Coach told me an hour ago.",
++  LOC_S192_JESS_TURNAWAY_02: "You didn't need to hear it from me. I've got practice.",
++  LOC_S192_ALEX_TURNAWAY_03: "The call ended before I could ask who did it. She probably didn't know either.",
++  LOC_S193_RILEY_TURNAWAY_01: "Don't. Everyone online already has an opinion. I don't need one in person.",
++  LOC_S193_RILEY_TURNAWAY_02: "I'm fine. I'm totally fine. Go.",
++  LOC_S193_ALEX_TURNAWAY_03: "Her phone buzzed on the counter the whole time. She didn't look at it, and she didn't look at me.",
++  LOC_S195_SARAH_TURNAWAY_01: "I'm handling it. I don't need a conscience on my porch.",
++  LOC_S195_SARAH_TURNAWAY_02: "Sometimes the action is ugly. Go home, Alex.",
++  LOC_S195_ALEX_TURNAWAY_03: "She closed the door quietly. That was worse than slamming it.",
++  LOC_S197_OLIVIA_TURNAWAY_01: "Whatever you're about to say, it won't fix anything.",
++  LOC_S197_OLIVIA_TURNAWAY_02: "Ew. Pity is gross. Leave me alone, Alex.",
++  LOC_S197_ALEX_TURNAWAY_03: "I left her on the bench under the stars. She didn't watch me go.",
++  LOC_S201_AMBER_TURNAWAY_01: "If you're here to tell me what I can't do, the line's long.",
++  LOC_S201_AMBER_TURNAWAY_02: "I'll figure it out. I always do. Without you.",
++  LOC_S201_ALEX_TURNAWAY_03: "Her laptop was open behind her. She angled the screen away before she shut the door.",
++  LOC_S205_OLIVIA_TURNAWAY_01: "Don't look at the boxes. Don't look at anything.",
++  LOC_S205_OLIVIA_TURNAWAY_02: "I don't need help. I need you to leave before you see more.",
++  LOC_S205_ALEX_TURNAWAY_03: "The new place was smaller than her old foyer. She made sure I only saw the doorway.",
++  LOC_S286_OLIVIA_AFTER_TURNAWAY_01: "Don't make a thing of it. I told you to go. Twice. You came back anyway. That's… noted.",
++  LOC_S208_ANYA_TURNAWAY_01: "Stefan says I don't need anybody else's plans. Maybe he's right.",
++  LOC_S208_ANYA_TURNAWAY_02: "Don't make me pick tonight.",
++  LOC_S208_ALEX_TURNAWAY_03: "She held the door like she might open it again. She didn't.",
++  LOC_S214_LILY_TURNAWAY_01: "I made too much pasta. I'm going to eat it alone. That's… a choice.",
++  LOC_S214_LILY_TURNAWAY_02: "Tonight it doesn't feel like a thank-you. It feels like a habit.",
++  LOC_S214_ALEX_TURNAWAY_03: "It smelled like garlic in the hallway. The door stayed shut.",
++};
+--- /dev/null
++++ b/src/game/later-gates.ts
+@@ -0,0 +1,181 @@
++// rc7-later-gates: home (>= +20) and Act VIII repair (>= +40) gate turn-aways (Story Editor v4.3.3 handoff,
++// GATE_TURNAWAY_SPEC_v4_3_3.md; GM approved for handoff Dec 5, 2026, 4:00 PM CT). The user's rule (Nov 22, 2026):
++// when Alex misses a gate she turns him away, the phase skips as if it happened, and the story continues.
++//   pass      -> scene plays in full; set <w>_<gate>_done + <w>_<gate>_played; same-visit follow-ons play.
++//   turn-away -> three lines (two hers, one Alex narration), no wheel / pop-up, affinity 0, not a Leave or a
++//                no-show, time slot consumed; set <w>_<gate>_done + <w>_<gate>_turnaway; follow-ons skip and
++//                score nobody (Riley included). No retry, no make-up, her route stays open.
++// Which women are enforced comes from endings.data.ts GATES_ENFORCED (Anya's home gate is NOT listed while scene 52
++// is on hold: act2-v11a.ts ACT2_ANYA_HOME_MODE). The second-date skip stays in affinity.ts (unchanged).
++// Pure: no imports from content.ts, logic.ts, store.ts or dialogue.ts.
++import { advanceDateSlot, applyExtra, gateEnforced } from "./affinity";
++import { attendScene } from "./endings";
++import type { ExtraId, GateId } from "./endings.data";
++import { LATER_GATES, LATER_GATES_LOC, LATER_VARIANTS, type LaterGateRow, type LaterVariant } from "./later-gates.data";
++import type { CharacterId, Line, Save } from "./types";
++
++export { LATER_GATES, LATER_GATES_LOC, LATER_VARIANTS };
++export type { LaterGateRow, LaterVariant };
++
++/** Proposed publish tag (hand-bumped in build.ts / tests by H1; see MERGE_INSTRUCTIONS). */
++export const LATER_GATES_TAG = "rc7-later-gates";
++
++/** The engine gate id (endings.data.ts GATES / GATES_ENFORCED) for a row's home / repair kind. */
++export function laterGateId(row: Pick<LaterGateRow, "gate">): GateId {
++  return row.gate === "home" ? "home" : "actVIIIRepair";
++}
++
++export function laterGateEnforced(row: LaterGateRow): boolean {
++  return gateEnforced(laterGateId(row), row.woman);
++}
++
++export function laterGateById(id: string): LaterGateRow | undefined {
++  return LATER_GATES.find((g) => g.id === id);
++}
++
++/** Loc lookup; throws on a key the handoff does not ship (a missing key is a build error, not blank text). */
++export function laterLoc(key: string): string {
++  const t = LATER_GATES_LOC[key];
++  if (typeof t !== "string") throw new Error(`later-gates: missing loc key ${key}`);
++  return t;
++}
++
++/** Turn-away dialogue node ids. Anya's 52 turn-away keeps the approved Act II nodes (anya_home_turnaway*). */
++export function laterTurnawayNode(row: LaterGateRow, i = 0): string {
++  if (row.id === "anya_home_052") return i === 0 ? "anya_home_turnaway" : `anya_home_turnaway_${i + 1}`;
++  return i === 0 ? `lg_${row.id}_turnaway` : `lg_${row.id}_turnaway_${i + 1}`;
++}
++
++/** The 13 turn-away chains as dialogue lines (merged into content.ts LINES). 52 already ships in act2-v11a.ts. */
++export const LATER_GATE_LINES: Record<string, Line> = Object.fromEntries(
++  LATER_GATES.filter((g) => g.id !== "anya_home_052").flatMap((g) =>
++    g.turnaway.map((ln, i) => {
++      const line: Line = { speaker: ln.speaker, text: laterLoc(ln.key) };
++      if (i < g.turnaway.length - 1) line.next = laterTurnawayNode(g, i + 1);
++      return [laterTurnawayNode(g, i), line] as const;
++    }),
++  ),
++);
++
++export type LaterOutcome = "pass" | "turnaway" | "resolved" | "none";
++
++export type LaterGateEntry = {
++  save: Save;
++  outcome: LaterOutcome;
++  gate: LaterGateRow | null;
++  /** First turn-away node to open (turnaway only). */
++  node: string | null;
++};
++
++function setFlags(save: Save, on: readonly string[]): Save {
++  const flags = { ...save.flags };
++  for (const k of on) flags[k] = true;
++  return { ...save, flags };
++}
++
++/** Enforced home / repair gates whose gate scene is `scene` (optionally only `who`'s). */
++export function laterGatesAt(scene: number, who?: CharacterId): LaterGateRow[] {
++  return LATER_GATES.filter((g) => g.scene === scene && (who ? g.woman === who : true) && laterGateEnforced(g));
++}
++
++/**
++ * Check one gate when its scene starts. A resolved gate (<w>_<gate>_done) is never re-checked: no retry, no
++ * make-up, and an old save whose phase already happened (migrateLaterGates) is never tripped.
++ */
++export function enterLaterGate(save: Save, row: LaterGateRow): LaterGateEntry {
++  if (!laterGateEnforced(row)) return { save, outcome: "none", gate: row, node: null };
++  const [done] = row.turnawayFlags;
++  if (save.flags[done!]) return { save, outcome: "resolved", gate: row, node: null };
++  if ((save.affinity[row.woman] ?? 0) >= row.threshold) {
++    return { save: setFlags(save, row.passFlags), outcome: "pass", gate: row, node: null };
++  }
++  // Turn-away: 0 affinity, not a Leave, not a no-show (tally untouched apart from attendance), slot consumed.
++  const flagged = setFlags(save, row.turnawayFlags);
++  const advanced = advanceDateSlot(flagged);
++  return { save: attendScene(advanced, row.scene), outcome: "turnaway", gate: row, node: laterTurnawayNode(row) };
++}
++
++/** Enter a numbered scene (store.ts openTalk). No enforced gate at `scene` -> outcome "none", save unchanged. */
++export function enterLaterGateScene(save: Save, scene: number, who?: CharacterId): LaterGateEntry {
++  const hit = laterGatesAt(scene, who)[0];
++  if (!hit) return { save, outcome: "none", gate: null, node: null };
++  return enterLaterGate(save, hit);
++}
++
++/**
++ * True when `scene` is an enforced gate scene whose gate was resolved as a turn-away (re-entry is refused: no
++ * make-up). Unenforced gates are ignored, so Act II's own scene-52 turn-away chain (gated mode) is untouched.
++ */
++export function laterGateTurnedAway(save: Pick<Save, "flags">, scene: number, who?: CharacterId): boolean {
++  return laterGatesAt(scene, who).some((g) => Boolean(save.flags[g.turnawayFlags[1]!]));
++}
++
++/**
++ * True when a turn-away skipped this scene's phase (data-driven `skips`). Keyed on the turn-away flag, so it holds
++ * for every woman in the scene: a skipped scene does not play and scores nobody (Riley at 203-204 / 210-211).
++ */
++export function laterSceneSkipped(save: Pick<Save, "flags">, scene: number): boolean {
++  return LATER_GATES.some((g) => g.skips.includes(scene) && Boolean(save.flags[g.turnawayFlags[1]!]));
++}
++
++/** Scoring guard for wheel, pop-up and extras: false on a skipped scene. */
++export function laterSceneScores(save: Pick<Save, "flags">, scene: number | null | undefined): boolean {
++  return scene == null || !laterSceneSkipped(save, scene);
++}
++
++/** applyExtra, refused on a skipped scene (e.g. Lily's Boundary +5 at 136 after a 134 turn-away). */
++export function applyExtraAt(save: Save, id: ExtraId, who: CharacterId, scene: number, act = 1) {
++  if (!laterSceneScores(save, scene)) return { save, applied: false, score: 0 };
++  return applyExtra(save, id, who, act);
++}
++
++function variantOn(save: Pick<Save, "flags">, v: LaterVariant): boolean {
++  return v.when.length > 0 && v.when.every((f) => Boolean(save.flags[f]));
++}
++
++/**
++ * The turn-away continuity line that replaces a canon line in `scene`, or null (canon plays). Covers the scene 54
++ * Alexa variant (after Anya's 52 turn-away), the Lily 138 bridge (replaces the canon opener; the canon line does not
++ * also play) and Olivia 286 (only when both 197 and 205 were turn-aways).
++ */
++export function laterSceneVariant(save: Pick<Save, "flags">, scene: number): { key: string; speaker: string; text: string } | null {
++  for (const v of Object.values(LATER_VARIANTS)) {
++    if (v.scene === scene && variantOn(save, v)) return { key: v.key, speaker: v.speaker, text: laterLoc(v.key) };
++  }
++  return null;
++}
++
++/**
++ * Anya's later-talk variant (handoff N6). Data and resolver only: the live anya_later node in content.ts is NOT
++ * switched in this package (N6 ships with the future scene-52 build; scene 52 is on hold).
++ */
++export const LATER_ANYA_LATER_WIRED = false;
++export function laterTalkVariant(save: Pick<Save, "flags">, id: string): { key: string; speaker: string; text: string } | null {
++  const v = LATER_VARIANTS[id];
++  if (!v || v.scene !== null || !variantOn(save, v)) return null;
++  return { key: v.key, speaker: v.speaker, text: laterLoc(v.key) };
++}
++
++/**
++ * Old saves (normalizeSave, last). A save from before this package never had these gates checked. Where a gate's
++ * phase already happened (its gate scene, a follow-on, or a still-play scene is in tally.skippableAttended, or a
++ * stray _played / _turnaway flag exists) the gate is marked resolved (<w>_<gate>_done + _played, or + _turnaway)
++ * without reading affinity, so loading cannot trip it. Unenforced gates (Anya home while 52 holds) are left alone.
++ * Returns `save` itself when nothing changes.
++ */
++export function migrateLaterGates(save: Save): Save {
++  const attended = new Set(save.tally?.skippableAttended ?? []);
++  let flags: Save["flags"] | null = null;
++  for (const g of LATER_GATES) {
++    if (!laterGateEnforced(g)) continue;
++    const [done, turnaway] = g.turnawayFlags as [string, string];
++    const played = g.passFlags[1]!;
++    if (save.flags[done]) continue;
++    const happened = [g.scene, ...g.followOn, ...g.stillPlay].some((n) => attended.has(n));
++    if (!happened && !save.flags[played] && !save.flags[turnaway]) continue;
++    flags ??= { ...save.flags };
++    flags[done] = true;
++    if (!save.flags[turnaway]) flags[played] = true;
++  }
++  return flags ? { ...save, flags } : save;
++}
+--- /dev/null
++++ b/scripts/wcd-rc7-later-gates.test.mjs
+@@ -0,0 +1,477 @@
++// rc7-later-gates: Story Editor later-gates handoff v4.3.3 (GM approved for handoff Dec 5, 2026, 4:00 PM CT; the five
++// ADAPTED lines user approved). Home >= +20 and Act VIII repair >= +40 turn-aways, phase skips, no scoring on skipped
++// scenes, per-scene variants, scene 52 still on hold, and old-save migration. Second date >= 0 is re-checked here too.
++// Standalone: imports src/game only (no src/qs-loader.ts, no src/lib).
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { createHash } from "node:crypto";
++import { readFileSync } from "node:fs";
++import { createJiti } from "jiti";
++
++const mem = new Map();
++globalThis.localStorage ??= {
++  getItem: (k) => mem.get(k) ?? null,
++  setItem: (k, v) => void mem.set(k, String(v)),
++  removeItem: (k) => void mem.delete(k),
++};
++globalThis.window ??= globalThis;
++const jiti = createJiti(import.meta.url);
++const { BUILD_TAG } = await jiti.import("../src/game/build.ts");
++const C = await jiti.import("../src/game/content.ts");
++const { normalizeSave } = await jiti.import("../src/game/logic.ts");
++const D = await jiti.import("../src/game/dialogue.ts");
++const S = await jiti.import("../src/game/scenes.ts");
++const A = await jiti.import("../src/game/affinity.ts");
++const A2 = await jiti.import("../src/game/act2-v11a.ts");
++const ED = await jiti.import("../src/game/endings.data.ts");
++const L = await jiti.import("../src/game/later-gates.ts");
++const { useGame } = await jiti.import("../src/game/store.ts");
++const code = (f) =>
++  readFileSync(new URL(`../src/game/${f}`, import.meta.url), "utf8")
++    .replace(/\/\*[\s\S]*?\*\//g, "")
++    .replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
++
++const { LINES, resolveLine, freshSave } = C;
++const WOMEN = ED.WOMEN;
++const mk = (aff = {}, flags = {}, patch = {}) => {
++  const s = { ...freshSave(), started: true, slot: "morning", ...patch };
++  return { ...s, affinity: { ...s.affinity, ...aff }, flags: { ...s.flags, ...flags } };
++};
++const row = (id) => L.laterGateById(id);
++const HOME_ENFORCED = ["riley", "amber", "lily", "jess", "sarah", "olivia"];
++// Source: Story Editor loc/en.later_gates.v4_3_3.json (file sha256 d3ae1ccb...ec33); compact JSON in shipped order.
++const LOC_CANONICAL_SHA = "bea4ba5bb758f8d3aef727fb02b7dcae83c60b0651c809e0c05f957a17c451d2";
++const SPEC_TABLE = {
++  anya_home_052: { scene: 52, skip: [53], still: [54, 55] },
++  riley_home_065: { scene: 65, skip: [], still: [] },
++  amber_home_083: { scene: 83, skip: [], still: [] },
++  sarah_home_093: { scene: 93, skip: [94], still: [] },
++  lily_home_134: { scene: 134, skip: [135, 136, 137], still: [138, 139, 140, 141, 142, 143, 144] },
++  jess_home_166: { scene: 166, skip: [167, 168, 169, 170, 171, 172], still: [] },
++  jess_repair_192: { scene: 192, skip: [], still: [] },
++  riley_repair_193: { scene: 193, skip: [194], still: [] },
++  sarah_repair_195: { scene: 195, skip: [196], still: [] },
++  olivia_repair_197: { scene: 197, skip: [198, 199], still: [200] },
++  amber_repair_201: { scene: 201, skip: [202, 203, 204], still: [] },
++  olivia_home_205: { scene: 205, skip: [206], still: [207] },
++  anya_repair_208: { scene: 208, skip: [209, 210, 211], still: [212, 213] },
++  lily_repair_214: { scene: 214, skip: [215, 216], still: [] },
++};
++
++test("BUILD_TAG is rc7-later-gates", () => assert.equal(BUILD_TAG, "rc7-later-gates"));
++
++test("data is the v4.3.3 handoff verbatim: 14 gates, 47 loc keys, canonical loc sha, every line key resolves", () => {
++  assert.equal(L.LATER_GATES.length, 14);
++  assert.equal(Object.keys(L.LATER_GATES_LOC).length, 47);
++  assert.equal(createHash("sha256").update(JSON.stringify(L.LATER_GATES_LOC)).digest("hex"), LOC_CANONICAL_SHA);
++  for (const g of L.LATER_GATES) {
++    assert.equal(g.turnaway.length, 3, g.id);
++    assert.equal(g.turnaway[2].speaker, "Alex", `${g.id} line 3 is Alex narration`);
++    for (const ln of g.turnaway) assert.equal(typeof L.LATER_GATES_LOC[ln.key], "string", ln.key);
++  }
++  for (const v of Object.values(L.LATER_VARIANTS)) assert.equal(typeof L.LATER_GATES_LOC[v.key], "string", v.key);
++  assert.throws(() => L.laterLoc("LOC_S140_LILY_AFTER_TURNAWAY_01"), /missing loc key/, "L1 dropped 140/143/144 variants");
++});
++
++test("the five user-approved lines ship exactly as approved", () => {
++  const T = L.LATER_GATES_LOC;
++  assert.equal(T.LOC_S138_LILY_BRIDGE_01, "I know I said I couldn't the other night. I just needed to see you anyway. Being alone is...");
++  assert.equal(T.LOC_S286_OLIVIA_AFTER_TURNAWAY_01, "Don't make a thing of it. I told you to go. Twice. You came back anyway. That's… noted.");
++  assert.equal(T.LOC_S052_ANYA_LATER_AFTER_TURNAWAY_01, "The song is still unfinished. I didn't let you in last time. The chair can wait.");
++  assert.equal(T.LOC_S214_LILY_TURNAWAY_02, "Tonight it doesn't feel like a thank-you. It feels like a habit.");
++  assert.equal(T.LOC_S054_ALEXA_AFTER_TURNAWAY_01, "Don't flatter yourself. I just needed a break from watching you get a door shut in your face. It was nauseating.");
++});
++
++test("thresholds: second date 0, home +20, repair +40; gate scenes match GATE_SCENES", () => {
++  assert.deepEqual({ ...ED.GATES }, { secondDate: 0, home: 20, actVIIIRepair: 40 });
++  for (const g of L.LATER_GATES) {
++    assert.equal(g.threshold, g.gate === "home" ? 20 : 40, g.id);
++    assert.equal(g.threshold, ED.GATES[L.laterGateId(g)], g.id);
++    assert.equal(ED.GATE_SCENES[L.laterGateId(g)][g.woman], g.scene, g.id);
++    assert.equal(SPEC_TABLE[g.id].scene, g.scene, g.id);
++    assert.deepEqual(g.turnawayFlags, [`${g.woman}_${g.gate}_done`, `${g.woman}_${g.gate}_turnaway`]);
++    assert.deepEqual(g.passFlags, [`${g.woman}_${g.gate}_done`, `${g.woman}_${g.gate}_played`]);
++  }
++});
++
++test("GATES_ENFORCED: second date all seven, home six (no anya while 52 holds), repair all seven; 52 mode is hold", () => {
++  assert.deepEqual(ED.GATES_ENFORCED.secondDate, WOMEN);
++  assert.deepEqual([...ED.GATES_ENFORCED.home], HOME_ENFORCED);
++  assert.equal(ED.GATES_ENFORCED.home.includes("anya"), false);
++  assert.deepEqual(ED.GATES_ENFORCED.actVIIIRepair, WOMEN);
++  assert.equal(A2.ACT2_ANYA_HOME_MODE, "hold");
++  assert.equal(A2.anyaHomeMode(), "hold");
++});
++
++test("second date (all seven): at 0 plays, at -1 and -0.1 skips; home / repair never use the second-date skip", () => {
++  for (const w of WOMEN) {
++    const scene = ED.GATE_SCENES.secondDate[w];
++    assert.equal(A.enterGateScene(mk({ [w]: 0 }), scene, w).skipped, false, `${w} at 0`);
++    assert.equal(A.enterGateScene(mk({ [w]: -1 }), scene, w).skipped, true, `${w} at -1`);
++    assert.equal(A.enterGateScene(mk({ [w]: -0.1 }), scene, w).skipped, true, `${w} at -0.1`);
++    for (const gate of ["home", "actVIIIRepair"]) {
++      const e = A.enterGateScene(mk({ [w]: -300 }), ED.GATE_SCENES[gate][w], w);
++      assert.equal(e.skipped, false, `${w} ${gate} is not a second-date skip`);
++      assert.equal(Object.keys(e.save.flags).some((k) => k.startsWith("gate_skip_")), false);
++    }
++  }
++});
++
++for (const kind of ["home", "repair"]) {
++  test(`${kind} gate path, every enforced woman: at threshold passes, one below (and 0.1 below) turns away`, () => {
++    for (const g of L.LATER_GATES.filter((x) => x.gate === kind && L.laterGateEnforced(x))) {
++      const at = L.enterLaterGateScene(mk({ [g.woman]: g.threshold }), g.scene, g.woman);
++      assert.equal(at.outcome, "pass", `${g.id} at ${g.threshold}`);
++      assert.equal(at.save.flags[g.passFlags[0]], true);
++      assert.equal(at.save.flags[g.passFlags[1]], true);
++      assert.equal(at.save.flags[g.turnawayFlags[1]], undefined);
++      assert.equal(at.save.slot, "morning", "a pass does not consume a slot here");
++      for (const below of [g.threshold - 1, g.threshold - 0.1]) {
++        const s0 = mk({ [g.woman]: below });
++        const e = L.enterLaterGateScene(s0, g.scene, g.woman);
++        assert.equal(e.outcome, "turnaway", `${g.id} at ${below}`);
++        assert.equal(e.save.flags[g.turnawayFlags[0]], true, `${g.id} _done`);
++        assert.equal(e.save.flags[g.turnawayFlags[1]], true, `${g.id} _turnaway`);
++        assert.equal(e.save.flags[g.passFlags[1]], undefined, `${g.id} not _played`);
++        assert.deepEqual(e.save.affinity, s0.affinity, "affinity change 0");
++        assert.equal(e.save.slot, "afternoon", "time slot consumed");
++        assert.equal(e.save.tally.leaves, s0.tally.leaves, "not a Leave");
++        assert.equal(e.save.tally.noShows, s0.tally.noShows, "not a no-show");
++        assert.equal(e.node, L.laterTurnawayNode(g));
++      }
++    }
++  });
++}
++
++test("Anya's home gate is not enforced while 52 holds: no flags, no turn-away at any affinity", () => {
++  for (const v of [-200, 19, 19.9, 20, 300]) {
++    const s = mk({ anya: v });
++    const e = L.enterLaterGateScene(s, 52, "anya");
++    assert.equal(e.outcome, "none", `anya at ${v}`);
++    assert.equal(e.save, s);
++    assert.equal(L.laterGateEnforced(row("anya_home_052")), false);
++    assert.equal(A.gateEnforced("home", "anya"), false);
++  }
++  assert.deepEqual(L.laterGatesAt(52), []);
++  assert.equal(L.migrateLaterGates(mk({}, {}, { tally: { ...freshSave().tally, skippableAttended: [52, 53] } })).flags.anya_home_done, undefined);
++});
++
++test("gates are independent: a missed home does not fail repair (Lily 134 -> 214), Olivia 197 comes before 205", () => {
++  let s = mk({ lily: 10 });
++  s = L.enterLaterGateScene(s, 134, "lily").save;
++  assert.equal(s.flags.lily_home_turnaway, true);
++  s = { ...s, affinity: { ...s.affinity, lily: 40 } };
++  const r = L.enterLaterGateScene(s, 214, "lily");
++  assert.equal(r.outcome, "pass");
++  assert.equal(r.save.flags.lily_repair_played, true);
++  let o = mk({ olivia: 39 });
++  o = L.enterLaterGateScene(o, 197, "olivia").save;
++  assert.equal(o.flags.olivia_repair_turnaway, true);
++  o = { ...o, affinity: { ...o.affinity, olivia: 20 } };
++  assert.equal(L.enterLaterGateScene(o, 205, "olivia").outcome, "pass");
++});
++
++test("no retry, no make-up: a resolved gate is never re-checked; a turned-away gate scene is refused", () => {
++  const g = row("sarah_repair_195");
++  const t = L.enterLaterGate(mk({ sarah: 0 }), g).save;
++  const climbed = { ...t, affinity: { ...t.affinity, sarah: 500 } };
++  const again = L.enterLaterGate(climbed, g);
++  assert.equal(again.outcome, "resolved");
++  assert.equal(again.save, climbed);
++  assert.equal(again.save.flags.sarah_repair_played, undefined);
++  assert.equal(L.laterGateTurnedAway(climbed, 195, "sarah"), true);
++  const p = L.enterLaterGate(mk({ sarah: 60 }), g).save;
++  const dropped = { ...p, affinity: { ...p.affinity, sarah: -400 } };
++  assert.equal(L.enterLaterGate(dropped, g).outcome, "resolved");
++  assert.equal(L.laterGateTurnedAway(dropped, 195, "sarah"), false);
++  const words = JSON.stringify(L.LATER_GATES) + JSON.stringify(L.LATER_VARIANTS);
++  assert.doesNotMatch(words, /retry|make-?up|reopen|_shut/i);
++});
++
++test("13 turn-away chains are dialogue lines with the exact loc text (52 keeps the Act II chain)", () => {
++  for (const g of L.LATER_GATES) {
++    const nodes = g.turnaway.map((_, i) => L.laterTurnawayNode(g, i));
++    g.turnaway.forEach((ln, i) => {
++      const line = g.id === "anya_home_052" ? LINES[nodes[i]] : LINES[nodes[i]];
++      assert.ok(line, nodes[i]);
++      assert.equal(line.text, L.LATER_GATES_LOC[ln.key], nodes[i]);
++      assert.equal(line.speaker, ln.speaker, nodes[i]);
++      assert.equal(line.wheel, undefined, "no wheel");
++      assert.equal(line.choices, undefined, "no pop-up / choices");
++      assert.equal(line.next, i < 2 ? nodes[i + 1] : undefined);
++      assert.deepEqual(resolveLine(nodes[i], mk()), line);
++    });
++  }
++  assert.equal(Object.keys(L.LATER_GATE_LINES).length, 39);
++});
++
++test("Lily 214 turn-away uses the new line 2", () => {
++  const g = row("lily_repair_214");
++  assert.equal(g.turnaway[1].key, "LOC_S214_LILY_TURNAWAY_02");
++  assert.equal(LINES.lg_lily_repair_214_turnaway_2.text, "Tonight it doesn't feel like a thank-you. It feels like a habit.");
++  assert.doesNotMatch(LINES.lg_lily_repair_214_turnaway_2.text, /eat(ing)? it alone/);
++});
++
++test("follow-on skip table matches the spec; skips only after a turn-away, never on a pass; still-play scenes play", () => {
++  for (const g of L.LATER_GATES) {
++    const want = SPEC_TABLE[g.id];
++    assert.deepEqual([...g.skips], want.skip, g.id);
++    assert.deepEqual([...g.stillPlay], want.still, g.id);
++    assert.deepEqual([...g.followOn], want.skip, `${g.id} on-pass follow-ons = phase`);
++    const ta = mk({}, Object.fromEntries(g.turnawayFlags.map((f) => [f, true])));
++    const ps = mk({}, Object.fromEntries(g.passFlags.map((f) => [f, true])));
++    for (const n of want.skip) {
++      assert.equal(L.laterSceneSkipped(ta, n), true, `${g.id} skips ${n}`);
++      assert.equal(L.laterSceneSkipped(ps, n), false, `${g.id} pass plays ${n}`);
++    }
++    for (const n of want.still) assert.equal(L.laterSceneSkipped(ta, n), false, `${g.id} still plays ${n}`);
++    assert.equal(L.laterSceneSkipped(ta, g.scene), false, "the gate scene itself plays (as the turn-away)");
++  }
++});
++
++test("a skipped scene scores nobody, Riley included: wheel, pop-up and extras", () => {
++  for (const g of L.LATER_GATES) {
++    const ta = mk({}, { [g.turnawayFlags[1]]: true, [g.turnawayFlags[0]]: true });
++    for (const n of g.skips) {
++      for (const w of WOMEN) {
++        const flav = D.applyAffinity(ta, w, "flavor", 10, { scene: n, flavor: "direct" });
++        assert.equal(flav.delta, 0, `${g.id} ${n} ${w} wheel`);
++        assert.deepEqual(flav.save.affinity, ta.affinity);
++        assert.equal(D.applyAffinity(ta, w, "help", 10, undefined, n).delta, 0, `${g.id} ${n} ${w} pop-up`);
++        assert.equal(D.applyAffinity(ta, w, "leave", -15, undefined, n).delta, 0, `${g.id} ${n} ${w} leave`);
++      }
++    }
++  }
++  const amber = mk({}, { amber_repair_turnaway: true });
++  for (const n of [203, 204]) assert.equal(D.applyAffinity(amber, "riley", "flavor", 10, { scene: n, flavor: "witty" }).delta, 0);
++  const anya = mk({}, { anya_repair_turnaway: true });
++  for (const n of [210, 211]) assert.equal(D.applyAffinity(anya, "riley", "flavor", 10, { scene: n, flavor: "witty" }).delta, 0);
++  const lily = mk({}, { lily_home_turnaway: true });
++  assert.equal(L.applyExtraAt(lily, "boundary", "lily", 136).applied, false, "Boundary +5 at 136 is not awarded");
++  assert.equal(L.applyExtraAt(mk(), "boundary", "lily", 136).applied, true, "on a pass it is");
++  assert.equal(L.applyExtraAt(lily, "boundary", "riley", 152).applied, true, "152 is not skipped");
++});
++
++test("scenes outside the skipped phase still score after a turn-away", () => {
++  const o = mk({}, { olivia_home_turnaway: true, olivia_home_done: true });
++  assert.equal(D.applyAffinity(o, "olivia", "flavor", 7, { scene: 207, flavor: "direct" }).delta, 7);
++  assert.equal(D.applyAffinity(o, "riley", "help", 10, undefined, 2).delta, 10);
++  assert.equal(D.applyAffinity(o, "olivia", "stay", 5).delta, 5, "no scene given -> scores");
++});
++
++test("Lily 134 turn-away: 135-137 skip, 138-144 play, the 138 bridge replaces the canon opener", () => {
++  const ta = mk({}, { lily_home_turnaway: true, lily_home_done: true });
++  for (const n of [135, 136, 137]) assert.equal(L.laterSceneSkipped(ta, n), true);
++  for (let n = 138; n <= 144; n++) assert.equal(L.laterSceneSkipped(ta, n), false);
++  const v = L.laterSceneVariant(ta, 138);
++  assert.deepEqual(v, { key: "LOC_S138_LILY_BRIDGE_01", speaker: "Lily", text: L.LATER_GATES_LOC.LOC_S138_LILY_BRIDGE_01 });
++  assert.equal(L.laterSceneVariant(mk({}, { lily_home_played: true, lily_home_done: true }), 138), null, "pass: canon opener");
++  for (const n of [140, 143, 144]) assert.equal(L.laterSceneVariant(ta, n), null, `no ${n} variant (L1)`);
++});
++
++test("Olivia: 197 turn-away skips 198-199 (200 plays); 286 softens only when both 197 and 205 were turn-aways", () => {
++  const r = mk({}, { olivia_repair_turnaway: true });
++  assert.equal(L.laterSceneSkipped(r, 198), true);
++  assert.equal(L.laterSceneSkipped(r, 199), true);
++  assert.equal(L.laterSceneSkipped(r, 200), false);
++  assert.equal(L.laterSceneVariant(r, 286), null, "only 197");
++  assert.equal(L.laterSceneVariant(mk({}, { olivia_home_turnaway: true }), 286), null, "only 205");
++  const both = L.laterSceneVariant(mk({}, { olivia_repair_turnaway: true, olivia_home_turnaway: true }), 286);
++  assert.equal(both.key, "LOC_S286_OLIVIA_AFTER_TURNAWAY_01");
++  assert.equal(both.text, "Don't make a thing of it. I told you to go. Twice. You came back anyway. That's… noted.");
++  assert.equal(L.laterSceneVariant(mk({}, { olivia_repair_played: true, olivia_home_turnaway: true }), 286), null);
++});
++
++test("Amber: a 201 turn-away skips 202-204 (205 plays); a pass plays them", () => {
++  const e = L.enterLaterGateScene(mk({ amber: 39 }), 201, "amber");
++  assert.equal(e.outcome, "turnaway");
++  for (const n of [202, 203, 204]) assert.equal(L.laterSceneSkipped(e.save, n), true, `${n}`);
++  assert.equal(L.laterSceneSkipped(e.save, 205), false);
++  const p = L.enterLaterGateScene(mk({ amber: 40 }), 201, "amber");
++  for (const n of [202, 203, 204]) assert.equal(L.laterSceneSkipped(p.save, n), false);
++});
++
++test("scene 54: the Alexa variant only after Anya's 52 turn-away; canon on a pass", () => {
++  const v = L.laterSceneVariant(mk({}, { anya_home_turnaway: true, anya_home_done: true }), 54);
++  assert.equal(v.key, "LOC_S054_ALEXA_AFTER_TURNAWAY_01");
++  assert.equal(v.speaker, "Alexa");
++  assert.equal(L.laterSceneVariant(mk({}, { anya_home_played: true, anya_home_done: true }), 54), null);
++  assert.equal(L.laterSceneVariant(mk(), 54), null);
++  assert.equal(L.laterSceneSkipped(mk({}, { anya_home_turnaway: true }), 53), true, "53 skips with 52's turn-away");
++  assert.equal(L.laterSceneSkipped(mk({}, { anya_home_turnaway: true }), 54), false);
++});
++
++test("Anya later-talk variant (N6) resolves from data but is NOT wired into the live anya_later node yet", () => {
++  const v = L.laterTalkVariant(mk({}, { anya_home_turnaway: true }), "anya_later");
++  assert.equal(v.text, "The song is still unfinished. I didn't let you in last time. The chair can wait.");
++  assert.equal(L.laterTalkVariant(mk({}, { anya_home_played: true }), "anya_later"), null);
++  assert.equal(L.LATER_ANYA_LATER_WIRED, false);
++  assert.equal(LINES.anya_later.text, "The chair is still here. The song is still unfinished. That's the point. Don't rush it.");
++  assert.doesNotMatch(code("content.ts"), /laterTalkVariant/);
++});
++
++test("N5 not built here: Act II scene-52 popup resolution and hold are unchanged", () => {
++  const s = mk();
++  assert.equal(A2.applyAnyaRoomPopupResolution(s, "direct", "leave"), s, "Leave still returns the save as-is");
++  assert.doesNotMatch(code("act2-v11a.ts"), /later-gates/);
++  assert.doesNotMatch(code("later-gates.ts"), /anya_setlist|anya_played/);
++});
++
++test("store: a turn-away opens the three-line chain; a skipped scene and a turned-away gate are refused", () => {
++  const prev = S.GROK_SCENES.riley_date;
++  try {
++    S.GROK_SCENES.riley_date = 65;
++    useGame.setState({ save: mk({ riley: 19 }), mode: "play", node: null, popup: null });
++    useGame.getState().openTalk("riley_date");
++    let st = useGame.getState();
++    assert.equal(st.node, "lg_riley_home_065_turnaway");
++    assert.equal(st.mode, "dialogue");
++    assert.equal(st.save.flags.riley_home_turnaway, true);
++    assert.equal(st.save.affinity.riley, 19);
++    useGame.setState({ mode: "play", node: null });
++    useGame.getState().openTalk("riley_date");
++    assert.equal(useGame.getState().node, null, "no make-up visit");
++    useGame.setState({ save: mk({ riley: 20 }), mode: "play", node: null });
++    useGame.getState().openTalk("riley_date");
++    st = useGame.getState();
++    assert.equal(st.node, "riley_date", "pass plays the scene");
++    assert.equal(st.save.flags.riley_home_played, true);
++    S.GROK_SCENES.riley_date = 203;
++    const before = mk({ riley: 30 }, { amber_repair_turnaway: true, amber_repair_done: true });
++    useGame.setState({ save: before, mode: "play", node: null });
++    useGame.getState().openTalk("riley_date");
++    assert.equal(useGame.getState().node, null, "203 skipped after Amber's 201 turn-away");
++    assert.deepEqual(useGame.getState().save.affinity, before.affinity);
++  } finally {
++    S.GROK_SCENES.riley_date = prev;
++    useGame.setState({ mode: "title", node: null, popup: null });
++  }
++});
++
++test("store: a pop-up on a skipped scene scores nobody", () => {
++  const s = mk({ riley: 30 }, { anya_repair_turnaway: true });
++  useGame.setState({ save: s, mode: "popup", popup: { scene: 210, target: "riley", options: ["stay", "help", "leave"], armed: false, ready: true, next: null, flavor: "witty" } });
++  useGame.getState().popupChoose("help");
++  assert.equal(useGame.getState().save.affinity.riley, 30);
++  useGame.setState({ mode: "title", node: null, popup: null, toast: null });
++});
++
++test("old saves: an untouched pre-package save gets no gate flags and loads unchanged (identity)", () => {
++  const s = normalizeSave(mk({ riley: 5 }));
++  const t = normalizeSave(s);
++  assert.equal(Object.keys(t.flags).some((k) => /_(home|repair)_(done|played|turnaway)$/.test(k)), false);
++  assert.equal(L.migrateLaterGates(t), t, "nothing to change -> same object");
++});
++
++test("old saves: a phase that already happened is resolved on load and never trips its gate", () => {
++  const tally = { ...freshSave().tally, skippableAttended: [65, 194, 203] };
++  const old = mk({ riley: 3, amber: -50 }, {}, { tally });
++  const n = normalizeSave(old);
++  assert.equal(n.flags.riley_home_done, true);
++  assert.equal(n.flags.riley_home_played, true);
++  assert.equal(n.flags.riley_repair_done, true, "194 attended -> 193's phase happened");
++  assert.equal(n.flags.amber_repair_done, true, "203 attended -> 201's phase happened");
++  assert.equal(n.flags.riley_home_turnaway, undefined);
++  assert.equal(L.enterLaterGateScene(n, 65, "riley").outcome, "resolved");
++  assert.equal(L.enterLaterGateScene(n, 193, "riley").outcome, "resolved");
++  assert.equal(L.laterSceneSkipped(n, 203), false, "no phase skip for a grandfathered pass");
++  assert.equal(n.flags.lily_home_done, undefined, "phases that did not happen stay open for their check");
++  assert.equal(normalizeSave(n).flags.riley_home_done, true, "idempotent");
++  const stray = normalizeSave(mk({}, { jess_home_played: true }));
++  assert.equal(stray.flags.jess_home_done, true);
++  const strayTa = normalizeSave(mk({}, { jess_repair_turnaway: true }));
++  assert.equal(strayTa.flags.jess_repair_done, true);
++  assert.equal(strayTa.flags.jess_repair_played, undefined);
++  const grok = normalizeSave({ ...mk({ riley: 40 }), version: 1 });
++  assert.equal(grok.version, ED.SAVE_VERSION, "a Grok v1 save still migrates");
++});
++
++// ---- sim: walk each route with a turn-away --------------------------------------------------------------
++const ROUTE = [...new Set([52, 53, 54, 55, 65, 83, 93, 94, ...Array.from({ length: 11 }, (_, i) => 134 + i), 166, 167, 168, 169, 170, 171, 172,
++  ...Array.from({ length: 25 }, (_, i) => 192 + i), 217, 262, 286])].sort((a, b) => a - b);
++
++function simRoute(missId) {
++  // Everyone sits high (+300) except the woman whose gate is missed, who sits one below at her gate.
++  let save = mk(Object.fromEntries(WOMEN.map((w) => [w, 300])));
++  const log = { played: [], skipped: [], turnaways: [], variants: [], rileyDelta: 0 };
++  for (const n of ROUTE) {
++    const gate = L.LATER_GATES.find((g) => g.scene === n);
++    if (gate && gate.id === missId) save = { ...save, affinity: { ...save.affinity, [gate.woman]: gate.threshold - 1 } };
++    if (L.laterSceneSkipped(save, n)) {
++      const before = save.affinity.riley;
++      save = D.applyAffinity(save, "riley", "flavor", 10, { scene: n, flavor: "witty" }).save;
++      log.rileyDelta += save.affinity.riley - before;
++      log.skipped.push(n);
++      continue;
++    }
++    if (gate) {
++      const e = L.enterLaterGate(save, gate);
++      // Back to +300 after the miss so only this one gate is below its threshold.
++      save = gate.id === missId ? { ...e.save, affinity: { ...e.save.affinity, [gate.woman]: 300 } } : e.save;
++      if (e.outcome === "turnaway") {
++        log.turnaways.push(gate.id);
++        continue;
++      }
++    }
++    const v = L.laterSceneVariant(save, n);
++    if (v) log.variants.push(v.key);
++    save = D.applyAffinity(save, "riley", "flavor", 0, { scene: n, flavor: "witty" }).save;
++    log.played.push(n);
++  }
++  return { save, log };
++}
++
++test("sim: each route with one turn-away reaches the end; only that phase skips and scores nobody", () => {
++  for (const g of L.LATER_GATES) {
++    const { save, log } = simRoute(g.id);
++    assert.equal(log.played.at(-1), 286, `${g.id} reaches 286`);
++    if (!L.laterGateEnforced(g)) {
++      assert.deepEqual(log.turnaways, [], `${g.id} unenforced while 52 holds`);
++      assert.deepEqual(log.skipped, []);
++      continue;
++    }
++    assert.deepEqual(log.turnaways, [g.id], g.id);
++    assert.deepEqual(log.skipped, [...g.skips], `${g.id} skips exactly its phase`);
++    assert.equal(log.rileyDelta, 0, `${g.id} Riley scores nothing on skipped scenes`);
++    for (const n of g.stillPlay) assert.ok(log.played.includes(n), `${g.id} still plays ${n}`);
++    for (const other of L.LATER_GATES.filter((x) => x.id !== g.id && L.laterGateEnforced(x))) {
++      assert.equal(save.flags[other.passFlags[1]], true, `${g.id}: ${other.id} passed`);
++    }
++    if (g.id === "lily_home_134") assert.deepEqual(log.variants, ["LOC_S138_LILY_BRIDGE_01"]);
++    else assert.deepEqual(log.variants, [], `${g.id} no variants`);
++  }
++});
++
++test("sim: both Olivia turn-aways soften 286; every gate missed still reaches the end", () => {
++  let save = mk(Object.fromEntries(WOMEN.map((w) => [w, -100])));
++  const played = [];
++  const keys = [];
++  for (const n of ROUTE) {
++    if (L.laterSceneSkipped(save, n)) continue;
++    const gate = L.laterGatesAt(n)[0];
++    if (gate) {
++      const e = L.enterLaterGate(save, gate);
++      save = e.save;
++      if (e.outcome === "turnaway") continue;
++    }
++    const v = L.laterSceneVariant(save, n);
++    if (v) keys.push(v.key);
++    played.push(n);
++  }
++  assert.equal(played.at(-1), 286);
++  assert.deepEqual(keys, ["LOC_S138_LILY_BRIDGE_01", "LOC_S286_OLIVIA_AFTER_TURNAWAY_01"]);
++  const enforced = L.LATER_GATES.filter((g) => L.laterGateEnforced(g));
++  assert.equal(enforced.length, 13);
++  for (const g of enforced) assert.equal(save.flags[g.turnawayFlags[1]], true, g.id);
++  assert.equal(save.flags.anya_home_turnaway, undefined, "52 holds");
++});
++
++test("hooks are in code (comments skipped): store, dialogue, logic, content, affinity", () => {
++  assert.match(code("store.ts"), /enterLaterGateScene\(opened, scene/);
++  assert.match(code("store.ts"), /laterSceneSkipped\(opened, scene\)/);
++  assert.match(code("store.ts"), /POPUP_DELTA\[option\], undefined, popup\.scene\)/);
++  assert.match(code("dialogue.ts"), /if \(!laterSceneScores\(save, pick\?\.scene \?\? scene\)\)/);
++  assert.match(code("logic.ts"), /return migrateLaterGates\(migrateAct2V11a\(migrateAct1V42b\(/);
++  assert.match(code("content.ts"), /\.\.\.LATER_GATE_LINES,/);
++  assert.match(code("affinity.ts"), /h\.gate === "secondDate" && \(who \? h\.who === who : true\)/);
++});

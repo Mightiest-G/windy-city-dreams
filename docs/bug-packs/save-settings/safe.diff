@@ -1,0 +1,1807 @@
+--- a/src/game/audio.ts
++++ b/src/game/audio.ts
+@@ -1,3 +1,4 @@
++import { busGain } from "./settings"; // rc7-save-settings: Master x Music, 0 while muted
+ let ctx: AudioContext | null = null;
+ let timer = 0;
+ let kind: "off" | "street" | "dream" = "off";
+@@ -24,7 +25,7 @@
+   osc.type = kind === "dream" ? "sine" : "triangle";
+   osc.frequency.value = freq;
+   gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+-  gain.gain.exponentialRampToValueAtTime(kind === "dream" ? 0.028 : 0.018, ctx.currentTime + 0.04);
++  gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, (kind === "dream" ? 0.028 : 0.018) * busGain("music")), ctx.currentTime + 0.04); // rc7-save-settings
+   gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.7);
+   osc.connect(gain);
+   gain.connect(ctx.destination);
+--- a/src/game/overlay.tsx
++++ b/src/game/overlay.tsx
+@@ -53,6 +53,7 @@
+ import { unlockAudio } from "./audio";
+ import { useGame } from "./store";
+ import { BUILD_TAG } from "./build";
++import { SaveSettingsLayer, askQuit, openSaveLoad, openSettings } from "./save-settings-view"; // rc7-save-settings
+ import { useProgress } from "@react-three/drei";
+ import { LOAD_STALL_MS, cityLoading, loadPercent, loadStalled, useCityLoading } from "./loading";
+ import { LOAD_POLL_MS, nextProgress, readProgress } from "./loading"; // rc7-city-fix2 (#185)
+@@ -1495,8 +1496,11 @@
+           each phase of the day spends some.
+         </p>
+         <Btn tone="solid" onClick={closePanels}>Resume</Btn>
+-        <Btn onClick={() => setMode("journal")}>Notes</Btn>
+-        <Btn onClick={toTitle}>Title</Btn>
++        <Btn onClick={() => openSaveLoad("save")}>Save</Btn>
++        <Btn onClick={() => openSaveLoad("load")}>Load</Btn>
++        <Btn onClick={openSettings}>Settings</Btn>
++        <Btn onClick={() => setMode("journal")}>Journal</Btn>
++        <Btn onClick={askQuit}>Quit to title</Btn>
+       </section>
+     </div>
+   );
+@@ -1792,7 +1796,7 @@
+                   </span>
+                 )}
+                 {save.scene === "crossroads" && <RestPack save={save} />}
+-                <Btn onClick={toTitle}>Title</Btn>
++                <Btn onClick={askQuit}>Title</Btn>
+               </div>
+             </div>
+             {/* Right stick: bottom-right beside the bar, mirroring the move stick, so it never covers the
+@@ -1809,6 +1813,7 @@
+           <LookStick />
+         </div>
+       )}
++      <SaveSettingsLayer />
+       {mode === "dialogue" && <Dialogue />}
+       {mode === "popup" && <AffinityPopup />}
+       <ToastView />
+--- a/src/game/save-menu.ts
++++ b/src/game/save-menu.ts
+@@ -0,0 +1,222 @@
++// rc7-save-settings: the store-facing half of Pause / Save / Load / Settings (save-settings.md v0.2 §1-§3, §9).
++// No JSX here, so tests can drive it. The screens live in save-settings-view.tsx.
++import { create } from "zustand";
++import { BUILD_TAG } from "./build";
++import {
++  MANUAL_SLOTS,
++  deleteManual,
++  ensureMigrated,
++  listSlots,
++  readPlaySeconds,
++  readSlot,
++  saveForLoad,
++  saveManual,
++  stableJson,
++  writeAutosave,
++  writePlaySeconds,
++  type ManualSlot,
++  type SlotId,
++  type SlotState,
++  type WriteResult,
++} from "./save-slots";
++import type { SettingsTab } from "./settings";
++import { useGame } from "./store";
++import type { Save } from "./types";
++
++type Confirm =
++  | { kind: "overwrite"; slot: ManualSlot }
++  | { kind: "delete"; slot: ManualSlot }
++  | { kind: "load"; slot: SlotId }
++  | { kind: "quit" };
++
++type Menus = {
++  screen: null | "saveload" | "settings";
++  tab: "save" | "load";
++  settingsTab: SettingsTab;
++  /** Save tab opened from New Game: picking a slot starts the run there (§1, G6). */
++  newGame: boolean;
++  confirm: Confirm | null;
++  notice: string | null;
++  /** Bumped after every slot write so the list re-reads. */
++  rev: number;
++};
++
++export const useMenus = create<Menus>()(() => ({
++  screen: null,
++  tab: "load",
++  settingsTab: "accessibility",
++  newGame: false,
++  confirm: null,
++  notice: null,
++  rev: 0,
++}));
++
++const bump = (notice: string | null) => useMenus.setState((m) => ({ rev: m.rev + 1, notice }));
++
++export function openSaveLoad(tab: "save" | "load", newGame = false): void {
++  useMenus.setState({ screen: "saveload", tab, newGame, confirm: null, notice: null });
++}
++/** Settings remembers its last tab for the session (§4). */
++export function openSettings(): void {
++  useMenus.setState({ screen: "settings", confirm: null, notice: null });
++}
++export function menuOpen(): boolean {
++  return useMenus.getState().screen !== null || useMenus.getState().confirm !== null;
++}
++/** Back: the confirm first, then the screen (pause or title stays underneath). */
++export function menuBack(): void {
++  const m = useMenus.getState();
++  if (m.confirm) useMenus.setState({ confirm: null });
++  else useMenus.setState({ screen: null, newGame: false, notice: null });
++}
++
++// ---------------------------------------------------------------- play time + unsaved progress
++
++let playSeconds = 0;
++let suppress = 0;
++
++export function currentPlaySeconds(): number {
++  return playSeconds;
++}
++export function setPlaySeconds(n: number): void {
++  playSeconds = Math.max(0, Math.floor(n));
++  writePlaySeconds(playSeconds);
++}
++/** One second of play (the view ticks this while the run is in play, not on title, pause, or these menus). */
++export function tickPlay(): void {
++  const mode = useGame.getState().mode;
++  if (mode === "title" || mode === "pause" || menuOpen()) return;
++  playSeconds += 1;
++  if (playSeconds % 15 === 0) writePlaySeconds(playSeconds);
++}
++
++/** Progress that no slot holds: the current run matches no manual or autosave record. */
++export function unsavedProgress(save: Save = useGame.getState().save, states: SlotState[] = listSlots()): boolean {
++  if (!save.started) return false;
++  const now = stableJson(save);
++  return !states.some((st) => st.state === "ok" && stableJson(st.record.save) === now);
++}
++
++/** Local time of the newest slot write, for the confirm body. */
++export function lastSaveLabel(states: SlotState[] = listSlots()): string | null {
++  let best = 0;
++  for (const st of states) if (st.state === "ok") best = Math.max(best, Date.parse(st.record.timestamp_utc));
++  return best ? new Date(best).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : null;
++}
++
++// ---------------------------------------------------------------- save / load / delete
++
++export function saveToSlot(slot: ManualSlot): WriteResult {
++  const r = saveManual(slot, useGame.getState().save, playSeconds, BUILD_TAG);
++  writePlaySeconds(playSeconds);
++  bump(r.ok ? `Saved to Slot ${slot}.` : `Save failed: ${r.reason}. Nothing was overwritten.`);
++  return r;
++}
++
++export function deleteSlot(slot: ManualSlot): boolean {
++  const ok = deleteManual(slot);
++  bump(ok ? `Slot ${slot} deleted.` : "Delete failed.");
++  return ok;
++}
++
++/** Load a slot into the game the same way Continue does (store.continueGame), with autosave suppressed. */
++export function loadSlot(id: SlotId): boolean {
++  const st = readSlot(id);
++  if (st.state !== "ok") {
++    bump("That slot can't be loaded.");
++    return false;
++  }
++  const save = saveForLoad(st.record);
++  suppress += 1;
++  try {
++    useGame.setState({ save });
++    useGame.getState().continueGame();
++  } finally {
++    suppress -= 1;
++  }
++  setPlaySeconds(st.record.play_seconds);
++  useMenus.setState({ screen: null, confirm: null, newGame: false, notice: null });
++  return true;
++}
++
++// ---------------------------------------------------------------- autosave (S2 / A1)
++
++/** Autosave fires on a day advance (a multi-day sleep skip is one `day` jump) and on a floor checkpoint. */
++export function autosaveReason(prev: Pick<ReturnType<typeof useGame.getState>, "mode" | "save">, next: Pick<ReturnType<typeof useGame.getState>, "mode" | "save">): "day" | "floor" | null {
++  if (prev.mode === "title" || next.mode === "title" || !next.save.started) return null;
++  if (next.save.day > prev.save.day) return "day";
++  const a = prev.save.dreamRun;
++  const b = next.save.dreamRun;
++  if (a && b && a.dungeon === b.dungeon && b.floor > a.floor) return "floor";
++  return null;
++}
++
++export function autosaveNow(): WriteResult {
++  const r = writeAutosave(useGame.getState().save, playSeconds, BUILD_TAG);
++  writePlaySeconds(playSeconds);
++  if (r.ok) useMenus.setState((m) => ({ rev: m.rev + 1 }));
++  return r;
++}
++
++let installed = false;
++let realNewGame: (() => void) | null = null;
++
++/** Start a run, optionally writing it to a manual slot at once (New Game picker, G6). */
++export function startNewGame(slot: ManualSlot | null): void {
++  suppress += 1;
++  try {
++    (realNewGame ?? useGame.getState().newGame)();
++  } finally {
++    suppress -= 1;
++  }
++  setPlaySeconds(0);
++  useMenus.setState({ screen: null, confirm: null, newGame: false, notice: null });
++  if (slot !== null) saveToSlot(slot);
++}
++
++/**
++ * Wire once: migrate the old save, subscribe the autosave, and route New Game through the slot picker when any manual
++ * slot is used (New Game never silently overwrites a slot, §1 / G6). The title keeps calling store.newGame.
++ */
++export function installSaveMenu(): void {
++  if (installed) return;
++  installed = true;
++  ensureMigrated(BUILD_TAG);
++  playSeconds = readPlaySeconds();
++  realNewGame = useGame.getState().newGame;
++  useGame.setState({
++    newGame: () => {
++      const used = MANUAL_SLOTS.some((id) => readSlot(id).state !== "empty");
++      if (used) openSaveLoad("save", true);
++      else startNewGame(null);
++    },
++  });
++  useGame.subscribe((next, prev) => {
++    if (suppress > 0) return;
++    if (autosaveReason(prev, next)) autosaveNow();
++  });
++}
++
++// ---------------------------------------------------------------- pause helpers
++
++/** A dungeon grid run: nothing auto-pauses it (GM, Oct 18: Esc in a grid run stays closePanels; wcd-bugfix.test.mjs). */
++export function inGridRun(save: Save = useGame.getState().save): boolean {
++  return save.scene === "dungeon" && Boolean(save.dreamRun);
++}
++
++/** Losing focus or backgrounding opens pause during play only (§2). */
++export function pauseOnBlur(): void {
++  const st = useGame.getState();
++  if (st.mode !== "play" || menuOpen() || inGridRun(st.save)) return;
++  st.setMode("pause");
++}
++
++/** Quit to title (pause item and HUD Title): always behind the destructive confirm (§2, §9). */
++export function askQuit(): void {
++  useMenus.setState({ confirm: { kind: "quit" } });
++}
++export function quitToTitle(): void {
++  useMenus.setState({ screen: null, confirm: null, newGame: false, notice: null });
++  writePlaySeconds(playSeconds);
++  useGame.getState().toTitle();
++}
+--- a/src/game/save-settings-view.tsx
++++ b/src/game/save-settings-view.tsx
+@@ -0,0 +1,559 @@
++// rc7-save-settings: Save / Load and Settings screens, the destructive confirm, and the title Load / Settings
++// shortcuts (save-settings.md v0.2 §1-§5; mocks save-load-*, save-overwrite-*, settings-*). Rendered once by Overlay.
++import { useEffect, useRef, useState, type ReactNode } from "react";
++import { HALL_NAME } from "./dungeon";
++import { slotLabel } from "./logic";
++import { wardById } from "./city";
++import { useGame } from "./store";
++import {
++  SAVE_SCHEMA,
++  fmtPlay,
++  listSlots,
++  migrationState,
++  type ManualSlot,
++  type SlotId,
++  type SlotState,
++} from "./save-slots";
++import {
++  AUDIO_BUSES,
++  PALETTES,
++  SETTINGS_TABS,
++  SLIDER_STEP,
++  TEXT_SIZES,
++  applySettings,
++  getSettings,
++  onSettings,
++  updateSettings,
++  type Settings,
++  type SettingsTab,
++} from "./settings";
++import {
++  deleteSlot,
++  installSaveMenu,
++  lastSaveLabel,
++  loadSlot,
++  menuBack,
++  menuOpen,
++  openSaveLoad,
++  openSettings,
++  pauseOnBlur,
++  quitToTitle,
++  saveToSlot,
++  startNewGame,
++  tickPlay,
++  unsavedProgress,
++  useMenus,
++} from "./save-menu";
++import type { Save } from "./types";
++
++// Settings apply before the title draws; the old save is migrated before anything can write it.
++if (typeof window !== "undefined") {
++  applySettings();
++  installSaveMenu();
++}
++
++const PLACE: Partial<Record<string, string>> = {
++  bronzeville: "Bronzeville",
++  basement: "Bronzeville · Alex's basement",
++  entry: "Front hall",
++  kitchen: "Kitchen",
++  living: "Living room",
++  upstairs: "Upstairs",
++  crossroads: "Crossroads",
++  train: "The L",
++  shop: "Shop",
++};
++
++function placeOf(save: Save): string {
++  if (save.scene === "dungeon" && save.dreamRun) return `${HALL_NAME[save.dreamRun.dungeon] ?? "Dream hall"} · Floor ${save.dreamRun.floor}`;
++  if (save.scene === "city") return wardById(save.ward).name;
++  return PLACE[save.scene] ?? save.scene.charAt(0).toUpperCase() + save.scene.slice(1);
++}
++
++const slotName = (id: SlotId) => (id === "auto" ? "Autosave" : `Slot ${id}`);
++
++function MenuBtn({
++  children,
++  onClick,
++  disabled,
++  tone = "ghost",
++  autoFocus,
++  label,
++}: {
++  children: ReactNode;
++  onClick?: () => void;
++  disabled?: boolean;
++  tone?: "ghost" | "solid" | "danger";
++  autoFocus?: boolean;
++  label?: string;
++}) {
++  const look = tone === "solid" ? "bg-amber text-ink" : tone === "danger" ? "border border-brick text-paper" : "border border-line bg-panel text-paper";
++  return (
++    <button
++      type="button"
++      disabled={disabled}
++      onClick={onClick}
++      autoFocus={autoFocus}
++      aria-label={label}
++      className={`min-h-11 rounded-card px-3 py-2 text-sm font-medium focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber disabled:opacity-40 ${look}`}
++    >
++      {children}
++    </button>
++  );
++}
++
++function Shell({ title, children, foot }: { title: string; children: ReactNode; foot: ReactNode }) {
++  return (
++    <div
++      className="pointer-events-auto absolute inset-0 z-50 flex items-stretch justify-center bg-ink/80 sm:p-6"
++      style={{ paddingTop: "max(12px, env(safe-area-inset-top))", paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
++      role="dialog"
++      aria-modal="true"
++      aria-label={title}
++    >
++      <section className="flex w-full max-w-5xl flex-col overflow-hidden rounded-card border border-line bg-ink-2">
++        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">{children}</div>
++        <footer
++          className="flex flex-wrap items-center gap-2 border-t border-line p-3"
++          style={{ paddingLeft: "max(12px, env(safe-area-inset-left))", paddingRight: "max(12px, env(safe-area-inset-right))" }}
++        >
++          {foot}
++        </footer>
++      </section>
++    </div>
++  );
++}
++
++// ---------------------------------------------------------------- Save / Load
++
++function SlotRow({ st, selected, onPick }: { st: SlotState; selected: boolean; onPick: () => void }) {
++  const ring = selected ? "border-amber" : "border-line";
++  const dashed = st.state === "ok" ? "" : "border-dashed";
++  let body: ReactNode;
++  if (st.state === "ok") {
++    const r = st.record;
++    const s = r.save;
++    body = (
++      <>
++        <p className="text-paper">{placeOf(s)}</p>
++        <p className="text-mute">
++          Day {s.day} · {slotLabel(s.slot)}
++        </p>
++        <p className="text-mute">
++          Scene {r.scene_index ?? "—"} of 293 · {r.migrated_from ? "play time unknown" : `${fmtPlay(r.play_seconds)} played`}
++        </p>
++        <p className="text-mute">Saved {new Date(r.timestamp_utc).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p>
++        {st.fromBackup && <p className="text-amber">Loaded from the backup copy.</p>}
++      </>
++    );
++  } else if (st.state === "empty") {
++    body = <p className="text-mute">Empty. Nothing saved here.</p>;
++  } else if (st.state === "damaged") {
++    body = <p className="text-brick">⚠ Damaged. Can't be read; the backup copy failed too. Load is off.</p>;
++  } else {
++    body = <p className="text-amber">⚠ Made by a newer version. Load is off.</p>;
++  }
++  const badge = st.id === "auto" ? <span className="ml-2 rounded border border-dashed border-line px-1 text-xs text-mute">Read-only</span> : null;
++  return (
++    <button type="button" onClick={onPick} aria-pressed={selected} className={`flex w-full gap-3 rounded-card border ${dashed} ${ring} bg-panel p-3 text-left text-sm focus-visible:outline-3 focus-visible:outline-amber`}>
++      <span className="grid h-16 w-28 shrink-0 place-items-center rounded border border-dashed border-line text-xs text-mute" aria-hidden>
++        {st.state === "ok" ? "No preview" : st.state === "empty" ? "Empty" : "⚠"}
++      </span>
++      <span className="min-w-0">
++        <span className="font-display text-base text-paper">
++          {slotName(st.id)}
++          {badge}
++        </span>
++        {body}
++      </span>
++    </button>
++  );
++}
++
++function SaveLoadScreen() {
++  const { tab, newGame, rev, notice } = useMenus();
++  const save = useGame((s) => s.save);
++  const mode = useGame((s) => s.mode);
++  const [sel, setSel] = useState<SlotId>(tab === "save" ? 1 : "auto");
++  const [slots, setSlots] = useState<SlotState[]>(() => listSlots());
++  useEffect(() => setSlots(listSlots()), [rev, tab]);
++  const st = slots.find((x) => x.id === sel) ?? slots[0]!;
++  const inRun = mode !== "title" && save.started;
++  const shown = tab === "save" ? slots.filter((x) => x.id !== "auto" || !newGame) : slots;
++  const mig = migrationState();
++
++  const doSave = () => {
++    if (sel === "auto") return;
++    const slot = sel as ManualSlot;
++    if (st.state === "empty") {
++      if (newGame) startNewGame(slot);
++      else saveToSlot(slot);
++    } else useMenus.setState({ confirm: { kind: "overwrite", slot } });
++  };
++  const doLoad = () => {
++    if (st.state !== "ok") return;
++    if (inRun && unsavedProgress(save, slots)) useMenus.setState({ confirm: { kind: "load", slot: sel } });
++    else loadSlot(sel);
++  };
++  const canSave = tab === "save" && sel !== "auto" && (newGame || inRun);
++  const canLoad = tab === "load" && st.state === "ok";
++  const canDelete = sel !== "auto" && st.state !== "empty";
++
++  return (
++    <Shell
++      title={tab === "save" ? "Save game" : "Load game"}
++      foot={
++        <>
++          <MenuBtn onClick={menuBack} label="Back">
++            ← Back
++          </MenuBtn>
++          {tab === "save" ? (
++            <MenuBtn tone="solid" disabled={!canSave} onClick={doSave}>
++              {newGame ? "Start here" : "Save"}
++            </MenuBtn>
++          ) : (
++            <MenuBtn tone="solid" disabled={!canLoad} onClick={doLoad}>
++              Load
++            </MenuBtn>
++          )}
++          <MenuBtn tone="danger" disabled={!canDelete} onClick={() => useMenus.setState({ confirm: { kind: "delete", slot: sel as ManualSlot } })}>
++            Delete
++          </MenuBtn>
++          <span className="ml-auto hidden text-xs text-mute sm:inline">Esc back · Q / E switch tab · Del delete</span>
++        </>
++      }
++    >
++      <div className="mb-4 flex flex-wrap items-center gap-2">
++        <h2 className="mr-auto font-display text-2xl text-paper">{newGame ? "New game: pick a slot" : tab === "save" ? "Save game" : "Load game"}</h2>
++        {!newGame && (
++          <>
++            <MenuBtn tone={tab === "save" ? "solid" : "ghost"} disabled={!inRun} onClick={() => useMenus.setState({ tab: "save" })}>
++              Save
++            </MenuBtn>
++            <MenuBtn tone={tab === "load" ? "solid" : "ghost"} onClick={() => useMenus.setState({ tab: "load" })}>
++              Load
++            </MenuBtn>
++          </>
++        )}
++      </div>
++      {notice && (
++        <p className="mb-3 text-sm text-paper" role="status">
++          {notice}
++        </p>
++      )}
++      {mig?.status === "hold" && <p className="mb-3 text-sm text-amber">Your earlier save is still being kept as it was. Save to a slot to keep new progress.</p>}
++      <div className="grid gap-4 sm:grid-cols-[3fr_2fr]">
++        <div className="flex flex-col gap-2">
++          {shown.map((x) => (
++            <SlotRow key={String(x.id)} st={x} selected={x.id === sel} onPick={() => setSel(x.id)} />
++          ))}
++        </div>
++        <aside className="hidden text-sm sm:block">
++          {st.state === "ok" ? (
++            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
++              <dt className="text-mute">Location</dt>
++              <dd>{placeOf(st.record.save)}</dd>
++              <dt className="text-mute">Day and time</dt>
++              <dd>
++                Day {st.record.save.day} · {slotLabel(st.record.save.slot)}
++              </dd>
++              <dt className="text-mute">Story scene</dt>
++              <dd>{st.record.scene_index ?? "—"} of 293</dd>
++              <dt className="text-mute">Play time</dt>
++              <dd>{st.record.migrated_from ? "Unknown (earlier save)" : fmtPlay(st.record.play_seconds)}</dd>
++              <dt className="text-mute">Saved</dt>
++              <dd>{new Date(st.record.timestamp_utc).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</dd>
++              <dt className="text-mute">Version</dt>
++              <dd>
++                {st.record.game_version} · save {st.record.save_schema}
++              </dd>
++            </dl>
++          ) : st.state === "empty" ? (
++            <p className="text-mute">{tab === "load" ? "Nothing saved here. On the Save tab, this slot saves at once." : sel === "auto" ? "The autosave row is read-only." : "Saves here at once, no confirm."}</p>
++          ) : st.state === "newer" ? (
++            <p className="text-amber">Made by a newer version (save {st.schema}; this build reads {SAVE_SCHEMA}). Load is off. You can delete it, or overwrite it after a confirm.</p>
++          ) : (
++            <p className="text-brick">Can't be read. The backup copy failed too. Load is off. You can delete it, or overwrite it after a confirm.</p>
++          )}
++          {sel === "auto" && tab === "save" && <p className="mt-2 text-mute">Autosave is read-only: it writes on a new day and at each floor checkpoint.</p>}
++        </aside>
++      </div>
++    </Shell>
++  );
++}
++
++// ---------------------------------------------------------------- Settings
++
++const TAB_LABEL: Record<SettingsTab, string> = { accessibility: "Accessibility", gameplay: "Gameplay", controls: "Controls", audio: "Audio" };
++
++function Row({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
++  return (
++    <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-panel p-3">
++      <div className="min-w-0">
++        <p className="font-medium text-paper">{title}</p>
++        {note && <p className="text-xs text-mute">{note}</p>}
++      </div>
++      <div className="flex flex-wrap gap-1">{children}</div>
++    </div>
++  );
++}
++
++function Pick<T extends string | number>({ value, options, label, onPick }: { value: T; options: readonly T[]; label: (v: T) => string; onPick: (v: T) => void }) {
++  return (
++    <>
++      {options.map((o) => (
++        <MenuBtn key={String(o)} tone={o === value ? "solid" : "ghost"} onClick={() => onPick(o)}>
++          {label(o)}
++        </MenuBtn>
++      ))}
++    </>
++  );
++}
++
++const onOff = (v: boolean) => (v ? "On" : "Off");
++
++function SettingsScreen() {
++  const tab = useMenus((m) => m.settingsTab);
++  const [s, setS] = useState<Settings>(() => getSettings());
++  useEffect(() => onSettings(setS), []);
++  const set = (patch: Partial<Settings>) => setS(updateSettings(patch));
++  return (
++    <Shell
++      title="Settings"
++      foot={
++        <>
++          <MenuBtn onClick={menuBack} label="Back">
++            ← Back
++          </MenuBtn>
++          <span className="ml-auto hidden text-xs text-mute sm:inline">Changes apply at once · Esc back · Q / E tabs</span>
++        </>
++      }
++    >
++      <h2 className="mb-4 font-display text-2xl text-paper">Settings</h2>
++      <div className="grid gap-4 sm:grid-cols-[12rem_1fr]">
++        <nav className="grid grid-cols-2 gap-2 sm:grid-cols-1" aria-label="Settings tabs">
++          {SETTINGS_TABS.map((t) => (
++            <MenuBtn key={t} tone={t === tab ? "solid" : "ghost"} onClick={() => useMenus.setState({ settingsTab: t })}>
++              {TAB_LABEL[t]}
++            </MenuBtn>
++          ))}
++        </nav>
++        <div className="flex flex-col gap-2 text-sm">
++          {tab === "accessibility" && (
++            <>
++              <Row title="Text size" note="Default 100%. Layouts still work at 130%.">
++                <Pick value={s.textSize} options={TEXT_SIZES} label={(v) => `${v}%`} onPick={(v) => set({ textSize: v })} />
++              </Row>
++              <Row title="Reduce motion" note="No slides, scales, or UI shake. Your system setting also counts.">
++                <MenuBtn tone={s.reduceMotion ? "solid" : "ghost"} onClick={() => set({ reduceMotion: !s.reduceMotion })}>
++                  {onOff(s.reduceMotion)}
++                </MenuBtn>
++              </Row>
++              <Row title="Color palette" note="Default or high-distinction. Colour is never the only signal.">
++                <Pick value={s.palette} options={PALETTES} label={(v) => (v === "high" ? "High-distinction" : "Default")} onPick={(v) => set({ palette: v })} />
++              </Row>
++              <p className="rounded-card border border-line p-3 text-paper">Preview at {s.textSize}%: Day 3 · Evening · Bronzeville.</p>
++            </>
++          )}
++          {tab === "gameplay" && (
++            <>
++              <Row title="Confirm Leave" note="Leave on pop-ups asks first. Default on.">
++                <MenuBtn tone={s.confirmLeave ? "solid" : "ghost"} onClick={() => set({ confirmLeave: !s.confirmLeave })}>
++                  {onOff(s.confirmLeave)}
++                </MenuBtn>
++              </Row>
++              <Row title="Romance framing" note="Off hides romance framing; the numbers stay.">
++                <MenuBtn tone={s.romanceFraming ? "solid" : "ghost"} onClick={() => set({ romanceFraming: !s.romanceFraming })}>
++                  {onOff(s.romanceFraming)}
++                </MenuBtn>
++              </Row>
++              <Row title="Difficulty" note="Story is the easier profile.">
++                <Pick value={s.difficulty} options={["story", "normal"] as const} label={(v) => (v === "story" ? "Story" : "Normal")} onPick={(v) => set({ difficulty: v })} />
++              </Row>
++            </>
++          )}
++          {tab === "controls" && (
++            <>
++              <table className="w-full text-left">
++                <thead className="text-mute">
++                  <tr>
++                    <th className="py-1">Action</th>
++                    <th>Keyboard</th>
++                  </tr>
++                </thead>
++                <tbody>
++                  {[
++                    ["Move", "W A S D"],
++                    ["Orbit camera", "Q / R"],
++                    ["Crouch", "C"],
++                    ["Run", "Shift"],
++                    ["Interact / Talk", "E"],
++                    ["Pause / Menu", "Esc (locked)"],
++                    ["Phone", "P"],
++                    ["Map", "M"],
++                    ["Journal", "J"],
++                  ].map(([a, k]) => (
++                    <tr key={a} className="border-t border-line">
++                      <td className="py-1">{a}</td>
++                      <td>{k}</td>
++                    </tr>
++                  ))}
++                </tbody>
++              </table>
++              <p className="text-xs text-mute">Key remapping, gamepad glyphs and joystick side come in a later update.</p>
++            </>
++          )}
++          {tab === "audio" && (
++            <>
++              {AUDIO_BUSES.map((bus) => (
++                <Row key={bus} title={bus === "sfx" ? "SFX" : bus.charAt(0).toUpperCase() + bus.slice(1)}>
++                  <label className="flex min-h-11 items-center gap-3">
++                    <input
++                      type="range"
++                      min={0}
++                      max={100}
++                      step={SLIDER_STEP}
++                      value={s[bus]}
++                      aria-label={`${bus} volume`}
++                      onChange={(e) => set({ [bus]: Number(e.currentTarget.value) } as Partial<Settings>)}
++                      className="w-40 accent-amber"
++                    />
++                    <span className="w-12 text-right">{s[bus]}%</span>
++                  </label>
++                </Row>
++              ))}
++              <Row title="Mute" note="A separate flag. Does not zero the sliders.">
++                <MenuBtn tone={s.mute ? "solid" : "ghost"} onClick={() => set({ mute: !s.mute })}>
++                  {onOff(s.mute)}
++                </MenuBtn>
++              </Row>
++            </>
++          )}
++        </div>
++      </div>
++    </Shell>
++  );
++}
++
++// ---------------------------------------------------------------- Confirm
++
++function ConfirmModal() {
++  const confirm = useMenus((m) => m.confirm);
++  const cancelRef = useRef<HTMLButtonElement | null>(null);
++  useEffect(() => cancelRef.current?.focus(), [confirm]);
++  if (!confirm) return null;
++  const slots = listSlots();
++  const unsaved = unsavedProgress(useGame.getState().save, slots);
++  const last = lastSaveLabel(slots);
++  let title = "";
++  let body = "";
++  let action = "";
++  let run = () => {};
++  if (confirm.kind === "overwrite") {
++    const st = slots.find((x) => x.id === confirm.slot);
++    title = "Overwrite this save?";
++    body =
++      st?.state === "ok"
++        ? `Slot ${confirm.slot}: ${placeOf(st.record.save)}, saved ${new Date(st.record.timestamp_utc).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}.`
++        : `Slot ${confirm.slot} can't be read now. Overwriting replaces it.`;
++    action = "Overwrite";
++    run = () => {
++      const ng = useMenus.getState().newGame;
++      useMenus.setState({ confirm: null });
++      if (ng) startNewGame(confirm.slot);
++      else saveToSlot(confirm.slot);
++    };
++  } else if (confirm.kind === "delete") {
++    title = `Delete Slot ${confirm.slot}?`;
++    body = "The save and its backup copy are removed.";
++    action = "Delete";
++    run = () => {
++      useMenus.setState({ confirm: null });
++      deleteSlot(confirm.slot);
++    };
++  } else if (confirm.kind === "load") {
++    title = "Load this save?";
++    body = `Unsaved progress since ${last ?? "you started"} will be lost.`;
++    action = "Load";
++    run = () => loadSlot(confirm.slot);
++  } else {
++    title = "Quit to title?";
++    body = unsaved
++      ? `Unsaved progress since ${last ?? "you started"} will be lost.`
++      : "Your progress is in a save slot.";
++    action = "Quit to title";
++    run = quitToTitle;
++  }
++  return (
++    <div className="pointer-events-auto absolute inset-0 z-[60] grid place-items-center bg-ink/70 p-3" role="alertdialog" aria-modal="true" aria-label={title}>
++      <section className="w-full max-w-sm rounded-card border border-brick bg-ink-2 p-5">
++        <h2 className="font-display text-xl text-paper">{title}</h2>
++        <p className="mt-2 text-sm text-paper">{body}</p>
++        <div className="mt-4 grid grid-cols-2 gap-2">
++          <button ref={cancelRef} type="button" onClick={() => useMenus.setState({ confirm: null })} className="min-h-11 rounded-card border border-line bg-panel px-3 py-2 text-sm text-paper focus-visible:outline-3 focus-visible:outline-amber">
++            Cancel
++          </button>
++          <button type="button" onClick={run} className="min-h-11 rounded-card border border-brick px-3 py-2 text-sm text-paper focus-visible:outline-3 focus-visible:outline-amber">
++            {action}
++          </button>
++        </div>
++      </section>
++    </div>
++  );
++}
++
++// ---------------------------------------------------------------- layer
++
++export function SaveSettingsLayer() {
++  const screen = useMenus((m) => m.screen);
++  const mode = useGame((s) => s.mode);
++  useEffect(() => {
++    const id = window.setInterval(() => {
++      if (!document.hidden) tickPlay();
++    }, 1000);
++    const onHide = () => {
++      if (document.hidden) pauseOnBlur();
++    };
++    window.addEventListener("blur", pauseOnBlur);
++    document.addEventListener("visibilitychange", onHide);
++    // Capture phase: while a menu is open, Esc / Q / E / Del belong to it and never reach the game's keys.
++    const onKey = (e: KeyboardEvent) => {
++      if (!menuOpen()) return;
++      const m = useMenus.getState();
++      if (e.code === "Escape") menuBack();
++      else if (!m.confirm && (e.code === "KeyQ" || e.code === "KeyE")) {
++        if (m.screen === "settings") {
++          const i = SETTINGS_TABS.indexOf(m.settingsTab);
++          const n = SETTINGS_TABS.length;
++          useMenus.setState({ settingsTab: SETTINGS_TABS[(i + (e.code === "KeyE" ? 1 : n - 1)) % n]! });
++        } else if (m.screen === "saveload" && !m.newGame && useGame.getState().mode !== "title") {
++          useMenus.setState({ tab: m.tab === "save" ? "load" : "save" });
++        }
++      } else return;
++      e.preventDefault();
++      e.stopImmediatePropagation();
++    };
++    window.addEventListener("keydown", onKey, true);
++    return () => {
++      window.clearInterval(id);
++      window.removeEventListener("blur", pauseOnBlur);
++      document.removeEventListener("visibilitychange", onHide);
++      window.removeEventListener("keydown", onKey, true);
++    };
++  }, []);
++  return (
++    <>
++      {mode === "title" && !screen && (
++        <div className="pointer-events-auto absolute top-3 right-3 z-40 flex gap-2" style={{ marginTop: "env(safe-area-inset-top)" }}>
++          <MenuBtn onClick={() => openSaveLoad("load")}>Load</MenuBtn>
++          <MenuBtn onClick={openSettings}>Settings</MenuBtn>
++        </div>
++      )}
++      {screen === "saveload" && <SaveLoadScreen />}
++      {screen === "settings" && <SettingsScreen />}
++      <ConfirmModal />
++    </>
++  );
++}
++
++export { askQuit, openSaveLoad, openSettings } from "./save-menu";
+--- a/src/game/save-slots.ts
++++ b/src/game/save-slots.ts
+@@ -0,0 +1,379 @@
++// rc7-save-settings (save-settings.md v0.2 §3, §9; owner S1-S3, Dec 5, 2026 4:11 PM CT).
++// 3 manual slots + 1 autosave row. Each slot is one record written through an atomic tmp -> verify -> bak -> main
++// sequence (economy-currency-wallet §6). The web build keeps records in localStorage (GDD.md L99, G8); the key names
++// mirror the spec's file names. The run payload is the whole current `Save`, stored unchanged: affinity negatives are
++// never clamped, and fields this file does not know (Act II flags, later-gates _done / _turnaway, city-map fog) ride
++// along because the payload is copied, not rebuilt.
++//
++// The live single blob `wcd-save-v1` stays the Continue / resume state (store.ts persist). It is copied once into the
++// first empty manual slot (normally Slot 1) and that copy is read back and compared before the blob may be written
++// again (legacyWriteAllowed). The blob is never deleted by this package.
++import { BUILD_TAG } from "./build";
++import { reconcileManualLoad } from "./endings";
++import { REFUSE_LEDGER_KEY, SAVE_VERSION } from "./endings.data";
++import { normalizeSave } from "./logic";
++import { GROK_SCENES, SCENE_COUNT } from "./scenes";
++import { testSpawnActive } from "./testspawn";
++import type { Save } from "./types";
++
++/** Slot record schema. A record with a larger number is "Made by a newer version" (§3.4). */
++export const SAVE_SCHEMA = 1;
++export const LEGACY_KEY = "wcd-save-v1";
++export const MIGRATION_KEY = "wcd/migrated.json";
++/** Byte-for-byte copy of an old save that could not go into a slot (unreadable, partial, or no room). Never overwritten. */
++export const KEEP_COPY_KEY = "wcd-save-v1.keep";
++export const PLAY_KEY = "wcd/play.json";
++export const MANUAL_SLOTS = [1, 2, 3] as const;
++export type ManualSlot = (typeof MANUAL_SLOTS)[number];
++export type SlotId = ManualSlot | "auto";
++/** Every slot id the list shows: the autosave row first, then the three manual slots (S1 / C1). */
++export const SLOT_IDS: readonly SlotId[] = ["auto", 1, 2, 3];
++
++export function slotKey(id: SlotId): string {
++  return id === "auto" ? "wcd/auto.json" : `wcd/slot_${id}.json`;
++}
++const tmpKey = (id: SlotId) => `${slotKey(id)}.tmp`;
++const bakKey = (id: SlotId) => `${slotKey(id)}.bak`;
++
++export type SlotHeader = {
++  save_schema: number;
++  game_version: string;
++  /** ISO 8601, stored UTC, shown local. */
++  timestamp_utc: string;
++  utc_offset_min?: number;
++  play_seconds: number;
++  /** Placeholder 1-293 story-scene index (S3); null when nothing numbered has happened yet. */
++  scene_index: number | null;
++  label_key: string;
++  /** No live capture yet: the list draws the placeholder (§3.2). */
++  thumbnail: string | null;
++  kind: "manual" | "auto";
++  /** Set on the copy made from the old single save; its play time is unknown. */
++  migrated_from?: string;
++};
++export type SlotRecord = SlotHeader & { save: Save };
++
++export type SlotState =
++  | { id: SlotId; state: "empty" }
++  | { id: SlotId; state: "ok"; record: SlotRecord; fromBackup: boolean }
++  | { id: SlotId; state: "damaged"; reason: string }
++  | { id: SlotId; state: "newer"; schema: number };
++
++type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
++function store(): Store | null {
++  const s = (globalThis as { localStorage?: Store }).localStorage;
++  return s ?? null;
++}
++
++// ---------------------------------------------------------------- header helpers
++
++/**
++ * Placeholder story-scene index (S3): the highest numbered scene the save shows evidence of: skippable scenes in
++ * tally.skippableAttended, plus Grok nodes in GROK_SCENES whose node id or `<node>_done` flag is set. Display only.
++ */
++export function storySceneIndex(save: Pick<Save, "flags" | "tally">): number | null {
++  let best = 0;
++  for (const n of save.tally?.skippableAttended ?? []) if (typeof n === "number" && n > best) best = n;
++  const flags = save.flags ?? {};
++  for (const [node, n] of Object.entries(GROK_SCENES)) {
++    if (n > best && (flags[node] || flags[`${node}_done`])) best = n;
++  }
++  return best >= 1 ? Math.min(best, SCENE_COUNT) : null;
++}
++
++export function labelKey(save: Pick<Save, "scene" | "dreamRun">): string {
++  if (save.scene === "dungeon" && save.dreamRun) return `dungeon:${save.dreamRun.dungeon}:${save.dreamRun.floor}`;
++  return `scene:${save.scene}`;
++}
++
++export function makeRecord(
++  save: Save,
++  opts: { kind: "manual" | "auto"; playSeconds: number; gameVersion: string; now?: Date; migratedFrom?: string },
++): SlotRecord {
++  const now = opts.now ?? new Date();
++  const rec: SlotRecord = {
++    save_schema: SAVE_SCHEMA,
++    game_version: opts.gameVersion,
++    timestamp_utc: now.toISOString(),
++    utc_offset_min: -now.getTimezoneOffset(),
++    play_seconds: Math.max(0, Math.floor(opts.playSeconds || 0)),
++    scene_index: storySceneIndex(save),
++    label_key: labelKey(save),
++    thumbnail: null,
++    kind: opts.kind,
++    save,
++  };
++  if (opts.migratedFrom) rec.migrated_from = opts.migratedFrom;
++  return rec;
++}
++
++// ---------------------------------------------------------------- read / validate
++
++function isObj(v: unknown): v is Record<string, unknown> {
++  return typeof v === "object" && v !== null && !Array.isArray(v);
++}
++
++/** Shape check for a stored record. Returns a reason string when it is not usable. */
++export function recordProblem(v: unknown): string | null {
++  if (!isObj(v)) return "not an object";
++  if (typeof v.save_schema !== "number") return "no save_schema";
++  if (typeof v.timestamp_utc !== "string") return "no timestamp";
++  const s = v.save;
++  if (!isObj(s)) return "no save payload";
++  if (typeof s.day !== "number" || !isObj(s.affinity) || !isObj(s.flags) || typeof s.scene !== "string") return "save payload incomplete";
++  for (const n of Object.values(s.affinity)) if (typeof n !== "number" || !Number.isFinite(n)) return "affinity not numeric";
++  return null;
++}
++
++function parse(raw: string | null): { ok: true; value: SlotRecord } | { ok: false; reason: string; schema?: number } {
++  if (raw === null) return { ok: false, reason: "missing" };
++  let v: unknown;
++  try {
++    v = JSON.parse(raw);
++  } catch {
++    return { ok: false, reason: "not JSON" };
++  }
++  if (isObj(v) && typeof v.save_schema === "number" && v.save_schema > SAVE_SCHEMA) return { ok: false, reason: "newer", schema: v.save_schema };
++  const why = recordProblem(v);
++  return why ? { ok: false, reason: why } : { ok: true, value: v as SlotRecord };
++}
++
++export function readSlot(id: SlotId, s: Store | null = store()): SlotState {
++  if (!s) return { id, state: "empty" };
++  const mainRaw = s.getItem(slotKey(id));
++  const bakRaw = s.getItem(bakKey(id));
++  if (mainRaw === null && bakRaw === null) return { id, state: "empty" };
++  const main = parse(mainRaw);
++  if (main.ok) return { id, state: "ok", record: main.value, fromBackup: false };
++  if (main.reason === "newer") return { id, state: "newer", schema: main.schema ?? SAVE_SCHEMA + 1 };
++  const bak = parse(bakRaw);
++  if (bak.ok) return { id, state: "ok", record: bak.value, fromBackup: true };
++  if (bak.reason === "newer") return { id, state: "newer", schema: bak.schema ?? SAVE_SCHEMA + 1 };
++  return { id, state: "damaged", reason: mainRaw === null ? "main missing, backup unreadable" : `main ${main.reason}; backup ${bak.reason}` };
++}
++
++export function listSlots(s: Store | null = store()): SlotState[] {
++  return SLOT_IDS.map((id) => readSlot(id, s));
++}
++
++// ---------------------------------------------------------------- write
++
++export type WriteResult = { ok: true; record: SlotRecord } | { ok: false; reason: string };
++
++/** Atomic write: tmp, read the tmp back, keep the old main as .bak, then main, then drop tmp. Nothing else is written. */
++export function writeRecord(id: SlotId, rec: SlotRecord, s: Store | null = store()): WriteResult {
++  if (!s) return { ok: false, reason: "no storage" };
++  if (testSpawnActive()) return { ok: false, reason: "test spawn: saves are off" };
++  const json = JSON.stringify(rec);
++  try {
++    s.setItem(tmpKey(id), json);
++    const back = parse(s.getItem(tmpKey(id)));
++    if (!back.ok) {
++      s.removeItem(tmpKey(id));
++      return { ok: false, reason: `tmp read-back failed (${back.reason})` };
++    }
++    const prev = s.getItem(slotKey(id));
++    if (prev !== null && parse(prev).ok) s.setItem(bakKey(id), prev);
++    s.setItem(slotKey(id), json);
++    s.removeItem(tmpKey(id));
++    if (s.getItem(slotKey(id)) !== json) return { ok: false, reason: "main read-back differs" };
++    return { ok: true, record: rec };
++  } catch (e) {
++    try {
++      s.removeItem(tmpKey(id));
++    } catch {
++      /* ignore */
++    }
++    return { ok: false, reason: e instanceof Error ? e.message : "storage error" };
++  }
++}
++
++/** Manual slots only (the autosave row offers no Save). */
++export function saveManual(id: ManualSlot, save: Save, playSeconds: number, gameVersion: string, now?: Date): WriteResult {
++  return writeRecord(id, makeRecord(save, { kind: "manual", playSeconds, gameVersion, now }));
++}
++
++/** The one autosave record (S2 / A1): always `wcd/auto.json`, never a second autosave key. */
++export function writeAutosave(save: Save, playSeconds: number, gameVersion: string, now?: Date): WriteResult {
++  return writeRecord("auto", makeRecord(save, { kind: "auto", playSeconds, gameVersion, now }));
++}
++
++/** Delete a manual slot: its main record, .tmp and .bak (§3.3). Not offered on the autosave row. */
++export function deleteManual(id: ManualSlot, s: Store | null = store()): boolean {
++  if (!s || testSpawnActive()) return false;
++  s.removeItem(slotKey(id));
++  s.removeItem(tmpKey(id));
++  s.removeItem(bakKey(id));
++  return true;
++}
++
++// ---------------------------------------------------------------- load
++
++function readLedger(s: Store | null): { trueLocked: boolean } | null {
++  try {
++    const raw = s?.getItem(REFUSE_LEDGER_KEY) ?? null;
++    return raw ? (JSON.parse(raw) as { trueLocked: boolean }) : null;
++  } catch {
++    return null;
++  }
++}
++
++/**
++ * The Save a slot load hands to the game: normalizeSave (older versions migrate on load; legal negatives kept), the
++ * refuse ledger applied as on a manual load, and `started` set.
++ */
++export function saveForLoad(rec: SlotRecord, s: Store | null = store()): Save {
++  const normal = normalizeSave({ ...rec.save, started: true });
++  return reconcileManualLoad(normal, readLedger(s));
++}
++
++/** Newest record across manual and auto slots (Continue rule, §1). */
++export function newestSlot(states: SlotState[] = listSlots()): Extract<SlotState, { state: "ok" }> | null {
++  let best: Extract<SlotState, { state: "ok" }> | null = null;
++  for (const st of states) {
++    if (st.state !== "ok") continue;
++    if (!best || Date.parse(st.record.timestamp_utc) > Date.parse(best.record.timestamp_utc)) best = st;
++  }
++  return best;
++}
++
++// ---------------------------------------------------------------- migration of the old single save
++
++export type Migration =
++  | { status: "done" }
++  | { status: "none" }
++  | { status: "migrated"; slot: SlotId }
++  | { status: "kept-copy"; reason: string }
++  | { status: "hold"; reason: string };
++
++let migration: Migration | null = null;
++
++/** Stable JSON (sorted keys) for the read-back comparison. */
++export function stableJson(v: unknown): string {
++  if (Array.isArray(v)) return `[${v.map(stableJson).join(",")}]`;
++  if (isObj(v)) return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stableJson(v[k])}`).join(",")}}`;
++  return JSON.stringify(v) ?? "null";
++}
++
++function hash(text: string): string {
++  let h = 0x811c9dc5;
++  for (let i = 0; i < text.length; i++) {
++    h ^= text.charCodeAt(i);
++    h = Math.imul(h, 0x01000193) >>> 0;
++  }
++  return h.toString(16).padStart(8, "0");
++}
++
++/**
++ * Copy the old single save into the first empty manual slot, once. The copy is read back and compared field for field
++ * (stable JSON) with the normalized payload, and a v2 save's affinity must equal the stored values exactly (no clamp).
++ * Only then is MIGRATION_KEY written. A storage failure (write or read-back) holds the old key: legacyWriteAllowed()
++ * returns false for the rest of the session and the next launch tries again. An old save that cannot go into a slot
++ * (not JSON, partial, does not normalize, or no empty manual slot) is copied byte for byte to KEEP_COPY_KEY first.
++ */
++export function migrateLegacyOnce(gameVersion: string = BUILD_TAG, s: Store | null = store(), now?: Date): Migration {
++  if (!s) return { status: "none" };
++  if (testSpawnActive()) return { status: "hold", reason: "test spawn" };
++  if (s.getItem(MIGRATION_KEY) !== null) return { status: "done" };
++  const raw = s.getItem(LEGACY_KEY);
++  const mark = (m: Record<string, unknown>) => s.setItem(MIGRATION_KEY, JSON.stringify({ ...m, at: (now ?? new Date()).toISOString() }));
++  // Anything that is not a storage failure keeps the old bytes under KEEP_COPY_KEY and lets the game go on.
++  const keep = (why: string): Migration => {
++    if (raw === null) return { status: "none" };
++    if (s.getItem(KEEP_COPY_KEY) === null) s.setItem(KEEP_COPY_KEY, raw);
++    if (s.getItem(KEEP_COPY_KEY) === null) return { status: "hold", reason: "could not keep a copy of the old save" };
++    mark({ status: "kept-copy", why, from: LEGACY_KEY, len: raw.length, hash: hash(raw) });
++    return { status: "kept-copy", reason: why };
++  };
++  try {
++    if (raw === null) {
++      mark({ status: "none" });
++      return { status: "none" };
++    }
++    let parsed: unknown;
++    try {
++      parsed = JSON.parse(raw);
++    } catch {
++      return keep("not JSON");
++    }
++    const st = isObj(parsed) && isObj(parsed.state) ? parsed.state : null;
++    const old = st && isObj(st.save) ? (st.save as unknown as Save) : null;
++    if (!old || !old.started) {
++      mark({ status: "none", from: LEGACY_KEY, len: raw.length, hash: hash(raw) });
++      return { status: "none" };
++    }
++    if (!isObj(old.affinity) || !isObj(old.flags) || typeof old.day !== "number") return keep("partial save");
++    const target = MANUAL_SLOTS.find((id) => readSlot(id, s).state === "empty");
++    if (target === undefined) return keep("no empty manual slot");
++    let save: Save;
++    try {
++      save = normalizeSave(old);
++    } catch {
++      return keep("old save does not normalize");
++    }
++    const w = writeRecord(target, makeRecord(save, { kind: "manual", playSeconds: 0, gameVersion, now, migratedFrom: LEGACY_KEY }), s);
++    if (!w.ok) return { status: "hold", reason: w.reason };
++    const back = readSlot(target, s);
++    const sameAll = back.state === "ok" && !back.fromBackup && stableJson(back.record.save) === stableJson(save);
++    const v2 = old.version === SAVE_VERSION;
++    const sameAffinity =
++      back.state === "ok" &&
++      Object.entries(v2 ? old.affinity : save.affinity).every(([who, n]) => back.record.save.affinity[who as keyof Save["affinity"]] === n);
++    if (!sameAll || !sameAffinity) {
++      s.removeItem(slotKey(target));
++      s.removeItem(bakKey(target));
++      return { status: "hold", reason: "migrated copy did not read back identical" };
++    }
++    mark({ status: "migrated", slot: target, from: LEGACY_KEY, len: raw.length, hash: hash(raw) });
++    if (s.getItem(MIGRATION_KEY) === null) return { status: "hold", reason: "migration marker not written" };
++    return { status: "migrated", slot: target };
++  } catch (e) {
++    return { status: "hold", reason: e instanceof Error ? e.message : "migration error" };
++  }
++}
++
++/** Run the migration once per session (cached). */
++export function ensureMigrated(gameVersion?: string): Migration {
++  if (!migration || migration.status === "hold") migration = migrateLegacyOnce(gameVersion);
++  return migration;
++}
++
++export function migrationState(): Migration | null {
++  return migration;
++}
++
++/** store.ts persist guard: the old key may be written or removed only after a verified copy exists (or none was needed). */
++export function legacyWriteAllowed(name: string): boolean {
++  if (name !== LEGACY_KEY) return true;
++  return ensureMigrated().status !== "hold";
++}
++
++/** Tests only: forget the per-session cache. */
++export function resetMigrationCache(): void {
++  migration = null;
++}
++
++// ---------------------------------------------------------------- play time
++
++export function readPlaySeconds(s: Store | null = store()): number {
++  try {
++    const v = JSON.parse(s?.getItem(PLAY_KEY) ?? "null") as { seconds?: unknown } | null;
++    return typeof v?.seconds === "number" && v.seconds >= 0 ? v.seconds : 0;
++  } catch {
++    return 0;
++  }
++}
++
++export function writePlaySeconds(seconds: number, s: Store | null = store()): void {
++  if (!s || testSpawnActive()) return;
++  try {
++    s.setItem(PLAY_KEY, JSON.stringify({ seconds: Math.max(0, Math.floor(seconds)) }));
++  } catch {
++    /* play time is display only */
++  }
++}
++
++export function fmtPlay(seconds: number): string {
++  const m = Math.floor(seconds / 60);
++  return `${Math.floor(m / 60)}h ${m % 60}m`;
++}
+--- a/src/game/settings.ts
++++ b/src/game/settings.ts
+@@ -0,0 +1,175 @@
++// rc7-save-settings (save-settings.md v0.2 §4, §9 Settings; owner S4-S7, Dec 5, 2026 4:11 PM CT).
++// Device-local settings, not part of any save slot. Loaded before the title draws (module load), written atomically
++// (tmp -> read back -> main). A missing or broken record falls back to defaults; unknown keys are ignored.
++import { testSpawnActive } from "./testspawn";
++
++export const SETTINGS_KEY = "wcd/settings.json";
++/** Four tabs only. No Video tab in v1 (S7). */
++export const SETTINGS_TABS = ["accessibility", "gameplay", "controls", "audio"] as const;
++export type SettingsTab = (typeof SETTINGS_TABS)[number];
++/** S4 / T1. */
++export const TEXT_SIZES = [100, 115, 130] as const;
++export type TextSize = (typeof TEXT_SIZES)[number];
++/** S5 / P1. */
++export const PALETTES = ["default", "high"] as const;
++export type Palette = (typeof PALETTES)[number];
++/** S6 / B1: Master, Music, SFX only. Voice / UI / Ambience are out of v1. */
++export const AUDIO_BUSES = ["master", "music", "sfx"] as const;
++export type AudioBus = (typeof AUDIO_BUSES)[number];
++export const SLIDER_STEP = 5;
++
++export type Settings = {
++  textSize: TextSize;
++  reduceMotion: boolean;
++  palette: Palette;
++  confirmLeave: boolean;
++  romanceFraming: boolean;
++  difficulty: "story" | "normal";
++  master: number;
++  music: number;
++  sfx: number;
++  /** Separate flag; never zeroes the stored slider values (§4.4). */
++  mute: boolean;
++};
++
++export function defaultSettings(systemReduce = prefersReducedMotion()): Settings {
++  return {
++    textSize: 100,
++    reduceMotion: systemReduce,
++    palette: "default",
++    confirmLeave: true,
++    romanceFraming: true,
++    difficulty: "normal",
++    master: 100,
++    music: 100,
++    sfx: 100,
++    mute: false,
++  };
++}
++
++function prefersReducedMotion(): boolean {
++  try {
++    return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
++  } catch {
++    return false;
++  }
++}
++
++function slider(v: unknown, d: number): number {
++  if (typeof v !== "number" || !Number.isFinite(v)) return d;
++  return Math.max(0, Math.min(100, Math.round(v / SLIDER_STEP) * SLIDER_STEP));
++}
++
++/** Keep known keys with legal values; everything else falls back to the default. */
++export function sanitizeSettings(v: unknown, base: Settings = defaultSettings()): Settings {
++  const o = (typeof v === "object" && v !== null ? v : {}) as Record<string, unknown>;
++  const bool = (k: keyof Settings) => (typeof o[k] === "boolean" ? (o[k] as boolean) : (base[k] as boolean));
++  return {
++    textSize: (TEXT_SIZES as readonly unknown[]).includes(o.textSize) ? (o.textSize as TextSize) : base.textSize,
++    reduceMotion: bool("reduceMotion"),
++    palette: (PALETTES as readonly unknown[]).includes(o.palette) ? (o.palette as Palette) : base.palette,
++    confirmLeave: bool("confirmLeave"),
++    romanceFraming: bool("romanceFraming"),
++    difficulty: o.difficulty === "story" || o.difficulty === "normal" ? o.difficulty : base.difficulty,
++    master: slider(o.master, base.master),
++    music: slider(o.music, base.music),
++    sfx: slider(o.sfx, base.sfx),
++    mute: bool("mute"),
++  };
++}
++
++type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
++const store = (): Store | null => (globalThis as { localStorage?: Store }).localStorage ?? null;
++
++export function readSettings(s: Store | null = store()): Settings {
++  try {
++    const raw = s?.getItem(SETTINGS_KEY) ?? null;
++    return raw === null ? defaultSettings() : sanitizeSettings(JSON.parse(raw));
++  } catch {
++    return defaultSettings();
++  }
++}
++
++export function writeSettings(next: Settings, s: Store | null = store()): boolean {
++  if (!s || testSpawnActive()) return false;
++  const json = JSON.stringify(sanitizeSettings(next));
++  try {
++    s.setItem(`${SETTINGS_KEY}.tmp`, json);
++    if (s.getItem(`${SETTINGS_KEY}.tmp`) !== json) return false;
++    s.setItem(SETTINGS_KEY, json);
++    s.removeItem(`${SETTINGS_KEY}.tmp`);
++    return true;
++  } catch {
++    return false;
++  }
++}
++
++// ---------------------------------------------------------------- live state + listeners
++
++let current: Settings | null = null;
++const listeners = new Set<(s: Settings) => void>();
++
++export function getSettings(): Settings {
++  if (!current) current = readSettings();
++  return current;
++}
++
++export function onSettings(fn: (s: Settings) => void): () => void {
++  listeners.add(fn);
++  return () => listeners.delete(fn);
++}
++
++/** Apply live (menu-suite: rows apply immediately) and persist. */
++export function updateSettings(patch: Partial<Settings>): Settings {
++  const next = sanitizeSettings({ ...getSettings(), ...patch });
++  current = next;
++  writeSettings(next);
++  applySettings(next);
++  for (const fn of listeners) fn(next);
++  return next;
++}
++
++/** Tests only. */
++export function resetSettingsCache(): void {
++  current = null;
++}
++
++// ---------------------------------------------------------------- audio
++
++/** Effective gain 0..1 for a bus: master x bus, or 0 while muted. The stored sliders are not changed by Mute. */
++export function busGain(bus: Exclude<AudioBus, "master">, s: Settings = getSettings()): number {
++  if (s.mute) return 0;
++  return (s.master / 100) * (s[bus] / 100);
++}
++
++// ---------------------------------------------------------------- document
++
++/**
++ * High-distinction palette (S5 / P1). The spec names the palette but gives no token values; these are provisional:
++ * lighter line and mute tokens for contrast, plus a 2 px outline on buttons so state never rests on colour alone.
++ */
++export const HIGH_DISTINCTION_CSS = `
++html[data-wcd-palette="high"] {
++  --color-line: #8fa3bd;
++  --color-mute: #d6cdbf;
++  --color-amber: #ffb547;
++  --color-brick: #ff6a4f;
++}
++html[data-wcd-palette="high"] button { outline: 2px solid var(--color-line); outline-offset: 1px; }
++html[data-wcd-reduce-motion="on"] .game-root * { animation: none !important; transition: none !important; }
++`;
++
++/** Text size scales the root font size; Tailwind sizes are rem-based, so the whole UI follows. */
++export function applySettings(s: Settings = getSettings(), doc: Document | undefined = typeof document === "undefined" ? undefined : document): void {
++  if (!doc?.documentElement) return;
++  const root = doc.documentElement;
++  root.style.fontSize = s.textSize === 100 ? "" : `${s.textSize}%`;
++  root.setAttribute("data-wcd-palette", s.palette);
++  root.setAttribute("data-wcd-reduce-motion", s.reduceMotion ? "on" : "off");
++  if (!doc.getElementById("wcd-settings-css")) {
++    const el = doc.createElement("style");
++    el.id = "wcd-settings-css";
++    el.textContent = HIGH_DISTINCTION_CSS;
++    doc.head?.appendChild(el);
++  }
++}
+--- a/src/game/store.ts
++++ b/src/game/store.ts
+@@ -89,14 +89,18 @@
+   localStorage.setItem(SAVE_BACKUP_KEY, raw);
+ }
+ 
++// rc7-save-settings: wcd-save-v1 stays the Continue state, but it is not written or removed until the save-slot
++// migration has a verified copy of it (save-slots.ts legacyWriteAllowed).
++import { legacyWriteAllowed } from "./save-slots";
++import { getSettings } from "./settings";
+ const guard = {
+   getItem: (name: string) => {
+     if (typeof window === "undefined" || liveSession) return null;
+     return localStorage.getItem(name);
+   },
+   // rc7-testspawn: under a known ?spawn nothing is written or removed (no autosave); without one, unchanged.
+-  setItem: (name: string, value: string) => (testSpawnActive() ? undefined : localStorage.setItem(name, value)),
+-  removeItem: (name: string) => (testSpawnActive() ? undefined : localStorage.removeItem(name)),
++  setItem: (name: string, value: string) => (testSpawnActive() || !legacyWriteAllowed(name) ? undefined : localStorage.setItem(name, value)),
++  removeItem: (name: string) => (testSpawnActive() || !legacyWriteAllowed(name) ? undefined : localStorage.removeItem(name)),
+ };
+ 
+ function aliasNode(node: string, save: Save) {
+@@ -437,7 +441,7 @@
+       popupChoose: (option) => {
+         const { popup, save } = get();
+         if (!popup?.ready || !popup.options.includes(option)) return;
+-        if (option === "leave" && !popup.armed) {
++        if (option === "leave" && !popup.armed && getSettings().confirmLeave) { // rc7-save-settings: Settings > Confirm Leave (default on)
+           set({ popup: { ...popup, armed: true } });
+           return;
+         }
+--- a/scripts/wcd-rc7-save-settings.test.mjs
++++ b/scripts/wcd-rc7-save-settings.test.mjs
+@@ -0,0 +1,368 @@
++// rc7-save-settings (save-settings.md v0.2 §9; owner S1-S7 Dec 5, 2026 4:11 PM CT; GM review §6).
++// 3 manual slots + 1 autosave row, the old single save migrated into a slot, negatives never clamped, settings.
++import { test, beforeEach } from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { createJiti } from "jiti";
++
++const mem = new Map();
++let failSet = null; // (key) => boolean: simulate a storage failure
++const ops = [];
++globalThis.localStorage = {
++  getItem: (k) => (mem.has(k) ? mem.get(k) : null),
++  setItem: (k, v) => {
++    if (failSet && failSet(k)) throw new Error("QuotaExceededError");
++    ops.push(["set", k]);
++    mem.set(k, String(v));
++  },
++  removeItem: (k) => {
++    ops.push(["rm", k]);
++    mem.delete(k);
++  },
++};
++globalThis.window ??= globalThis;
++const jiti = createJiti(import.meta.url);
++const S = await jiti.import("../src/game/save-slots.ts");
++const T = await jiti.import("../src/game/settings.ts");
++const M = await jiti.import("../src/game/save-menu.ts");
++const { useGame } = await jiti.import("../src/game/store.ts");
++const { freshSave } = await jiti.import("../src/game/content.ts");
++const { normalizeSave } = await jiti.import("../src/game/logic.ts");
++const { fmtAffinity } = await jiti.import("../src/game/affinity.ts");
++const { BUILD_TAG } = await jiti.import("../src/game/build.ts");
++const src = (f) => readFileSync(new URL(`../src/game/${f}`, import.meta.url), "utf8");
++
++const NEG = { riley: -150.5, amber: -499, lily: 0, anya: 12.5, jess: -1, sarah: 290, olivia: -20 };
++/** A save with every queued package's state: Act I/II flags, raw affinity decimals, later-gates flags, city-map fog. */
++function stackedSave(extra = {}) {
++  const base = { ...freshSave(), started: true, scene: "basement", day: 9 };
++  return {
++    ...base,
++    affinity: { ...NEG },
++    flags: {
++      ...base.flags,
++      act1_v42b_s1_done: true,
++      anya_setlist: true,
++      lily_home_done: true,
++      lily_home_turnaway: true,
++      olivia_secondDate_done: true,
++      olivia_secondDate_turnaway: true,
++    },
++    walkedCollectors: ["south-0", "south-3", "south-5"],
++    ...extra,
++  };
++}
++const legacyBlob = (save, version = 2) => JSON.stringify({ state: { save }, version });
++
++beforeEach(() => {
++  mem.clear();
++  ops.length = 0;
++  failSet = null;
++  S.resetMigrationCache();
++  T.resetSettingsCache();
++  M.useMenus.setState({ screen: null, confirm: null, newGame: false, notice: null });
++});
++
++test("BUILD_TAG is rc7-save-settings", () => assert.equal(BUILD_TAG, "rc7-save-settings"));
++
++test("slot list is 3 manual slots + 1 autosave row (S1 / C1)", () => {
++  assert.deepEqual([...S.SLOT_IDS], ["auto", 1, 2, 3]);
++  assert.deepEqual([...S.MANUAL_SLOTS], [1, 2, 3]);
++  assert.deepEqual(S.listSlots().map((x) => x.state), ["empty", "empty", "empty", "empty"]);
++  assert.equal(S.slotKey("auto"), "wcd/auto.json");
++  assert.equal(S.slotKey(2), "wcd/slot_2.json");
++});
++
++test("slot save then load round-trips the whole Save, negatives and unknown fields included", () => {
++  const save = normalizeSave(stackedSave());
++  const r = S.saveManual(1, save, 4321, "rc7-save-settings");
++  assert.ok(r.ok);
++  const st = S.readSlot(1);
++  assert.equal(st.state, "ok");
++  assert.equal(S.stableJson(st.record.save), S.stableJson(save));
++  assert.equal(st.record.play_seconds, 4321);
++  assert.equal(st.record.save_schema, S.SAVE_SCHEMA);
++  assert.match(st.record.timestamp_utc, /Z$/);
++  const loaded = S.saveForLoad(st.record);
++  assert.deepEqual(loaded.affinity, NEG, "load never clamps legal negatives");
++  assert.deepEqual(loaded.walkedCollectors, ["south-0", "south-3", "south-5"], "city-map fog (a list of hood ids) rides along");
++  assert.equal(loaded.flags.lily_home_turnaway, true);
++  assert.equal(loaded.flags.olivia_secondDate_done, true);
++  assert.equal(mem.has("wcd/slot_1.json.tmp"), false, "tmp is cleared after the atomic write");
++});
++
++test("city-map fog is a list of hood ids: it saves and loads unchanged; an older save without it loads seeded; an old object-shaped draft never breaks a load", () => {
++  const fog = ["south-0", "south-3", "south-5"];
++  S.saveManual(1, normalizeSave(stackedSave({ walkedCollectors: fog })), 1, "x");
++  assert.deepEqual(S.saveForLoad(S.readSlot(1).record).walkedCollectors, fog, "no id dropped, none added, order kept");
++  mem.clear();
++  S.resetMigrationCache();
++  const older = stackedSave();
++  delete older.walkedCollectors;
++  mem.set("wcd-save-v1", legacyBlob(older));
++  assert.deepEqual(S.migrateLegacyOnce("rc7-save-settings"), { status: "migrated", slot: 1 });
++  const seeded = S.saveForLoad(S.readSlot(1).record).walkedCollectors;
++  assert.ok(Array.isArray(seeded) && seeded.includes("south-0"), "an old save loads with city-map's seed (Bronzeville), as a list");
++  const rec = S.readSlot(1).record;
++  const draft = S.saveForLoad({ ...rec, save: { ...rec.save, walkedCollectors: { bronzeville: [1, 2, 3], loop: [7] } } }).walkedCollectors;
++  assert.ok(Array.isArray(draft) && draft.includes("south-0"), "a non-list value is replaced by the seed, not carried or thrown");
++  assert.deepEqual(S.saveForLoad(rec).affinity, NEG, "negatives untouched");
++});
++
++test("header: placeholder scene index (1-293) and play time; label key", () => {
++  const save = { ...stackedSave(), tally: { ...freshSave().tally, skippableAttended: [24, 3] } };
++  const rec = S.makeRecord(save, { kind: "manual", playSeconds: 24120, gameVersion: "x" });
++  assert.equal(rec.scene_index, 24);
++  assert.equal(S.fmtPlay(24120), "6h 42m");
++  assert.equal(rec.label_key, "scene:basement");
++  assert.equal(S.storySceneIndex({ flags: {}, tally: { skippableAttended: [] } }), null);
++  assert.equal(rec.thumbnail, null, "no live capture; the list draws the placeholder");
++});
++
++test("overwrite: a used slot keeps the old record as .bak; the screen routes used slots through the overwrite confirm", () => {
++  const a = normalizeSave(stackedSave({ day: 3 }));
++  const b = normalizeSave(stackedSave({ day: 4 }));
++  S.saveManual(2, a, 1, "x");
++  S.saveManual(2, b, 2, "x");
++  assert.equal(S.readSlot(2).record.save.day, 4);
++  assert.equal(JSON.parse(mem.get("wcd/slot_2.json.bak")).save.day, 3);
++  const v = src("save-settings-view.tsx");
++  assert.match(v, /if \(st\.state === "empty"\) \{[\s\S]*?saveToSlot\(slot\);\s*\} else useMenus\.setState\(\{ confirm: \{ kind: "overwrite", slot \} \}\);/);
++  assert.match(v, /ref=\{cancelRef\}[\s\S]*?Cancel/, "Cancel is the default focus");
++});
++
++test("menu save / load: saveToSlot then loadSlot restores the run through continueGame", () => {
++  const save = normalizeSave(stackedSave({ day: 6 }));
++  useGame.setState({ save, mode: "pause" });
++  assert.ok(M.saveToSlot(3).ok);
++  useGame.setState({ save: normalizeSave(stackedSave({ day: 1, affinity: { ...NEG, riley: 5 } })), mode: "pause" });
++  assert.equal(M.unsavedProgress(), true);
++  assert.equal(M.loadSlot(3), true);
++  const st = useGame.getState();
++  assert.equal(st.save.day, 6);
++  assert.equal(st.save.affinity.riley, -150.5);
++  assert.notEqual(st.mode, "pause");
++  assert.equal(M.unsavedProgress(), false);
++});
++
++test("delete removes main, .tmp and .bak; the autosave row offers no delete", () => {
++  S.saveManual(1, normalizeSave(stackedSave()), 0, "x");
++  S.saveManual(1, normalizeSave(stackedSave()), 0, "x");
++  mem.set("wcd/slot_1.json.tmp", "x");
++  assert.equal(S.deleteManual(1), true);
++  assert.equal([...mem.keys()].some((k) => k.startsWith("wcd/slot_1")), false);
++  assert.match(src("save-settings-view.tsx"), /const canDelete = sel !== "auto"/);
++});
++
++test("autosave fires on a day advance and a floor checkpoint, and keeps one file", () => {
++  M.installSaveMenu();
++  const save = normalizeSave(stackedSave({ day: 2 }));
++  useGame.setState({ save, mode: "play" });
++  assert.equal(S.readSlot("auto").state, "empty");
++  useGame.setState({ save: { ...save, day: 3 } });
++  assert.equal(S.readSlot("auto").record.save.day, 3, "day advance");
++  useGame.setState({ save: { ...save, day: 10 } });
++  assert.equal(S.readSlot("auto").record.save.day, 10, "multi-day sleep skip is one day jump");
++  const run = { dungeon: "factory", floor: 1 };
++  useGame.setState({ save: { ...save, day: 10, scene: "dungeon", dreamRun: { ...run } } });
++  const before = mem.get("wcd/auto.json");
++  useGame.setState({ save: { ...save, day: 10, scene: "dungeon", dreamRun: { ...run, floor: 2 } } });
++  assert.notEqual(mem.get("wcd/auto.json"), before, "floor checkpoint");
++  assert.equal(S.readSlot("auto").record.save.dreamRun.floor, 2);
++  assert.equal(S.readSlot("auto").record.kind, "auto");
++  const autoKeys = [...mem.keys()].filter((k) => /auto/.test(k));
++  assert.deepEqual(autoKeys.sort(), ["wcd/auto.json", "wcd/auto.json.bak"], "one autosave record (+ its fallback)");
++  assert.equal(S.listSlots().filter((x) => x.state === "ok" && x.record.kind === "auto").length, 1);
++});
++
++test("autosave does not fire on title, on a load, or on a plain state change", () => {
++  M.installSaveMenu();
++  const save = normalizeSave(stackedSave({ day: 2 }));
++  useGame.setState({ save, mode: "title" });
++  useGame.setState({ save: { ...save, day: 5 }, mode: "title" });
++  assert.equal(S.readSlot("auto").state, "empty", "title");
++  useGame.setState({ save, mode: "play" });
++  useGame.setState({ save: { ...save, money: 99 } });
++  assert.equal(S.readSlot("auto").state, "empty", "no trigger");
++  S.saveManual(1, normalizeSave(stackedSave({ day: 40 })), 0, "x");
++  M.loadSlot(1);
++  assert.equal(S.readSlot("auto").state, "empty", "a load is not a day advance");
++  assert.equal(M.autosaveReason({ mode: "play", save }, { mode: "play", save: { ...save, day: 1 } }), null, "day going back is not an advance");
++});
++
++test("migration: today's live single save goes into Slot 1, verified, and the old key is never touched", () => {
++  const old = stackedSave({ version: 2 });
++  const raw = legacyBlob(old);
++  mem.set("wcd-save-v1", raw);
++  const m = S.migrateLegacyOnce("rc7-save-settings");
++  assert.deepEqual(m, { status: "migrated", slot: 1 });
++  assert.equal(mem.get("wcd-save-v1"), raw, "old key byte-identical");
++  const st = S.readSlot(1);
++  assert.equal(st.record.migrated_from, "wcd-save-v1");
++  assert.equal(st.record.kind, "manual");
++  assert.deepEqual(st.record.save.affinity, NEG, "negatives copied unchanged");
++  assert.equal(S.stableJson(st.record.save), S.stableJson(normalizeSave(old)));
++  assert.equal(JSON.parse(mem.get(S.MIGRATION_KEY)).status, "migrated");
++  assert.equal(S.readSlot("auto").state, "empty", "not put in the autosave row");
++  assert.deepEqual(S.migrateLegacyOnce(), { status: "done" }, "runs once");
++});
++
++test("migration: a Grok v1 save (persist version 0) migrates its affinity once through normalizeSave", () => {
++  const old = { ...freshSave(), started: true, version: 1, affinity: { ...freshSave().affinity, riley: 50, amber: -20 } };
++  mem.set("wcd-save-v1", legacyBlob(old, 0));
++  assert.equal(S.migrateLegacyOnce().status, "migrated");
++  assert.deepEqual(S.readSlot(1).record.save.affinity, normalizeSave(old).affinity);
++  assert.equal(S.readSlot(1).record.save.version, 2);
++});
++
++test("migration: corrupt or partial old saves are kept byte for byte; nothing is overwritten", () => {
++  mem.set("wcd-save-v1", "{not json");
++  assert.equal(S.migrateLegacyOnce().status, "kept-copy");
++  assert.equal(mem.get(S.KEEP_COPY_KEY), "{not json");
++  assert.equal(mem.get("wcd-save-v1"), "{not json");
++  mem.clear();
++  const partial = JSON.stringify({ state: { save: { started: true, day: 3 } }, version: 2 });
++  mem.set("wcd-save-v1", partial);
++  assert.equal(S.migrateLegacyOnce().status, "kept-copy");
++  assert.equal(mem.get(S.KEEP_COPY_KEY), partial);
++  assert.equal(S.readSlot(1).state, "empty");
++});
++
++test("migration: a storage failure holds the old key; the persist guard will not write or remove it", () => {
++  const raw = legacyBlob(stackedSave({ version: 2 }));
++  mem.set("wcd-save-v1", raw);
++  failSet = (k) => k.startsWith("wcd/slot_");
++  assert.equal(S.legacyWriteAllowed("wcd-save-v1"), false);
++  assert.equal(S.legacyWriteAllowed("something-else"), true);
++  useGame.setState({ save: normalizeSave(stackedSave({ day: 77 })), mode: "play" });
++  assert.equal(mem.get("wcd-save-v1"), raw, "old key untouched while held");
++  assert.equal(mem.has(S.MIGRATION_KEY), false, "retried next launch");
++  failSet = null;
++  assert.equal(S.legacyWriteAllowed("wcd-save-v1"), true, "retry succeeds once storage works");
++  assert.equal(S.readSlot(1).state, "ok");
++  assert.match(src("store.ts"), /setItem: \(name: string, value: string\) => \(testSpawnActive\(\) \|\| !legacyWriteAllowed\(name\) \? undefined/);
++  assert.match(src("store.ts"), /removeItem: \(name: string\) => \(testSpawnActive\(\) \|\| !legacyWriteAllowed\(name\) \? undefined/);
++});
++
++test("corrupt slots: main broken falls back to .bak; both broken is damaged; newer schema is refused", () => {
++  S.saveManual(1, normalizeSave(stackedSave({ day: 3 })), 0, "x");
++  S.saveManual(1, normalizeSave(stackedSave({ day: 4 })), 0, "x");
++  mem.set("wcd/slot_1.json", "{broken");
++  const st = S.readSlot(1);
++  assert.equal(st.state, "ok");
++  assert.equal(st.fromBackup, true);
++  assert.equal(st.record.save.day, 3);
++  mem.set("wcd/slot_1.json.bak", JSON.stringify({ save_schema: 1, timestamp_utc: "x", save: { day: 1 } }));
++  assert.equal(S.readSlot(1).state, "damaged", "partial payload is damaged, not loaded");
++  mem.set("wcd/slot_2.json", JSON.stringify({ save_schema: 99, timestamp_utc: "x", save: {} }));
++  assert.equal(S.readSlot(2).state, "newer");
++  assert.equal(M.loadSlot(2), false);
++  const aff = JSON.parse(JSON.stringify(S.makeRecord(normalizeSave(stackedSave()), { kind: "manual", playSeconds: 0, gameVersion: "x" })));
++  aff.save.affinity.riley = "lots";
++  mem.set("wcd/slot_3.json", JSON.stringify(aff));
++  assert.equal(S.readSlot(3).state, "damaged");
++});
++
++test("negative affinity is preserved in saving, loading and display", () => {
++  const save = normalizeSave(stackedSave());
++  S.writeAutosave(save, 0, "x");
++  const back = S.readSlot("auto").record.save;
++  assert.equal(back.affinity.riley, -150.5);
++  assert.equal(S.saveForLoad(S.readSlot("auto").record).affinity.amber, -499);
++  assert.equal(fmtAffinity(-150.5), "-150.5");
++  assert.equal(fmtAffinity(-499), "-499");
++  assert.match(src("overlay.tsx"), /value=\{save\.affinity\[c\.id\] - AFFINITY_RANGE\.min\}\s*max=\{AFFINITY_RANGE\.max - AFFINITY_RANGE\.min\}/, "Bonds bar still spans -500..+500");
++  for (const f of ["save-slots.ts", "save-menu.ts", "save-settings-view.tsx"]) {
++    assert.doesNotMatch(src(f), /Math\.max\(\s*0\s*,[^)]*affinity/, `${f} clamps no affinity`);
++  }
++});
++
++test("New Game never silently overwrites a slot: with a used slot it opens the Save picker", () => {
++  M.installSaveMenu();
++  S.saveManual(1, normalizeSave(stackedSave({ day: 12 })), 0, "x");
++  const keep = useGame.getState().save;
++  useGame.getState().newGame();
++  assert.equal(M.useMenus.getState().screen, "saveload");
++  assert.equal(M.useMenus.getState().newGame, true);
++  assert.equal(useGame.getState().save, keep, "nothing started yet");
++  M.startNewGame(2);
++  assert.equal(S.readSlot(2).record.save.day, 1);
++  assert.equal(S.readSlot(1).record.save.day, 12, "slot 1 untouched");
++});
++
++test("pause root: Resume, Save, Load, Settings, Journal, Quit to title; Quit and HUD Title ask first", () => {
++  const o = src("overlay.tsx");
++  const p = o.slice(o.indexOf("function PausePanel()"), o.indexOf("export function Overlay()"));
++  const labels = [...p.matchAll(/>([^<>{}]+)<\/Btn>/g)].map((m) => m[1].trim());
++  assert.deepEqual(labels, ["Resume", "Save", "Load", "Settings", "Journal", "Quit to title"]);
++  assert.match(o, /<Btn onClick=\{askQuit\}>Title<\/Btn>/);
++  useGame.setState({ mode: "pause" });
++  M.askQuit();
++  assert.deepEqual(M.useMenus.getState().confirm, { kind: "quit" });
++  assert.equal(useGame.getState().mode, "pause", "nothing leaves before the confirm");
++  M.quitToTitle();
++  assert.equal(useGame.getState().mode, "title");
++});
++
++test("quit-confirm copy is the spec sentence (save-settings.md section 2): no promise that Continue resumes the run", () => {
++  const v = src("save-settings-view.tsx").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
++  const SENTENCE = "Unsaved progress since $" + "{last ?? \"you started\"} will be lost.";
++  const quit = v.slice(v.indexOf("Quit to title?"), v.indexOf("action = \"Quit to title\""));
++  assert.ok(quit.includes(SENTENCE), "quit body is the spec sentence");
++  assert.ok(quit.includes("Your progress is in a save slot."), "a saved run keeps its own line");
++  assert.doesNotMatch(v, /still resumes/i);
++  assert.doesNotMatch(v, /Continue on the title/i);
++  assert.equal(v.split(SENTENCE).length - 1, 2, "same sentence on Load and on Quit");
++});
++
++test("text size and palette persist in settings.json and apply to the document", () => {
++  assert.deepEqual([...T.TEXT_SIZES], [100, 115, 130]);
++  assert.deepEqual([...T.PALETTES], ["default", "high"]);
++  T.updateSettings({ textSize: 115, palette: "high" });
++  T.resetSettingsCache();
++  const s = T.readSettings();
++  assert.equal(s.textSize, 115);
++  assert.equal(s.palette, "high");
++  const attrs = {};
++  const doc = {
++    documentElement: { style: {}, setAttribute: (k, v) => (attrs[k] = v) },
++    getElementById: () => null,
++    createElement: () => ({}),
++    head: { appendChild: () => {} },
++  };
++  T.applySettings(s, doc);
++  assert.equal(doc.documentElement.style.fontSize, "115%");
++  assert.equal(attrs["data-wcd-palette"], "high");
++  mem.set(T.SETTINGS_KEY, "{bad");
++  assert.equal(T.readSettings().textSize, 100, "broken file falls back to defaults");
++  mem.set(T.SETTINGS_KEY, JSON.stringify({ textSize: 175, palette: "neon", zoom: 3 }));
++  assert.deepEqual([T.readSettings().textSize, T.readSettings().palette], [100, "default"], "illegal values and unknown keys ignored");
++  assert.equal(Object.keys(JSON.parse(mem.get(T.SETTINGS_KEY))).includes("zoom"), true);
++  assert.equal([...mem.keys()].some((k) => k.startsWith("wcd/slot")), false, "settings are not in a slot");
++});
++
++test("audio: Master / Music / SFX only; sliders apply; Mute does not zero the sliders", () => {
++  assert.deepEqual([...T.AUDIO_BUSES], ["master", "music", "sfx"]);
++  T.updateSettings({ master: 80, music: 70, sfx: 100 });
++  assert.ok(Math.abs(T.busGain("music") - 0.56) < 1e-9);
++  assert.equal(T.busGain("sfx"), 0.8);
++  T.updateSettings({ mute: true });
++  assert.equal(T.busGain("music"), 0);
++  assert.deepEqual([T.getSettings().master, T.getSettings().music], [80, 70], "sliders kept");
++  T.updateSettings({ mute: false, music: 72 });
++  assert.equal(T.getSettings().music, 70, "step 5");
++  assert.match(src("audio.ts"), /busGain\("music"\)/, "the music loop reads the bus");
++});
++
++test("Settings has four tabs and no Video tab (S7)", () => {
++  assert.deepEqual([...T.SETTINGS_TABS], ["accessibility", "gameplay", "controls", "audio"]);
++  const code = (f) => src(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
++  assert.doesNotMatch(code("save-settings-view.tsx"), /video/i);
++  assert.doesNotMatch(code("settings.ts"), /video/i);
++});
++
++test("Confirm Leave setting gates the Leave double-tap; test spawn writes no slots", async () => {
++  assert.match(src("store.ts"), /option === "leave" && !popup\.armed && getSettings\(\)\.confirmLeave/);
++  assert.equal(T.defaultSettings(false).confirmLeave, true);
++  assert.match(src("save-slots.ts"), /if \(testSpawnActive\(\)\) return \{ ok: false, reason: "test spawn: saves are off" \};/);
++});

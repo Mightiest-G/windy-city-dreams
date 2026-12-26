@@ -1,0 +1,871 @@
+--- a/src/game/city-map.ts
++++ b/src/game/city-map.ts
+@@ -0,0 +1,199 @@
++/**
++ * rc7-city-map (Windy City Dreams): city map + waking minimap rules from docs/ui/city-map.md v0.2 §17
++ * (owner decisions Dec 5, 2026, 4:11 PM CT; GM v0.2 review). Pure helpers and config only; store.ts / overlay.tsx call in.
++ *
++ * Config values marked PLACEHOLDER have no ruled number yet. Change them here, not at the call sites.
++ */
++import type { Mode, Save, SceneId, Slot } from "./types";
++import { HOODS, hoodById, hudHoodAt, hudPlaceName, isDreamScene, type Hood } from "./neighborhoods";
++import { CTA_STAIR_FEET } from "./station";
++
++export type TravelHow = "walk" | "ride" | "bus" | "taxi";
++
++/**
++ * Time slots each travel method uses (OPEN-1, owner Dec 5: "every travel method uses a time slot").
++ * PLACEHOLDER: how many slots per method has no ruled number (GM: "a placeholder until a later ruling").
++ * Read through travelSlots(); never write a literal at a call site.
++ */
++export const TRAVEL_SLOTS: Record<TravelHow, number> = { walk: 1, ride: 1, bus: 1, taxi: 1 };
++export const TRAVEL_SLOTS_PLACEHOLDER = true;
++
++/** Bus fare: Canon §6 L211 ($3). The bus is always offered (OPEN-4). */
++export const BUS_FARE = 3;
++/** The L is free (OPEN-2). */
++export const L_FARE = 0;
++
++/** Modes during which game time does not advance (OPEN-5: the map). Other hud-panels are a later package. */
++export const TIME_PAUSED_MODES: readonly Mode[] = ["map"];
++
++/** Waking map key (city-map.md §11; save-settings.md §4.3 L174): M only, never with Ctrl / Cmd / Alt. */
++export const WAKING_MAP_KEY = "KeyM";
++/** Proposed wheel-log key (save-settings.md §4.3; dialogue-wheel.md §4). Reserved here so the map never takes it. */
++export const WHEEL_LOG_KEY_PROPOSED = "KeyK";
++
++/** PLACEHOLDER (no source; city-map.md §9 "range in metres has no source"): half-width of the waking minimap window. */
++export const MINIMAP_RANGE_M = 40;
++
++const ORDER: Slot[] = ["early", "morning", "afternoon", "evening", "night", "late"];
++
++export function travelSlots(how: TravelHow): number {
++  const n = TRAVEL_SLOTS[how];
++  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
++}
++
++/** Move the clock forward n phases, stopping at late night (same cap as the "slot" effect in logic.ts). */
++export function advanceSlots(save: Save, n: number): Save {
++  if (!(n > 0)) return save;
++  const i = ORDER.indexOf(save.slot);
++  if (i < 0) return save;
++  const slot = ORDER[Math.min(ORDER.length - 1, i + n)] ?? save.slot;
++  return slot === save.slot ? save : { ...save, slot };
++}
++
++export function timePaused(mode: Mode): boolean {
++  return TIME_PAUSED_MODES.includes(mode);
++}
++
++/**
++ * Does this keydown open the map panel?
++ * - Dungeon and other dream scenes: unchanged from the live build (M or L; grid-combat.md §6 / G14 is not this package).
++ * - Waking world: M only, and never while Ctrl, Cmd (meta) or Alt is held. L and K never open it.
++ */
++export function mapKeyOpens(
++  e: { code: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean },
++  scene: SceneId,
++): boolean {
++  if (scene === "dungeon" || isDreamScene(scene)) return e.code === "KeyM" || e.code === "KeyL";
++  if (e.ctrlKey || e.metaKey || e.altKey) return false;
++  return e.code === WAKING_MAP_KEY;
++}
++
++// ---- home stations (OPEN-7: both usable, the player picks) -------------------------------------------------
++
++export type HomeStationId = "sox-35th" | "35th-iit";
++export type HomeStation = { id: HomeStationId; name: string; line: "Red" | "Green"; x: number; z: number; placeholder: boolean };
++
++const HOME = HOODS.find((h) => h.home) as Hood;
++const SOX_FOOT = CTA_STAIR_FEET.find((f) => f.id === "35th-west") ?? CTA_STAIR_FEET[0]!;
++
++/**
++ * Where the L leaves Alex in the city (stations live in the city, user Nov 7). Sox-35th: the 35th Street stair foot of the
++ * built station. 35th-Bronzeville-IIT has no station in this build yet: PLACEHOLDER drop on the Bronzeville home pin.
++ */
++export const HOME_STATIONS: readonly HomeStation[] = [
++  { id: "sox-35th", name: "Sox-35th", line: "Red", x: SOX_FOOT.x, z: SOX_FOOT.z, placeholder: false },
++  { id: "35th-iit", name: "35th-Bronzeville-IIT", line: "Green", x: HOME.x, z: HOME.z, placeholder: true },
++];
++export const HOME_HOOD_ID = HOME.id;
++
++export function homeStation(id: string | undefined): HomeStation | undefined {
++  return HOME_STATIONS.find((s) => s.id === id);
++}
++
++/** L stops offered for a destination: both home stations for the home hood, one stop at the pin elsewhere. */
++export function lStops(hood: Hood): { station: HomeStationId | null; label: string }[] {
++  if (hood.home) return HOME_STATIONS.map((s) => ({ station: s.id, label: `L · ${s.id === "35th-iit" ? "35th–IIT" : s.name}` }));
++  return [{ station: null, label: "L" }];
++}
++
++/** City drop point for an L ride: the chosen home station, else the destination pin. */
++export function lDrop(hood: Hood, station?: string | null): { x: number; z: number; name: string | null } {
++  const s = hood.home ? (homeStation(station ?? undefined) ?? HOME_STATIONS[0]!) : undefined;
++  return s ? { x: s.x, z: s.z, name: s.name } : { x: hood.x, z: hood.z, name: null };
++}
++
++// ---- city fog (city-map.md §8, §8.1; OPEN-6) ---------------------------------------------------------------
++
++/** Day 1: Bronzeville only. */
++export const CITY_FOG_DAY1: readonly string[] = [HOME.id];
++
++const WOMEN_FLAGS = ["riley", "amber", "lily", "anya", "jess", "sarah", "olivia"] as const;
++
++/**
++ * Default for a save written before walkedCollectors existed: Bronzeville, the neighborhood at the saved drop point, and
++ * the blocks of each woman whose place Alex has already been to (outfit_<name> flags). Fog is display-only, so this
++ * never opens or closes travel; it only avoids showing a veteran save a fully fogged city.
++ */
++export function seedWalked(save: Pick<Save, "flags" | "mark">, mark: Save["mark"] = save.mark): string[] {
++  const out = new Set<string>(CITY_FOG_DAY1);
++  if (mark) {
++    const at = hudHoodAt(mark.x, mark.z);
++    if (at) out.add(at.id);
++  }
++  const flags = save.flags ?? {};
++  for (const w of WOMEN_FLAGS) {
++    if (!flags[`outfit_${w}`]) continue;
++    for (const h of HOODS) if (h.who === w) out.add(h.id);
++  }
++  return [...out];
++}
++
++/** Load-time normalizer: keep known ids (deduped, Bronzeville always), or seed an old save. */
++export function migrateWalked(save: Pick<Save, "flags" | "mark" | "walkedCollectors">, mark: Save["mark"] = save.mark): string[] {
++  const raw = (save as { walkedCollectors?: unknown }).walkedCollectors;
++  if (!Array.isArray(raw)) return seedWalked(save, mark);
++  const out = new Set<string>(CITY_FOG_DAY1);
++  for (const id of raw) if (typeof id === "string" && hoodById(id)) out.add(id);
++  return [...out];
++}
++
++/** normalizeSave's "nothing to migrate" test: the stored list is already exactly the normalized one. */
++export function walkedSettled(stored: unknown, normalized: readonly string[] | undefined): boolean {
++  return Array.isArray(stored) && Array.isArray(normalized) && stored.length === normalized.length && stored.every((id, i) => id === normalized[i]);
++}
++
++export function fogCleared(save: Pick<Save, "flags" | "mark" | "walkedCollectors">): readonly string[] {
++  return Array.isArray(save.walkedCollectors) ? save.walkedCollectors : seedWalked(save);
++}
++
++export function isCleared(save: Pick<Save, "flags" | "mark" | "walkedCollectors">, hoodId: string): boolean {
++  return fogCleared(save).includes(hoodId);
++}
++
++/** Alex walked a neighborhood's collector: clear its fog. Returns the same object when nothing changes. */
++export function walkHood(save: Save, hoodId: string): Save {
++  if (!hoodById(hoodId)) return save;
++  const have = fogCleared(save);
++  if (have.includes(hoodId)) return Array.isArray(save.walkedCollectors) ? save : { ...save, walkedCollectors: [...have] };
++  return { ...save, walkedCollectors: [...have, hoodId] };
++}
++
++// ---- waking minimap (city-map.md §9; OPEN-9 north-up) ------------------------------------------------------
++
++export const MINIMAP_SCENES: readonly SceneId[] = ["city", "bronzeville"];
++
++export type MiniPin = { kind: "house" | "rail" | "story" | "fog"; label: string; dx: number; dy: number };
++export type WakingMini = {
++  /** Map rotation in degrees. Always 0: north-up. */
++  rotation: 0;
++  /** Where the fixed N pip sits. */
++  north: "top";
++  /** Chevron rotation in degrees (screen, clockwise), from the facing; the map itself never turns. */
++  chevron: number;
++  label: string;
++  range: number;
++  pins: MiniPin[];
++};
++
++/** Screen offsets: north (-z) is up, east (+x) is right. */
++export function toMini(cx: number, cz: number, x: number, z: number): { dx: number; dy: number } {
++  return { dx: x - cx, dy: z - cz };
++}
++
++export function wakingMini(save: Save, x: number, z: number, yaw: number): WakingMini {
++  const chevron = Math.round(((-yaw * 180) / Math.PI) * 10) / 10 + 0; // + 0: no -0
++  if (save.scene !== "city") {
++    return { rotation: 0, north: "top", chevron, label: "Bronzeville", range: MINIMAP_RANGE_M, pins: [] };
++  }
++  const pins: MiniPin[] = [];
++  const near = (px: number, pz: number) => Math.abs(px - x) <= MINIMAP_RANGE_M && Math.abs(pz - z) <= MINIMAP_RANGE_M;
++  const cleared = fogCleared(save);
++  if (near(HOME.x, HOME.z)) pins.push({ kind: "house", label: "Parents' bungalow", ...toMini(x, z, HOME.x, HOME.z) });
++  for (const s of HOME_STATIONS) if (near(s.x, s.z)) pins.push({ kind: "rail", label: s.name, ...toMini(x, z, s.x, s.z) });
++  for (const h of HOODS) {
++    if (h.home || !near(h.x, h.z)) continue;
++    if (!cleared.includes(h.id)) pins.push({ kind: "fog", label: `${h.name} · unexplored`, ...toMini(x, z, h.x, h.z) });
++    else if (h.who) pins.push({ kind: "story", label: h.name, ...toMini(x, z, h.x, h.z) });
++  }
++  return { rotation: 0, north: "top", chevron, label: hudPlaceName(x, z), range: MINIMAP_RANGE_M, pins };
++}
+--- a/src/game/city-minimap-view.tsx
++++ b/src/game/city-minimap-view.tsx
+@@ -0,0 +1,85 @@
++/**
++ * rc7-city-map: the waking minimap (city-map.md §9; OPEN-9 north-up, one-neighborhood range).
++ * Display only. Desktop: 200 px card above the move stick (bottom-left). Phone: 112 px with a 44 px "Map ⤢" beside it.
++ * The map never rotates (north-up, fixed N pip); only the chevron turns with Alex. No dream mark (Map Hierarchy L486).
++ */
++import { useEffect, useState, type ReactNode } from "react";
++import { MINIMAP_SCENES, wakingMini, type WakingMini } from "./city-map";
++import { sim } from "./input";
++import { useGame } from "./store";
++import type { SceneId } from "./types";
++
++const GLYPH: Record<string, string> = { house: "⌂", rail: "▣", story: "●", fog: "░" };
++
++function useMini(): WakingMini {
++  const save = useGame((s) => s.save);
++  const [mini, setMini] = useState(() => wakingMini(save, sim.x, sim.z, sim.yaw));
++  useEffect(() => {
++    const tick = () => setMini(wakingMini(useGame.getState().save, sim.x, sim.z, sim.yaw));
++    tick();
++    const id = window.setInterval(tick, 200);
++    return () => window.clearInterval(id);
++  }, [save.scene, save.walkedCollectors]);
++  return mini;
++}
++
++export function WakingMinimap() {
++  const mini = useMini();
++  const setMode = useGame((s) => s.setMode);
++  const r = mini.range;
++  return (
++    <div className="pointer-events-auto flex items-end gap-2" data-testid="waking-minimap">
++      <button
++        type="button"
++        onClick={() => setMode("map")}
++        aria-label={`Minimap, north up. ${mini.label}. Open the L map`}
++        className="relative size-[112px] overflow-hidden rounded-card border border-line bg-ink/95 sm:size-[200px]"
++        data-north={mini.north}
++        data-rotation={mini.rotation}
++      >
++        <svg viewBox={`${-r} ${-r} ${2 * r} ${2 * r}`} className="absolute inset-0 size-full" aria-hidden="true">
++          <defs>
++            <pattern id="wcd-fog" width="4" height="4" patternUnits="userSpaceOnUse">
++              <circle cx="1" cy="1" r="0.7" fill="#9aa0a6" />
++            </pattern>
++          </defs>
++          <g transform={`rotate(${mini.rotation})`}>
++            <line x1={-r} y1={0} x2={r} y2={0} stroke="#3a3f47" strokeWidth={3} />
++            <line x1={0} y1={-r} x2={0} y2={r} stroke="#3a3f47" strokeWidth={3} />
++            {mini.pins.map((p, i) =>
++              p.kind === "fog" ? (
++                <circle key={i} cx={p.dx} cy={p.dy} r={8} fill="url(#wcd-fog)" stroke="#9aa0a6" strokeDasharray="2 2" />
++              ) : (
++                <text key={i} x={p.dx} y={p.dy} fontSize={9} textAnchor="middle" dominantBaseline="middle" fill={p.kind === "rail" ? "#c60c30" : "#f2c14e"}>
++                  {GLYPH[p.kind]}
++                </text>
++              ),
++            )}
++          </g>
++          <path d="M0,-6 L4.5,5 L0,2.5 L-4.5,5 Z" fill="#f2c14e" stroke="#101215" strokeWidth={0.8} transform={`rotate(${mini.chevron})`} />
++        </svg>
++        <span className="absolute top-1 right-2 text-xs font-semibold text-amber" aria-hidden="true">N</span>
++        <span className="absolute inset-x-1 bottom-1 truncate rounded bg-ink/80 px-1 text-left text-sm font-semibold text-paper">{mini.label}</span>
++      </button>
++      <button
++        type="button"
++        onClick={() => setMode("map")}
++        className="min-h-11 min-w-11 rounded-card border border-line bg-ink/95 px-3 text-sm text-paper"
++        data-testid="waking-minimap-open"
++      >
++        Map ⤢
++      </button>
++    </div>
++  );
++}
++
++/** Wraps the move stick: in the city and on the Bronzeville block the minimap rides above it; elsewhere the stick only. */
++export function WakingMinimapSlot({ scene, children }: { scene: SceneId; children: ReactNode }) {
++  if (!MINIMAP_SCENES.includes(scene)) return <>{children}</>;
++  return (
++    <div className="flex flex-col items-start gap-2">
++      <WakingMinimap />
++      {children}
++    </div>
++  );
++}
+--- a/src/game/types.ts
++++ b/src/game/types.ts
+@@ -246,6 +246,11 @@
+   avoidCount: number;
+   /** Ending inputs (save v2). Old saves get an empty tally on load. */
+   tally: Tally;
++  /**
++   * rc7-city-map: city fog, neighborhood ids whose collectors Alex has walked (city-map.md §8.1). Day 1 = Bronzeville only.
++   * Missing on old saves: normalizeSave seeds it (city-map.ts migrateWalked). Not the dungeon's DreamRun.explored.
++   */
++  walkedCollectors?: string[];
+ };
+ 
+ export type PhoneChoice = {
+--- a/src/game/logic.ts
++++ b/src/game/logic.ts
+@@ -32,6 +32,7 @@
+ import { NO_SHOW_DELTA, applyAffinity, specScene } from "./dialogue";
+ import { grokScene } from "./scenes";
+ import { BASEMENT_BED, BASEMENT_SPAWN, HOUSE_BOUNDS, HOUSE_COLLIDERS, HOUSE_SPAWN, houseSpawn, isHouseRoom } from "./house";
++import { migrateWalked, walkedSettled } from "./city-map"; // rc7-city-map
+ import type {
+   CharacterId,
+   CombatState,
+@@ -347,6 +348,7 @@
+     dreamCoins: save.dreamCoins ?? 0,
+     dreamStones: save.dreamStones ?? 0,
+     mark: migrateMark(save),
++    walkedCollectors: migrateWalked(save, migrateMark(save)), // rc7-city-map: city fog; old saves seeded
+     grid: GRID_SCALE,
+     dreamRun,
+     soulGate: Boolean(save.soulGate),
+@@ -383,6 +385,7 @@
+     "mark" in save &&
+     typeof save.ward === "string" &&
+     typeof save.soulGate === "boolean" &&
++    walkedSettled(save.walkedCollectors, drafted.walkedCollectors) && // rc7-city-map
+     "drive" in save &&
+     "dreamRun" in save &&
+     dreamRun === (save.dreamRun ?? null) &&
+--- a/src/game/store.ts
++++ b/src/game/store.ts
+@@ -13,7 +13,6 @@
+   isDreamScene,
+   taxiBump,
+   taxiFare,
+-  busOk,
+ } from "./neighborhoods";
+ import {
+   actCombat,
+@@ -48,6 +47,7 @@
+ import { afterDreamWin, anya2SmileReopened, anyaHomeMode, anyaNeedsHomeTurnaway, applyAnyaHomeTurnaway, applyAnyaRoomPopupResolution, isAnya2ReplyOpen, isAnya52EntryNode, popupLeaveEndsScene, ANYA_HOME_TURNAWAY_NODE } from "./act2-v11a"; // rc7-act2-v11a
+ import { grokScene } from "./scenes";
+ import { persistScene } from "./house";
++import { BUS_FARE, L_FARE, advanceSlots, lDrop, timePaused, travelSlots, walkHood } from "./city-map"; // rc7-city-map
+ import { testSpawnActive, testSpawnStart } from "./testspawn"; // rc7-testspawn (TEST-ONLY ?spawn=<id>)
+ 
+ let liveSession = false;
+@@ -214,7 +214,9 @@
+   phoneReply: (beatId: string, choiceId: string) => void;
+   travel: (scene: SceneId, shop?: ShopId | null) => void;
+   arrive: (ward: string, ride: boolean) => void;
+-  goHood: (id: string, how: "walk" | "ride" | "bus" | "taxi") => void;
++  goHood: (id: string, how: "walk" | "ride" | "bus" | "taxi", station?: string | null) => void; // rc7-city-map: station = home-station pick
++  /** rc7-city-map: clear city fog for a neighborhood whose collector Alex walked. */
++  walkCollector: (hoodId: string) => void;
+   rest: () => void;
+   passHour: () => void;
+   spend: (id: StatId) => void;
+@@ -560,9 +562,10 @@
+           hop: s.hop + 1,
+         }));
+       },
+-      goHood: (id, how) => {
++      goHood: (id, how, station) => {
+         const hood = hoodById(id);
+-        const save = get().save;
++        // rc7-city-map: every method uses travelSlots(how) time slots (config placeholder), applied on Confirm.
++        const save = advanceSlots(get().save, travelSlots(how));
+         if (!hood || isDreamScene(save.scene) || save.scene === "dungeon") return;
+         const from = save.scene;
+         const ward = DISTRICT_WARD[hood.district];
+@@ -580,20 +583,22 @@
+           return;
+         }
+         if (how === "ride") {
+-          place("train", from, ward);
++          // rc7-city-map: no train scene (stations live in the city, user Nov 7). Off at the picked station, or the pin.
++          const drop = lDrop(hood, station);
++          const at = { x: drop.x, z: drop.z };
++          place("city", from, ward, undefined, at);
+           set((s) => ({
+-            save: { ...save, scene: "train", ward, mark, drive: null },
++            save: { ...save, money: save.money - L_FARE, scene: "city" as const, ward, mark: at, drive: null },
+             mode: "play" as const,
+             node: null,
+-            banner: `The L toward ${hood.name}. Step off when the doors open.`,
++            banner: drop.name ? `The L. ${drop.name}, then the stairs down to the street.` : `The L. ${hood.name}.`,
+             entryFrom: from,
+             hop: s.hop + 1,
+           }));
+           return;
+         }
+         const origin = save.scene === "city" ? { x: sim.x, z: sim.z } : wardById(save.ward);
+-        const fare = how === "bus" ? 5 : how === "taxi" ? taxiFare(origin.x, origin.z, hood) : 0;
+-        if (how === "bus" && !busOk(hood)) return;
++        const fare = how === "bus" ? BUS_FARE : how === "taxi" ? taxiFare(origin.x, origin.z, hood) : 0; // rc7-city-map: bus $3, always offered
+         if (fare > 0 && save.money < fare) return;
+         const bump = how === "taxi" ? taxiBump(save, hood.who) : null;
+         const next = {
+@@ -611,7 +616,7 @@
+         const banner =
+           bump?.note ??
+           (how === "bus"
+-            ? `The five-dollar bus. ${hood.name}.`
++            ? `The three-dollar bus. ${hood.name}.` // rc7-city-map
+             : how === "taxi"
+               ? `Taxi to ${hood.name}. $${fare}.`
+               : `${hood.name}.`);
+@@ -624,6 +629,11 @@
+           hop: s.hop + 1,
+         }));
+       },
++      walkCollector: (hoodId) => {
++        const save = get().save;
++        const next = walkHood(save, hoodId); // rc7-city-map
++        if (next !== save) set({ save: next });
++      },
+       rest: () => {
+         const save = sleep(get().save);
+         place("basement", null);
+@@ -637,6 +647,7 @@
+         }));
+       },
+       passHour: () => {
++        if (timePaused(get().mode)) return; // rc7-city-map: game time pauses while the map is open (OPEN-5)
+         const result = waitHour(get().save);
+         if (result.burned) place("basement", get().save.scene);
+         set((s) => ({
+--- a/src/game/overlay.tsx
++++ b/src/game/overlay.tsx
+@@ -38,7 +38,6 @@
+ import {
+   HOODS,
+   NINE,
+-  busOk,
+   hoodsIn,
+   hudHoodAt, // rc7-city-fix1 hunk 3/3 (imports)
+   hudPlaceName,
+@@ -62,6 +61,8 @@
+ import { PRELOAD_ART, escapeKey, interactNearest, interactTarget, trainStopName } from "./interact";
+ import { SLEEP_HINT, atBed, sleepHour } from "./sleep";
+ import type { CharacterId, Choice, DungeonId, Line, Save, SceneId } from "./types";
++import { BUS_FARE, TRAVEL_SLOTS_PLACEHOLDER, isCleared, lStops, mapKeyOpens, travelSlots, type TravelHow } from "./city-map"; // rc7-city-map
++import { WakingMinimapSlot } from "./city-minimap-view"; // rc7-city-map
+ 
+ /** Halls past the next one stay off the dream map until their gate is met. */
+ function hallVisible(id: DungeonId, save: Save): boolean {
+@@ -710,6 +711,8 @@
+   const goHood = useGame((s) => s.goHood);
+   const openTalk = useGame((s) => s.openTalk);
+   const [district, setDistrict] = useState<DistrictId | null>(null);
++  // rc7-city-map: nothing moves until Confirm (city-map.md §7); Cancel costs nothing.
++  const [pending, setPending] = useState<{ hood: Hood; how: TravelHow; station: string | null; label: string; fare: number } | null>(null);
+   if (save.scene === "dungeon") {
+     // rc5-bal3: the header was a fixed "No way out yet"; it now reads the run (stairs shut / open and where).
+     const hint = stairsHint(save);
+@@ -803,9 +806,10 @@
+             <p className="text-sm text-mute">
+               Nine districts, each with its own hours. One hundred and eighty neighborhoods.
+               Forty-five are their own place. Thirty-five keep a landmark. A hundred keep that
+-              side's street. Walk is free. The L drops you on the block. The bus is five dollars,
+-              and only where a woman or an event is waiting. A taxi starts at thirty and climbs with
+-              the distance. Amber and Olivia notice the receipt.
++              side's street. Walk is free. The L is free and leaves you at the station, in the city. The
++              bus is three dollars and stops everywhere. A taxi starts at thirty and climbs with the
++              distance. Amber and Olivia notice the receipt. Every trip uses a time slot; the clock
++              waits while this map is open.
+             </p>
+             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+               {NINE.map((d) => (
+@@ -837,11 +841,13 @@
+           <ul className="flex flex-col gap-2">
+             {hoodsIn(picked.id).map((hood) => {
+               const fare = taxiFare(origin.x, origin.z, hood);
+-              const bus = busOk(hood);
++              const ask = (how: TravelHow, label: string, cost: number, station: string | null = null) =>
++                setPending({ hood, how, station, label, fare: cost });
+               return (
+                 <li key={hood.id} className="rounded-card border border-line bg-panel p-3">
+                   <p className="font-medium">
+                     {hood.name}
++                    {!isCleared(save, hood.id) ? " · unexplored" : ""}
+                     {hood.who ? " · her block" : hood.kind === "unique" ? " · its own block" : ""}
+                     {hood.kind === "notable" ? " · landmark" : ""}
+                     {hood.event ? " · event" : ""}
+@@ -850,16 +856,16 @@
+                   </p>
+                   <p className="mt-1 text-xs leading-relaxed text-mute">{hood.blurb}</p>
+                   <div className="mt-2 flex flex-wrap gap-2">
+-                    <Btn onClick={() => goHood(hood.id, "walk")}>Walk</Btn>
+-                    <Btn tone="solid" onClick={() => goHood(hood.id, "ride")}>
+-                      L
+-                    </Btn>
+-                    {bus && (
+-                      <Btn disabled={save.money < 5} onClick={() => goHood(hood.id, "bus")}>
+-                        Bus $5
++                    <Btn onClick={() => ask("walk", "Walk · free", 0)}>Walk · free</Btn>
++                    {lStops(hood).map((stop) => (
++                      <Btn key={stop.label} tone="solid" onClick={() => ask("ride", `${stop.label} · free`, 0, stop.station)}>
++                        {stop.label} · free
+                       </Btn>
+-                    )}
+-                    <Btn disabled={save.money < fare} onClick={() => goHood(hood.id, "taxi")}>
++                    ))}
++                    <Btn disabled={save.money < BUS_FARE} onClick={() => ask("bus", `Bus $${BUS_FARE}`, BUS_FARE)}>
++                      Bus ${BUS_FARE}
++                    </Btn>
++                    <Btn disabled={save.money < fare} onClick={() => ask("taxi", `Taxi $${fare}`, fare)}>
+                       Taxi ${fare}
+                     </Btn>
+                   </div>
+@@ -868,6 +874,23 @@
+             })}
+           </ul>
+         )}
++        {pending && (
++          <div role="dialog" aria-modal="true" aria-label={`Travel to ${pending.hood.name}`} data-testid="travel-confirm"
++            className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-md rounded-card border border-amber bg-ink p-3 shadow-lg">
++            <p className="text-xs tracking-widest text-amber uppercase">Travel</p>
++            <p className="font-display text-2xl">{pending.hood.name}</p>
++            <p className="mt-1 text-sm text-paper">
++              {pending.label}. Uses {travelSlots(pending.how)} time slot{travelSlots(pending.how) === 1 ? "" : "s"}
++              {TRAVEL_SLOTS_PLACEHOLDER ? " (slots per method: placeholder)" : ""}.
++            </p>
++            <div className="mt-2 flex flex-wrap gap-2">
++              <Btn tone="solid" disabled={pending.fare > save.money} onClick={() => { const p = pending; setPending(null); goHood(p.hood.id, p.how, p.station); }}>
++                Confirm
++              </Btn>
++              <Btn onClick={() => setPending(null)}>Cancel</Btn>
++            </div>
++          </div>
++        )}
+       </div>
+     </div>
+   );
+@@ -1503,6 +1526,7 @@
+       setPrompt((prev) => (prev === next ? prev : next));
+       const at = st.save.scene === "city" ? hoodAt(sim.x, sim.z) : null;
+       setHere((prev) => (prev?.id === at?.id ? prev : at));
++      if (at && st.mode === "play" && !isCleared(st.save, at.id)) st.walkCollector(at.id); // rc7-city-map: city fog
+       setBed(atBed(st.save.scene, sim.x, sim.z));
+       const door = st.mode === "play" ? doorHint(st.save, sim.x, sim.z, sim.yaw + sim.orbit) : null;
+       const line = door ? `Front door · ${door.m} m ${door.arrow}` : null;
+@@ -1536,7 +1560,7 @@
+       }
+       if (st.mode !== "play") return;
+       if (cityLoading()) return;
+-      if (e.code === "KeyM" || e.code === "KeyL") st.setMode("map");
++      if (mapKeyOpens(e, st.save.scene)) st.setMode("map"); // rc7-city-map: waking M only, no Ctrl/Cmd/Alt; dungeon unchanged
+       if (e.code === "KeyJ") st.setMode("journal");
+       if (e.code === "KeyP") st.setMode("phone");
+     };
+@@ -1682,7 +1706,9 @@
+                 <Joystick />
+               </div>
+             ) : (
+-              <Joystick />
++              <WakingMinimapSlot scene={save.scene}>{/* rc7-city-map: waking minimap above the stick */}
++                <Joystick />
++              </WakingMinimapSlot>
+             )}
+             <div className="pointer-events-none flex flex-1 flex-col items-stretch gap-3 sm:items-center [&>*]:pointer-events-auto">
+               {shownPrompt && (
+--- a/src/game/neighborhoods.ts
++++ b/src/game/neighborhoods.ts
+@@ -364,7 +364,7 @@
+   const quest = hood.quest ? QUEST_BY_DISTRICT.get(hood.district) : undefined;
+   const choices: Choice[] = [];
+   let text = hood.blurb;
+-  if (hood.event) text = `${text} Something is already happening. The five-dollar bus stops here.`;
++  if (hood.event) text = `${text} Something is already happening. The three-dollar bus stops here.`; // rc7-city-map: Canon §6 L211
+   if (job && job.slots.includes(save.slot) && !save.flags[`job_${job.district}_${save.day}`] && (!job.needFlag || save.flags[job.needFlag])) {
+     text = `${job.title}. ${job.body}`;
+     choices.push({ label: `Take the ${job.title.toLowerCase()}`, effects: jobEffects(job, save.day) });
+--- a/src/game/hood-design.ts
++++ b/src/game/hood-design.ts
+@@ -121,7 +121,7 @@
+   "west-11": { kind: "block", blurb: "A name from a project and a place that stayed. East Garfield blocks. Walk it without the brochure." },
+   "west-12": { kind: "notable", blurb: "A long west side block, churches, a park named for a man. Walk it like a street, not a chapter." },
+   "west-13": { kind: "block", blurb: "Streets that start with K, a grid fact that is also an address. West side, specific, not a nickname you invent." },
+-  "west-14": { kind: "notable", blurb: "The refectory and the lagoon Austin uses. The event is local. The bus is five dollars, not a tour." },
++  "west-14": { kind: "notable", blurb: "The refectory and the lagoon Austin uses. The event is local. The bus is three dollars, not a tour." }, // rc7-city-map: Canon §6 L211
+   "west-15": { kind: "block", blurb: "South of the park and the main drag. Longer blocks, a bus, evening that comes on time." },
+   "west-16": { kind: "block", blurb: "The avenue is the spine. Shops, a station, people changing buses. Laramie is a working north-south." },
+   "west-17": { kind: "block", blurb: "The old rail line is a path now. The street under it kept the name. Don't treat the path like a discovery." },
+--- a/src/game/content.ts
++++ b/src/game/content.ts
+@@ -19,6 +19,7 @@
+   StatId,
+   DungeonId,
+ } from "./types";
++import { CITY_FOG_DAY1 } from "./city-map"; // rc7-city-map
+ 
+ export const STATS: { id: StatId; name: string; hint: string }[] = [
+   { id: "cha", name: "Charisma", hint: "Date checks are one easier. A point opens a flirt." },
+@@ -2590,5 +2591,6 @@
+     combat: null,
+     avoidCount: 0,
+     tally: emptyTally(),
++    walkedCollectors: [...CITY_FOG_DAY1], // rc7-city-map: Day 1 reveals Bronzeville only (owner, Dec 5)
+   };
+ }
+--- a/scripts/wcd-rc7-city-map.test.mjs
++++ b/scripts/wcd-rc7-city-map.test.mjs
+@@ -0,0 +1,265 @@
++// rc7-city-map (Windy City Dreams): docs/ui/city-map.md v0.2 §17, owner decisions Dec 5 2026 4:11 PM CT, GM v0.2 review.
++// Fares (L 0, bus 3 always offered, taxi live formula), travel time slots from config (placeholder, never a literal),
++// clock paused while the map is open, Day 1 Bronzeville-only fog saved / loaded / migrated, both home stations with no
++// train scene, waking map key M only (Ctrl/Cmd/Alt ignored; L and K never; dungeon keys unchanged), north-up minimap.
++// Standalone: imports src/game only (no src/lib).
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { createJiti } from "jiti";
++
++const mem = new Map();
++globalThis.localStorage ??= {
++  getItem: (k) => mem.get(k) ?? null,
++  setItem: (k, v) => void mem.set(k, String(v)),
++  removeItem: (k) => void mem.delete(k),
++};
++globalThis.window ??= globalThis;
++const jiti = createJiti(import.meta.url);
++const { BUILD_TAG } = await jiti.import("../src/game/build.ts");
++const CM = await jiti.import("../src/game/city-map.ts");
++const { freshSave } = await jiti.import("../src/game/content.ts");
++const { normalizeSave, streetBlocked } = await jiti.import("../src/game/logic.ts");
++const N = await jiti.import("../src/game/neighborhoods.ts");
++const { GRID_SCALE } = await jiti.import("../src/game/city.ts");
++const { CTA_STAIR_FEET } = await jiti.import("../src/game/station.ts");
++const { useGame } = await jiti.import("../src/game/store.ts");
++const { sim } = await jiti.import("../src/game/input.ts");
++
++const raw = (f) => readFileSync(new URL(`../src/game/${f}`, import.meta.url), "utf8");
++const code = (f) => raw(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
++const fnBody = (src, start) => {
++  const i = src.indexOf(start);
++  assert.ok(i >= 0, `missing ${start}`);
++  let depth = 0;
++  for (let j = src.indexOf("{", i); j < src.length; j += 1) {
++    if (src[j] === "{") depth += 1;
++    else if (src[j] === "}" && --depth === 0) return src.slice(i, j + 1);
++  }
++  return src.slice(i);
++};
++const HOME = N.HOODS.find((h) => h.home);
++const plain = N.HOODS.find((h) => !h.who && !h.event && !h.home && h.district === "central"); // busOk false
++const mk = (patch = {}) => ({ ...freshSave(), started: true, scene: "city", ward: "south", slot: "morning", money: 100, ...patch });
++const go = (save, ...args) => {
++  useGame.setState({ save, mode: "map", node: null });
++  useGame.getState().goHood(...args);
++  return useGame.getState();
++};
++const withSlots = (patch, fn) => {
++  const keep = { ...CM.TRAVEL_SLOTS };
++  Object.assign(CM.TRAVEL_SLOTS, patch);
++  try { fn(); } finally { Object.assign(CM.TRAVEL_SLOTS, keep); }
++};
++
++test("BUILD_TAG is rc7-city-map", () => assert.equal(BUILD_TAG, "rc7-city-map"));
++
++// ---- fares ------------------------------------------------------------------------------------------------
++test("fares: the L is free, the bus is $3, both read from config", () => {
++  assert.equal(CM.L_FARE, 0);
++  assert.equal(CM.BUS_FARE, 3);
++  sim.x = HOME.x; sim.z = HOME.z;
++  assert.equal(go(mk({ money: 50 }), plain.id, "ride").save.money, 50, "L ride costs nothing");
++  assert.equal(go(mk({ money: 50 }), plain.id, "bus").save.money, 47, "bus costs $3");
++  assert.equal(go(mk({ money: 2 }), plain.id, "bus").save.scene, "city");
++  assert.equal(useGame.getState().save.money, 2, "under $3: no bus");
++});
++
++test("fares: the bus is always offered (a hood with no woman and no event still takes the bus)", () => {
++  assert.equal(N.busOk(plain), false, "fixture: the old busOk gate would refuse this hood");
++  const st = go(mk({ money: 10, mark: null }), plain.id, "bus");
++  assert.equal(st.save.money, 7);
++  assert.deepEqual(st.save.mark, { x: plain.x, z: plain.z });
++  assert.match(st.banner ?? "", /three-dollar bus/);
++  const store = code("store.ts");
++  assert.ok(!/busOk\s*\(/.test(store), "store no longer gates the bus on busOk");
++  assert.ok(!/how === "bus" \? 5\b/.test(store), "no $5 literal");
++  assert.ok(!/Bus \$5|five-dollar|five dollars/.test(raw("overlay.tsx") + raw("store.ts") + raw("neighborhoods.ts")));
++});
++
++test("fares: taxi keeps $30 + 5 × floor(dist / 5) with dist in rc5 metres (/ GRID_SCALE)", () => {
++  assert.equal(GRID_SCALE, 1.98);
++  for (const [x, z] of [[0, 0], [HOME.x, HOME.z], [120, -300]]) {
++    const dist = Math.hypot(plain.x - x, plain.z - z) / 1.98;
++    assert.equal(N.taxiFare(x, z, plain), 30 + Math.floor(dist / 5) * 5);
++  }
++  sim.x = 0; sim.z = 0;
++  const fare = N.taxiFare(0, 0, plain);
++  assert.equal(go(mk({ money: 500 }), plain.id, "taxi").save.money, 500 - fare);
++});
++
++// ---- time slots -------------------------------------------------------------------------------------------
++test("time slots: every method spends TRAVEL_SLOTS[how] (config placeholder), not a literal", () => {
++  assert.equal(CM.TRAVEL_SLOTS_PLACEHOLDER, true);
++  for (const how of ["walk", "ride", "bus", "taxi"]) assert.ok(how in CM.TRAVEL_SLOTS, how);
++  for (const n of [0, 1, 2, 3]) {
++    withSlots({ walk: n, ride: n, bus: n, taxi: n }, () => {
++      for (const how of ["walk", "ride", "bus", "taxi"]) {
++        sim.x = 0; sim.z = 0;
++        const st = go(mk({ slot: "early", money: 999 }), plain.id, how);
++        const want = ["early", "morning", "afternoon", "evening", "night", "late"][Math.min(5, n)];
++        assert.equal(st.save.slot, want, `${how} with ${n} slot(s)`);
++      }
++    });
++  }
++});
++
++test("time slots: walking home to the bungalow also spends the configured slots; capped at late night", () => {
++  withSlots({ walk: 2 }, () => {
++    const st = go(mk({ slot: "morning" }), HOME.id, "walk");
++    assert.equal(st.save.scene, "bronzeville");
++    assert.equal(st.save.slot, "evening");
++    assert.equal(go(mk({ slot: "night" }), HOME.id, "walk").save.slot, "late");
++  });
++  const body = fnBody(code("store.ts"), "goHood: (id, how, station)");
++  assert.match(body, /advanceSlots\(get\(\)\.save, travelSlots\(how\)\)/);
++  assert.ok(!/advanceSlots\([^)]*,\s*\d+\s*\)/.test(body), "no literal slot count");
++});
++
++// ---- clock paused while the map is open --------------------------------------------------------------------
++test("clock: Next phase does nothing while the map is open, and works in play", () => {
++  assert.equal(CM.timePaused("map"), true);
++  assert.equal(CM.timePaused("play"), false);
++  useGame.setState({ save: mk({ slot: "morning", energy: 100, scene: "bronzeville" }), mode: "map" });
++  useGame.getState().passHour();
++  assert.equal(useGame.getState().save.slot, "morning");
++  assert.equal(useGame.getState().save.energy, 100);
++  assert.equal(useGame.getState().mode, "map");
++  useGame.setState({ mode: "play" });
++  useGame.getState().passHour();
++  assert.equal(useGame.getState().save.slot, "afternoon");
++});
++
++test("clock: browsing the map and cancelling costs no time (travel only on Confirm)", () => {
++  const panel = fnBody(code("overlay.tsx"), "function MapPanel()");
++  const calls = panel.match(/goHood\(/g) ?? [];
++  assert.equal(calls.length, 1, "goHood is called once, from Confirm");
++  assert.match(panel, /Confirm/);
++  assert.match(panel, /setPending\(null\)/);
++});
++
++// ---- fog ---------------------------------------------------------------------------------------------------
++test("Day 1: only Bronzeville is revealed", () => {
++  assert.deepEqual([...CM.CITY_FOG_DAY1], [HOME.id]);
++  assert.equal(HOME.name, "Bronzeville");
++  assert.deepEqual([...CM.fogCleared(freshSave())], [HOME.id]);
++  assert.deepEqual(normalizeSave({ ...freshSave(), started: true }).walkedCollectors, [HOME.id]);
++  useGame.getState().newGame();
++  assert.deepEqual([...CM.fogCleared(useGame.getState().save)], [HOME.id]);
++});
++
++test("fog: walking a collector clears that neighborhood once, unknown ids are ignored", () => {
++  useGame.setState({ save: mk({ walkedCollectors: [HOME.id] }), mode: "play" });
++  useGame.getState().walkCollector(plain.id);
++  useGame.getState().walkCollector(plain.id);
++  useGame.getState().walkCollector("nowhere-9");
++  assert.deepEqual(useGame.getState().save.walkedCollectors, [HOME.id, plain.id]);
++  assert.match(code("overlay.tsx"), /st\.walkCollector\(at\.id\)/);
++});
++
++test("fog: saved in the slot and restored on load", () => {
++  const save = mk({ walkedCollectors: [HOME.id, plain.id] });
++  useGame.setState({ save, mode: "play" });
++  const persisted = useGame.persist.getOptions().partialize(useGame.getState());
++  const back = normalizeSave(JSON.parse(JSON.stringify(persisted.save)));
++  assert.deepEqual(back.walkedCollectors, [HOME.id, plain.id]);
++});
++
++test("fog: old saves (no field) load with Bronzeville + the drop point's hood + places she has had him", () => {
++  const amberHoods = N.HOODS.filter((h) => h.who === "amber").map((h) => h.id);
++  const old = { ...mk(), flags: { clock6: true, outfit_amber: true }, mark: { x: plain.x, z: plain.z } };
++  delete old.walkedCollectors;
++  const got = normalizeSave(old).walkedCollectors;
++  assert.ok(got.includes(HOME.id));
++  assert.ok(got.includes(plain.id), "hood at the saved drop point");
++  for (const id of amberHoods) assert.ok(got.includes(id), id);
++  const bare = { ...mk(), flags: { clock6: true }, mark: null };
++  delete bare.walkedCollectors;
++  assert.deepEqual(normalizeSave(bare).walkedCollectors, [HOME.id]);
++  // junk is dropped and Bronzeville always comes back
++  assert.deepEqual(normalizeSave({ ...mk(), walkedCollectors: ["x", 7, plain.id, plain.id] }).walkedCollectors, [HOME.id, plain.id]);
++  // the persist migrate path (pre-v2 Grok save) also fills it
++  const migrated = useGame.persist.getOptions().migrate({ save: bare }, 0);
++  assert.deepEqual(migrated.save.walkedCollectors, [HOME.id]);
++});
++
++// ---- home stations, no train scene ----------------------------------------------------------------------
++test("both home stations: the player picks; each drops Alex at its own point in the city", () => {
++  const stops = CM.lStops(HOME);
++  assert.deepEqual(stops.map((s) => s.station), ["sox-35th", "35th-iit"]);
++  assert.deepEqual(stops.map((s) => s.label), ["L · Sox-35th", "L · 35th–IIT"]);
++  const foot = CTA_STAIR_FEET.find((f) => f.id === "35th-west");
++  const a = go(mk({ scene: "basement" }), HOME.id, "ride", "sox-35th").save;
++  assert.equal(a.scene, "city");
++  assert.deepEqual(a.mark, { x: foot.x, z: foot.z });
++  const b = go(mk({ scene: "basement" }), HOME.id, "ride", "35th-iit").save;
++  assert.equal(b.scene, "city");
++  assert.notDeepEqual(a.mark, b.mark);
++  for (const s of CM.HOME_STATIONS) assert.equal(streetBlocked(s.x, s.z), false, `${s.name} drop is walkable`);
++  assert.equal(CM.homeStation("35th-iit").placeholder, true, "IIT has no station model yet: labelled placeholder");
++});
++
++test("no train scene: every L ride lands in the city", () => {
++  for (const h of [plain, HOME, N.HOODS.find((x) => x.who === "riley")]) {
++    const st = go(mk(), h.id, "ride", h.home ? "sox-35th" : null);
++    assert.equal(st.save.scene, "city", h.id);
++    assert.notEqual(st.save.scene, "train");
++  }
++  const body = fnBody(code("store.ts"), "goHood: (id, how, station)");
++  assert.ok(!/"train"/.test(body), "goHood never names the train scene");
++  assert.equal(go(mk(), plain.id, "ride").save.mark.x, plain.x);
++});
++
++// ---- keys ---------------------------------------------------------------------------------------------------
++test("waking map key: M opens; Ctrl/Cmd/Alt+M do not; L and K do not", () => {
++  for (const scene of ["city", "bronzeville", "basement", "shop"]) {
++    assert.equal(CM.mapKeyOpens({ code: "KeyM" }, scene), true, scene);
++    assert.equal(CM.mapKeyOpens({ code: "KeyM", shiftKey: true }, scene), true, "Shift is not a blocking modifier");
++    for (const m of ["ctrlKey", "metaKey", "altKey"]) assert.equal(CM.mapKeyOpens({ code: "KeyM", [m]: true }, scene), false, `${m}+M ${scene}`);
++    assert.equal(CM.mapKeyOpens({ code: "KeyL" }, scene), false, `L ${scene}`);
++    assert.equal(CM.mapKeyOpens({ code: "KeyK" }, scene), false, `K ${scene}`);
++  }
++  assert.equal(CM.WAKING_MAP_KEY, "KeyM");
++  assert.notEqual(CM.WAKING_MAP_KEY, CM.WHEEL_LOG_KEY_PROPOSED);
++});
++
++test("dungeon keys unchanged: M and L still open the dungeon map; K never", () => {
++  assert.equal(CM.mapKeyOpens({ code: "KeyM" }, "dungeon"), true);
++  assert.equal(CM.mapKeyOpens({ code: "KeyL" }, "dungeon"), true);
++  assert.equal(CM.mapKeyOpens({ code: "KeyK" }, "dungeon"), false);
++  assert.equal(CM.mapKeyOpens({ code: "KeyM" }, "crossroads"), true);
++  const ov = code("overlay.tsx");
++  assert.match(ov, /if \(mapKeyOpens\(e, st\.save\.scene\)\) st\.setMode\("map"\);/);
++  assert.ok(!/e\.code === "KeyM" \|\| e\.code === "KeyL"/.test(ov), "old waking M-or-L bind removed");
++  assert.ok(!/"KeyK"/.test(ov), "overlay binds nothing to K");
++  assert.match(fnBody(ov, "function MapPanel()"), /if \(save\.scene === "dungeon"\) \{\s*const hint = stairsHint\(save\);/, "dungeon map panel (stairs) untouched");
++});
++
++// ---- minimap ------------------------------------------------------------------------------------------------
++test("waking minimap is north-up: the map never rotates; north is up, east is right", () => {
++  const save = mk({ walkedCollectors: [HOME.id] });
++  for (const yaw of [0, 0.7, Math.PI / 2, Math.PI, -2.1]) {
++    const m = CM.wakingMini(save, HOME.x, HOME.z, yaw);
++    assert.equal(m.rotation, 0);
++    assert.equal(m.north, "top");
++  }
++  assert.equal(CM.wakingMini(save, 0, 0, 0).chevron, 0);
++  assert.equal(CM.wakingMini(save, 0, 0, Math.PI / 2).chevron, -90, "facing west (-x) points the chevron left");
++  assert.ok(CM.toMini(0, 0, 0, -10).dy < 0, "north (-z) is up");
++  assert.ok(CM.toMini(0, 0, 10, 0).dx > 0, "east (+x) is right");
++  const view = raw("city-minimap-view.tsx");
++  assert.match(view, /rotate\(\$\{mini\.rotation\}\)/);
++  assert.match(view, />N</);
++  assert.match(code("overlay.tsx"), /<WakingMinimapSlot scene=\{save\.scene\}>/);
++});
++
++test("waking minimap: Day 1 label Bronzeville, home stations and fog in range, scenes city + bronzeville only", () => {
++  const save = mk({ walkedCollectors: [HOME.id] });
++  const m = CM.wakingMini(save, HOME.x, HOME.z, 0);
++  assert.equal(m.label, "Bronzeville");
++  assert.ok(m.pins.some((p) => p.kind === "house"));
++  assert.ok(m.pins.some((p) => p.kind === "rail" && p.label === "Sox-35th"));
++  assert.equal(CM.wakingMini({ ...save, scene: "bronzeville" }, 0, 0, 0).label, "Bronzeville");
++  assert.deepEqual([...CM.MINIMAP_SCENES], ["city", "bronzeville"]);
++  assert.equal(CM.MINIMAP_RANGE_M > 0, true);
++});

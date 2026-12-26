@@ -1,0 +1,11 @@
+Windy City Dreams only. Do not publish. Do not start other work.
+
+This is rc7-city-map: UI/UX Designer's city-map.md v0.2 §17 handoff (travel uses time slots read from config, the L is free and lands in the city at the station the player picks, the bus is $3 and always offered, taxi stays $30 + distance, the clock waits while the map is open, a travel Confirm step, city fog saved in walkedCollectors with only Bronzeville revealed on Day 1, a north-up waking minimap, and the waking Map key is M only, ignoring Ctrl/Cmd/Alt per save-settings.md §4.3 L174). Dungeon M and L are unchanged. It ships AFTER the whole predecessor stack: Act I, affinity, Act II, hall-cam, later-gates, diner-mall. PRE_TAG must be rc7-diner-mall AND every marker of all six packages must be present. The final tag, after H1, is rc7-city-map.
+
+THIS ROUND IS PART A ONLY. Open MERGE_INSTRUCTIONS.md and READBACK.md. Run `bash partA.sh` from the project root (the scripts, safe.diff and SHA256SUMS are in the upload set, next to each other). Paste the output verbatim, including A1's PRE_TAG, markers and H1_EXPECT, A3's anchor lines, A4's sha list, A5's dry-run lines (any "offset" lines), and your PRE_FAIL and PRE_TOTAL from `node --test 'scripts/**/*.test.mjs'`.
+
+Then STOP and wait. Do not apply any diff. Do not hand-merge. A STOP means paste and wait. Do not use exec, tee or exit in your shell. The Part A paste goes to Game Master before any merge.
+
+When you are later told to apply: sha256sum -c SHA256SUMS; patch -p1 --dry-run --fuzz=0 < safe.diff; patch -p1 --fuzz=0 --no-backup-if-mismatch < safe.diff; bash h1.sh (asserts_changed must equal H1_EXPECT); bash partB.sh (must print READY); npx tsc --noEmit; vite build (node_modules/.bin on PATH); the full suite (failures stay PRE_FAIL, 48; total = PRE_TOTAL + 18). Do not publish.
+
+To roll back later, reverse only this diff (patch -p1 -R) and restore BUILD_TAG / the H1 assertions to rc7-diner-mall. Do not revert any earlier package.

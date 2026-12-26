@@ -1,0 +1,11 @@
+Windy City Dreams only. Do not publish. Do not start other work.
+
+This is rc7-later-gates: Story Editor's later-gates package v4.3.3 (home >= +20 and Act VIII repair >= +40 turn-aways, phase skips that score nobody, per-scene variants, old-save migration). Scene 52 stays on hold: do not flip ACT2_ANYA_HOME_MODE and do not add anya to GATES_ENFORCED.home. It ships after Act I, affinity and Act II (and hall-cam if that has shipped) and before diner-mall. PRE_TAG must be rc7-act2-v11a or rc7-hall-cam with Act I, affinity and Act II markers present. The final tag, after H1, is rc7-later-gates.
+
+THIS ROUND IS PART A ONLY. Open MERGE_INSTRUCTIONS.md and READBACK.md. Run `bash partA.sh` from the project root (the scripts, safe.diff and SHA256SUMS are in the upload set, next to each other). Paste the output verbatim, including A1's PRE_TAG, markers and H1_EXPECT, A4's sha list, A5's dry-run lines (any "offset" lines), and your PRE_FAIL and PRE_TOTAL from `node --test 'scripts/**/*.test.mjs'`.
+
+Then STOP and wait. Do not apply any diff. Do not hand-merge. A STOP means paste and wait. Do not use exec, tee or exit in your shell. The Part A paste goes to Game Master before any merge.
+
+When you are later told to apply: sha256sum -c SHA256SUMS; patch -p1 --dry-run --fuzz=0 < safe.diff; patch -p1 --fuzz=0 --no-backup-if-mismatch < safe.diff; bash h1.sh (asserts_changed must equal H1_EXPECT); bash partB.sh (must print READY); npx tsc --noEmit; vite build (node_modules/.bin on PATH); the full suite (failures stay PRE_FAIL, total = PRE_TOTAL + 29). Do not publish.
+
+To roll back later, reverse only this diff (patch -p1 -R) and restore BUILD_TAG / the H1 assertions to the recorded PRE_TAG. Do not revert Act I, affinity, Act II or hall-cam.
