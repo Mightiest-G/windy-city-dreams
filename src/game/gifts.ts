@@ -5,6 +5,7 @@
 // the existing per-act extra value, +5 (endings.data.ts EXTRAS.gift).
 // Pure functions only; store.ts wires giveGift into the Bonds panel.
 import { EXTRAS } from "./endings.data";
+import { SCENE_WHO } from "./journal-notes";
 import type { CharacterId, Save } from "./types";
 
 export const GIFT_COOLDOWN_DAYS = 5;
@@ -69,19 +70,27 @@ const GIFT_NAMES: Record<CharacterId, string> = {
 /** Met = talked in person (tally.firstMet), an explicit met_<id> flag, or a
  * legacy save that already recorded a gift to her. Phone-only contact and
  * affinity alone do not count (story-batch5 A7 / bug-406 dedupe). */
+const MET_FLAGS: Record<CharacterId, readonly string[]> = {
+  riley: ["riley_date_done", "riley_honest", "riley_bit"],
+  amber: ["amber_date_done"], lily: ["lily_date_done"],
+  anya: ["anya_room_done", "anya_met"], jess: ["jess_room_done", "jess_met"],
+  sarah: ["sarah_room_done", "sarah_met"], olivia: ["olivia_room_done", "olivia_met"],
+};
 export function hasMetWoman(
-  save: Partial<Pick<Save, "tally" | "flags">>,
+  save: Partial<Pick<Save, "tally" | "flags" | "ranks">>,
   who: CharacterId,
 ): boolean {
-  return Boolean(
-    save.tally?.firstMet?.includes(who) ||
-    save.flags?.[`met_${who}`] ||
-    save.flags?.[`gift_given_${who}`],
-  );
+  const f = save.flags ?? {};
+  if ((save.ranks?.[who] ?? 0) > 0) return true;
+  if (save.tally?.firstMet?.includes(who) || f[`met_${who}`] || f[`gift_given_${who}`]) return true;
+  if (MET_FLAGS[who].some((k) => f[k])) return true;
+  // Numbered scene she owns completed (bug421: Scene 78 Amber in person).
+  return Object.entries(SCENE_WHO).some(([n, owners]) => owners.includes(who) &&
+    Object.keys(f).some((k) => f[k] && k.endsWith(`_s${String(n).padStart(3, "0")}_done`)));
 }
 
 export function canGiveGift(
-  save: Pick<Save, "day" | "money" | "giftLastDay"> & Partial<Pick<Save, "tally" | "flags">>,
+  save: Pick<Save, "day" | "money" | "giftLastDay"> & Partial<Pick<Save, "tally" | "flags" | "ranks">>,
   who: CharacterId,
   giftId: string,
 ): GiftVerdict {

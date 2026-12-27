@@ -1,6 +1,6 @@
 # Windy City Dreams
 
-Build tag: `rc28-tasks401-420` (batch 6 tasks 401-420: interior/basement story pointer, clean-box release-notes headlines, Acts I-II happy path from newGame, all-16 Bonds gifts + unmet-woman guard, gift economy tests; on top of batch 5 tasks 381-400).
+Build tag: `rc29-tasks421-440` (batch 6 tasks 401-420: interior/basement story pointer, clean-box release-notes headlines, Acts I-II happy path from newGame, all-16 Bonds gifts + unmet-woman guard, gift economy tests; on top of batch 5 tasks 381-400).
 
 Game code (`src/`, `package.json`). Assets (models/audio/art) live on Cloudflare R2
 bucket `windy-city-dreams-assets` and load at runtime — not in this repo. See `docs/`

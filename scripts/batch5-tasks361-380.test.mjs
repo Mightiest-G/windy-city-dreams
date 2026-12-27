@@ -378,7 +378,7 @@ test("379 determinism: happy-path simulation twice, identical scene order + flag
   assert.deepEqual(a.save.affinity, b.save.affinity);
 });
 
-test("380 build tag rc28-tasks401-420", () => {
-  assert.equal(BUILD_TAG, "rc28-tasks401-420");
-  assert.ok(read("README.md").includes("rc28-tasks401-420"));
+test("380 build tag rc29-tasks421-440", () => {
+  assert.equal(BUILD_TAG, "rc29-tasks421-440");
+  assert.ok(read("README.md").includes("rc29-tasks421-440"));
 });

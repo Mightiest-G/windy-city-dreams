@@ -55,7 +55,7 @@ const HOME_GATE: Record<number, CharacterId> = {
  * deliberately have no owner; 61 (after Jess leaves) and 75 (Lily appears)
  * do, because she is the event being recorded.
  */
-const SCENE_WHO: Record<number, CharacterId[]> = {
+export const SCENE_WHO: Record<number, CharacterId[]> = {
   48: ["sarah"],
   50: ["amber"],
   52: ["anya"],

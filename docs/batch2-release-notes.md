@@ -281,3 +281,14 @@ environment); interior pointer verified by unit tests + source, not
 screenshot. Alex shoulder R2 upload still pending (approval 15, no
 upload route in repo); GAP/unwired scenes and remaining owner decisions
 unchanged from rc27.
+
+## Batch #6 tasks 421–440 (rc29-tasks421-440)
+Build tag `rc29-tasks421-440`. Slice 2 endings/epilogues/gallery/reset
+(`scripts/batch6-tasks421-440.test.mjs`, 13/13) + bug421 gift-met fix
+(legacy date/room flags, rank, numbered owned scene e.g. Scene 78 count
+as met; fresh save still refused; affinity alone does not count).
+Measured at rc29: tsc clean; npm test 561 pass / 4 skip / 0 fail script
+tests + 55/55 TS (clean-box; with local GLBs 565 pass / 0 skip);
+Cloudflare build dist 8,219,672 bytes, 0 GLBs/audio; Anya BT 54/0/2
+todo; Riley 37/37; locks 9/9; release-check --run all steps passed.
+Browser/FPS/screenshot QA not run. Alex shoulder R2 upload pending.
