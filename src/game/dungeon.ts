@@ -396,7 +396,7 @@ export function onDreamWin(save: Save, enemyId: string): Save {
   if (!run) return save;
   const map = floorOf(run, save);
   const ent = map.ents.find((e) => e.enemyId === enemyId);
-  const cleared = ent && (ent.kind === "enemy" || ent.kind === "boss") ? [...run.cleared, ent.id] : run.cleared;
+  const cleared = ent && (ent.kind === "enemy" || ent.kind === "boss") && !run.cleared.includes(ent.id) ? [...run.cleared, ent.id] : run.cleared; // bug582: idempotent
   // Item Steal (GDD §9.4 #9): a thief defeated on this floor gives back what it took.
   const back = ent ? (run.stolen?.[ent.id] ?? []) : [];
   let bagBack = save.bag;
@@ -634,12 +634,13 @@ export function disarmedStats(stats: GridStats, weaponId: string | null | undefi
   if (!w) return stats;
   return {
     ...stats,
-    atk: stats.atk - (w.atk ?? 0),
-    def: stats.def - (w.def ?? 0),
-    intAtk: stats.intAtk - (w.int ?? 0),
-    willpower: stats.willpower - (w.res ?? 0),
+    // bug581: disarmed stats never go negative (hit/mov keep their floor of 1).
+    atk: Math.max(0, stats.atk - (w.atk ?? 0)),
+    def: Math.max(0, stats.def - (w.def ?? 0)),
+    intAtk: Math.max(0, stats.intAtk - (w.int ?? 0)),
+    willpower: Math.max(0, stats.willpower - (w.res ?? 0)),
     hit: Math.max(1, stats.hit - (w.hit ?? 0)),
-    spd: stats.spd - (w.spd ?? 0),
+    spd: Math.max(0, stats.spd - (w.spd ?? 0)),
     mov: Math.max(1, stats.mov - (w.mov ?? 0)),
     range: 1,
     element: w.element && stats.element === w.element ? "body" : stats.element,

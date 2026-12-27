@@ -11,6 +11,7 @@ export type Explored = { d: DungeonId; f: number; s: number; t: number[] };
 
 /** Same rule as dungeon.ts wallTiles (a non-floor tile touching floor, 8 neighbours); kept here so dungeon.ts can import this file. */
 export function isWallTile(map: FloorMap, x: number, z: number): boolean {
+  if (x < 0 || z < 0 || x >= map.w || z >= map.h) return true; // bug589: out of bounds is solid rock
   if (map.floor[z]?.[x] !== false) return false;
   for (let dz = -1; dz <= 1; dz += 1) for (let dx = -1; dx <= 1; dx += 1) if (map.floor[z + dz]?.[x + dx]) return true;
   return false;

@@ -130,6 +130,37 @@ export function newBuildWarnings(output, baseline = BUILD_WARNING_BASELINE) {
 }
 
 /**
+ * Bug600: names of failing tests in node --test output (spec reporter
+ * "✖ name (12ms)" lines and TAP "not ok N - name"), de-duplicated in
+ * order. A failing suite must be reported by name with exact counts,
+ * never only as a missing summary block.
+ */
+export function failingTestNames(output) {
+  const names = [];
+  for (const line of String(output).split(/\r?\n/)) {
+    const m = line.match(/^\s*(?:✖|×)\s+(.+?)(?:\s+\(\d+(?:\.\d+)?ms\))?\s*$/)
+      ?? line.match(/^\s*not ok \d+ - (.+?)\s*$/);
+    if (m && !names.includes(m[1])) names.push(m[1]);
+  }
+  return names;
+}
+
+/**
+ * Bug600: one-line failure report for a test step, or null when no parsed
+ * block has failures/cancellations. Carries exact counts per block plus
+ * the failing test names, so a script suite that fails before the TS
+ * block runs (one summary block) still names the failing test.
+ */
+export function testFailureReport(name, blocks, output) {
+  const failed = blocks.reduce((n, b) => n + b.fail + b.cancelled, 0);
+  if (!failed) return null;
+  const counts = blocks.map((b) => formatCounts(b)).join("; ");
+  const names = failingTestNames(output);
+  return `${name} has ${failed} failing/cancelled test(s): ${counts}` +
+    (names.length ? `; failing: ${names.join(" | ")}` : "; failing test names unavailable in output");
+}
+
+/**
  * Bug444: npm test must print BOTH summary blocks (script + TS); a single
  * block means one suite never ran and exact counts are unavailable.
  * Pack suites print exactly one. Returns an error string or null.
@@ -185,25 +216,30 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const { status, out } = runStep(s);
       if (s.name === "npm test" || PACK_SUITES.includes(s.name)) {
         const blocks = parseTestCounts(out);
-        const blockErr = summaryBlockError(s.name, blocks);
-        if (blockErr) {
-          console.error(`release-check: ${blockErr}`);
-          process.exit(1);
-        }
         counts[s.name] = blocks;
-        if (s.name === "npm test") {
+        if (blocks.length && s.name === "npm test") {
           // GM383: script tests first, TS tests second, never merged.
           console.log(`counts: script tests ${formatCounts(blocks[0])}`);
-          console.log(`counts: TS tests ${formatCounts(blocks[1])}`);
-        } else {
+          if (blocks[1]) console.log(`counts: TS tests ${formatCounts(blocks[1])}`);
+        } else if (blocks.length) {
           console.log(`counts: ${s.name} ${formatCounts(blocks[0])}`);
           if (s.name === "Anya BT") console.log(`counts: Anya todo ${blocks[0].todo} (reported separately, GM384)`);
         }
-        // GM384: any failure in any parsed suite fails the release check,
-        // even if a wrapper swallowed the exit code.
-        const failed = blocks.reduce((n, b) => n + b.fail + b.cancelled, 0);
-        if (failed > 0) {
-          console.error(`release-check: ${s.name} has ${failed} failing/cancelled test(s)`);
+        // GM384 + Bug600: any failure in any parsed suite fails the release
+        // check with exact counts and the failing test names, even when
+        // the failure stopped a later summary block from printing (the
+        // old order reported only "printed 1 test summary block(s)").
+        const failure = testFailureReport(s.name, blocks, out);
+        if (failure) {
+          console.error(`release-check: ${failure}`);
+          process.exit(1);
+        }
+        const blockErr = summaryBlockError(s.name, blocks);
+        if (blockErr) {
+          const names = failingTestNames(out);
+          console.error(`release-check: ${blockErr}` +
+            (blocks.length ? `; counts so far: ${blocks.map((b) => formatCounts(b)).join("; ")}` : "") +
+            (names.length ? `; failing: ${names.join(" | ")}` : ""));
           process.exit(1);
         }
       }

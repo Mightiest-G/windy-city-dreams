@@ -1,8 +1,86 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc36-tasks561-580`. Full per-batch history,
+Current build tag: `rc37-tasks581-600`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc37-tasks581-600 (batch 7 slice 5, tasks 581-600)
+
+Full-run simulation, endings, cleanup audit, parity, gold-master
+gate. A deterministic run from `newGame()` plays Acts I-II (only
+documented unwired 24/35/37 skipped, no `act2_s077_done` preset),
+continues through Acts III-VIII on the played scene path including
+scenes 89/90 wired at the approved GAP split, and through Acts IX-X
+to an ending, recording the ending id and scenes visited. TRUE
+(all seven women >= +320, Let her go) reaches the canon finale prose
+288-293; Good (>= +290), Neutral (between the kept bands), and Bad
+(<= -150) branches select and card correctly with thresholds
+unchanged, and one woman at +319 blocks TRUE. Hold On plays its
+approved prose, skips scene 255, locks TRUE, applies the Death toll
+once (trunc x 0.85, negatives untouched), wipes the journal, keeps
+XP/Dreamstones, grants no cosmic reward, and ends as a valid end,
+not a loss; Let Go / Let Her Go sets the sacrifice flags
+idempotently. SIGMA/LONER/LOSER reachability is reported from
+`selectEnding`/`unreachable()` without changing their pending rules:
+SIGMA remains unreachable in this build ($300k needs the K51 job
+economy, not ported), the LOSER skippable-scene clause is listed,
+LONER has no gap. All 25 endings keep non-empty epilogues (24 short
+plus the TRUE canon finale) and gallery lock order is unchanged
+(TRUE/SIGMA/LONER/LOSER, then per-woman good/neutral/bad). Unused
+`src/game/` files are listed only, nothing deleted: `shops.ts`
+(pure buy/sell/equip, unwired by approval) is the only file no
+tracked import reaches. Bundle hygiene: `.output`/`dist` under
+10 MB with 0 GLB and 0 mp3/wav/ogg when built, built bundles
+reference only the catalogued R2 base, and the audio catalog parses
+to 6 BGM + 103 SFX (109 online HEAD checks in publish-smoke, no
+upload). `docs/act3-8-manifest.md` Wired column matches
+`GROK_SCENES` including 89/90; the 25 GAP scenes remain.
+`docs/pending-gabriel-decisions.md` is unchanged and its open items
+stay undecided. `PARKS_SAMPLE_ON === false` and WCD-2780 stays
+unplaced (`url`/`sha256` null); no new R2 upload is recorded (Alex
+shoulder still pending). Bug581-600 pure-function tests cover
+dungeon (`foeInFront` range/wall, `disarmedStats` never negative,
+`markNightmareDown`/`onDreamWin` idempotent with no affinity side
+effects, `threatChip`/`stepBanner`), city (`carsAt` finite,
+`hitCar` symmetric, `wardById` fallback), city-map (nearest/collector
+cutoffs, district card, fresh walked set), neighborhoods (hood
+resolution, dream scenes, open jobs/quests, job effects, taxi bump
+once per day), minimap (bounds enclose walkable tiles, out-of-bounds
+tiles are walls, tile index), camera (finite for every scene, boom
+never below MIN_BOOM), endings (counters once + reload,
+`endingChecks` why + approved bands), affinity (breakdown, free-gain
+cap, migration idempotent), scenes (mandatory Riley 31-33 never
+skippable, sets disjoint), content (weather/bond/schedule/phase
+non-empty), input (grid keys, pending presses after TTL expiry),
+story-packs (finish-by expiry after grace, mandatory never expires,
+Riley invite), settings (bind labels, reduced-motion SSR false),
+sleep (night/late only in sleepable scenes, bed-only), and
+release-check: a failing script suite is now reported with exact
+counts and the failing test names (bug600) instead of only
+"printed 1 test summary block(s)", and the gate exits nonzero.
+Small fixes this slice: `onDreamWin` cleared list idempotent,
+`disarmedStats` clamped at zero, minimap out-of-bounds tiles count
+as walls. Gabriel approvals stand: gifts $25-$150 variety, 1 per
+woman per 5 days, +5 affinity; TRUE >= +320 / Good >= +290 /
+Bad <= -150; PARKS_SAMPLE_ON=false; WCD-2780 held unplaced; pending
+Gabriel decisions untouched; Alex shoulder R2 upload still pending,
+no R2 upload; scenes 89/90 stay wired at the approved GAP split;
+sellGear/equipGear pure and unwired; T2 report-only.
+
+Measured at rc37: tsc clean; new slice 27/27 local; npm test
+clean-box 755 pass / 6 skip / 0 fail script tests (4 GLB + bug466 CI
+absent + server .output absent pre-build; derived from local 761
+pass / 0 skip / 0 fail by subtracting those 6 skip-on-clean-box
+tests) + 55/55 TS, both blocks; Cloudflare dist 8,242,393 bytes, .output
+8,292,624 bytes, 0 GLB/audio in either, rc37 tag baked in; Anya BT 54
+pass / 0 fail / 2 todo; Riley BT 37/37; dec19 locks 9/9;
+release-check --run exit 0, all steps passed (check:auth
+indeterminate exit 2, no dev server — reported, not failed);
+online publish-smoke all 109 BGM/SFX R2 URLs HEAD 200, no upload.
+Remaining GAP scenes (25): 102, 104, 106, 107, 108, 109, 111, 112,
+117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183,
+186, 188, 190, 209. Documented unwired: 24, 35, 37. Browser QA not
+run; live site not re-verified.
 
 ## rc36-tasks561-580 (batch 7 slice 4, tasks 561-580)
 
