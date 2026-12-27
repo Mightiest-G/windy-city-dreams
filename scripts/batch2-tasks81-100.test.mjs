@@ -169,5 +169,5 @@ test("97/98/100 npm scripts and README build tag", () => {
     assert.ok(pkg.scripts["test:game"].includes(f), f);
   assert.equal(pkg.scripts["smoke:headless"], "node scripts/headless-smoke.mjs");
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-  assert.match(readme, /rc43-story541-560/);
+  assert.match(readme, /rc44-story561-580/);
 });

@@ -13,8 +13,9 @@
  *
  * Derived at read time from flags (not written into save.journal), so old
  * saves that already finished these scenes get their notes too. The Hold-on
- * journal wipe (endings.ts, ALEXA_CHOICE_HOLD) suppresses derived notes as
- * well, so a wiped journal stays wiped.
+ * journal wipe (endings.ts, ALEXA_CHOICE_HOLD) suppresses derived notes up
+ * to scene 255 as well, so a wiped journal stays wiped; Act X notes after
+ * the wipe still show (story-batch6 task 565).
  */
 import { sceneRow } from "./scenes";
 import type { CharacterId, JournalEntry, Save } from "./types";
@@ -210,13 +211,15 @@ export function sceneNotes(save: Save): SceneNote[] {
  * Journal Notes list (task 161): derived scene notes merged ahead of the
  * stored journal (newest scene first; stored entries keep their own order),
  * de-duplicated by id. The Hold-on wipe clears save.journal and sets
- * ALEXA_CHOICE=hold (endings.ts); derived notes are suppressed then too, so
- * the wiped journal stays wiped.
+ * ALEXA_CHOICE=hold (endings.ts); derived notes up to the wipe (scene 255,
+ * skipped by Hold On) stay suppressed so the wiped journal stays wiped,
+ * while Act X scenes 256-293 played after the wipe still earn notes
+ * (story-batch6 task 565).
  */
 export function journalEntries(save: Save): JournalEntry[] {
   const stored = save.journal ?? [];
-  if (save.flags?.ALEXA_CHOICE_HOLD) return [...stored];
-  const derived = sceneNotes(save);
+  const derived = sceneNotes(save)
+    .filter((j) => !save.flags?.ALEXA_CHOICE_HOLD || j.scene >= 256);
   const seen = new Set(derived.map((j) => j.id));
   return [...derived, ...stored.filter((j) => !seen.has(j.id))];
 }
