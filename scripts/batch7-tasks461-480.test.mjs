@@ -119,9 +119,9 @@ test("bug466 CI workflow: npm ci, tsc, npm test exact counts, build, push/PR", (
     assert.ok(ci.includes(s), s);
 });
 test("GM461/462 README + release notes rc31 with exact counts", () => {
-  assert.match(read("src/game/build.ts"), /rc31-tasks461-480/);
-  assert.match(read("README.md"), /Build tag: `rc31-tasks461-480`/);
-  assert.match(read("docs/RELEASE_NOTES.md"), /rc31-tasks461-480/);
+  assert.match(read("src/game/build.ts"), /rc32-tasks481-500/);
+  assert.match(read("README.md"), /Build tag: `rc32-tasks481-500`/);
+  assert.match(read("docs/RELEASE_NOTES.md"), /rc32-tasks481-500/);
   assert.match(read("docs/batch2-release-notes.md"), /tasks 461–480 \(rc31-tasks461-480\)/);
 });
 
@@ -444,4 +444,4 @@ test("story: Alex never calls a woman cute; blocker phrases absent", () => {
   for (const line of content.split("\n").filter((l) => /cute/i.test(l)))
     assert.ok(!/Alex[^"]*cute|cute[^"]*(Lily|Riley|Amber|Anya|Jess|Sarah|Olivia)/i.test(line) || /You're still here/.test(line), line.slice(0, 120));
 });
-test("480 build tag rc31", () => { assert.match(read("src/game/build.ts"), /rc31-tasks461-480/); });
+test("480 build tag rc31", () => { assert.match(read("src/game/build.ts"), /rc32-tasks481-500/); });

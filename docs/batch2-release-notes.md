@@ -381,3 +381,46 @@ with a non-loopback Host header.
 Bug461 portrait HUD is UNVERIFIED by screenshot (headless Chromium
 launch still blocked in this environment); verified by unit/source
 tests only, same as Bug450/451 at rc30.
+
+## Batch #6 tasks 481–500 (rc32-tasks481-500)
+Build tag `rc32-tasks481-500`. GM batch 6 slice 5 hygiene, save
+resilience, docs, and gold-master gate
+(`scripts/batch6-tasks481-500.test.mjs`, deduped against earlier
+slices; audit `docs/batch6-tasks481-500-audit.md` for tasks
+481/482/498/500): unused-export audit of `gifts.ts`/`endings.ts`/
+`scene-places.ts` (14 of 57 exports unused externally, all used
+in-file, none deleted), duplicate user-facing string audit (3 overlay
+literals quoted verbatim in tracked docs, listed only), corrupt slot
+JSON and missing slot data rejected as damaged without wiping other
+slots, `normalizeSave` on empty/partial/extra-key saves without
+throwing and keeping story flags, late-game save under the documented
+256 KB budget with slot reload, save/load round trip restoring scene,
+flags, affinity, gear, bag, tally, and `giftLastDay`, `.output`/`dist`
+under 10 MB with 0 GLBs and 0 mp3/wav/ogg, built bundles referencing
+only the catalogued R2 base, release-check exact script/TS/Anya/Riley/
+lock counts with Anya todo separate, release-check failing on
+pack-suite failure and real auth divergence while no-dev-server
+check:auth exit 2 is reported, build warnings beyond baseline failing
+the gate, perf baseline remeasured and kept marked Node timings not
+FPS, GM388 open index aligned with the 27 GAP scenes, act3-8 manifest
+Wired column in sync with `GROK_SCENES`, README build tag +
+release-check command, and Conversation Log/Journal/Bonds/Phone/Map
+open/close without changing story flags. Remaining GAP scenes (27):
+89, 90, 102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209. Documented unwired: 24, 35, 37. Owner decisions still open and
+undecided (audit task 498): invite labels, Dream Floor conflicts,
+scenes 43-45, T2 armor / Confusion, SFX swaps, special-ending
+thresholds, difficulty preview, parents' house, Alex shoulder upload.
+Gabriel approvals stand: gifts $25-$150, 1 per woman per 5 days, +5
+affinity; TRUE >= +320 / Good >= +290 / Bad <= -150;
+PARKS_SAMPLE_ON=false; WCD-2780 held/unplaced; Alex shoulder R2 upload
+still pending (approval 15). Task 500: committed locally only, not
+pushed by this slice.
+Measured at rc32: tsc clean; new slice file 20/20; npm test 647 pass /
+0 skip / 0 fail script tests + 55/55 TS (local GLBs present;
+clean-box 643 pass / 4 skip expected); Cloudflare build dist
+8,232,431 bytes and .output 8,283,090 bytes, 0 GLBs, 0 mp3/wav/ogg
+in either, rc32 tag baked in; Anya BT 54 pass / 0 fail / 2 todo;
+Riley BT 37/37; dec19 locks 9/9; release-check --run all steps
+passed (check:auth indeterminate exit 2, no dev server); online
+publish smoke (WCD_SMOKE_ONLINE=1) all checks pass, all 109 BGM/SFX
+R2 URLs HEAD 200 plus model/art/manifest samples.

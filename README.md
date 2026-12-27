@@ -1,6 +1,6 @@
 # Windy City Dreams
 
-Build tag: `rc31-tasks461-480` (Bug Triage 461-480 + GM batch 7 verification: portrait HUD dedupe, map gamepad scope, /bronzeville server 404, act1-v42b conflict recorded, Dreamage buyGear, CI workflow, corrupt-save recovery, gifts/endings/bonds/affinity/dialogue/sleep/log/save-slot sweeps; on top of rc30 tasks 441-460).
+Build tag: `rc32-tasks481-500` (GM batch 6 slice 5 hygiene/save-resilience/docs/gold-master gate: unused-export + duplicate-string audits, corrupt/missing slot isolation, normalizeSave empty/partial/extra-key, late-game save budget, bundle/R2-base checks, release-check exact counts/auth/warning gates, perf/GAP/manifest alignment, panel open/close flag safety, owner decisions listed undecided; on top of rc31 tasks 461-480).
 
 Game code (`src/`, `package.json`). Assets (models/audio/art) live on Cloudflare R2
 bucket `windy-city-dreams-assets` and load at runtime — not in this repo. See `docs/`
