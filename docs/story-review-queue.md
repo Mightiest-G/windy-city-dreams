@@ -506,21 +506,25 @@ as open below; see `docs/gabriel-approvals-20261226.md`.
 - Dream Floor: Memory Palace 5 floors vs Canon 4; Labyrinth boss
   order; Nightmare pairing; hall locks tied to legacy `*_room_done` /
   `mirror_dead`; generic floor transition lines; alignment options.
-  Dreamstones heal +16 vs currency-only; grid-combat losing rule.
+  Decided 2026-12-27 (approvals 8-9, not open): Dreamstone heal or
+  Dreamage currency, no stat boost; grid combat 16x16, defeat wakes in
+  the basement losing half of stones/Dreamstones/Dreamage and bag
+  inventory except story items, Move costs the turn.
 - T2 armor / Mirror Self Confusion sims: adopt T2 gear/prices?
   keep/drop Confusion? (report-only sims, 2026-12-26).
 - Task 91 SFX swaps: proposals only, none applied.
 - Endings: special-ending thresholds beyond TRUE +320 / Good +290 /
   Bad -150 (SIGMA/LONER/LOSER rules) still GDD proposals; difficulty
   preview pending.
-- Parents' house interior GLBs on R2 unwired; canon conflict (exterior
-  only vs interior rooms).
-- Alex shoulder R2 swap approved 2026-12-26, pending upload (no safe
-  R2 write route in repo).
-- Other open rulings: 90-cover diner-mall layout vs port rc7-later-gates;
-  taxi fare formula; L named-station drop; zoom-1 hub vs 180-hood
-  names; travel time slots; PARKS_SAMPLE_ON stays false and WCD-2780
-  stays unwired until their gates clear (GM382).
+- Decided 2026-12-27 (not open): home-gate wheels/pop-ups (approval
+  10); parents' house R2 interior wired, no occupants invented
+  (approval 11); 153-cover layout (approval 12); Alex shoulder R2
+  uploaded/swapped (`models/alex.glb`); GAP 89/90 wired; transport
+  bus < L train < Uber/taxi distance-scaled, quote = charge, 1 slot
+  per trip, Uber event-arrival +1 only Olivia/Amber/Sarah.
+- Other open rulings: L named-station drop; zoom-1 hub vs 180-hood
+  names. Held assets: PARKS_SAMPLE_ON=false and WCD-2780 unwired
+  (url/sha256 null) awaiting Assets Dev (Dec 31).
 - Act I v4.2b migration (Bug464, rc31): CONFLICT recorded, migration
   NOT applied. The pack migration would reopen the scene-1 lockout
   replies and drop `riley_cold`, but on rc31 those replies are still

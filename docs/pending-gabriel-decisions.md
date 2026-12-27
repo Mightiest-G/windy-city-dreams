@@ -19,7 +19,7 @@ LOC_S205 turn-away display; GAP approximate splits; thresholds TRUE +320 /
 Good +290 / Bad -150 kept; legacy padding stripped (amber_2_*/amber_return/
 lily_return/olivia_room); generous finish-by (+21 grace days); gifts $25+
 variety catalogue, 1 per woman per 5 days, +5 affinity; Alex shoulder R2
-swap approved, pending upload (no safe R2 write route in repo).
+swap approved and uploaded to R2 (`models/alex.glb` is the swapped model).
 
 ## Dream Floor conflicts
 Memory Palace 5 floors vs Canon §8 4; Labyrinth boss order; Nightmare
@@ -48,6 +48,20 @@ preview still pending.
 ## Parents' house
 Decided 2026-12-27 (approval 11): R2 interior wired, no occupants invented.
 
+## Decided 2026-12-27 (approvals 8-13 + transport)
+Dreamstone heal or Dreamage currency, no stat boost (approval 8); grid
+combat 16x16, defeat wakes in the basement losing half of
+stones/Dreamstones/Dreamage and bag inventory except story items, Move
+costs the turn (approval 9); home-gate wheels/pop-ups for 83/93/134/166
+(approval 10); parents' house R2 interior wired (approval 11);
+153-cover layout (approval 12); transport bus < L train < Uber/taxi, all
+distance-scaled, quote = charge, 1 slot per trip, Uber event-arrival
++1 affinity only for Olivia/Amber/Sarah, destination woman only,
+once per day. GAP 89/90 wired. None of these is open below.
+
+## Held assets (not pending decisions)
+`PARKS_SAMPLE_ON=false`; `WCD-2780` held unwired (url/sha256 null)
+awaiting Assets Dev (Dec 31). Do not place either without release.
+
 ## Other open rulings
-153-cover decided 2026-12-27 (approval 12); taxi fare formula;
-L named-station drop; zoom-1 hub vs 180-hood names; travel time slots.
+L named-station drop; zoom-1 hub vs 180-hood names.

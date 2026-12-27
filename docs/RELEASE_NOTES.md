@@ -1,8 +1,12 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc44-story561-580`. Full per-batch history,
+Current build tag: `rc45-story581-600`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc45-story581-600 (Story Batch 6 slice 5, tasks 581-600)
+
+Story Batch 6 slice 5 tasks 581-600: legacy save matrices, bundle hygiene, canon guards, doc sync, gold-master gate; audit in docs/story-batch6-slice5-audit.md, suite scripts/story-batch6-slice5.test.mjs (20 tests, one per task). No real bug found, no story line changed (nine wired gen files + prose SHA-256 hash-pinned, 589/590). Legacy fixtures pre-ed5cd7d/pre-4abe2a1/rc24/pre-Act-VIII/pre-gate load with flags kept, turn-aways permanent, no soft-lock, reload-stable; affinity migrates v1->v2 once, v2 clamp-only; Act I v4.2b marker-only, lockout replies live, riley_cold stays; pre-502/503 turn-away saves load unchanged, silent Act VIII gates stay silent, 205/214 approved lines only; slots 1-3 isolated (flags/affinity/giftLastDay/phone), corrupt slots damaged without wiping good slots; late-game save under 256 KB reloads scene/flags/affinity/gear/bag/tally/giftLastDay; bundle hygiene source-level (single R2 base, publish trim, 10 MB gate, built outputs checked when present); ADAPTED allowlist exact (205 trio + 214_02 displayed, other Act VIII data-only); manifest Wired column matches GROK_SCENES (139 rows, 89/90 wired, 25 GAP); review queue 506/516/539 + GAP index exact; pending decisions truthful (approvals decided, stale holds removed, open items still open); PARKS_SAMPLE_ON=false, WCD-2780 held awaiting Assets Dev (Dec 31), Alex R2 uploaded, transport bus<train<Uber + Olivia/Amber/Sarah bump live; gifts $25-150 variety 1/woman/5days; TRUE>=+320 Good>=+290 Bad<=-150; zero invented canon prose. Measured rc45: tsc clean; new suite 20/20; npm test local 868 pass / 0 skip / 0 fail script tests + 55/55 TS (clean-box derived 853 pass / 15 skip / 0 fail + 55/55); Cloudflare dist 8,251,920 bytes, .output 8,302,151 bytes, 0 GLB/audio in either, rc45 tag baked in; Anya BT 54 pass / 0 fail / 2 todo; Riley BT 37/37; dec19 locks 9/9; release-check --run exit 0 (check:auth exit 2 reported). Browser QA not run.
 
 ## rc44-story561-580 (Story Batch 6 slice 4, tasks 561-580)
 
