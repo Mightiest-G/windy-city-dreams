@@ -370,7 +370,7 @@ test("GM346/BT350 defeat never writes Autosave; floor/hall checkpoints only when
   const st = useGame.getState();
   assert.equal(st.mode, "results"); assert.equal(st.results.kind, "defeat");
   assert.equal(st.results.checkpointSaved, false, "defeat checkpointSaved false");
-  assert.equal(st.save.scene, "crossroads"); assert.equal(st.save.dreamRun, null);
+  assert.equal(st.save.scene, "basement"); assert.equal(st.save.dreamRun, null);
   assert.equal(mem.get(SLOTS.slotKey("auto")), before, "Autosave untouched by defeat");
   assert.equal(st.phaseInputLocked, false, "defeat unlocks");
   // Guard-removal sensitivity: both transition paths gate on defeat first.
@@ -381,7 +381,7 @@ test("GM346/BT350 defeat never writes Autosave; floor/hall checkpoints only when
   const prev = { ...mk(), scene: "dungeon", dreamRun: run };
   const floorNext = { ...mk(), scene: "dungeon", dreamRun: { ...run, floor: 4 } };
   const hallNext = { ...mk({ dung_factory: true }), scene: "crossroads", dreamRun: null, day: 9 };
-  const defeatNext = { ...mk(), scene: "crossroads", dreamRun: null, day: 9 };
+  const defeatNext = { ...mk(), scene: "basement", dreamRun: null, day: 9 };
   assert.equal(checkpointAutosave(prev, defeatNext, "fall").saved, false, "defeat no checkpoint");
   assert.equal(mem.get(SLOTS.slotKey("auto")), before);
   assert.equal(checkpointAutosave(prev, floorNext).saved, true, "floor checkpoint on");
@@ -416,7 +416,7 @@ test("GM350 checkpointSaved reflects actual autosave on floor clear, hall clear,
   assert.equal(gridResults(hallPrev, hallNext, DUN.hallEpilogue("factory"), ck.saved).checkpointSaved, false);
   SET.saveSettings(SET.DEFAULT_SETTINGS);
   // Defeat: always false, even if a caller passes true.
-  const defeatNext = { ...mk(), scene: "crossroads", dreamRun: null };
+  const defeatNext = { ...mk(), scene: "basement", dreamRun: null };
   assert.equal(gridResults(prev, defeatNext, "fall", true).checkpointSaved, false);
 });
 
@@ -466,9 +466,9 @@ test("GM348 item use consumes, never below zero, respects full HP/DE", () => {
   r = DUN.gridAct(r.save, "stone", L.gridStats(r.save));
   assert.equal(r.banner, "No waking stone."); assert.equal(r.save.stones, 0, "stones never below zero");
   r = DUN.gridAct(full, "dreamstone", L.gridStats(full));
-  assert.equal(r.banner, DUN.DREAMSTONE_FULL_LINE); assert.equal(r.save.dreamStones, 1, "full-DE Dreamstone not spent");
+  assert.equal(r.banner, DUN.DREAMSTONE_FULL_LINE); assert.equal(r.save.dreamStones, 1, "full-HP Dreamstone not spent");
   r = DUN.gridAct(hurt, "dreamstone", L.gridStats(hurt));
-  assert.equal(r.save.dreamStones, 0); assert.equal(r.save.dreamRun.de, 8, "Dreamstone +10% max DE + regen");
+  assert.equal(r.save.dreamStones, 0); assert.equal(r.save.dreamRun.hp, 116, "Dreamstone heals 16 (approval 8)");
   r = DUN.gridAct(r.save, "dreamstone", L.gridStats(r.save));
   assert.equal(r.banner, "No Dreamstone."); assert.equal(r.save.dreamStones, 0);
 });
@@ -476,8 +476,8 @@ test("GM348 item use consumes, never below zero, respects full HP/DE", () => {
 // ---- GM349: Dreamstone exit ----
 test("GM349 Dreamstone exit refuses while enemy on Alex; pending decision unchanged", () => {
   assert.equal(DR.DREAMSTONE.exitMidFight, false, "exitMidFight still locked off");
-  assert.equal(DR.DREAMSTONE.deShare, 0.1, "DE share unchanged (no heal decision applied)");
-  assert.match(read("docs/pending-gabriel-decisions.md"), /Dreamstones heal \+16 vs currency-only/);
+  assert.equal(DR.DREAMSTONE_HEAL, 16, "approval 8 heal");
+  assert.match(read("docs/gabriel-approvals-20261226.md"), /Dreamstone heal or Dreamage/);
   const run = freshRun();
   const foe = DUN.floorOf(run).ents.find((e) => e.kind === "enemy");
   const onAlex = { ...mk(), scene: "dungeon", dreamStones: 2,
@@ -719,8 +719,8 @@ test("GM359 zoom-2 labels are real neighborhood names, no invented Ave/St suffix
 
 // ---- GM360: slice checks ----
 test("GM360 build tag current + README + release notes section", () => {
-  assert.equal(BUILD_TAG, "rc39-playtest");
-  assert.ok(read("README.md").includes("rc39-playtest"));
+  assert.equal(BUILD_TAG, "rc40-approvals8-12");
+  assert.ok(read("README.md").includes("rc40-approvals8-12"));
   const notes = read("docs/batch2-release-notes.md");
   assert.ok(notes.includes("rc24-tasks321-340"), "rc24 history kept");
   assert.ok(notes.includes("rc25-tasks341-360"), "rc25 history kept");

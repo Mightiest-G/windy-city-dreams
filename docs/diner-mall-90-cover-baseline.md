@@ -1,8 +1,8 @@
-# Diner-mall v3 — 90-cover baseline (this tree)
+# Diner-mall — 153-cover (Gabriel approval 12, 2026-12-27; was 90-cover baseline)
 
 Accepted baseline for the GitHub tree (`Mightiest-G/windy-city-dreams`), Dec 25, 2026 review round:
 
-- `hoodCover()` = **90 places / 90 boxes**, asserted in `scripts/wcd-rc7-diner-mall.test.mjs`.
+- `hoodCover()` = **153 places / 153 boxes**, asserted in `scripts/wcd-rc7-diner-mall.test.mjs` and `scripts/approvals8-12.test.mjs`.
 - The diner-mall v3 package's readback numbers (hoodCover 154 → 153, cover ind-e 3 → 2,
   ind-g 4) were measured on the Grok rc7-later-gates stack tree. That stack is **not ported
   here**: `shops.ts` is a stub, there is no `hudHoodAt`/`HOME_PAD`, and hood pins use this

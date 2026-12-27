@@ -66,3 +66,21 @@ it landed in code. Items are decisions, not proposals; the pending list in
 - 378: owner decisions updated — Gift, scene 65, Hold On, epilogues,
   ADAPTED, GAP splits, legacy strip, finish-by are decided above.
   Difficulty preview remains pending.
+
+## Approvals 8-12 decided 2026-12-27 (rc40-approvals8-12)
+
+8. **Dreamstone heal or Dreamage currency, no stat boost**: heal 16 HP
+   or break into 6 Dreamage (`DREAMSTONE_HEAL`/`DREAMSTONE_DREAMAGE`).
+9. **Grid combat**: 16x16; defeat wakes in the basement losing half of
+   stones/Dreamstones/Dreamage and bag inventory except story items;
+   a forward move costs the turn (enemy phase after the step); dungeon
+   floors are rooms connected by corridors (Guided Fate Paradox style),
+   no sealed arena.
+10. **Home-gate wheels/pop-ups added** for scenes 83/93/134/166:
+    seven-flavor wheel (empathetic canon) + Stay/Help/Leave pop-up,
+    then the verbatim canon home chain continues either way.
+11. **Parents' house interior wired from R2**
+    (`models/shells/parents-house-int.glb`, HEAD 200): Bronzeville door
+    prompt, `parents` scene, exit back outside. No occupants invented.
+12. **153-cover layout**: denser hood-cover shift search + skyline-ring
+    bound; exactly 153 places/boxes under the same collision checks.

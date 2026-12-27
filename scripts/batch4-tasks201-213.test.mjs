@@ -104,7 +104,7 @@ test("A3/A4 chocolate: pending Lily story plays first; early offer once; none af
 test("bug1-4 defeat exit never writes Autosave; hall end/floor do; toggle off writes nothing", () => {
   const run = { dungeon: "factory", floor: 3, bossDown: false, kills: 1, hp: 1, de: 0, brokenFoes: ["Imp"], log: [] };
   const prev = { ...mk(), scene: "dungeon", dreamRun: run };
-  const defeatNext = { ...mk({ dung_factory: false }), scene: "crossroads", dreamRun: null, day: 9 };
+  const defeatNext = { ...mk({ dung_factory: false }), scene: "basement", dreamRun: null, day: 9 };
   const hallNext = { ...mk({ dung_factory: true }), scene: "crossroads", dreamRun: null, day: 9 };
   const floorNext = { ...mk(), scene: "dungeon", dreamRun: { ...run, floor: 4, brokenFoes: [] } };
   SET.saveSettings(SET.DEFAULT_SETTINGS);

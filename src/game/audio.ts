@@ -207,7 +207,7 @@ export function trackForScene(scene: SceneId, ward: string, mode: Mode, story?: 
   if (scene === "cafe" || scene === "wells") return "the-loop";
   if (scene === "theater" || scene === "argyle") return "wrigley-neighborhood";
   if (scene === "edgewater" || scene === "track" || scene === "laundry") return "river-north-nights";
-  if (scene === "bronzeville" || scene === "basement" || scene === "store") return "south-side-blues";
+  if (scene === "bronzeville" || scene === "basement" || scene === "parents" || scene === "store") return "south-side-blues";
   switch (ward) {
     case "central": return "the-loop";
     case "north": case "farnorth": return "wrigley-neighborhood";

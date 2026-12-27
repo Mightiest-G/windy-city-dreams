@@ -449,7 +449,7 @@ export function normalizeSave(save: Save): Save {
     xp: Math.max(0, finiteOr(save.xp, 0)),
     stones: Math.max(0, finiteOr(save.stones, 0)) + bagStoneQty,
     energy: Math.max(0, Math.min(100, finiteOr(save.energy, 100))),
-    scene: (["bronzeville","basement","store","theater","laundry","cafe","argyle","track","wells","edgewater","crossroads","factory","city","train","dungeon"] as const).includes(save.scene) ? save.scene : "basement",
+    scene: (["bronzeville","basement","parents","store","theater","laundry","cafe","argyle","track","wells","edgewater","crossroads","factory","city","train","dungeon"] as const).includes(save.scene) ? save.scene : "basement",
     dreamCoins: Math.max(0, finiteOr(save.dreamCoins, 0)),
     dreamStones: Math.max(0, finiteOr(save.dreamStones, 0)) + bagDreamStoneQty,
     // Bug523: a corrupt mark (string/number/array/non-finite x/z) is no mark.
@@ -1433,6 +1433,7 @@ export const DEFAULT_SPAWN: Record<SceneId, Pose> = {
   // door prompt (DOOR_APPROACH) without touching a wall. 0.46 brushed the brick block and slid west.
   bronzeville: { x: -1.2, z: 8, yaw: 0.5 },
   basement: { x: 1.4, z: -0.5, yaw: -0.7 },
+  parents: { x: 0, z: 2.2, yaw: 0 },
   store: { x: 0, z: -0.2, yaw: 0 },
   theater: { x: 0, z: -0.45, yaw: 0 },
   laundry: { x: -0.3, z: 0.1, yaw: 0 },
@@ -1470,7 +1471,7 @@ export function spawnPose(
     const w = wardById(ward || "south");
     return { x: w.x + 4, z: w.z, yaw: 0 };
   }
-  if (scene === "bronzeville" && from === "basement")
+  if (scene === "bronzeville" && (from === "basement" || from === "parents"))
     return { ...BASEMENT_RETURN, yaw: -Math.PI / 2 };
   if (scene === "bronzeville" && from === "store") return { x: 5.35, z: -21, yaw: Math.PI / 2 };
   if (
@@ -1538,7 +1539,7 @@ function roomBoxes(): Box[] {
   ];
 }
 
-const ROOM_SCENES: SceneId[] = ["cafe", "argyle", "track", "wells", "edgewater"];
+const ROOM_SCENES: SceneId[] = ["parents", "cafe", "argyle", "track", "wells", "edgewater"];
 
 export function colliders(scene: SceneId): Box[] {
   if (scene === "bronzeville") {
@@ -2070,6 +2071,16 @@ export function interacts(scene: SceneId): Interact[] {
         scene: "basement",
       },
       {
+        id: "parents-door",
+        x: -8.8,
+        z: 2.35,
+        reach: 2.4,
+        label: "Parents' house",
+        when: () => true,
+        run: "travel",
+        scene: "parents",
+      },
+      {
         id: "mom-after",
         x: -5.3,
         z: 6.1,
@@ -2205,6 +2216,19 @@ export function interacts(scene: SceneId): Interact[] {
         x: 0,
         z: 2.7,
         label: "Up to the street",
+        when: () => true,
+        run: "travel",
+        scene: "bronzeville",
+      },
+    ];
+  }
+  if (scene === "parents") {
+    return [
+      {
+        id: "out",
+        x: 0,
+        z: 2.7,
+        label: "Back outside",
         when: () => true,
         run: "travel",
         scene: "bronzeville",

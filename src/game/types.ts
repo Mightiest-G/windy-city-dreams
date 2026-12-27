@@ -8,6 +8,7 @@ export type DreamBoon = "strike" | "guard" | "stone";
 export type SceneId =
   | "bronzeville"
   | "basement"
+  | "parents"
   | "store"
   | "theater"
   | "laundry"

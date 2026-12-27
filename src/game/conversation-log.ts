@@ -54,6 +54,7 @@ export function isNarration(speaker: string): boolean {
 export const PLACE_LABEL: Record<SceneId, string> = {
   bronzeville: "Bronzeville",
   basement: "Basement",
+  parents: "Parents' house",
   store: "Corner store",
   theater: "Uptown theater",
   laundry: "Laundromat",

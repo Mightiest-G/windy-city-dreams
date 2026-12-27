@@ -140,10 +140,12 @@ test("302 playthrough: New Game, wired-node coverage, store walk 78-216 to Act I
     useGame.setState({ save: { ...save, scene: hit.scene }, mode: "play", node: null, popup: null, toast: null, postWheel: null, banner: null, log: [], logOpen: false });
     useGame.getState().openTalk(hit.node);
     let steps = 0;
-    while (useGame.getState().mode === "dialogue" && steps++ < 80) {
+    while (["dialogue","popup"].includes(useGame.getState().mode) && steps++ < 80) {
       const st = useGame.getState();
+      if (st.popup) { if (!st.popup.ready) useGame.getState().clearToast(); useGame.getState().popupChoose("stay"); continue; }
       const line = C.resolveLine(st.node, st.save);
       assert.ok(line?.text, `${n} line at ${st.node}`);
+      if (line.wheel && !st.postWheel) { useGame.getState().pickFlavor("empathetic"); continue; }
       if (line.choices?.length) useGame.getState().pickChoice(line.choices.find((c) => c.label === "Continue")?.label ?? line.choices[0].label);
       else useGame.getState().advanceLine();
     }
@@ -228,7 +230,7 @@ test("story A5/A7/A8 speaker fixes + A11 skip flags; A6 removed logged", () => {
   assert.ok(queue.includes("caller is unnamed"), "A7 GAP logged");
 });
 
-test("320 build tag rc39-playtest", () => {
-  assert.equal(BUILD_TAG, "rc39-playtest");
-  assert.ok(read("README.md").includes("rc39-playtest"));
+test("320 build tag rc40-approvals8-12", () => {
+  assert.equal(BUILD_TAG, "rc40-approvals8-12");
+  assert.ok(read("README.md").includes("rc40-approvals8-12"));
 });

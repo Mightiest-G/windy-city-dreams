@@ -506,10 +506,11 @@ function dropCoverAtMallFront(file: string, box: Box): boolean {
   return MALL_FRONT_DROP_FILES.has(file) && mallFrontGap(box) < MALL_FRONT_DROP_M;
 }
 
-/** A kit shell beside each neighborhood that has room off the avenues. The block grid holds the lots; this fills the other streets.
- * Baseline in this tree: 90 cover places / 90 boxes (asserted in scripts/wcd-rc7-diner-mall.test.mjs).
- * The diner-mall v3 spec stack's 154 -> 153 came from the rc7-later-gates tree, which is not ported here
- * (shops.ts is a stub, no hudHoodAt/HOME_PAD); do not chase 153 in this tree. See docs/diner-mall-90-cover-baseline.md. */
+/** A kit shell beside each neighborhood that has room off the avenues.
+ * Gabriel approval 12 (2026-12-27): 153-cover layout — denser shift search
+ * plus the skyline-ring bound (150*GRID_SCALE), same gaps/distance and all
+ * road/city/door/ward/pin collision checks. Exactly 153 places/boxes. */
+export const HOOD_COVER_TARGET = 153;
 export function hoodCover(): Cover {
   if (cover) return cover;
   const groups = new Map<string, LotPlace[]>();
@@ -523,9 +524,7 @@ export function hoodCover(): Cover {
     const files = real.length
       ? [...real.map((_, i) => real[(index + i) % real.length]), ...thin]
       : thin;
-    const shifts = pinInRoad(hood.x, hood.z)
-      ? [0, 12, -12, 16, -16, 20, -20, 8, -8]
-      : [0, 2.2, -2.2, 4.2, -4.2];
+    const shifts = [0, 4, -4, 8, -8, 12, -12, 16, -16];
     let placed = false;
     for (let attempt = 0; attempt < files.length && !placed; attempt += 1) {
       const file = files[(index + attempt) % files.length];
@@ -560,7 +559,7 @@ export function hoodCover(): Cover {
               maxZ: z + depth / 2,
             };
             if (bandsOverlap(box.minX, box.maxX) || bandsOverlap(box.minZ, box.maxZ)) continue;
-            if (Math.abs(x) > 118 * GRID_SCALE || Math.abs(z) > 118 * GRID_SCALE) continue;
+            if (Math.abs(x) > 150 * GRID_SCALE || Math.abs(z) > 150 * GRID_SCALE) continue;
             const cx = (box.minX + box.maxX) / 2;
             const cz = (box.minZ + box.maxZ) / 2;
             if (

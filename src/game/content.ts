@@ -313,13 +313,20 @@ const ACT2_LINES: Record<string, Line> = {
 // paragraph's speaker/narrator (Alex narrates). No invented prose, no wheel/
 // affinity scoring invented: terminal Continue only sets home done/home_played
 // flags (same as the placeholder it replaces) and closes the invite flag.
+// Gabriel approval 10 (2026-12-27): first line carries the home wheel +
+// Stay/Help/Leave pop-up (dialogue.ts HOME_WHEEL_SCENES); both wheel
+// outcomes continue into the verbatim canon chain.
+const HOME_SCENE: Record<string, number> = { amber_home: 83, sarah_home: 93, lily_home: 134, jess_home: 166 };
 const homeChain = (node: string, who: CharacterId, rows: readonly (readonly [string, string])[]): Record<string, Line> => {
   const out: Record<string, Line> = {};
   rows.forEach(([speaker, text], i) => {
     const id = i === 0 ? node : `${node}_${i + 1}`;
-    out[id] = i < rows.length - 1
-      ? { speaker, text, next: `${node}_${i + 2}` }
-      : { speaker, text, choices: [{ label: "Continue", effects: [{ op: "flag", id: `${node}_done` }, { op: "flag", id: `${who}_home_played` }, { op: "flag", id: node, on: false }] }] };
+    out[id] = i === 0
+      ? { speaker, text, wheel: { scene: HOME_SCENE[node]!, outcome: { default: "Stay with it", aggressive: "Leave" } },
+          next: `${node}_2`, choices: [{ label: "Stay with it", next: `${node}_2` }, { label: "Leave", next: `${node}_2` }] }
+      : i < rows.length - 1
+        ? { speaker, text, next: `${node}_${i + 2}` }
+        : { speaker, text, choices: [{ label: "Continue", effects: [{ op: "flag", id: `${node}_done` }, { op: "flag", id: `${who}_home_played` }, { op: "flag", id: node, on: false }] }] };
   });
   return out;
 };

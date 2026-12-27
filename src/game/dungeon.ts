@@ -1,7 +1,7 @@
 import type { CharacterId, DreamRun, DungeonId, Line, Save } from "./types";
 import * as fx from "./status";
 import { withExplored } from "./minimap";
-import { REAL_ALEX_ENRAGE, REAL_ALEX_ENRAGE_LINE, realAlexAtk, REAL_ALEX_REGEN, realAlexRegen, floorHasMobs, hallFloors, DROP_GEAR, floorMobs, bookFor, elementMod, emptyGear, floorBossIds, gearById, hallMobs, DREAMSTONE, deRegen, dreamstoneDe, foodHeal, scaledBook, traceLine, traceWho, chanceRoll, fearLandChance, rejectChance, REJECT_FAIL_HP, type ElementId, type ScaledInt } from "./dream";
+import { REAL_ALEX_ENRAGE, REAL_ALEX_ENRAGE_LINE, realAlexAtk, REAL_ALEX_REGEN, realAlexRegen, floorHasMobs, hallFloors, DROP_GEAR, floorMobs, bookFor, elementMod, emptyGear, floorBossIds, gearById, hallMobs, DREAMSTONE, DREAMSTONE_DREAMAGE, DREAMSTONE_HEAL, deRegen, foodHeal, scaledBook, traceLine, traceWho, chanceRoll, fearLandChance, rejectChance, REJECT_FAIL_HP, type ElementId, type ScaledInt } from "./dream";
 
 export const TILE = 2;
 const W = 34;
@@ -445,7 +445,7 @@ export type GridStats = {
   blurCut: number;
 };
 
-export type GridAct = "strike" | "focus" | "weave" | "guard" | "reject" | "stone" | "soul" | "food" | "dreamstone" | "end";
+export type GridAct = "strike" | "focus" | "weave" | "guard" | "reject" | "stone" | "soul" | "food" | "dreamstone" | "dreamstone-convert" | "end";
 export type GridResult = { save: Save; banner: string | null };
 
 /**
@@ -528,19 +528,21 @@ export function actOutcomeLine(mode: string, outcome: ActOutcome, who = "They"):
 export const FEAR_PASS_LINE = "Fear holds the action. The turn passes.";
 export const STUN_PASS_LINE = "Stunned. The turn passes.";
 
-/** A bag row that a defeat halves: consumables only. Spare gear (gearById) and key/story rows are kept whole. */
+/** Gabriel approval 9 (2026-12-27): defeat loses half of inventory except story items.
+ * Spare gear in the bag halves too; equipped gear is worn, not bag inventory. */
 export function defeatHalves(id: string): boolean {
-  return !gearById(id) && !DEFEAT_KEEP.has(id);
+  return !DEFEAT_KEEP.has(id);
 }
-/** Key/story bag ids (none carried in the bag today; listed here if any are added). */
-export const DEFEAT_KEEP = new Set<string>();
+/** Key/story bag ids kept whole on defeat. */
+export const DEFEAT_KEEP = new Set<string>(["chocolate", "key", "story-key"]);
 /** Halve a stack, rounding the LOSS down: 1 -> 1, 2 -> 1, 3 -> 2, 5 -> 3. */
 export const defeatKeep = (n: number) => n - Math.floor(n / 2);
 
 /**
- * Defeat (user ruling Oct 25 2026 11:24 / 11:31 AM CT): back to the crossroads, each consumable stack
- * and dream coins halved (loss rounded down). HP and DE return to full (dreamPool null = full; the old
- * 18% DE cut is gone). Equipped gear, key/story items, waking money and affinity are untouched. No shaken flag.
+ * Defeat (Gabriel approval 9, 2026-12-27): wake in the basement; half of
+ * stones, Dreamstones, Dreamage and every bag stack except story items is
+ * lost (loss rounded down). Story flags, equipped gear, waking money and
+ * affinity are untouched. HP and DE return to full (dreamPool null).
  */
 export function dreamDefeat(save: Save): Save {
   const bag = (save.bag ?? [])
@@ -550,7 +552,7 @@ export function dreamDefeat(save: Save): Save {
     ...save,
     combat: null,
     dreamRun: null,
-    scene: "crossroads",
+    scene: "basement",
     stones: defeatKeep(save.stones),
     dreamCoins: defeatKeep(save.dreamCoins),
     dreamStones: defeatKeep(save.dreamStones ?? 0),
@@ -675,7 +677,7 @@ function takeTile(save: Save, run: DreamRun, map: FloorMap, x: number, z: number
   if (gem) {
     run.looted.push(gem.id);
     dreamStones += 1;
-    banner = "A Dreamstone. Rare. Use it for a tenth of your dream energy, or to open the way out.";
+    banner = "A Dreamstone. Rare. Heal with it, or break it into Dreamage.";
   }
   const food = here.find((e) => e.kind === "food");
   if (food) {
@@ -1704,17 +1706,20 @@ function stepDreamInner(save: Save, input: "left" | "right" | "forward", stats: 
   run.moves -= 1;
   run.movedThisTurn = true;
   const stepped = takeTile(save, run, map, nx, nz, stats);
-  return { save: stepped.save, banner: stepped.banner };
+  if (stepped.stop || stepped.save.scene !== "dungeon" || !stepped.save.dreamRun) return { save: stepped.save, banner: stepped.banner };
+  // Gabriel approval 9: a forward step costs the turn, so foes act after it.
+  const after = enemyPhase(stepped.save, stats);
+  return { save: after.save, banner: after.banner ?? stepped.banner };
 }
 
 export const DREAMSTONE_SPOTTED_LINE = "Not while something on this floor has you spotted. The Dreamstone stays in the pack.";
-export const DREAMSTONE_FULL_LINE = "Dream energy is already full. The Dreamstone stays in the pack.";
+export const DREAMSTONE_FULL_LINE = "Health is already full. The Dreamstone stays in the pack.";
 export const FOCUS_CLEARS_FEAR_LINE = "Focus clears the fear.";
 /** rc5-bal9: the reason lines for a refused Focus (it used to show only a toast). While feared they end with FEAR_STAYS. */
 export const FOCUS_NEEDS_FOE_LINE = "Focus needs a foe in front.";
 export const FOCUS_NEEDS_DE_LINE = "Focus needs 4 DE.";
 export const FEAR_STAYS = "Fear stays.";
-export const FALL_LINE = "You fall through. Half of what you carried is gone. You land whole.";
+export const FALL_LINE = "You wake in the basement. Half of what you carried is gone, story items aside.";
 
 /**
  * rc4-fix2: the defeat clears dreamRun, so the lethal hit never reached the panel log; the panel kept showing
@@ -1787,18 +1792,20 @@ function gridActInner(save: Save, act: GridAct, stats0: GridStats): GridResult {
     pushRunLog(run, "Dream food. Health and dream energy, not heat.");
     return enemyPhase({ ...save, bag: bagLeft, dreamRun: run }, stats);
   }
-  if (act === "dreamstone") {
-    // Dreamstone, DE option (GDD 9.1): round(10% of max DE), capped; no HP. Spends the action like food.
+  if (act === "dreamstone" || act === "dreamstone-convert") {
+    // Gabriel approval 8 (2026-12-27): heal OR Dreamage currency, no stat boost.
     if ((run.scripts.seal ?? 0) > 0) return { save, banner: "The maze has the pack shut." };
     if ((save.dreamStones ?? 0) <= 0) return { save, banner: "No Dreamstone." };
-    // rc4-fix2: refuse (no stone spent, no action spent) while spotted, same engaged() proxy as the exit option,
-    // and at full DE, where it used to burn the stone for "+0".
     if (engaged(save)) return { save, banner: DREAMSTONE_SPOTTED_LINE };
-    if (run.de >= stats.de) return { save, banner: DREAMSTONE_FULL_LINE };
-    const before = run.de;
-    run.de = Math.min(stats.de, run.de + dreamstoneDe(stats.de));
+    if (act === "dreamstone" && run.hp >= stats.hp) return { save, banner: DREAMSTONE_FULL_LINE };
     run.acted = true;
-    pushRunLog(run, `The Dreamstone gives back dream energy. +${run.de - before}.`);
+    if (act === "dreamstone-convert") {
+      pushRunLog(run, `The Dreamstone breaks into ${DREAMSTONE_DREAMAGE} Dreamage.`);
+      return enemyPhase({ ...save, dreamStones: save.dreamStones - 1, dreamCoins: save.dreamCoins + DREAMSTONE_DREAMAGE, dreamRun: run }, stats);
+    }
+    const before = run.hp;
+    run.hp = Math.min(stats.hp, run.hp + DREAMSTONE_HEAL);
+    pushRunLog(run, `The Dreamstone heals. +${run.hp - before} HP.`);
     return enemyPhase({ ...save, dreamStones: save.dreamStones - 1, dreamRun: run }, stats);
   }
   if (act === "stone") {

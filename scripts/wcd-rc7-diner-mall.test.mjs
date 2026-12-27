@@ -93,7 +93,7 @@ const FOOT = (() => {
   return { minX: FRONT.x - MALL.width / 2, maxX: FRONT.x + MALL.width / 2, minZ: FRONT.z, maxZ: FRONT.z + MALL.depth, cx: FRONT.x, cz };
 })();
 
-test("BUILD_TAG is current (rc39-playtest, task 5)", () => assert.equal(BUILD_TAG, "rc39-playtest"));
+test("BUILD_TAG is current (rc40-approvals8-12, task 5)", () => assert.equal(BUILD_TAG, "rc40-approvals8-12"));
 
 // ---------- catalogue ----------
 test("catalogue: 83 IDs = 39 storefront/signage + 19 diner interior + 25 parks/civic; 83 LOD0 GLBs on R2, none committed, no LOD1, no 2780", () => {
@@ -333,14 +333,14 @@ test("2776: the ind-e cover shell at the mall front is dropped; ind-g remains", 
     return g ? g.places : [];
   };
   const nearFront = (file) => covers(file).filter((p) => gap(footprint(file, p)) < 1.5);
-  // 90-cover baseline for this tree (spec stack 154 -> 153 is rc7-later-gates, not ported here)
-  assert.equal(K.hoodCover().groups.reduce((n, g) => n + g.places.length, 0), 90, "hoodCover places baseline");
-  assert.equal(K.hoodCover().boxes.length, 90, "hoodCover boxes baseline");
+  // 153-cover layout (Gabriel approval 12, 2026-12-27)
+  assert.equal(K.hoodCover().groups.reduce((n, g) => n + g.places.length, 0), 153, "hoodCover places 153-cover");
+  assert.equal(K.hoodCover().boxes.length, 153, "hoodCover boxes 153-cover");
   assert.equal(nearFront("ind-e").length, 0, "the mall-front ind-e cover is gone");
-  // This tree's hoodCover (90 places, not the spec stack's 154) has no ind-g cover at the mall front either;
+  // 153-cover hoodCover has no ind-g cover at the mall front either;
   // the drop filter in city-kits.ts still removes any ind-e within 1.5 m if one is placed there.
   assert.equal(nearFront("ind-g").length, 0, "no ind-g cover at the mall front in this tree");
-  assert.equal(covers("ind-e").length, 1, "the other ind-e cover stays");
+  assert.equal(covers("ind-e").length, 3, "153-cover ind-e covers stay");
   const lotOf = (file) => K.cityLots().filter((g) => g.url === `/models/city/${file}.glb`).reduce((n, g) => n + g.places.length, 0);
   assert.equal(lotOf("ind-e"), 4, "ind-e lot shells are unchanged");
   assert.equal(lotOf("ind-g"), 4, "ind-g lot shells are unchanged in this tree");

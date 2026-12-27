@@ -532,7 +532,7 @@ function Simulation() {
       // Tasks 30-34: hall end / floor clear / defeat on a step routes to Results;
       // a defeat is never a floor checkpoint, so it must not autosave (1-20 flaw).
       const defeatedStep = Boolean(st.save.dreamRun) && !rawStepped.save.dreamRun &&
-        rawStepped.save.scene === "crossroads" && stepBanner(rawStepped) !== hallEpilogue(st.save.dreamRun!.dungeon);
+        rawStepped.save.scene === "basement" && stepBanner(rawStepped) !== hallEpilogue(st.save.dreamRun!.dungeon);
       const ck = defeatedStep ? { save: rawStepped.save, saved: false } : checkpointAutosave(st.save, rawStepped.save, stepBanner(rawStepped));
       const stepResults0 = gridResults(st.save, ck.save, stepBanner(rawStepped), ck.saved);
       const stepResults = stepResults0?.kind === "defeat" ? gridResults(st.save, rawStepped.save, stepBanner(rawStepped), false) : stepResults0;
@@ -1133,6 +1133,17 @@ function BasementCrack() {
 }
 
 function Interior({ scene }: { scene: SceneId }) {
+  if (scene === "parents") {
+    // Gabriel approval 11 (2026-12-27): R2 parents-house interior GLB wired.
+    return (
+      <group>
+        <RoomShell w={10} d={7} floor="#6a5a4a" wall="#d8cbb8" front />
+        <Suspense fallback={null}>
+          <Kit url="/models/shells/parents-house-int.glb" position={[0, 0, 0]} />
+        </Suspense>
+      </group>
+    );
+  }
   if (scene === "basement") {
     return (
       <group>

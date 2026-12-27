@@ -75,8 +75,22 @@ export function validateScene(s: SpecScene): string[] {
   return out;
 }
 
+/** Gabriel approval 10 (2026-12-27): home-gate wheels/pop-ups for scenes
+ * 83/93/134/166. Scores are a permutation of SCORE_SET; empathetic is the
+ * home-visit canon pick, aggressive the cold one. Pop-up Stay/Help/Leave
+ * follows the wheel and the canon home chain then continues either way. */
+export const HOME_WHEEL_SCENES: SpecScene[] = [
+  [83, "amber"], [93, "sarah"], [134, "lily"], [166, "jess"],
+].map(([scene, who]) => ({
+  scene: scene as number,
+  title: `${who} home`,
+  group: false,
+  focus: [{ who: who as string, rec: "empathetic", scores: { empathetic: 10, direct: 7, witty: 4, flirt: 0, deflect: -4, sigma: -7, aggressive: -10 } }],
+  popup: { target: who as string, options: ["stay", "help", "leave"], targetFromNote: false },
+  noShow: false,
+}));
 export function specScene(n: number): SpecScene | undefined {
-  return SPEC_SCENES.find((s) => s.scene === n);
+  return HOME_WHEEL_SCENES.find((s) => s.scene === n) ?? SPEC_SCENES.find((s) => s.scene === n);
 }
 
 /**

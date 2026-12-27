@@ -174,7 +174,7 @@ test("task 31-34 defeat snapshot Lost/Kept/log, RG7 B/C/D level-up block rules",
     scene: "dungeon", dreamRun: run(), xp: 500, stones: 5, dreamCoins: 7, dreamStones: 3,
     money: 40, bag: [{ id: "food", qty: 4 }],
   });
-  const after = { ...before, dreamRun: null, scene: "crossroads", stones: 3, dreamCoins: 4, dreamStones: 2, bag: [{ id: "food", qty: 2 }] };
+  const after = { ...before, dreamRun: null, scene: "basement", stones: 3, dreamCoins: 4, dreamStones: 2, bag: [{ id: "food", qty: 2 }] };
   const defeat = gridResults(before, after, "You fall through.");
   assert.equal(defeat.kind, "defeat");
   assert.ok(defeat.lost.some((x) => x.includes("Waking stones × 2")), defeat.lost.join());
@@ -212,7 +212,7 @@ test("task 35 legacy CombatPanel end routes to Results, old end buttons retired"
   const save = started({ scene: "factory", stones: 4, dreamCoins: 6, combat });
   const ended = endCombat(save, save);
   assert.equal(ended.results.kind, "defeat");
-  assert.equal(ended.save.scene, "crossroads");
+  assert.equal(ended.save.scene, "basement");
   assert.equal(ended.save.combat, null);
   assert.ok(ended.results.lost.some((x) => x.includes("Waking stones × 2")));
   assert.equal(endCombat(save, { ...save, combat: { ...combat, phase: "player" } }), null);

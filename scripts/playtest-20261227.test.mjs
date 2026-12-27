@@ -1,5 +1,5 @@
 // Playtest 2026-12-27 (live rc38): bugs found by live crawl + simulated
-// playthrough + UI/logic audits, fixed in rc39-playtest.
+// playthrough + UI/logic audits, fixed in rc40-approvals8-12.
 import { test } from "node:test"; import assert from "node:assert/strict"; import { register } from "node:module";
 import { readFileSync } from "node:fs";
 register("./ts-loader.mjs", import.meta.url);

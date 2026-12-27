@@ -165,6 +165,8 @@ export const CURRENCY = "Dreamage";
  * Dreamstone (User decision, Oct 18, 2026, 3:27 / 3:28 PM CT; GDD 9.1): a use item with two options, restore 10% of
  * dream energy or exit the dungeon (Disgaea-style). No HP heal. "Of max DE" is the GDD author's reading.
  */
+export const DREAMSTONE_HEAL = 16;
+export const DREAMSTONE_DREAMAGE = 6;
 export const DREAMSTONE: { deShare: number; exitMidFight: boolean } = {
   deShare: 0.1,
   /**

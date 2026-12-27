@@ -130,7 +130,7 @@ test("57-60 grid regions/menu/submenus/overlay contrast", () => {
   assert.deepEqual(menu.filter((r) => r.group === "core").map((r) => r.label), ["Attack", "Weave", "Item", "Move"]);
   assert.equal(menu[0].reason, "No foe in reach"); assert.equal(menu[3].disabled, true);
   assert.match(GRID.weaveRows({ de: 1, weaveCost: 3, foeInReach: false, focusReach: false })[0].reason, /Needs 4 DE/);
-  assert.match(GRID.itemRows({ stones: 1, food: 0, dreamStones: 1, hpFull: true, deFull: false, spotted: true })[3].reason, /spotted/);
+  assert.match(GRID.itemRows({ stones: 1, food: 0, dreamStones: 1, hpFull: true, deFull: false, spotted: true }).find((r) => r.id === "exit").reason, /spotted/);
   assert.equal(GRID.overlayContrastOk(), true);
   assert.match(src("dungeon-view.tsx"), /TILE_LAYERS/);
 });

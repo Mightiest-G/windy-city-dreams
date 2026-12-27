@@ -25,7 +25,7 @@ swap approved, pending upload (no safe R2 write route in repo).
 Memory Palace 5 floors vs Canon §8 4; Labyrinth boss order; Nightmare
 pairing; hall locks tied to legacy `*_room_done`/`mirror_dead`; generic
 floor transition lines; alignment options A/B in dream-floors spec.
-Dreamstones heal +16 vs currency-only; grid-combat losing rule.
+Dreamstone/grid decided 2026-12-27 (approvals 8-9).
 
 ## Scenes 43-45 identification
 43 Real Alex prose, 44 Reality door, 45 white-light threshold —
@@ -46,9 +46,8 @@ ENDINGS_CONFIG) still GDD proposals; summary-only 219-221; difficulty
 preview still pending.
 
 ## Parents' house
-Interior GLBs on R2 unwired; canon conflict (exterior only vs interior
-rooms) — see `docs/parents-house-interior-audit.md`.
+Decided 2026-12-27 (approval 11): R2 interior wired, no occupants invented.
 
 ## Other open rulings
-90-cover diner-mall layout vs port rc7-later-gates; taxi fare formula;
+153-cover decided 2026-12-27 (approval 12); taxi fare formula;
 L named-station drop; zoom-1 hub vs 180-hood names; travel time slots.

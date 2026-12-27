@@ -180,11 +180,13 @@ test("GM5 home prose: verbatim chains, speakers, terminal flags, no placeholder"
   assert.ok(!/bass from the speaker/.test(C.LINES.lily_home.text));
   assert.ok(!/walking through the park/.test(C.LINES.jess_home.text));
 });
-test("GM5 home pass behavioral: log lines/choice, flags, zero affinity delta", () => {
+test("GM5 home pass behavioral: log lines/choice, flags, wheel affinity (approval 10)", () => {
   for (const [node,who,scene,count] of HOME) {
     let st=open(mk({[node]:true},{[who]:20}),node);
     assert.equal(st.mode,"dialogue",node);
-    for (let i=1;i<count;i++) useGame.getState().advanceLine();
+    useGame.getState().pickFlavor("empathetic");
+    if (useGame.getState().popup) { if (!useGame.getState().popup.ready) useGame.getState().clearToast(); useGame.getState().popupChoose("stay"); }
+    for (let i=2;i<count;i++) useGame.getState().advanceLine();
     st=useGame.getState();
     assert.equal(st.node,`${node}_${count}`,node);
     const lines=st.log.filter(e=>e.kind==="line");
@@ -196,7 +198,7 @@ test("GM5 home pass behavioral: log lines/choice, flags, zero affinity delta", (
     assert.equal(st.mode,"play",node); assert.equal(st.node,null,node);
     assert.ok(st.save.flags[node+"_done"]&&st.save.flags[who+"_home_played"],node);
     assert.equal(st.save.flags[node],undefined,node+" invite closed");
-    assert.equal(st.save.affinity[who],20,node+" affinity delta 0");
+    assert.ok(st.save.affinity[who]>20,node+" wheel+popup scored (approval 10)");
     const choice=st.log.filter(e=>e.kind==="choice").at(-1);
     assert.equal(choice.label,"Continue",node); assert.equal(choice.scene,scene,node);
     assert.equal(choice.delta,undefined,node+" no delta chip");

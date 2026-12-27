@@ -217,7 +217,7 @@ export function gridResults(prev: Save, next: Save, banner: string | null, check
   const run = prev.dreamRun;
   if (!run) return null;
   const hallEnd = !next.dreamRun && next.scene === "crossroads" && banner === hallEpilogue(run.dungeon);
-  const defeated = !next.dreamRun && next.scene === "crossroads" && !hallEnd;
+  const defeated = !next.dreamRun && next.scene === "basement" && !hallEnd;
   const floorClear = Boolean(next.dreamRun?.bossDown) && !run.bossDown && next.dreamRun!.floor === run.floor;
   if (defeated) return defeatResults(prev, next, [...(run.log ?? []), ...(banner ? [banner] : [])]);
   if (!hallEnd && !floorClear) return null;
@@ -719,6 +719,7 @@ export const useGame = create<State>()(
         const { node, save } = get();
         if (!node) return;
         const line = resolveLine(node, save);
+        if (line?.wheel) return; // wheel lines are answered by flavor, never advanced past
         if (!line?.next) {
           set({ mode: "play", node: null });
           return;
@@ -830,6 +831,9 @@ export const useGame = create<State>()(
           const pw = { speaker: line.speaker, text, next, scene: line.wheel.scene };
           // Behind a pop-up the postWheel text is not on screen yet; popupChoose/Dismiss logs it then.
           set({ postWheel: pw, ...(st.popup ? {} : { mode: "dialogue" as const, node, log: appendPostWheel(get().log, pw, get().save) }) });
+        } else if (st.popup && st.mode === "dialogue" && st.node) {
+          // No post-wheel text (home gates): pop-up returns to the next node.
+          set({ popup: { ...st.popup, next: st.node } });
         } else if (!st.popup && st.mode === "dialogue" && st.node) {
           set({ log: appendShown(get().log, st.node, get().save) });
         }
@@ -1245,7 +1249,7 @@ export const useGame = create<State>()(
         if (save.scene !== "dungeon" || !save.dreamRun) return;
         const result = runGrid(save, act, gridStats(save));
         playSfx(act === "strike" || act === "soul" ? "baseball-bat-crack" : act === "guard" ? "shield-block" : act === "stone" || act === "dreamstone" ? "thunder-crack-close" : "footsteps-concrete", 0.25, 0.8);
-        const defeated0 = Boolean(save.dreamRun) && !result.save.dreamRun && result.save.scene === "crossroads" && result.banner !== hallEpilogue(save.dreamRun!.dungeon);
+        const defeated0 = Boolean(save.dreamRun) && !result.save.dreamRun && result.save.scene === "basement" && result.banner !== hallEpilogue(save.dreamRun!.dungeon);
         const ck = defeated0 ? { save: result.save, saved: false } : checkpointAutosave(save, result.save, result.banner);
         result.save = ck.save;
         const results = gridResults(save, result.save, result.banner, ck.saved);

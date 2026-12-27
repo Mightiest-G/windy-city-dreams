@@ -1,10 +1,10 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc39-playtest`. Full per-batch history,
+Current build tag: `rc40-approvals8-12`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
 
-## rc39-playtest (2026-12-27)
+## rc40-approvals8-12 (2026-12-27)
 
 Live rc38 playtest fixes: map travel uses exactly 1 time slot and no
 placeholder text; locked districts cannot be entered via map zoom or
@@ -15,8 +15,12 @@ clamp; legacy bag stone/Dreamstone rows fold into counters; corrupt
 phone choice no longer softlocks; dream shop hides owned gear; dialogue
 scrolls and announces, Results/Map Enter no longer hijacks focused
 buttons, Btn forwards aria-label, mute contrast raised, short-landscape
-wheel guarded to >=720px. Approvals 8-12,14 implementation still
-pending (see docs/pending-gabriel-decisions.md); 13 travel landed.
+wheel guarded to >=720px. Approvals 8-12 landed: Dreamstone heal 16 or
+break into 6 Dreamage (no stat boost); grid defeat wakes in basement
+losing half stones/inventory except story items, forward move costs the
+turn, dungeon floors rooms+corridors; home-gate wheels/pop-ups
+83/93/134/166; parents' house R2 interior wired; 153-cover layout.
+Approval 14 still pending; 13 travel landed in rc39.
 
 ## rc38-story501-520 (Story Batch 6 slice 1, tasks 502-520)
 

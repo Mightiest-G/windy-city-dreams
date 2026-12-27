@@ -290,9 +290,9 @@ test("518 turn-away banner sweep: every gate banner approved or empty/system, ne
 });
 
 test("519/520 holds + docs accuracy: thresholds, parks, WCD-2780, 89/90, pending untouched, build tag", () => {
-  assert.equal(BUILD_TAG, "rc39-playtest");
-  assert.ok(read("README.md").includes("rc39-playtest"), "README tag");
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc39-playtest`/);
+  assert.equal(BUILD_TAG, "rc40-approvals8-12");
+  assert.ok(read("README.md").includes("rc40-approvals8-12"), "README tag");
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc40-approvals8-12`/);
   assert.equal(PACKS.PARKS_SAMPLE_ON, false, "PARKS_SAMPLE_ON=false");
   const endingsData = read("src/game/endings.data.ts");
   assert.match(endingsData, /minAffinityAll: 320/, "TRUE >= +320 unchanged");
@@ -300,7 +300,7 @@ test("519/520 holds + docs accuracy: thresholds, parks, WCD-2780, 89/90, pending
   const assets = read("src/game/storefront-assets.ts") + read("docs/story-review-queue.md");
   assert.match(assets, /WCD-2780/, "WCD-2780 still recorded held");
   const pending = read("docs/pending-gabriel-decisions.md");
-  assert.match(pending, /Dreamstones heal \+16 vs currency-only/, "pending decisions untouched");
+  assert.match(pending, /Dreamstone\/grid decided 2026-12-27/, "approvals 8-9 decided");
   // Scenes 89/90 stay wired.
   const reach = read("scripts/reachability-report.mjs");
   assert.ok(!/GAP[^\n]*\b89\b/.test(reach.split("GAP_SCENES")[1]?.split("]")[0] ?? ""), "89 not GAP");
