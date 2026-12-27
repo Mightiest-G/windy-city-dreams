@@ -49,13 +49,13 @@ test("235/240 triggers in story order; 84 needs 82+83; 94 pass-only; 95 after tu
   assert.ok(!live("basement", { amber_home_done: true }).includes("act3-s084"), "bug223: 84 before 82");
   assert.ok(live("basement", { amber_home_done: true, act3_s082_done: true }).includes("act3-s084"));
   assert.ok(live("basement", { amber_home_turnaway: true, act3_s082_done: true }).includes("act3-s084"), "83 turn-away still opens 84");
-  assert.ok(live("basement", { act3_s088_done: true }).includes("act3-s091"), "91 follows 88 (89/90 GAP)");
+  assert.ok(live("track", { act3_s088_done: true }).includes("act3-s091"), "91 follows 88 (89/90 GAP)");
   assert.ok(!live("wells", { act3_s091_done: true }).includes("sarah-home"));
   assert.ok(live("wells", { act3_s092_done: true }).includes("sarah-home"));
   assert.ok(!live("wells", { sarah_home_turnaway: true, sarah_home_done: true }).includes("act3-s094"), "94 skipped on turn-away");
   assert.ok(live("wells", { sarah_home_played: true, act3_s092_done: true }).includes("act3-s094")); // bug285
-  assert.ok(live("basement", { act3_s092_done: true, sarah_home_turnaway: true }).includes("act3-s095"));
-  assert.ok(!live("basement", { act3_s092_done: true, sarah_home_played: true }).includes("act3-s095"), "95 waits for 94 on pass path");
+  assert.ok(live("city", { act3_s092_done: true, sarah_home_turnaway: true }).includes("act3-s095"));
+  assert.ok(!live("city", { act3_s092_done: true, sarah_home_played: true }).includes("act3-s095"), "95 waits for 94 on pass path");
   assert.ok(live("basement", { act3_s099_done: true }).includes("act3-s100"));
 });
 

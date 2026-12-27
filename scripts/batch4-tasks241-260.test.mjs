@@ -27,15 +27,15 @@ test("pre241 scene66 holds while 57/64/65 routes unstarted-but-startable", () =>
   assert.equal(C.activeStory("lily", mk({ ...LILY1, amber_failed_done: true, sarah_flyers_done: true, riley_home_done: true })), "lily_bench");
 });
 
-test("pre241 speaker labels: scene 87 Alexa/Riley, scene 98 Riley call", () => {
+test("pre241 speaker labels: scene 87 Alexa/Riley, scene 98 Voice call (A7)", () => {
   const s87 = Object.fromEntries(A3.ACT3_SCENES.find((s) => s.scene === 87).lines.map((l) => [l.srcLine, l.speaker]));
   assert.equal(s87[3671], "Alexa"); assert.equal(s87[3677], "Alexa");
   assert.equal(s87[3698], "Riley"); assert.equal(s87[3701], "Alex");
   const s98 = Object.fromEntries(A3.ACT3_SCENES.find((s) => s.scene === 98).lines.map((l) => [l.srcLine, l.speaker]));
-  assert.equal(s98[3968], "Riley");
+  assert.equal(s98[3968], "Voice");
   // rowsForScene agrees (overrides, not hand-edited gen only)
   assert.equal(M.rowsForScene(87).find((l) => l.srcLine === 3671).speaker, "Alexa");
-  assert.equal(M.rowsForScene(98).find((l) => l.srcLine === 3968).speaker, "Riley");
+  assert.equal(M.rowsForScene(98).find((l) => l.srcLine === 3968).speaker, "Voice");
 });
 
 test("241-260 Act IV/V wired verbatim, no duplicated prose lines", () => {
@@ -65,11 +65,11 @@ test("241-260 chains walk to terminal Continue + done flag only", () => {
 });
 
 test("241-260 triggers in story order; lily gate held until 133; 135 pass-only", () => {
-  assert.equal(live("basement", mk({}), "act4-s101"), false);
-  assert.equal(live("basement", mk({ act3_s100_done: true }), "act4-s101"), true);
-  assert.equal(live("basement", mk({ act3_s100_done: true, act4_s101_done: true }), "act4-s102"), true);
+  assert.equal(live("crossroads", mk({}), "act4-s101"), false);
+  assert.equal(live("crossroads", mk({ act3_s100_done: true }), "act4-s101"), true);
+  assert.equal(live("crossroads", mk({ act3_s100_done: true, act4_s101_done: true }), "act4-s102"), true);
   assert.equal(live("basement", mk({ act4_s119_done: true }), "act5-s120"), true);
-  assert.equal(live("basement", mk({ act5_s132_done: true }), "act5-s133"), true);
+  assert.equal(live("laundry", mk({ act5_s132_done: true }), "act5-s133"), true);
   // Lily home: not during Act III / on sarah resolved / on invite flag alone.
   assert.equal(live("laundry", mk({ sarah_home_done: true }), "lily-home"), false);
   assert.equal(live("laundry", mk({ sarah_home_done: true, lily_home: true }), "lily-home"), false);

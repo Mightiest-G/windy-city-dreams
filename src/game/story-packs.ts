@@ -148,6 +148,8 @@ export function applyGateTurnAwayPermanent<T extends PackSave>(save:T,who:string
  // the later home gates (83/93/134/166) never set *_room_done.
  const flags={...save.flags,[who+"_home_turnaway"]:true,[who+"_home_done"]:true};
  if(who==="anya")flags.anya_room_done=true;
+ // Story A11: Lily 134 turn-away skips 135-137; record 136/137 explicitly.
+ if(who==="lily"){flags.act5_s136_skipped=true;flags.act5_s137_skipped=true;}
  delete flags[who+"_home_played"];
  delete flags[who+"_room"]; delete flags[who+"_date"]; delete flags[who+"_home"];
  return {...save,flags};

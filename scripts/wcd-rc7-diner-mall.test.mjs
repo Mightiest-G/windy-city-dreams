@@ -93,7 +93,7 @@ const FOOT = (() => {
   return { minX: FRONT.x - MALL.width / 2, maxX: FRONT.x + MALL.width / 2, minZ: FRONT.z, maxZ: FRONT.z + MALL.depth, cx: FRONT.x, cz };
 })();
 
-test("BUILD_TAG is current (rc22-tasks281-300, task 5)", () => assert.equal(BUILD_TAG, "rc22-tasks281-300"));
+test("BUILD_TAG is current (rc23-tasks301-320, task 5)", () => assert.equal(BUILD_TAG, "rc23-tasks301-320"));
 
 // ---------- catalogue ----------
 test("catalogue: 83 IDs = 39 storefront/signage + 19 diner interior + 25 parks/civic; 83 LOD0 GLBs on R2, none committed, no LOD1, no 2780", () => {

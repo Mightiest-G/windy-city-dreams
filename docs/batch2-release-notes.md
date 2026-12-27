@@ -56,13 +56,33 @@ flagged in `docs/act3-8-manifest.md`, not resolved).
 
 GAP scenes left unwired (shared unmarked prose sections, one chain on the
 first scene, no duplicated lines): 89, 90, 151, 154, 171, 172, 179, 183,
-186, 188, 190, 209. Olivia 205/206 turn-away text does not exist and was
-not invented; both scenes play verbatim in order until Story Editor
+186, 188, 190, 209. Olivia 205/206 turn-away text exists in the v4.3.3 pack
+(LOC_S205_*, ADAPTED, pending approval) and was not wired; both scenes play verbatim in order until Story Editor
 rules. Unassigned prose L7499-L7576, L7621, L7627-L7765 stays unwired.
 Detail: `docs/story-review-queue.md` Act VIII section.
 
 Measured at rc22 (GM298 `node scripts/release-check.mjs --run`, all steps
-passed): tsc clean; npm test 457 pass / 0 fail / 0 skip script tests +
+passed): tsc clean; npm test 453 pass / 4 skip / 0 fail script tests +
 55/55 TS tests; cloudflare_pages build `.output` 8.11 MB, 0 GLBs;
 publish smoke pass; Anya BT 54 pass / 0 fail / 2 todo; Riley BT 37/37;
 lock regression 9/9.
+
+## Batch #5 tasks 301–320 (rc23-tasks301-320)
+
+Build tag `rc23-tasks301-320`. Acts III–VIII story triggers moved from the
+basement generic `Scene N` prompts to their canon places
+(`src/game/scene-places.ts`; inventory `docs/scene-trigger-inventory.md`):
+123 generic triggers, 90 moved, 18 canon-basement, 15 basement-fallback;
+Act IV 101–119 + nightmares at the dream crossroads; gates unchanged,
+labels are canon title + scene number; a live story trigger opens its
+non-rank city door. Playthrough/legacy/mid-dialogue-save/Act IX bridge
+tests added. Story dedupe: speaker fixes 203 L7600, 212 L7990, 98 L3968
+(Voice, GAP logged), 131 L4997; Lily turn-away sets
+`act5_s136_skipped`/`act5_s137_skipped`; scene 66 shortcuts deferred with
+reason in `docs/story-review-queue.md`. Olivia `LOC_S205_*` are ADAPTED
+pending approval and remain unwired.
+Measured at rc23 (GM320): tsc clean; npm test 467 pass / 0 skip / 0 fail
+script tests + 55/55 TS tests (this VM has the local GLBs, so the 4
+rc22 local-GLB skips pass here); cloudflare_pages build `.output`
+8,114,645 bytes, 0 GLBs; Anya BT 54 pass / 0 fail / 2 todo; Riley BT
+37/37; dec19 locks 9/9.

@@ -311,11 +311,14 @@ done flag; no wheel flavors or affinity invented.
   and L7627-L7765 (Stefan abusing Anya, the fight, morning-after call to
   Amber). L7577-L7578, L7589-L7590, L7619-L7620 and L7766-L7770 are blank
   separators only. Do not give these a scene number without a ruling.
-- Olivia 205/206 turn-away pending: both scenes are wired verbatim as the
-  pass path (205 L7840-L7873, 206 L7876-L7882, 206 after 205 done). No
-  approved Olivia turn-away text exists for this gate and none was
-  invented; if Story Editor supplies one, 206 becomes the documented
-  turn-away skip. Until then there is no Olivia turn-away branch in play.
+- Olivia 205/206 turn-away pending approval: both scenes are wired verbatim
+  as the pass path (205 L7840-L7873, 206 L7876-L7882, 206 after 205 done).
+  Turn-away text DOES exist in the v4.3.3 pack
+  (`LOC_S205_OLIVIA_TURNAWAY_01/02`, `LOC_S205_ALEX_TURNAWAY_03`,
+  GATE_TURNAWAY_SPEC_v4_3_3.md:161-162) and is marked ADAPTED, pending
+  approval (GM303 correction). It is NOT wired; if approved, 206 becomes
+  the documented turn-away skip. Until then there is no Olivia turn-away
+  branch in play.
 - 208/209 GAP: both share L7912-L7924 with no marked split; one chain on
   208 covers [208, 209], 209 has no node/flag/journal note, and 210
   follows 208 (precedent 150/151, 189/190).
@@ -343,3 +346,32 @@ done flag; no wheel flavors or affinity invented.
 - GAP scenes left unwired after GM300 (shared unmarked sections, one
   chain on the first scene): 89, 90, 151, 154, 171, 172, 179, 183, 186,
   188, 190, 209.
+
+## Batch 5 slice 1 (GM 301-320) + story-batch4 Section A dedupe
+
+- Trigger placement: Acts III-VIII generic `Scene N` triggers moved to their
+  canon places (`src/game/scene-places.ts`, inventory
+  `docs/scene-trigger-inventory.md`); 90 moved, 18 canon-basement,
+  15 basement-fallback (84, 98, 120-121, 146-148, 158-164, 175 — no existing
+  playable place, none invented). Act IV 101-119 + nightmares 178-189 are at
+  the dream crossroads (Story A12). Gates unchanged; labels are canon title
+  + scene number. A live story trigger opens its (non-rank) city door so it
+  never sits behind a shut building.
+- Speaker fixes: scene 203 L7600 Alex->Riley, scene 212 L7990 Alex->Alexa
+  (A5, act8 regenerated); scene 131 L4997 Alex->Alexa (A8, act4-5
+  regenerated); scene 98 L3968 Riley->Voice (A7): the caller is unnamed in
+  the canon prose — GAP, awaiting a Story Editor ruling on who calls; the
+  neutral label stands until then.
+- A11: Lily 134 turn-away now sets `act5_s136_skipped`/`act5_s137_skipped`
+  (applyGateTurnAwayPermanent + normalizeSave legacy stamp).
+- A6 scene 66 shortcuts DEFERRED (not changed): `benchPrereqResolved`'s
+  act2-past-scene and `*_home_done` releases are the anti-softlock path for
+  saves that progressed past 57/64/65 without resolving them; removing them
+  risks `lily_bench` never opening (and 67+ behind it). Needs a Story
+  ruling on the intended release before removal.
+- Story Section A remaining for later slices (not in GM301-320 scope):
+  A1-A4 Act VIII turn-away LOC port/wiring (incl. ADAPTED LOC_S205_* —
+  do not wire without approval), A9-A10 shared-section collapse,
+  A13 PostWheelText pagination, A14 scene 52 duplicate, A15-A17.
+- Assets-batch1 (KTX2 compression) and bug-batch3 (older numbering, mostly
+  done in GM201-300): no items overlapping GM301-320; deferred, not started.

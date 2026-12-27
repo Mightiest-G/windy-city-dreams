@@ -18,6 +18,7 @@ const SC = await import("../src/game/scenes.ts");
 const JN = await import("../src/game/journal-notes.ts");
 const SLOTS = await import("../src/game/save-slots.ts");
 const CL = await import("../src/game/conversation-log.ts");
+const SP = await import("../src/game/scene-places.ts"); // GM310-317 trigger places
 const { BUILD_TAG } = await import("../src/game/build.ts");
 const RC = await import("./release-check.mjs");
 const mk = (flags = {}) => ({ ...C.freshSave(), started: true, day: 6, slot: "afternoon", flags });
@@ -28,15 +29,15 @@ const ORDER = [191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,2
 
 test("bug281-282/284-286 gate prereqs: 138 turn-away, 167, 135, 94, 85", () => {
   // 281: turn-away path needs 133; pass path (137) unchanged.
-  assert.equal(live("basement", mk({ lily_home_turnaway: true, lily_home_done: true }), "act5-s138"), false);
-  assert.equal(live("basement", mk({ lily_home_turnaway: true, lily_home_done: true, act5_s133_done: true }), "act5-s138"), true);
-  assert.equal(live("basement", mk({ act5_s137_done: true }), "act5-s138"), true);
+  assert.equal(live("laundry", mk({ lily_home_turnaway: true, lily_home_done: true }), "act5-s138"), false);
+  assert.equal(live("laundry", mk({ lily_home_turnaway: true, lily_home_done: true, act5_s133_done: true }), "act5-s138"), true);
+  assert.equal(live("laundry", mk({ act5_s137_done: true }), "act5-s138"), true);
   // 282: 167 needs Jess pass AND 165.
-  assert.equal(live("basement", mk({ jess_home_played: true }), "act6-s167"), false);
-  assert.equal(live("basement", mk({ act6_s165_done: true }), "act6-s167"), false);
-  assert.equal(live("basement", mk({ jess_home_played: true, act6_s165_done: true }), "act6-s167"), true);
-  assert.equal(live("basement", mk({ jess_home_done: true, act6_s165_done: true }), "act6-s167"), true, "legacy pass");
-  assert.equal(live("basement", mk({ jess_home_done: true, jess_home_turnaway: true, act6_s165_done: true }), "act6-s167"), false);
+  assert.equal(live("track", mk({ jess_home_played: true }), "act6-s167"), false);
+  assert.equal(live("track", mk({ act6_s165_done: true }), "act6-s167"), false);
+  assert.equal(live("track", mk({ jess_home_played: true, act6_s165_done: true }), "act6-s167"), true);
+  assert.equal(live("track", mk({ jess_home_done: true, act6_s165_done: true }), "act6-s167"), true, "legacy pass");
+  assert.equal(live("track", mk({ jess_home_done: true, jess_home_turnaway: true, act6_s165_done: true }), "act6-s167"), false);
   // 284: 135 needs Lily pass AND 133.
   assert.equal(live("laundry", mk({ lily_home_played: true }), "act5-s135"), false);
   assert.equal(live("laundry", mk({ lily_home_played: true, act5_s133_done: true }), "act5-s135"), true);
@@ -46,10 +47,10 @@ test("bug281-282/284-286 gate prereqs: 138 turn-away, 167, 135, 94, 85", () => {
   assert.equal(live("wells", mk({ sarah_home_played: true, act3_s092_done: true }), "act3-s094"), true);
   assert.equal(live("wells", mk({ sarah_home_done: true, act3_s092_done: true }), "act3-s094"), true, "legacy pass");
   // 286: 85 needs 84 AND 82.
-  assert.equal(live("basement", mk({ act3_s084_done: true }), "act3-s085"), false);
-  assert.equal(live("basement", mk({ act3_s082_done: true }), "act3-s085"), false);
-  assert.equal(live("basement", mk({ act3_s082_done: true, act3_s084_done: true }), "act3-s085"), true);
-  assert.equal(live("basement", mk({ act3_s082_done: true, act3_s084_done: true, act3_s085_done: true }), "act3-s085"), false);
+  assert.equal(live("argyle", mk({ act3_s084_done: true }), "act3-s085"), false);
+  assert.equal(live("argyle", mk({ act3_s082_done: true }), "act3-s085"), false);
+  assert.equal(live("argyle", mk({ act3_s082_done: true, act3_s084_done: true }), "act3-s085"), true);
+  assert.equal(live("argyle", mk({ act3_s082_done: true, act3_s084_done: true, act3_s085_done: true }), "act3-s085"), false);
 });
 
 test("bug283 speaker pins in regenerated act5-7 chains", () => {
@@ -124,18 +125,18 @@ test("297 mandatory chain 191-216 reachable sequentially, then 217; Olivia 206 a
   flags.act7_s189_done = true;
   for (const n of ORDER) {
     const id = `act8-s${pad(n)}`;
-    assert.equal(live("basement", mk({ ...flags }), id), true, `${id} live in order`);
+    assert.equal(live(SP.triggerScene(n), mk({ ...flags }), id), true, `${id} live in order`);
     // The next scene is not live early (sequential, no skipping).
     const next = ORDER[ORDER.indexOf(n) + 1];
-    if (next) assert.equal(live("basement", mk({ ...flags }), `act8-s${pad(next)}`), false, `${next} not early`);
+    if (next) assert.equal(live(SP.triggerScene(next), mk({ ...flags }), `act8-s${pad(next)}`), false, `${next} not early`);
     flags[`act8_s${pad(n)}_done`] = true;
-    assert.equal(live("basement", mk({ ...flags }), id), false, `${id} closes when done`);
+    assert.equal(live(SP.triggerScene(n), mk({ ...flags }), id), false, `${id} closes when done`);
   }
   assert.equal(live("basement", mk(flags), "act9-entry"), true, "217 after 216");
   // Documented order details: 192 after 191, 210 after 208 (209 skipped).
-  assert.equal(live("basement", mk({ act8_s191_done: true }), "act8-s192"), true);
-  assert.equal(live("basement", mk({ act8_s208_done: true }), "act8-s210"), true);
-  assert.equal(live("basement", mk({ act8_s207_done: true }), "act8-s210"), false);
+  assert.equal(live("city", mk({ act8_s191_done: true }), "act8-s192"), true);
+  assert.equal(live("theater", mk({ act8_s208_done: true }), "act8-s210"), true);
+  assert.equal(live("theater", mk({ act8_s207_done: true }), "act8-s210"), false);
   assert.equal(L.interacts("basement").find((i) => i.id === "act8-s209"), undefined, "no 209 trigger");
 });
 
@@ -199,8 +200,8 @@ test("296 save round-trip mid-Act-VIII-chain: node flags, journal, slot header",
   for (const [k, v] of Object.entries(flags)) assert.equal(revived.flags[k], v, k);
   assert.deepEqual(revived.journal, save.journal);
   assert.equal(SLOTS.storySceneIndex(revived), 204);
-  assert.equal(live("basement", revived, "act8-s205"), true, "continue at 205 after reload");
-  assert.equal(live("basement", revived, "act8-s204"), false);
+  assert.equal(live("edgewater", revived, "act8-s205"), true, "continue at 205 after reload");
+  assert.equal(live("cafe", revived, "act8-s204"), false);
   const store = new Map();
   const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
   const rec = SLOTS.writeSlot(1, revived, { storage, now: new Date("2026-12-26T12:00:00Z") });
@@ -215,9 +216,9 @@ test("298/299 release-check steps, build tag, release notes GAP list", () => {
   assert.deepEqual(RC.RELEASE_STEPS.map((s) => s.name),
     ["typecheck", "npm test", "build (cloudflare_pages)", "publish smoke", "Anya BT", "Riley BT", "lock regression"]);
   assert.deepEqual(RC.outputStats(".output-does-not-exist"), { bytes: 0, glbs: 0, exists: false });
-  assert.equal(BUILD_TAG, "rc22-tasks281-300");
+  assert.equal(BUILD_TAG, "rc23-tasks301-320");
   const notes = readFileSync(new URL("../docs/batch2-release-notes.md", import.meta.url), "utf8");
-  assert.ok(notes.includes("rc22-tasks281-300"));
+  assert.ok(notes.includes("rc23-tasks301-320"));
   assert.ok(notes.includes("89, 90, 151, 154, 171, 172, 179, 183,"));
   assert.ok(notes.includes("186, 188, 190, 209"));
 });

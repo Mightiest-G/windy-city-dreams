@@ -29,6 +29,7 @@ import { countDreamPhase, countNoShow, isDreamDay, normalizeTally } from "./endi
 import { COUNT_GROK_PROMISE_NOSHOWS, SAVE_VERSION, WOMEN } from "./endings.data";
 import { NO_SHOW_DELTA, applyAffinity, specScene } from "./dialogue";
 import { ACT_RANGES, actOf, grokScene } from "./scenes";
+import { SCENE_PLACES, sceneTriggerLabel, triggerScene } from "./scene-places";
 import type {
   CharacterId,
   CombatState,
@@ -270,6 +271,9 @@ export function normalizeSave(save: Save): Save {
   // so scene 94 (Sarah) / 135-137 (Lily) / 167-172 (Jess) do not softlock.
   for (const who of ["sarah", "lily", "jess"] as const)
     if (flags[`${who}_home_done`] && !flags[`${who}_home_turnaway`]) flags[`${who}_home_played`] = true;
+  // Story A11: a Lily 134 turn-away skips 135-137; stamp the explicit skip
+  // flags on legacy saves that resolved the turn-away before they existed.
+  if (flags.lily_home_turnaway) { flags.act5_s136_skipped = true; flags.act5_s137_skipped = true; }
   const gear = save.gear ?? emptyGear();
   const bag = Array.isArray(save.bag) ? save.bag : [];
   const dreamPool = "dreamPool" in save ? save.dreamPool : null;
@@ -1558,9 +1562,58 @@ const act9EntryWhen = (s: Save) =>
 const homeWhen = (node: string, prereq: (s: Save) => boolean) => (s: Save) =>
   (prereq(s) || Boolean(s.flags[node])) && !homeResolved(s, node);
 
+// GM 307-319: Acts III-VIII story triggers (generic "Scene N" before this
+// slice; inventory in docs/scene-trigger-inventory.md). Gates are EXACTLY the
+// pre-move gates; only the scene each trigger lives in (scene-places.ts) and
+// its label (canon title + scene number) changed. Home gates 83/93/134/166
+// keep their existing triggers below and are not in this list.
+type StoryTriggerDef = { n: number; id: string; node: string; when: (s: Save) => boolean };
+const pad3 = (n: number) => String(n).padStart(3, "0");
+const act3When = (n: number) => (s: Save) =>
+  Boolean(s.flags[n === 78 ? "act2_s077_done" : n === 85 ? "act3_s084_done" : n === 91 ? "act3_s088_done" : `act3_s${pad3(n - 1)}_done`]) &&
+  (n !== 85 || Boolean(s.flags.act3_s082_done)) && !s.flags[`act3_s${pad3(n)}_done`];
+const STORY_TRIGGERS: StoryTriggerDef[] = [
+  ...([78, 79, 80, 81, 82, 85, 86, 87, 88, 91, 92, 96, 97, 98, 99, 100] as const).map((n) => ({
+    n, id: `act3-s${pad3(n)}`, node: `act3_s${pad3(n)}`, when: act3When(n),
+  })),
+  { n: 84, id: "act3-s084", node: "act3_s084", when: (s: Save) => Boolean(s.flags.act3_s082_done) && homeResolved(s, "amber_home") && !s.flags.act3_s084_done },
+  { n: 94, id: "act3-s094", node: "act3_s094", when: (s: Save) => homePass(s, "sarah") && Boolean(s.flags.act3_s092_done) && !s.flags.act3_s094_done },
+  { n: 95, id: "act3-s095", node: "act3_s095", when: (s: Save) => Boolean(s.flags.act3_s094_done || s.flags.sarah_home_turnaway) && Boolean(s.flags.act3_s092_done) && !s.flags.act3_s095_done },
+  ...([...Array.from({ length: 19 }, (_, i) => 101 + i), ...Array.from({ length: 14 }, (_, i) => 120 + i)] as const).map((n) => {
+    const act = n <= 119 ? 4 : 5;
+    const prev = n === 101 ? "act3_s100_done" : n === 120 ? "act4_s119_done" : `act${act}_s${pad3(n - 1)}_done`;
+    return { n, id: `act${act}-s${pad3(n)}`, node: `act${act}_s${pad3(n)}`,
+      when: (s: Save) => Boolean(s.flags[prev]) && !s.flags[`act${act}_s${pad3(n)}_done`] };
+  }),
+  { n: 135, id: "act5-s135", node: "act5_s135", when: (s: Save) => homePass(s, "lily") && Boolean(s.flags.act5_s133_done) && !s.flags.act5_s135_done },
+  ...ACT57_ORDER.map((n) => ({ n, id: act57Node(n).replace("_s", "-s"), node: act57Node(n), when: act57When(n) })),
+  ...ACT8_ORDER.map((n) => ({ n, id: act8Node(n).replace("_s", "-s"), node: act8Node(n), when: act8When(n) })),
+];
+// One prompt spot per playable scene, clear of the cast/home/exit prompts
+// already there; 94/135 keep their pre-move spots.
+const STORY_SPOT: Partial<Record<SceneId, { x: number; z: number }>> = {
+  basement: { x: 0, z: 0.6 }, cafe: { x: -1.8, z: -0.6 }, laundry: { x: -2.2, z: -0.4 },
+  theater: { x: 1.8, z: -0.6 }, argyle: { x: -1.8, z: -0.6 }, track: { x: -1.8, z: -0.6 },
+  wells: { x: -1.8, z: -0.6 }, edgewater: { x: -1.8, z: -0.6 }, city: { x: 4, z: 4 },
+  crossroads: { x: -1.6, z: 1.4 }, bronzeville: { x: 2, z: 10 }, store: { x: 1.8, z: -0.6 },
+  factory: { x: 1.8, z: -0.2 }, train: { x: 0, z: 0 },
+};
+function storyInteracts(scene: SceneId): Interact[] {
+  return STORY_TRIGGERS.filter((t) => triggerScene(t.n) === scene).map((t) => {
+    const spot = t.n === 94 ? { x: 1.8, z: -0.6 } : t.n === 135 ? { x: 1.6, z: -0.4 }
+      : STORY_SPOT[scene] ?? { x: 0, z: 0.6 };
+    return { id: t.id, ...spot, label: sceneTriggerLabel(t.n), when: t.when, run: "talk" as const, node: t.node };
+  });
+}
+/** True when a live Acts III-VIII story trigger waits inside `scene` (door guard). */
+export function storyTriggerLiveIn(scene: SceneId, s: Save): boolean {
+  return STORY_TRIGGERS.some((t) => triggerScene(t.n) === scene && SCENE_PLACES[t.n] && t.when(s));
+}
+
 export function interacts(scene: SceneId): Interact[] {
   if (scene === "bronzeville") {
     return [
+      ...storyInteracts("bronzeville"),
       {
         id: "door",
         ...BUNGALOW_DOOR,
@@ -1693,22 +1746,10 @@ export function interacts(scene: SceneId): Interact[] {
       // Tasks 122-135 resume points: waking Act II scenes 46-63, gated in chain
       // order (see act2Resume above); at most one is live at a time.
       ...act2Resume([46, 47, 48, 49, 51, 53, 54, 55, 56, 58, 59, 61, 62, 63, 77], 0, 0.6),
-      // Batch4 214-219 + 221-240: Act III in story order. 84 waits for 82 AND
-      // 83 amber_home resolved (bug223); 89/90 unsplit GAP (no nodes, 91
-      // follows 88); 93 sarah_home is the wells trigger; 94 pass-only, so 95
-      // follows 94 done OR a 93 turn-away.
-      ...([78,79,80,81,82,85,86,87,88,91,92,96,97,98,99,100] as const).map((n) => ({ id: `act3-s${String(n).padStart(3,"0")}`, x: 0, z: 0.6, label: `Scene ${n}`, when: (s: Save) => Boolean(s.flags[n===78?"act2_s077_done":n===85?"act3_s084_done":n===91?"act3_s088_done":`act3_s${String(n-1).padStart(3,"0")}_done`]) && (n!==85 || Boolean(s.flags.act3_s082_done)) && !s.flags[`act3_s${String(n).padStart(3,"0")}_done`], run: "talk" as const, node: `act3_s${String(n).padStart(3,"0")}` })),
-      { id: "act3-s084", x: 0, z: 0.6, label: "Scene 84", when: (s: Save) => Boolean(s.flags.act3_s082_done) && homeResolved(s, "amber_home") && !s.flags.act3_s084_done, run: "talk" as const, node: "act3_s084" },
-      { id: "act3-s095", x: 0, z: 0.6, label: "Scene 95", when: (s: Save) => Boolean(s.flags.act3_s094_done || s.flags.sarah_home_turnaway) && Boolean(s.flags.act3_s092_done) && !s.flags.act3_s095_done, run: "talk" as const, node: "act3_s095" },
-      // GM 241-260: Act IV 101-119 (dream labyrinth) + Act V 120-133 in story
-      // order; 101 follows Act III 100, 120 follows 119. Scene 134 lily_home
-      // is the laundry trigger held until 133; 135 pass-only there.
-      ...([...Array.from({length:19},(_,i)=>101+i), ...Array.from({length:14},(_,i)=>120+i)] as const).map((n) => { const act = n<=119?4:5; const prev = n===101?"act3_s100_done":n===120?"act4_s119_done":`act${act}_s${String(n-1).padStart(3,"0")}_done`; return { id: `act${act}-s${String(n).padStart(3,"0")}`, x: 0, z: 0.6, label: `Scene ${n}`, when: (s: Save) => Boolean(s.flags[prev]) && !s.flags[`act${act}_s${String(n).padStart(3,"0")}_done`], run: "talk" as const, node: `act${act}_s${String(n).padStart(3,"0")}` }; }),
-      // GM 261-280: Act V remainder + Acts VI-VII in scene-number order;
-      // 165 chains into the track jess_home gate, 167-172 Jess pass-only.
-      ...ACT57_ORDER.map((n) => ({ id: act57Node(n).replace("_s", "-s"), x: 0, z: 0.6, label: `Scene ${n}`, when: act57When(n), run: "talk" as const, node: act57Node(n) })),
-      // GM 281-300: Act VIII 191-216 in scene-number order (209 GAP).
-      ...ACT8_ORDER.map((n) => ({ id: act8Node(n).replace("_s", "-s"), x: 0, z: 0.6, label: `Scene ${n}`, when: act8When(n), run: "talk" as const, node: act8Node(n) })),
+      // GM 310-318: Acts III-VIII triggers whose canon place is the basement
+      // (or basement-fallback) live here; the rest moved to their mapped
+      // scenes (storyInteracts / scene-places.ts), same gates.
+      ...storyInteracts("basement"),
       // GM292: Act IX entry after scene 216 (legacy Act-IX-started bridge
       // in act9EntryWhen above; no Act VIII skip for new saves).
       { id: "act9-entry", x: -1.2, z: 0.6, label: "The crack — deeper", when: act9EntryWhen, run: "talk", node: "act9_s217" },
@@ -1725,6 +1766,7 @@ export function interacts(scene: SceneId): Interact[] {
   }
   if (scene === "store") {
     return [
+      ...storyInteracts("store"),
       {
         id: "clerk",
         x: 0,
@@ -1747,6 +1789,7 @@ export function interacts(scene: SceneId): Interact[] {
   }
   if (scene === "theater") {
     return [
+      ...storyInteracts("theater"),
       { id: "riley", x: 0, z: -2.2, label: "Riley", when: () => true, run: "talk", cast: "riley" },
       {
         id: "out",
@@ -1763,7 +1806,7 @@ export function interacts(scene: SceneId): Interact[] {
     return [
       { id: "lily", x: -1.2, z: -1.4, label: "Lily", when: () => true, run: "talk", cast: "lily" },
       { id: "lily-home", x: 1.6, z: -1.4, label: "Lily's apartment", when: (s) => Boolean(s.flags.act5_s133_done) && !homeResolved(s, "lily_home"), run: "talk", node: "lily_home" },
-      { id: "act5-s135", x: 1.6, z: -0.4, label: "Scene 135", when: (s) => homePass(s, "lily") && Boolean(s.flags.act5_s133_done) && !s.flags.act5_s135_done, run: "talk", node: "act5_s135" },
+      ...storyInteracts("laundry"),
       {
         id: "out",
         x: 0,
@@ -1777,6 +1820,7 @@ export function interacts(scene: SceneId): Interact[] {
   }
   if (scene === "cafe") {
     return [
+      ...storyInteracts("cafe"),
       {
         id: "amber",
         // Matches Amber in world.tsx Interior (moved off Alex's entry line).
@@ -1809,6 +1853,7 @@ export function interacts(scene: SceneId): Interact[] {
             ? { id: "sarah" as const, label: "Sarah" }
             : { id: "olivia" as const, label: "Olivia" };
     return [
+      ...storyInteracts(scene),
       {
         id: who.id,
         x: 0.2,
@@ -1819,8 +1864,7 @@ export function interacts(scene: SceneId): Interact[] {
         cast: who.id,
       },
       ...(scene === "wells"
-        ? [{ id: "sarah-home", x: 1.8, z: -1.6, label: "Sarah's house", when: homeWhen("sarah_home", (s: Save) => Boolean(s.flags.act3_s092_done)), run: "talk" as const, node: "sarah_home" },
-           { id: "act3-s094", x: 1.8, z: -0.6, label: "Scene 94", when: (s: Save) => homePass(s, "sarah") && Boolean(s.flags.act3_s092_done) && !s.flags.act3_s094_done, run: "talk" as const, node: "act3_s094" }]
+        ? [{ id: "sarah-home", x: 1.8, z: -1.6, label: "Sarah's house", when: homeWhen("sarah_home", (s: Save) => Boolean(s.flags.act3_s092_done)), run: "talk" as const, node: "sarah_home" }]
         : scene === "track"
           ? [{ id: "jess-home", x: 1.8, z: -1.6, label: "Jess's apartment", when: (s: Save) => Boolean(s.flags.act6_s165_done) && !homeResolved(s, "jess_home"), run: "talk" as const, node: "jess_home" }]
           : []),
@@ -1904,7 +1948,10 @@ export function interacts(scene: SceneId): Interact[] {
       });
     }
     for (const door of DOORS) {
-      const open = (s: Save) => buildingOpen(door.who, s, door.rank ?? 0);
+      // GM310-317 reachability: a live story trigger inside never sits
+      // behind a shut door (rank-gated Beverly door keeps its rank rule).
+      const open = (s: Save) => buildingOpen(door.who, s, door.rank ?? 0) ||
+        (!door.rank && storyTriggerLiveIn(door.scene, s));
       pads.push({
         id: `door-${door.id}`,
         x: door.x,
@@ -1963,10 +2010,12 @@ export function interacts(scene: SceneId): Interact[] {
         node: `hood_${hood.id}`,
       });
     }
+    pads.push(...storyInteracts("city"));
     return pads;
   }
   if (scene === "train") {
     return [
+      ...storyInteracts("train"),
       {
         id: "off",
         x: 0,
@@ -1982,6 +2031,7 @@ export function interacts(scene: SceneId): Interact[] {
   if (scene === "dungeon") return [];
   if (scene === "crossroads") {
     return [
+      ...storyInteracts("crossroads"),
       {
         id: "alexa",
         x: 0,
@@ -2071,6 +2121,7 @@ export function interacts(scene: SceneId): Interact[] {
     ];
   }
   return [
+    ...storyInteracts("factory"),
     {
       // GM batch 3, tasks 116-118: first factory entry after meeting Alexa plays
       // scenes 39 -> 40 -> 41 -> mirror_gate (scene 42). Gated on alexa_met so the

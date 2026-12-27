@@ -31,8 +31,8 @@ test("261 legacy pass: done && !turnaway opens 94/135 without _home_played; migr
   assert.equal(live("laundry", mk({ lily_home_done: true, lily_home_turnaway: true, act5_s133_done: true }), "act5-s135"), false);
   assert.equal(live("laundry", mk({ lily_home_played: true, act5_s133_done: true }), "act5-s135"), true);
   // 95 still waits for 94 on the legacy pass path, opens on turn-away.
-  assert.equal(live("basement", mk({ act3_s092_done: true, sarah_home_done: true }), "act3-s095"), false);
-  assert.equal(live("basement", mk({ act3_s092_done: true, sarah_home_turnaway: true }), "act3-s095"), true);
+  assert.equal(live("city", mk({ act3_s092_done: true, sarah_home_done: true }), "act3-s095"), false);
+  assert.equal(live("city", mk({ act3_s092_done: true, sarah_home_turnaway: true }), "act3-s095"), true);
   // Migration: normalizeSave stamps _home_played for legacy passes only.
   const mig = L.normalizeSave(mk({ sarah_home_done: true, lily_home_done: true, jess_home_done: true, clock6: true }));
   assert.equal(mig.flags.sarah_home_played, true);
@@ -94,13 +94,13 @@ test("261 scene 138 bridge on turn-away, verbatim on pass; both branches reach 1
   assert.equal(away.speaker, "Lily");
   assert.ok(!away.text.includes("Being alone is…"), "canon opening does not also play");
   // Triggers: pass path 135 -> 136 -> 137 -> 138; turn-away skips to 138.
-  assert.equal(live("basement", mk({ act5_s135_done: true }), "act5-s136"), true);
-  assert.equal(live("basement", mk({ lily_home_turnaway: true }), "act5-s136"), false);
-  assert.equal(live("basement", mk({ act5_s136_done: true }), "act5-s137"), true);
-  assert.equal(live("basement", mk({ act5_s137_done: true }), "act5-s138"), true);
-  assert.equal(live("basement", mk({ lily_home_turnaway: true, lily_home_done: true, act5_s133_done: true }), "act5-s138"), true); // bug281: +133
-  assert.equal(live("basement", mk({ lily_home_done: true }), "act5-s138"), false, "legacy pass goes through 135-137 first");
-  assert.equal(live("basement", mk({ act5_s138_done: true, lily_home_turnaway: true }), "act5-s138"), false);
+  assert.equal(live("laundry", mk({ act5_s135_done: true }), "act5-s136"), true);
+  assert.equal(live("laundry", mk({ lily_home_turnaway: true }), "act5-s136"), false);
+  assert.equal(live("laundry", mk({ act5_s136_done: true }), "act5-s137"), true);
+  assert.equal(live("laundry", mk({ act5_s137_done: true }), "act5-s138"), true);
+  assert.equal(live("laundry", mk({ lily_home_turnaway: true, lily_home_done: true, act5_s133_done: true }), "act5-s138"), true); // bug281: +133
+  assert.equal(live("laundry", mk({ lily_home_done: true }), "act5-s138"), false, "legacy pass goes through 135-137 first");
+  assert.equal(live("laundry", mk({ act5_s138_done: true, lily_home_turnaway: true }), "act5-s138"), false);
 });
 
 test("262/265 prose order logged; triggers keep scene-number order", () => {
@@ -110,9 +110,9 @@ test("262/265 prose order logged; triggers keep scene-number order", () => {
   assert.deepEqual(src, [...src].sort((a, b) => a - b), "139 prose order");
   // 156-157 after 155, not before 146.
   assert.equal(live("basement", mk({ act5_s145_done: true }), "act5-s146"), true);
-  assert.equal(live("basement", mk({ act5_s145_done: true }), "act5-s156"), false);
-  assert.equal(live("basement", mk({ act5_s155_done: true }), "act5-s156"), true);
-  assert.equal(live("basement", mk({ act5_s156_done: true }), "act5-s157"), true);
+  assert.equal(live("cafe", mk({ act5_s145_done: true }), "act5-s156"), false);
+  assert.equal(live("cafe", mk({ act5_s155_done: true }), "act5-s156"), true);
+  assert.equal(live("theater", mk({ act5_s156_done: true }), "act5-s157"), true);
   assert.equal(live("basement", mk({ act5_s157_done: true }), "act5-s158"), true);
   const queue = readFileSync(new URL("../docs/story-review-queue.md", import.meta.url), "utf8");
   for (const needle of ["101/102", "103/104", "105-109", "110-112", "116-119", "126/127",
@@ -126,24 +126,24 @@ test("273-274 scene 165 separate from Jess 166; 167-172 pass-only; 173 both bran
   assert.deepEqual(s165.proseRanges, [[6326, 6395]]);
   assert.ok(!s165.lines.some((l) => l.srcLine >= 6401), "165 excludes apartment prose");
   assert.ok(!/walking through the park/.test(C.LINES.jess_home.text), "166 excludes park prose");
-  assert.equal(live("basement", mk({ act5_s164_done: true }), "act6-s165"), true);
+  assert.equal(live("city", mk({ act5_s164_done: true }), "act6-s165"), true);
   assert.equal(live("track", mk({ lily_home_done: true }), "jess-home"), false, "no direct-after-Lily");
   assert.equal(live("track", mk({ act6_s165_done: true }), "jess-home"), true);
   assert.equal(live("track", mk({ act6_s165_done: true, jess_home_done: true }), "jess-home"), false);
-  assert.equal(live("basement", mk({ jess_home_played: true, act6_s165_done: true }), "act6-s167"), true); // bug282: +165
-  assert.equal(live("basement", mk({ jess_home_done: true, act6_s165_done: true }), "act6-s167"), true, "legacy Jess pass");
-  assert.equal(live("basement", mk({ jess_home_done: true, jess_home_turnaway: true, act6_s165_done: true }), "act6-s167"), false, "turn-away skips 167-172");
-  assert.equal(live("basement", mk({ act6_s170_done: true }), "act7-s173"), true);
-  assert.equal(live("basement", mk({ act6_s165_done: true, jess_home_turnaway: true }), "act7-s173"), true);
-  assert.equal(live("basement", mk({ jess_home_turnaway: true }), "act7-s173"), false, "173 waits for 165 on legacy turn-away");
+  assert.equal(live("track", mk({ jess_home_played: true, act6_s165_done: true }), "act6-s167"), true); // bug282: +165
+  assert.equal(live("track", mk({ jess_home_done: true, act6_s165_done: true }), "act6-s167"), true, "legacy Jess pass");
+  assert.equal(live("track", mk({ jess_home_done: true, jess_home_turnaway: true, act6_s165_done: true }), "act6-s167"), false, "turn-away skips 167-172");
+  assert.equal(live("cafe", mk({ act6_s170_done: true }), "act7-s173"), true);
+  assert.equal(live("cafe", mk({ act6_s165_done: true, jess_home_turnaway: true }), "act7-s173"), true);
+  assert.equal(live("cafe", mk({ jess_home_turnaway: true }), "act7-s173"), false, "173 waits for 165 on legacy turn-away");
 });
 
 test("279 nightmare order 178 -> 180 -> 181 -> 182 -> 184 Lily -> 185 -> 187 -> 189 -> Act IX", () => {
   const order = [[177, "act7-s178"], [178, "act7-s180"], [180, "act7-s181"], [181, "act7-s182"],
     [182, "act7-s184"], [184, "act7-s185"], [185, "act7-s187"], [187, "act7-s189"]];
   for (const [prev, id] of order) {
-    assert.equal(live("basement", mk({}), id), false, `${id} not early`);
-    assert.equal(live("basement", mk({ [`act7_s${pad(prev)}_done`]: true }), id), true, `${id} after ${prev}`);
+    assert.equal(live("crossroads", mk({}), id), false, `${id} not early`);
+    assert.equal(live("crossroads", mk({ [`act7_s${pad(prev)}_done`]: true }), id), true, `${id} after ${prev}`);
   }
   const s184 = A.ACT57_SCENES.find((s) => s.scene === 184);
   assert.match(s184.title, /Lily/);
