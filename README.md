@@ -1,6 +1,6 @@
 # Windy City Dreams
 
-Build tag: `rc30-tasks441-460` (batch 6 tasks 401-420: interior/basement story pointer, clean-box release-notes headlines, Acts I-II happy path from newGame, all-16 Bonds gifts + unmet-woman guard, gift economy tests; on top of batch 5 tasks 381-400).
+Build tag: `rc31-tasks461-480` (Bug Triage 461-480 + GM batch 7 verification: portrait HUD dedupe, map gamepad scope, /bronzeville server 404, act1-v42b conflict recorded, Dreamage buyGear, CI workflow, corrupt-save recovery, gifts/endings/bonds/affinity/dialogue/sleep/log/save-slot sweeps; on top of rc30 tasks 441-460).
 
 Game code (`src/`, `package.json`). Assets (models/audio/art) live on Cloudflare R2
 bucket `windy-city-dreams-assets` and load at runtime — not in this repo. See `docs/`

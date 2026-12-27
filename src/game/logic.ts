@@ -149,7 +149,8 @@ function relayoutFactory(run: DreamRun): DreamRun {
 }
 
 function migrateRun(run: DreamRun | null | undefined): DreamRun | null {
-  if (!run) return null;
+  // Bug467: a corrupt dreamRun (string/array/number) is no run at all.
+  if (!run || typeof run !== "object" || Array.isArray(run)) return null;
   const dungeon = HALL_ALIAS[run.dungeon] ?? "factory";
   const structural =
     dungeon === run.dungeon &&
@@ -168,25 +169,25 @@ function migrateRun(run: DreamRun | null | undefined): DreamRun | null {
   return statusDefaults({
     ...run,
     dungeon,
-    positions: run.positions ?? {},
-    kills: run.kills ?? 0,
-    cleared: run.cleared ?? [],
-    looted: run.looted ?? [],
-    sprung: run.sprung ?? [],
-    hp: run.hp ?? 0,
-    de: run.de ?? 0,
-    dh: run.dh ?? 0,
-    moves: run.moves ?? 0,
+    positions: plainRecord(run.positions) ? run.positions : {},
+    kills: finiteOr(run.kills, 0),
+    cleared: Array.isArray(run.cleared) ? run.cleared : [],
+    looted: Array.isArray(run.looted) ? run.looted : [],
+    sprung: Array.isArray(run.sprung) ? run.sprung : [],
+    hp: finiteOr(run.hp, 0),
+    de: finiteOr(run.de, 0),
+    dh: finiteOr(run.dh, 0),
+    moves: finiteOr(run.moves, 0),
     turn: run.turn === "enemy" ? "enemy" : "player",
     acted: Boolean(run.acted),
     fear: run.fear ?? 0,
     blur: run.blur ?? 0,
     guard: Boolean(run.guard),
     soulUsed: Boolean(run.soulUsed),
-    scripts: run.scripts ?? {},
-    charges: run.charges ?? {},
-    guards: run.guards ?? {},
-    wounds: run.wounds ?? {},
+    scripts: plainRecord(run.scripts) ? run.scripts : {},
+    charges: plainRecord(run.charges) ? run.charges : {},
+    guards: plainRecord(run.guards) ? run.guards : {},
+    wounds: plainRecord(run.wounds) ? run.wounds : {},
     log: Array.isArray(run.log) ? run.log : [],
   });
 }
@@ -224,7 +225,9 @@ function statusDefaults(run: DreamRun): DreamRun {
  * "res" if any); fold them into "willpower" (missing = 0) and drop the old keys. Idempotent.
  */
 export function migrateWillpower(points: Save["spent"] | undefined): Save["spent"] {
-  if (points && !("wil" in points) && !("res" in points)) return points;
+  // Bug467: corrupt spent/bonus (null, string, array) recovers as {}.
+  if (!points || typeof points !== "object" || Array.isArray(points)) return {};
+  if (!("wil" in points) && !("res" in points)) return points;
   const old = { ...(points ?? {}) } as Record<string, number | undefined>;
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
   const total = num(old.willpower) + num(old.wil) + num(old.res);
@@ -234,9 +237,17 @@ export function migrateWillpower(points: Save["spent"] | undefined): Save["spent
   return points ? { ...(old as Save["spent"]), willpower: total } : {};
 }
 
+/** Bug467: plain-object check for corrupt-save recovery (null/array/primitive = corrupt). */
+function plainRecord(v: unknown): v is Record<string, unknown> {
+  return Boolean(v) && typeof v === "object" && !Array.isArray(v);
+}
+function finiteOr(v: unknown, fallback: number): number {
+  return typeof v === "number" && Number.isFinite(v) ? v : fallback;
+}
+
 export function normalizeSave(save: Save): Save {
   let slot: Slot = KNOWN_SLOTS.has(save.slot) ? save.slot : "morning";
-  const flags = { ...save.flags };
+  const flags = plainRecord(save.flags) ? { ...save.flags } : {};
   if (!flags.clock6) {
     if (slot === "night") slot = "late";
     flags.clock6 = true;
@@ -318,15 +329,28 @@ export function normalizeSave(save: Save): Save {
       else delete flags[doneFlag]; // partial legacy progress: replay the chain
     }
   }
-  const gear = save.gear ?? emptyGear();
+  const gear = plainRecord(save.gear)
+    ? (Object.fromEntries(
+        Object.entries(emptyGear()).map(([slot]) => [
+          slot,
+          typeof (save.gear as Record<string, unknown>)[slot] === "string"
+            ? (save.gear as Record<string, string>)[slot]
+            : null,
+        ]),
+      ) as Save["gear"])
+    : emptyGear();
   const bag = Array.isArray(save.bag) ? save.bag : [];
   const dreamPool = "dreamPool" in save ? save.dreamPool : null;
   let dreamRun = migrateRun(save.dreamRun);
   // Affinity -500..+500 (save v2): a Grok save (v1, -20..100) moves over once (affinity.ts migrateAffinity).
   const legacy = save.version !== SAVE_VERSION;
   const affinity = legacy
-    ? (Object.fromEntries(WOMEN.map((w) => [w, migrateAffinity(w, save.affinity?.[w])])) as Save["affinity"])
-    : save.affinity;
+    ? (Object.fromEntries(WOMEN.map((w) => [w, migrateAffinity(w, plainRecord(save.affinity) ? save.affinity[w] : undefined)])) as Save["affinity"])
+    : plainRecord(save.affinity)
+      ? (Object.fromEntries(
+          WOMEN.map((w) => [w, clampAffinity(finiteOr(save.affinity[w], 0))]),
+        ) as Save["affinity"])
+      : (Object.fromEntries(WOMEN.map((w) => [w, 0])) as Save["affinity"]);
   const tally = normalizeTally(save.tally);
   const spent = migrateWillpower(save.spent);
   const bonus = migrateWillpower(save.bonus);
@@ -339,8 +363,13 @@ export function normalizeSave(save: Save): Save {
     tally,
     slot,
     flags,
-    ranks: { ...ZERO_RANKS, ...(save.ranks ?? {}) },
-    promises: { ...(save.promises ?? {}) },
+    ranks: { ...ZERO_RANKS, ...(plainRecord(save.ranks) ? save.ranks : {}) },
+    promises: { ...(plainRecord(save.promises) ? save.promises : {}) },
+    journal: Array.isArray(save.journal)
+      ? save.journal.filter(
+          (j) => plainRecord(j) && typeof j.id === "string" && typeof j.title === "string" && typeof j.body === "string",
+        )
+      : [],
     dreamCoins: save.dreamCoins ?? 0,
     dreamStones: save.dreamStones ?? 0,
     mark: save.mark ?? null,
@@ -377,7 +406,7 @@ export function normalizeSave(save: Save): Save {
   drafted.combat = combat;
   const complete =
     slot === save.slot &&
-    Boolean(save.flags.clock6) &&
+    Boolean(plainRecord(save.flags) && save.flags.clock6) &&
     Boolean(save.ranks) &&
     Boolean(save.promises) &&
     typeof save.dreamCoins === "number" &&

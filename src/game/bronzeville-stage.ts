@@ -85,6 +85,19 @@ export function bronzevilleAllowed(hostname: string): boolean {
   return hostname === "127.0.0.1" || hostname === "localhost";
 }
 
+/**
+ * Bug463: server-side gate for the staging route. True when the request
+ * must be answered 404 before SSR: path is /bronzeville (trailing slash
+ * tolerated) and the request host is not loopback. Pure so the server
+ * path (src/start.ts request middleware) is unit-testable without a
+ * live server; the client beforeLoad in src/routes/bronzeville.tsx
+ * stays as the in-app guard.
+ */
+export function bronzevilleServer404(pathname: string, hostname: string): boolean {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return path === "/bronzeville" && !bronzevilleAllowed(hostname);
+}
+
 export type StageQuery = {
   set: SetId;
   /** Frame one root (asset_id) close up instead of the overview. */

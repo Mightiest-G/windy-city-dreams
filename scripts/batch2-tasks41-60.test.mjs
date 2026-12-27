@@ -93,7 +93,9 @@ test("51-54 diner skips clean, baseline/shops untouched, parks off, 2780 unwired
   const diner = readFileSync(new URL("./wcd-rc7-diner-mall.test.mjs", import.meta.url), "utf8");
   assert.equal((diner.match(/skip: !HAS_GLBS/g) ?? []).length, 4);
   assert.ok(existsSync(new URL("../docs/diner-mall-90-cover-baseline.md", import.meta.url)));
-  assert.equal(readFileSync(new URL("../src/game/shops.ts", import.meta.url), "utf8").trim(), "export {};");
+  // Bug465 superseded "shops untouched": shops.ts now defines the pure
+  // Dreamage buyGear (still unwired into the world; batch7 suite).
+  assert.match(readFileSync(new URL("../src/game/shops.ts", import.meta.url), "utf8"), /export function buyGear/);
   assert.equal(ASSETS.PARKS_SAMPLE_ON, false);
   assert.equal(ASSETS.assetById("WCD-2780"), null);
   for (const f of readdirSync(new URL("../src/game/", import.meta.url))) {

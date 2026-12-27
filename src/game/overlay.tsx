@@ -194,10 +194,10 @@ function Btn({
  * portrait (bottom sheet) and phone landscape (capped height, own scroll).
  */
 function PanelShell({
-  eyebrow, title, onClose, closeLabel = "Close", headerRight, wide = false, tab, children,
+  eyebrow, title, onClose, closeLabel = "Close", headerRight, wide = false, tab, padScope, children,
 }: {
   eyebrow: string; title: string; onClose: () => void; closeLabel?: string;
-  headerRight?: ReactNode; wide?: boolean; tab?: PanelTabId; children: ReactNode;
+  headerRight?: ReactNode; wide?: boolean; tab?: PanelTabId; padScope?: string; children: ReactNode;
 }) {
   const setMode = useGame((s) => s.setMode);
   const reduceMotion = useGame((s) => s.settings.reduceMotion);
@@ -228,7 +228,7 @@ function PanelShell({
   }, [tab, setMode]);
   return (
     <div className="safe-pad pointer-events-auto absolute inset-0 flex items-end justify-center bg-scrim sm:items-center" data-panel-shell>
-      <section ref={sectionRef} data-pad-scope={tab}
+      <section ref={sectionRef} data-pad-scope={padScope ?? tab}
         role="dialog" aria-modal="true" aria-labelledby="panel-title"
         style={{ animationDuration: `${uiTransitionMs("panel", reduceMotion)}ms` }}
         className={`ui-enter flex max-h-[94dvh] w-full flex-col rounded-card border border-line-strong bg-ink-2 ${wide ? "max-w-5xl" : "max-w-3xl"}`}
@@ -1155,7 +1155,7 @@ function MapPanel() {
     // rc5-bal3: the header was a fixed "No way out yet"; it now reads the run (stairs shut / open and where).
     const hint = stairsHint(save);
     return (
-      <PanelShell eyebrow="Dream floor" title={hint?.title ?? "No way out yet"} onClose={close}>
+      <PanelShell eyebrow="Dream floor" title={hint?.title ?? "No way out yet"} onClose={close} padScope="map">
         <div className="flex flex-col gap-3">
           {hint?.where && <p className="rounded-card bg-amber px-3 py-2 text-sm text-ink">{hint.where}</p>}
           {hint && <p className="text-sm text-paper">{hint.body}</p>}
@@ -1170,7 +1170,7 @@ function MapPanel() {
   if (isDreamScene(save.scene)) {
     const halls: DungeonId[] = ["factory", "palace", "labyrinth", "nightmare"];
     return (
-      <PanelShell eyebrow="Crossroads" title="Open halls" onClose={close}>
+      <PanelShell eyebrow="Crossroads" title="Open halls" onClose={close} padScope="map">
         <div className="flex flex-col gap-3">
           <p className="text-sm leading-relaxed text-mute">
             The city is not on this map. Only a hall that is already open.
@@ -2901,11 +2901,10 @@ export function Overlay() {
               </div>
               {/* rc5-bal7: dream energy carried into the next run (chocolate fills this, not Energy).
                   rc5-bal8b: a bar under Energy (it was a text line only), so +5 shows as the bar moving. */}
-              <div className="mt-2 flex gap-2 sm:hidden">
-                <Btn onClick={() => setMode("pause")}>Menu</Btn>
-                <Btn onClick={passHour}>Pass hour</Btn>
-              </div>
-              <div className="mt-2 hidden sm:block" title="Dream energy. Lily's chocolate, food and Dreamstones refill it; the dream spends it.">
+              {/* Bug461: portrait Pause/Next phase live only in the right rail
+                  (no duplicate Menu/Pass hour here); Dream energy bar shows
+                  at every width. */}
+              <div className="mt-2" title="Dream energy. Lily's chocolate, food and Dreamstones refill it; the dream spends it.">
                 <p className="mb-1 flex justify-between text-sm tracking-widest text-mute uppercase" data-testid="carried-de">
                   <span>Dream energy</span>
                   <span>

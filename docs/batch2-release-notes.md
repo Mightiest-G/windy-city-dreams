@@ -324,3 +324,60 @@ Bug450/451 HUD fixes are UNVERIFIED by screenshot: headless Chromium
 environment ("Target page, context or browser has been closed"), so
 844x390 / 390x844 screenshots could not be taken; verified by unit
 tests + CSS/source only.
+
+## Batch #7 tasks 461–480 (rc31-tasks461-480)
+Build tag `rc31-tasks461-480`. Bug Triage 461-480 + GM batch 7
+verification (`scripts/batch7-tasks461-480.test.mjs`, deduped):
+portrait HUD duplicate Pause/Next phase removed (status-card
+Menu/Pass hour dropped; right-rail Talk/Next phase/Pause only;
+Dream Energy bar now shows at every width), dungeon/crossroads map
+panels gamepad-scoped (`padScope="map"` -> `data-pad-scope="map"`),
+/bronzeville server 404 on non-loopback hosts (request middleware
+`src/start.ts` + pure `bronzevilleServer404` gate; loopback dev and
+the client "Not available." fallback unchanged), Dreamage gear shop
+(`src/game/shops.ts` DREAMAGE_SHOP from GEAR + pure `buyGear`
+refusing short wallet / already-owned / unknown without mutation;
+not wired into the world), CI workflow `.github/workflows/ci.yml`
+(npm ci, tsc, npm test with exact pass/fail/skip counts, build on
+push/PR), corrupt-save recovery in `normalizeSave` (null/missing/
+corrupt flags, affinity, journal, spent/bonus, gear, dreamRun,
+ranks/promises recover instead of throwing), and verification
+sweeps: gifts ±500 clamp / exact money / per-woman day / unknown
+unmutated / gift-then-gift same day, furthestScene/actTitle and
+storySceneIndex/save labels Acts VIII-X, save-slot
+QuotaExceededError/malformed JSON, conversation-log 200 cap and
+phone exclusion, sceneHeader sweep 78-293, bonds/journal order and
+home gates passed vs turned-away plus gate after reload, affinity
+rounding/clamp/HUD bounds, all 25 endings/epilogues, Hold On
+toll-once + journal wipe, Let Her Go/Refuse/Sacrifice,
+normalizeTally no double-count, gallery/ending reset clearing
+seen flags/journal/epilogue card, phone 7 contacts + unread dot,
+map district pin gating (6 locked fresh), bed-only sleep + pass
+hour + sleep/DE HUD, dialogue validateScene/capDelta sweep across
+dialogue.gen with toast agreement. Story Editor: Alex's "cute mess"
+flirt line to Lily reworded ("You're a mess I don't mind, though.")
+— Alex never calls a woman cute; the other flagged blocker phrases
+("for him to notice", "you look cute", "first time you have
+noticed") and the act8/act6 voice warnings do not exist in the
+tracked code under those names/lines (act1.ts/act2.ts/act6-nodes.ts/
+act8-nodes.ts are not in this repo; equivalents are content.ts and
+the verbatim-canon .gen.ts files, left untouched), so no further
+prose edit was made. Bug464: Act I v4.2b migration NOT applied —
+conflict recorded in `docs/story-review-queue.md` (lockout replies
+and `riley_cold` still live); marker-only `act1_v42b_build` kept,
+zero affinity change. Gabriel approvals stand: gifts $25-$150,
+1 per woman per 5 days, +5 affinity; TRUE >= +320 / Good >= +290 /
+Bad <= -150; PARKS_SAMPLE_ON=false; WCD-2780 held/unplaced; Alex
+shoulder R2 upload still pending (approval 15).
+Measured at rc31: tsc clean; new slice file 26/26; npm test 627 pass /
+0 skip / 0 fail script tests + 55/55 TS (local GLBs present;
+clean-box 623 pass / 4 skip expected); Cloudflare build dist
+8,232,431 bytes and .output 8,283,090 bytes, 0 GLBs, 0 mp3/wav/ogg
+in either, rc31 tag baked in; Anya BT 54 pass / 0 fail / 2 todo;
+Riley BT 37/37; dec19 locks 9/9; release-check --run all steps
+passed (check:auth indeterminate exit 2, no dev server). Live
+server check: GET / 200, GET /bronzeville 200 on loopback and 404
+with a non-loopback Host header.
+Bug461 portrait HUD is UNVERIFIED by screenshot (headless Chromium
+launch still blocked in this environment); verified by unit/source
+tests only, same as Bug450/451 at rc30.

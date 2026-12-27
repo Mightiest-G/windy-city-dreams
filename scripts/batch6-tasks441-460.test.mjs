@@ -320,6 +320,10 @@ test("bug450/451 HUD landscape/portrait minimap + Talk/Next/Pause (source; scree
   assert.ok(!overlay.includes("max-w-[70%] truncate"), "label no longer clips at 70%");
   const rail = overlay.slice(overlay.indexOf('data-hud="right-rail"'));
   assert.match(rail, />Talk</); assert.match(rail, />Next phase</); assert.match(rail, />Pause</);
+  // Bug461: portrait has exactly one Pause and one Next phase — the
+  // status card no longer duplicates them as Menu / Pass hour.
+  const status = overlay.slice(overlay.indexOf('data-hud="status"'), overlay.indexOf('data-hud="objective"'));
+  assert.ok(!status.includes(">Menu<") && !status.includes(">Pass hour<"));
 });
 test("bug452 failed audio URL recorded once, playback continues", async () => {
   AU.unlockAudio(); AU.setMusic("the-loop");
@@ -379,9 +383,12 @@ test("bug457 gamepad D-pad focus scoped to open panel [data-pad-scope]", () => {
     assert.equal(GP.padScopeSelector(mode), `[data-pad-scope="${mode}"]`, mode);
   assert.equal(GP.padScopeSelector("play"), ".game-root");
   const overlay = read("src/game/overlay.tsx");
-  assert.match(overlay, /data-pad-scope=\{tab\}/, "PanelShell scoped by tab");
+  assert.match(overlay, /data-pad-scope=\{padScope \?\? tab\}/, "PanelShell scoped by tab/padScope (bug462)");
   assert.match(overlay, /data-pad-scope="pause"/); assert.match(overlay, /data-pad-scope="title"/);
   assert.match(overlay, /querySelector\(padScopeSelector\(st\.mode\)\)/);
+  // Bug462: dungeon/crossroads map panels carry the map scope too.
+  assert.match(overlay, /eyebrow="Dream floor"[^>]*padScope="map"/);
+  assert.match(overlay, /eyebrow="Crossroads"[^>]*padScope="map"/);
 });
 test("bug458 dedupe HOTDOG_2780_SLOT/PARKS_SAMPLE_ON single source, false/unplaced", () => {
   assert.equal(PACKS.PARKS_SAMPLE_ON, SA.PARKS_SAMPLE_ON);
@@ -408,4 +415,4 @@ test("bug460 migrateAct1V42b in normalizeSave, zero affinity change", () => {
   assert.deepEqual(again.affinity, save.affinity, "idempotent");
   assert.match(read("src/game/logic.ts"), /migrateStoryPacks\(migrateAct1V42b\(drafted\)\)/);
 });
-test("460 build tag rc30", () => { assert.match(read("src/game/build.ts"), /rc30-tasks441-460/); });
+test("460 build tag rc30", () => { assert.match(read("src/game/build.ts"), /rc31-tasks461-480/); });

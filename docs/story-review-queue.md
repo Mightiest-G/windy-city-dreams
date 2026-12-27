@@ -514,3 +514,14 @@ as open below; see `docs/gabriel-approvals-20261226.md`.
   taxi fare formula; L named-station drop; zoom-1 hub vs 180-hood
   names; travel time slots; PARKS_SAMPLE_ON stays false and WCD-2780
   stays unwired until their gates clear (GM382).
+- Act I v4.2b migration (Bug464, rc31): CONFLICT recorded, migration
+  NOT applied. The pack migration would reopen the scene-1 lockout
+  replies and drop `riley_cold`, but on rc31 those replies are still
+  live choices (`riley_1` alive/scary/wrong, `lily_1`
+  exist/company/busy, `amber_1` no_pack/stand/nah, `sarah_1`
+  real/recycle/person) and `riley_cold` is still read in
+  `src/game/content.ts` (phone block flag, date availability, arc
+  stage). `migrateAct1V42b` therefore stays marker-only
+  (`act1_v42b_build`, zero affinity change, `riley_cold` kept).
+  Gabriel/Story decide whether the pack migration still applies;
+  until then the marker stands and no thread is reopened.
