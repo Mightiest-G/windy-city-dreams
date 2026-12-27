@@ -1,8 +1,58 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc41-transport`. Full per-batch history,
+Current build tag: `rc42-story521-540`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc42-story521-540 (Story Batch 6 slice 2, tasks 521-540)
+
+Dialogue, speaker, punctuation, quote and encoding fidelity across
+Acts I-X; full counts in `docs/story-batch6-slice2-audit.md`, suite
+`scripts/story-batch6-slice2.test.mjs`. Zero invented canon prose and no
+story line rewritten: every gen line is an exact substring of its cited
+prose line (Act II 411/411 at `PROSE Lnnnn`, Acts III-VIII 1,296, Acts
+IX-X 500/500 at `srcLine`), so quote style, ellipsis form, em dash and
+apostrophes already match the source and there was no punctuation to
+restore. Speaker sweep: 0 mismatches in 27 prose-named Acts III-VIII
+attributions; rulings Scene 131 L4997 = Alexa, 203 L7600 = Riley, 212
+L7990 = Alexa kept; Scene 98 caller stays neutral `Voice`; Acts IX-X
+render as Narration (only prose labels 217 L8545 Lily and 266 L9466
+Winner, kept verbatim in text; 283-285 split undecided). Narration is
+Alex in Acts I-VIII and the `Narration` label in IX-X (504 nodes), never
+a character nameplate. Act I: 115 wired nodes, scenes 24/35/37 unwired,
+49 of 1,414 sentences match neither the Act I v4.2b pack nor the canon
+stub doc (report only, migration held). Encoding clean (no mojibake,
+U+FFFD, BOM, control chars). Whitespace: only 2 trailing-space lines
+(L5438/L5768) and the source lines themselves end with that space, so
+they stay verbatim. Choice labels: 458 = 304 generic system + 21
+verbatim prose + 133 ADAPTED/stub; phone invite stubs 19 x "I'm in." and
+20 x "Not this time." listed and held unchanged. Wheel: 22 LOC scenes
+x7 options, PRE81 105 options all in the stub doc, scene 53 prov split
+(6 adapted, empathetic verbatim), Acts IX-X unscored; post-wheel 158 LOC
+reactions and Scene 52 `dedupePost` still shows the duplicated reaction
+once. Epilogues: 24 short pinned by hash to the approved rc26 text, no
+TODO/placeholder/raw id, TRUE keeps canon finale 288-293. LOC: 647
+strings, 410 exact vs tracked Anya/Riley packs (237 from packs not in
+repo, form-guarded), no raw `LOC_` key or `{token}` rendered.
+Unnumbered passages L5282-5411/L7499-7576/L7627-7732 stay unwired.
+`srcLine` order non-decreasing per scene; documented shares only (scenes
+48/53/56/71/72 narration+quote splits, 14 cross-scene
+boundary/recap/L9989 shares). Lily 26 record (539) already stands in
+`docs/story-review-queue.md`. Holds unchanged: gifts $25-$150 variety,
+1 per woman per 5 days, +5; TRUE >= +320, Good >= +290, Bad <= -150;
+PARKS_SAMPLE_ON=false; WCD-2780 held unplaced; pending Gabriel
+decisions untouched; approvals 8-13 as implemented; Alex R2 already
+swapped. Measured rc42: tsc clean; new suite 16/16 local (8 prose/pack tests skip
+on a clean box where the untracked source docs are absent); npm test
+local 807 pass / 1 skip / 0 fail script tests (808 total; skip = server
+smoke, .output absent pre-build) + 55/55 TS (clean-box derived 794 pass /
+14 skip / 0 fail + 55/55: local minus 4 GLB-present, task 374
+prose-absent, and 8 slice-2 prose/pack-absent tests, plus the server
+skip); Cloudflare dist 8,251,692 bytes, .output 8,301,923 bytes, 0
+GLB/audio in either, rc42 tag baked in; Anya BT 54 pass / 0 fail / 2
+todo; Riley BT 37/37; dec19 locks 9/9; release-check --run exit 0
+(check:auth exit 2 reported). Browser QA not run; live site not
+re-verified by this slice.
 
 ## rc41-transport (2026-12-27)
 
