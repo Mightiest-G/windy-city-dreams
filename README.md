@@ -1,6 +1,6 @@
 # Windy City Dreams
 
-Build tag: `rc24-tasks321-340` (pre-321 blockers + batch 5 tasks 321–340: Act VIII turn-away gates, collapsed shared scenes, active-scene objective/map/Journal).
+Build tag: `rc25-tasks341-360` (Bug Triage 341–349 + batch 5 tasks 341–360: collapsed-chain replay, Act IX/X resume, story-door resident guard, combat lock/turn order/status, checkpoints, equipment/inventory, Pause/Save/Load, accessibility, gamepad, audio catalog, camera, city-map labels).
 
 Game code (`src/`, `package.json`). Assets (models/audio/art) live on Cloudflare R2
 bucket `windy-city-dreams-assets` and load at runtime — not in this repo. See `docs/`

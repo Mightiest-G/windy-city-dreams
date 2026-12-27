@@ -564,7 +564,7 @@ export const useGame = create<State>()(
           hop: get().hop + 1,
         };
         snap = next;
-        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, ending: null, panelReturn: null });
+        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, ending: null, panelReturn: null, phaseInputLocked: false }); // GM341: load/new/continue never inherit a pacing lock
         return true;
       },
       deleteSlot: (id) => deleteSlotRecord(id),
@@ -588,7 +588,7 @@ export const useGame = create<State>()(
         place("bronzeville", null);
         const next = { save, mode: "play" as const, node: null, banner: null, entryFrom: null, hop: 1 };
         snap = next;
-        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, ending: null, panelReturn: null });
+        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, ending: null, panelReturn: null, phaseInputLocked: false }); // GM341: load/new/continue never inherit a pacing lock
       },
       // Task 26: Continue loads the newest save (manual or autosave); the legacy
       // persisted save is only the fallback when no slot exists yet.
@@ -604,14 +604,14 @@ export const useGame = create<State>()(
         const mode: Mode = save.combat ? "combat" : "play";
         const next = { save, mode, node: null, banner: null, entryFrom: null, hop: get().hop + 1 };
         snap = next;
-        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, ending: null, panelReturn: null });
+        set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, ending: null, panelReturn: null, phaseInputLocked: false }); // GM341: load/new/continue never inherit a pacing lock
       },
-      toTitle: () => set({ mode: "title", titleAtMenu: true, titleCredits: false, node: null, popup: null, postWheel: null, log: [], logOpen: false, results: null, ending: null, panelReturn: null }),
+      toTitle: () => set({ mode: "title", titleAtMenu: true, titleCredits: false, node: null, popup: null, postWheel: null, log: [], logOpen: false, results: null, ending: null, panelReturn: null, phaseInputLocked: false }), // GM341
       // Task 29: Results owns UI input; Continue is the only way out, and it leaves
       // no level-up banner behind (RG7 B/D).
       closeResults: () => {
         if (get().mode !== "results") return;
-        set({ mode: "play", results: null, banner: null, node: null });
+        set({ mode: "play", results: null, banner: null, node: null, phaseInputLocked: false }); // GM341 Close
       },
       setMode: (mode) => {
         // The wheel has no cancel and the pop-up resolves through its own buttons (Dialogue spec §6, §7).
@@ -1299,6 +1299,7 @@ export const useGame = create<State>()(
           save: next,
           mode: "play" as const,
           node: null,
+          phaseInputLocked: false, // GM341: never locked after leaving the floor
           banner: "The Dreamstone opens the floor. You drop at the crossroads.",
           entryFrom: "dungeon" as const,
           hop: s.hop + 1,

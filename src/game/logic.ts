@@ -283,13 +283,33 @@ export function normalizeSave(save: Save): Save {
       for (const n of gate.skip) flags[`act8_s${String(n).padStart(3, "0")}_skipped`] = true;
     }
   }
-  // Pre-321 A9/A10 legacy splits: a save that finished the last scene of a
-  // now-collapsed group has finished the collapsed chain (partial progress
-  // replays the chain from its first scene; no soft-lock either way).
-  for (const [chain, last] of Object.entries(COLLAPSED_LAST)) {
-    const act = Number(chain) <= 119 ? 4 : 5;
-    if (flags[`act${act}_s${String(last).padStart(3, "0")}_done`])
-      flags[`act${act}_s${chain.padStart(3, "0")}_done`] = true;
+  // Pre-321 A9/A10 + Bug Triage 341 collapsed groups: finishing the group's
+  // last covered scene (or skipping it, e.g. Anya 208 turn-away skips 209)
+  // finishes the collapsed chain. A legacy save part-way through a group
+  // (chain-start done, last covered not done, no post-rc24 completion stamp,
+  // no later scene done) replays the collapsed chain so the remaining
+  // covered prose still plays; a post-rc24 completion (completion stamp
+  // from applyEffects) or any later scene done never replays it.
+  for (const [chainKey, last] of Object.entries(COLLAPSED_LAST)) {
+    const chain = Number(chainKey);
+    const doneFlag = collapsedDoneFlag(chain);
+    const completionFlag = collapsedCompletionFlag(chain);
+    const lastDone = Boolean(flags[collapsedDoneFlag(last)] || flags[`act${collapsedAct(last)}_s${String(last).padStart(3, "0")}_skipped`]);
+    if (lastDone) {
+      flags[doneFlag] = true;
+      flags[completionFlag] = true;
+    } else if (flags[doneFlag] && !flags[completionFlag]) {
+      const laterDone = Object.entries(flags).some(([k, v]) => {
+        const m = v ? k.match(/^act\d+_s(\d{3})_(?:done|skipped)$/) : null;
+        return m != null && Number(m[1]) > last;
+      });
+      // Only the eight pre-321 groups were split before rc24; earlier shared
+      // chains (150/153/170/178/182/185/187/189/208) were already collapsed,
+      // so chain-start done alone is a completion there, never a replay.
+      const pre321Group = [101, 103, 105, 110, 116, 126, 160, 162].includes(chain);
+      if (laterDone || !pre321Group) flags[completionFlag] = true;
+      else delete flags[doneFlag]; // partial legacy progress: replay the chain
+    }
   }
   const gear = save.gear ?? emptyGear();
   const bag = Array.isArray(save.bag) ? save.bag : [];
@@ -816,6 +836,12 @@ export function applyEffects(save: Save, effects: Effect[], attending: string | 
         // Pre-321 A2-A4 pass path: an Act VIII gate chain finishing via
         // its terminal Continue also records <who>_<kind>_played/_done
         // (never on a turn-away, which sets the done flag directly).
+        // Bug Triage 341: a collapsed chain finishing now stamps its
+        // completion, so normalizeSave never mistakes it for partial
+        // legacy progress and replays it.
+        const collapsedScene = e.id.match(/^act\d+_s(\d{3})_done$/)?.[1];
+        if (collapsedScene && COLLAPSED_LAST[Number(collapsedScene)])
+          next.flags[collapsedCompletionFlag(Number(collapsedScene))] = true;
         const gateScene = e.id.match(/^act8_s(\d{3})_done$/)?.[1];
         const gate = gateScene ? ACT8_GATES[Number(gateScene)] : undefined;
         if (gate && !next.flags[`${gate.who}_${gate.kind}_turnaway`]) {
@@ -1569,6 +1595,13 @@ export const COLLAPSED_LAST: Readonly<Record<number, number>> = {
   150: 151, 153: 154, 160: 161, 162: 164, 170: 172, 178: 179,
   182: 183, 185: 186, 187: 188, 189: 190, 208: 209,
 };
+/** Act number for a collapsed-chain scene (101-119 IV, 120-164 V, 165-172 VI, 173-190 VII, 191+ VIII). */
+export function collapsedAct(n: number): number {
+  return n <= 119 ? 4 : n <= 164 ? 5 : n <= 172 ? 6 : n <= 190 ? 7 : 8;
+}
+export const collapsedDoneFlag = (n: number) => `act${collapsedAct(n)}_s${String(n).padStart(3, "0")}_done`;
+/** Bug Triage 341: stamped when a collapsed chain finishes post-rc24 (applyEffects / turn-away). */
+export const collapsedCompletionFlag = (n: number) => `collapsed_s${String(n).padStart(3, "0")}_done`;
 // Pre-321 A2-A4: Act VIII v4.3.3 gates (repair >= +40, Olivia home >= +20).
 // Turn-away resolves the gate scene, stamps explicit skip flags for the
 // follow-on set, scores 0, and the story continues at the next live scene.
@@ -1595,6 +1628,7 @@ export function applyAct8TurnAway(save: Save, scene: number): Save {
   flags[`${gate.who}_${gate.kind}_turnaway`] = true;
   delete flags[`${gate.who}_${gate.kind}_played`];
   flags[`act8_s${pad3(scene)}_done`] = true;
+  if (COLLAPSED_LAST[scene]) flags[collapsedCompletionFlag(scene)] = true; // BT341: 208 turn-away resolves 208/209
   for (const n of gate.skip) flags[`act8_s${pad3(n)}_skipped`] = true;
   return { ...save, flags };
 }
@@ -1627,7 +1661,7 @@ const ACT8_ORDER = [191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,
 const act8Node = (n: number) => `act8_s${String(n).padStart(3, "0")}`;
 const act8When = (n: number) => (s: Save) => {
   if (s.flags[`${act8Node(n)}_done`] || s.flags[`${act8Node(n)}_skipped`]) return false;
-  if (n === 191) return Boolean(s.flags.act7_s189_done);
+  if (n === 191) return Boolean(s.flags.act7_s189_done || s.flags.act7_s190_done); // BT346
   // Pre-321: a skipped follow-on resolves the chain exactly like a done
   // scene, so the next live scene after a turn-away opens (195 after
   // Riley 193 turn-away skips 194, 200 after Olivia 197, 207 after 205...).
@@ -1645,16 +1679,23 @@ const act9Started = (s: Save) => Object.entries(s.flags).some(([k, v]) => v && /
 // Act VIII (e.g. only 189/Jess resolved) stays blocked; the legacy
 // bridge is re-entry only for saves already started in Act IX/X.
 const act9Unlocked = (s: Save) =>
-  Boolean(s.flags.act8_s216_done || s.flags.lily_repair_turnaway || (s.flags.act7_s189_done && act9Started(s)));
+  // BT343: a legacy save that already started Act IX/X resumes even without
+  // 189/216; a save that has not started Act IX and has not finished Act
+  // VIII (216 or Lily 214 turn-away) stays blocked.
+  Boolean(s.flags.act8_s216_done || s.flags.lily_repair_turnaway || act9Started(s));
 const act9EntryWhen = (s: Save) => !s.flags.act9_s217_done && act9Unlocked(s);
 // Pre-321: mid-Act IX/X reload resume — one trigger per scene 217-293,
 // live only for the first unfinished scene once Act IX is unlocked, so a
 // reload after 217 (dialogue node is session state) re-enters the chain
 // instead of soft-locking. Completed scenes never replay.
 const act9Node = (n: number) => `${n >= 256 ? "act10" : "act9"}_s${pad3(n)}`;
+// BT342: Hold On skips 255 (act9_s255_skipped, never _done); skipped
+// resolves 255 exactly like done, so 255 never replays and 256 opens.
+const act9Resolved = (s: Save, n: number) =>
+  Boolean(s.flags[`${act9Node(n)}_done`] || (n === 255 && s.flags.act9_s255_skipped));
 const act9ResumeWhen = (n: number) => (s: Save) =>
-  act9Unlocked(s) && !s.flags.act10_s293_done && !s.flags[`${act9Node(n)}_done`] &&
-  (n === 217 || Boolean(s.flags[`${act9Node(n - 1)}_done`]));
+  act9Unlocked(s) && !s.flags.act10_s293_done && !act9Resolved(s, n) &&
+  (n === 217 || act9Resolved(s, n - 1));
 const homeWhen = (node: string, prereq: (s: Save) => boolean) => (s: Save) =>
   (prereq(s) || Boolean(s.flags[node])) && !homeResolved(s, node);
 
@@ -1705,9 +1746,19 @@ function storyInteracts(scene: SceneId): Interact[] {
     return { id: t.id, ...spot, label: sceneTriggerLabel(t.n), when: t.when, run: "talk" as const, node: t.node };
   });
 }
-/** True when a live Acts III-VIII story trigger waits inside `scene` (door guard). */
+/** True when a live Acts III-VIII story trigger waits inside `scene` (door guard).
+ * BT345: a live home gate (83 cafe, 93 wells, 134 laundry, 166 track) counts
+ * too, so an unmet woman's home gate is never behind a shut door. */
 export function storyTriggerLiveIn(scene: SceneId, s: Save): boolean {
-  return STORY_TRIGGERS.some((t) => triggerScene(t.n) === scene && SCENE_PLACES[t.n] && t.when(s));
+  return STORY_TRIGGERS.some((t) => triggerScene(t.n) === scene && SCENE_PLACES[t.n] && t.when(s)) ||
+    HOME_TRIGGER_DEFS.some((h) => h.scene === scene && h.when(s));
+}
+/** BT344: while a door is open only via a live story trigger/home gate and
+ * the resident is unmet (buildingOpen false), her cast prompt must not offer
+ * the first date/room/gig meeting (greet_<who>). The story trigger itself
+ * stays reachable; a met resident's greet is unchanged. */
+export function residentFirstMeetingBlocked(scene: SceneId, who: CharacterId, s: Save): boolean {
+  return !buildingOpen(who, s) && storyTriggerLiveIn(scene, s) && talkNode(who, s).startsWith("greet_");
 }
 
 /**
@@ -2413,6 +2464,7 @@ export function nearest(scene: SceneId, save: Save, x: number, z: number): Inter
   let best: Interact | null = null;
   let bestD = Infinity;
   for (const item of interacts(scene)) {
+    if (item.cast && residentFirstMeetingBlocked(scene, item.cast, save)) continue; // BT344
     const live: Interact = item.cast
       ? {
           ...item,

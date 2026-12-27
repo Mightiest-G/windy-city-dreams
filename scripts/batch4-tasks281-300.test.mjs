@@ -151,7 +151,7 @@ test("292 Act IX entry: 216 done, legacy re-entry bridge, no new-save skip", () 
   // Legacy bridge: pre-wiring save already in Act IX may re-enter 217.
   assert.equal(entry({ act7_s189_done: true, act9_s218_done: true }), true, "legacy re-entry");
   assert.equal(entry({ act7_s189_done: true, act9_s218_done: true, act9_s217_done: true }), false);
-  assert.equal(entry({ act9_s218_done: true }), false, "bridge still needs 189");
+  assert.equal(entry({ act9_s218_done: true }), true, "BT343 legacy started resumes without 189/216");
 });
 
 test("293/294/300 manifest wired column, journal/bonds/actTitle, GAP list", () => {
@@ -214,9 +214,10 @@ test("296 save round-trip mid-Act-VIII-chain: node flags, journal, slot header",
 
 test("298/299 release-check steps, build tag, release notes GAP list", () => {
   assert.deepEqual(RC.RELEASE_STEPS.map((s) => s.name),
-    ["typecheck", "npm test", "build (cloudflare_pages)", "publish smoke", "Anya BT", "Riley BT", "lock regression"]);
-  assert.deepEqual(RC.outputStats(".output-does-not-exist"), { bytes: 0, glbs: 0, exists: false });
-  assert.equal(BUILD_TAG, "rc24-tasks321-340");
+    ["typecheck", "check:auth", "npm test", "build (cloudflare_pages)", "publish smoke", "Anya BT", "Riley BT", "lock regression"]);
+  assert.deepEqual(RC.outputStats(".output-does-not-exist"),
+    { bytes: 0, glbs: 0, mp3s: 0, wavs: 0, oggs: 0, audio: 0, exists: false }); // BT347
+  assert.equal(BUILD_TAG, "rc25-tasks341-360");
   const notes = readFileSync(new URL("../docs/batch2-release-notes.md", import.meta.url), "utf8");
   assert.ok(notes.includes("rc24-tasks321-340"));
   assert.ok(notes.includes("89, 90, 151, 154, 171, 172, 179, 183,"));

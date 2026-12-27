@@ -781,10 +781,23 @@ function takeTile(save: Save, run: DreamRun, map: FloorMap, x: number, z: number
       guards: {},
       soulUsed: false,
       turnNo: 1,
-      // Floor-scoped status state: foe buffs and anything a thief still holds are gone (thief left behind).
+      // Floor-scoped status state (GM343): foe buffs, anything a thief still
+      // holds, and Alex's statuses (fear/blur/poison/bleed/web/guard/marks)
+      // do not persist across floors.
       foeFx: {},
       stolen: {},
-      status: { ...(run.status ?? {}), barrier: undefined },
+      status: {},
+      fear: 0,
+      fearImmune: 0,
+      blur: 0,
+      poison: 0,
+      bleed: 0,
+      webbed: 0,
+      guard: false,
+      marks: {},
+      fearedTurn: false,
+      turn: "player" as const,
+      acted: false,
       // New floor: the turn tile restarts at the entry and the moved flag clears (GM rev 2).
       turnFrom: { x: next.entry.x, z: next.entry.z },
       movedThisTurn: false,
@@ -1779,6 +1792,9 @@ function gridActInner(save: Save, act: GridAct, stats0: GridStats): GridResult {
     const bag = (save.bag ?? []).map((b) => ({ ...b }));
     const row = bag.find((b) => b.id === "food");
     if (!row || row.qty <= 0) return { save, banner: "No dream food." };
+    // GM348: at full HP and full DE food would heal +0/+0; refuse without
+    // spending the item or the turn (stone/Dreamstone full rules below).
+    if (run.hp >= stats.hp && run.de >= stats.de) return { save, banner: FOOD_FULL_LINE };
     row.qty -= 1;
     const bagLeft = bag.filter((b) => b.qty > 0);
     const meal = foodHeal(stats.hp, stats.de);
@@ -1978,6 +1994,7 @@ export const SAP_DE = 3;
 export const REAL_ALEX_SLIP = { after: 4 };
 export const REAL_ALEX_SLIP_LINE = "Real Alex slips this hit: four clean hits in a row, the next one does not land.";
 export const STONE_FULL_LINE = "Health is already full. The waking stone stays in your pocket.";
+export const FOOD_FULL_LINE = "Health and dream energy are already full. The dream food stays in the pack.";
 
 export function stairsHint(save: Save): { open: boolean; title: string; where: string | null; body: string } | null {
   const run = save.dreamRun;

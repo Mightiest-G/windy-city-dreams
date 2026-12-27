@@ -197,12 +197,12 @@ test("305 legacy save: act2 done + Jess resolved, no Act III-VIII flags, reaches
   assert.equal(L.interacts("basement").find((i) => i.id === "act9-entry").when(mk(flags)), true);
 });
 
-test("306 act9EntryWhen never opens 217 without Act IX started or 216 done", () => {
+test("306 act9EntryWhen opens 217 only when Act IX started or 216 done (BT343)", () => {
   const entry = (f) => L.interacts("basement").find((i) => i.id === "act9-entry").when(mk(f));
   assert.equal(entry({}), false);
   assert.equal(entry({ act7_s189_done: true }), false);
   assert.equal(entry({ act8_s215_done: true }), false);
-  assert.equal(entry({ act9_s218_done: true }), false, "started Act IX still needs 189 bridge");
+  assert.equal(entry({ act9_s218_done: true }), true, "BT343 started Act IX resumes without 189/216");
   assert.equal(entry({ act7_s189_done: true, act9_s218_done: true }), true, "legacy re-entry");
   assert.equal(entry({ act8_s216_done: true }), true);
   assert.equal(entry({ act8_s216_done: true, act9_s217_done: true }), false);
@@ -228,7 +228,7 @@ test("story A5/A7/A8 speaker fixes + A11 skip flags; A6 removed logged", () => {
   assert.ok(queue.includes("caller is unnamed"), "A7 GAP logged");
 });
 
-test("320 build tag rc24-tasks321-340", () => {
-  assert.equal(BUILD_TAG, "rc24-tasks321-340");
-  assert.ok(read("README.md").includes("rc24-tasks321-340"));
+test("320 build tag rc25-tasks341-360", () => {
+  assert.equal(BUILD_TAG, "rc25-tasks341-360");
+  assert.ok(read("README.md").includes("rc25-tasks341-360"));
 });

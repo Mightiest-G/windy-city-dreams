@@ -112,3 +112,56 @@ expected 477 pass / 4 skip / 0 fail + 55/55); cloudflare_pages build
 `dist` 8,190,393 bytes, 0 GLBs, rc24 tag baked in; publish smoke all
 checks pass; Anya BT 54 pass / 0 fail / 2 todo; Riley BT 37/37;
 dec19 locks 9/9. Browser/FPS/screenshot QA not run (VM Chromium).
+
+## Bug Triage 341–349 + Batch #5 tasks 341–360 (rc25-tasks341-360)
+
+Build tag `rc25-tasks341-360`. Bug Triage fixes first: collapsed-chain
+legacy mid-group saves replay the remaining covered prose while
+post-rc24 completions carry a `collapsed_sNNN_done` stamp and never
+replay (BT341; earlier already-collapsed chains keep chain-done as
+completion); Hold On scene 255 skipped resolves the Act IX/X resume
+chain so 256 opens and 255 never replays (BT342); legacy Act IX/X
+saves already started resume without 189/216, not-started stays
+blocked (BT343); a door opened only by a live story trigger no longer
+offers an unmet resident's first date/room/gig meeting (BT344); home
+gates 83/93/134/166 count in `storyTriggerLiveIn` (BT345); scene 191
+accepts `act7_s190_done` (BT346); release-check counts mp3/wav/ogg
+alongside GLBs, fails on any in the output, and runs `check:auth`
+(BT347); Journal notes include scenes 217–293 (BT348); SCENE_WHO
+co-owners 204 Amber+Riley, 210 Riley+Anya, 211 Riley+Anya+Amber
+(BT349). GM341–360 regression coverage: enemy-phase input lock
+release (normal/fast/instant/Skip/Close/leaving floor), fixed turn
+order (Alex first, SPD never reorders), status expiry and no status
+persisting across floors, Factory F4 three Mirror Selves + F5 Real
+Alex, brokenFoes reset/Results per floor, defeat never writes
+Autosave and floor/hall checkpoints only when autosave is on,
+equip/unequip stats + save/load, inventory consume/zero/full HP-DE,
+Dreamstone exit refused while an enemy is on Alex, Results
+`checkpointSaved` actual (floor-clear Results precede the stairs
+checkpoint, so false; hall clear reflects the write; defeat false),
+Pause order + unsaved-progress confirm, slot restore exact,
+corrupt/missing slot rejected without wiping others, text
+scale/reduce-motion persistence (reduce-motion shortens enemy pacing
+only), gamepad mapping (mocked pad), BGM/SFX catalog completeness
+with pending SFX swaps still unapplied, Conversation Log/Phone no
+duplicate audio loops, camera south-16 clearance at lerp
+0.05/0.10/0.18 plus a basement interior case, city-map zoom-2 real
+neighborhood labels. Source fixes beyond Bug Triage: Alex status
+effects clear on the next floor (GM343), dream food refuses at full
+HP+DE without consuming (GM348), and the phase-input lock resets on
+load/new/continue/title/Close/leaving the floor (GM341). Bug Triage
+351–360 (separate numbering: landscape/portrait HUD screenshots,
+audio error/concurrency/visibility/fade, gamepad scope, constant
+dedupe, /bronzeville 404) deferred except overlaps covered above.
+Gabriel-gated items untouched: Gift price, Scene 65, Hold On prose,
+epilogues, Dreamstone heal/exitMidFight, ADAPTED lines, GAP scenes.
+Measured at rc25: tsc clean; new slice file 27/27; npm test 508 pass /
+0 skip / 0 fail script tests + 55/55 TS tests on this VM (local GLBs
+present; bot environment expected 504 pass / 4 skip / 0 fail + 55/55);
+cloudflare_pages build `dist` 8,194,409 bytes, 0 GLBs, 0 mp3/wav/ogg,
+rc25 tag baked in; publish smoke all checks pass; Anya BT 54 pass /
+0 fail / 2 todo; Riley BT 37/37; dec19 locks 9/9. `npm run check:auth`
+(BT347 release step) currently fails at local HEAD before running:
+`scripts/check-auth-invariant.mjs` imports missing
+`scripts/app-env-plugin.mjs` (pre-existing, not part of this slice).
+Browser/FPS/screenshot QA not run (VM Chromium).

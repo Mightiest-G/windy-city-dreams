@@ -88,8 +88,8 @@ const SCENE_WHO: Record<number, CharacterId[]> = {
   // Act VIII focus (GM 281-300); 191/200/207/212/213 have no bond owner.
   192: ["jess"], 193: ["riley"], 194: ["riley"], 195: ["sarah"], 196: ["sarah"],
   197: ["olivia"], 198: ["olivia"], 199: ["olivia"], 201: ["amber"], 202: ["amber"],
-  203: ["riley"], 204: ["amber"], 205: ["olivia"], 206: ["olivia"], 208: ["anya"],
-  210: ["riley"], 211: ["riley"], 214: ["lily"], 215: ["lily"], 216: ["lily"],
+  203: ["riley"], 204: ["amber", "riley"], 205: ["olivia"], 206: ["olivia"], 208: ["anya"], // BT349 co-owners
+  210: ["riley", "anya"], 211: ["riley", "anya", "amber"], 214: ["lily"], 215: ["lily"], 216: ["lily"], // BT349
 };
 
 export const JOURNAL_NOTE_SCENES: readonly number[] = [...new Set([
@@ -107,6 +107,8 @@ export const JOURNAL_NOTE_SCENES: readonly number[] = [...new Set([
     .filter((n) => ![151, 154, 161, 163, 164, 166, 171, 172, 179, 183, 186, 188, 190].includes(n)),
   // Act VIII 191-216 (GM 281-300); 209 shared with 208 GAP, no node/flag.
   ...Array.from({ length: 216 - 191 + 1 }, (_, i) => 191 + i).filter((n) => n !== 209),
+  // BT348: Acts IX-X 217-293 (255 resolves done or skipped/Hold On).
+  ...Array.from({ length: 293 - 217 + 1 }, (_, i) => 217 + i),
   ...Object.keys(HOME_GATE).map(Number),
 ])];
 

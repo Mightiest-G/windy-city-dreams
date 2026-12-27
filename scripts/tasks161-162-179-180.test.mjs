@@ -13,7 +13,8 @@ const save = (flags = {}, journal = []) => ({ flags, journal });
 test("161/237/241/261/294 scope: Act II 39-77, Act III 78-100 minus 89/90 GAP, Act IV/V 101-164, Act VI/VII 165-189 minus shared GAP, Act VIII 191-216 minus 209 GAP, home gate 166", () => {
   assert.deepEqual([...J.JOURNAL_NOTE_SCENES],
     [...Array.from({ length: 178 }, (_, i) => 39 + i)
-      .filter((n) => ![89, 90, 102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 166, 171, 172, 179, 183, 186, 188, 190, 209].includes(n)), 166]);
+      .filter((n) => ![89, 90, 102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 166, 171, 172, 179, 183, 186, 188, 190, 209].includes(n)),
+    ...Array.from({ length: 293 - 217 + 1 }, (_, i) => 217 + i), 166]); // BT348 Acts IX-X
 });
 
 test("161 spoiler-safe: unreached scenes produce no note at all", () => {

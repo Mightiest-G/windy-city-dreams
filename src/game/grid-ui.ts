@@ -29,7 +29,7 @@ export function weaveRows(opts: { de: number; weaveCost: number; foeInReach: boo
 export function itemRows(opts: { stones: number; food: number; dreamStones: number; hpFull: boolean; deFull: boolean; spotted: boolean }) {
   return [
     { id: "stone", label: `Waking stone · ×${opts.stones}`, effect: "Heals 20% of health", disabled: opts.stones <= 0 || opts.hpFull, reason: opts.stones <= 0 ? "None left" : opts.hpFull ? "HP is full" : undefined },
-    { id: "food", label: `Dream food · ×${opts.food}`, effect: "Heals 10% HP and 15% DE", disabled: opts.food <= 0, reason: opts.food <= 0 ? "None left" : undefined },
+    { id: "food", label: `Dream food · ×${opts.food}`, effect: "Heals 10% HP and 15% DE", disabled: opts.food <= 0 || (opts.hpFull && opts.deFull), reason: opts.food <= 0 ? "None left" : opts.hpFull && opts.deFull ? "HP and DE are full" : undefined },
     { id: "dreamstone", label: `Dreamstone · restore DE · ×${opts.dreamStones}`, effect: "Restores 10% DE", disabled: opts.dreamStones <= 0 || opts.deFull, reason: opts.dreamStones <= 0 ? "None left" : opts.deFull ? "DE is full" : undefined },
     { id: "exit", label: `Dreamstone · exit dungeon · ×${opts.dreamStones}`, effect: "Leave the dungeon", disabled: opts.dreamStones <= 0 || opts.spotted, reason: opts.spotted ? "Can't exit: an enemy has you spotted" : opts.dreamStones <= 0 ? "None left" : undefined },
   ];
