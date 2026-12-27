@@ -15,7 +15,7 @@ const SC = await import("../src/game/scenes.ts");
 const JN = await import("../src/game/journal-notes.ts");
 const SLOTS = await import("../src/game/save-slots.ts");
 const mk = (flags = {}) => ({ ...C.freshSave(), started: true, day: 6, slot: "afternoon", flags });
-const WIRED = [...Array.from({ length: 19 }, (_, i) => 101 + i), ...Array.from({ length: 14 }, (_, i) => 120 + i), 135];
+const WIRED = [101,103,105,110,113,114,115,116,120,121,122,123,124,125,126,128,129,130,131,132,133,135]; // pre-321 collapsed
 const pad = (n) => String(n).padStart(3, "0");
 const live = (scene, save, id) => L.interacts(scene).find((i) => i.id === id)?.when(save);
 
@@ -42,7 +42,7 @@ test("241-260 Act IV/V wired verbatim, no duplicated prose lines", () => {
   assert.deepEqual(A.ACT45_SCENES.map((s) => s.scene), WIRED);
   const seen = new Set();
   for (const s of A.ACT45_SCENES) {
-    M.assertVerbatim(s.scene, s.lines);
+    for (const n of s.covers) M.assertVerbatim(n, s.lines.filter((l) => M.rowsForScene(n).some((r) => r.srcLine === l.srcLine)));
     const act = s.scene <= 119 ? 4 : 5;
     assert.equal(s.nodeId, `act${act}_s${pad(s.scene)}`);
     assert.equal(s.terminalFlag, `act${act}_s${pad(s.scene)}_done`);
@@ -67,8 +67,9 @@ test("241-260 chains walk to terminal Continue + done flag only", () => {
 test("241-260 triggers in story order; lily gate held until 133; 135 pass-only", () => {
   assert.equal(live("crossroads", mk({}), "act4-s101"), false);
   assert.equal(live("crossroads", mk({ act3_s100_done: true }), "act4-s101"), true);
-  assert.equal(live("crossroads", mk({ act3_s100_done: true, act4_s101_done: true }), "act4-s102"), true);
-  assert.equal(live("basement", mk({ act4_s119_done: true }), "act5-s120"), true);
+  assert.equal(live("crossroads", mk({ act3_s100_done: true, act4_s101_done: true }), "act4-s102"), undefined, "102 GAP collapsed into 101");
+  assert.equal(live("crossroads", mk({ act3_s100_done: true, act4_s101_done: true }), "act4-s103"), true);
+  assert.equal(live("basement", mk({ act4_s116_done: true }), "act5-s120"), true, "120 after 116 chain covering 119");
   assert.equal(live("laundry", mk({ act5_s132_done: true }), "act5-s133"), true);
   // Lily home: not during Act III / on sarah resolved / on invite flag alone.
   assert.equal(live("laundry", mk({ sarah_home_done: true }), "lily-home"), false);
@@ -80,15 +81,15 @@ test("241-260 triggers in story order; lily gate held until 133; 135 pass-only",
 });
 
 test("241-260 journal/bonds/index/actTitle for Act IV/V + Act III labels", () => {
-  const save = mk({ act3_s085_done: true, act4_s119_done: true, act5_s121_done: true, act5_s135_done: true });
+  const save = mk({ act3_s085_done: true, act4_s116_done: true, act5_s121_done: true, act5_s135_done: true });
   const notes = JN.sceneNotes(save);
-  assert.deepEqual(notes.map((n) => n.scene), [135, 121, 119, 85]);
+  assert.deepEqual(notes.map((n) => n.scene), [135, 121, 116, 85]);
   assert.ok(notes.find((n) => n.scene === 85).title.startsWith("Scene 85 — "));
   assert.ok(JN.sceneBondHistory(save, "anya").some((x) => x.includes("Scene 121")));
   assert.ok(JN.sceneBondHistory(save, "lily").some((x) => x.includes("Scene 135")));
   assert.equal(SLOTS.storySceneIndex(save), 135);
   assert.equal(SC.actOf(85), 3); assert.equal(SC.actOf(101), 4); assert.equal(SC.actOf(120), 5);
   assert.equal(L.actTitle(mk({ act3_s100_done: true })), "Act IV");
-  assert.equal(L.actTitle(mk({ act4_s119_done: true })), "Act V");
+  assert.equal(L.actTitle(mk({ act4_s116_done: true })), "Act V", "116 chain covers 119");
   assert.equal(L.actTitle(mk({ act5_s133_done: true })), "Act V", "no early Act V jump from lily gate alone");
 });

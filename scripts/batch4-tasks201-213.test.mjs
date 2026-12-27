@@ -51,8 +51,8 @@ test("A1/A2 scene 66: decline/cold/closed/late-game resolve; never-started holds
   assert.ok(bench({ amber_failed_done: true, sarah_flyers_done: true, riley_home_done: true }), "all done");
   assert.ok(bench({ amber_failed_missed: true, sarah_flyers_missed: true, riley_home_missed: true }), "all missed");
   assert.ok(bench({ amber_failed_turnaway: true, sarah_flyers_turnaway: true, riley_home_turnaway: true }), "all turned away");
-  assert.ok(bench({ act2_s077_done: true, amber_home_done: true, sarah_home_done: true }), "late game");
-  assert.ok(bench({ act2_s067_done: true }), "Act II chain passed 65");
+  assert.ok(!bench({ act2_s077_done: true, amber_home_done: true, sarah_home_done: true }), "pre-321 A6: late-game shortcut removed, 57/64/65 unresolved hold");
+  assert.ok(!bench({ act2_s067_done: true }), "pre-321 A6: Act II past-scene shortcut removed");
   // Table: every combination of terminal states for 57/64/65 opens the bench.
   const states = [
     [{ amber_failed_done: true }, { amber_failed_missed: true }, { amber_lookbook_missed: true }, { amber_closed: true }, {}],

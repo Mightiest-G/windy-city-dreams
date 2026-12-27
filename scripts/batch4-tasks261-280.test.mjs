@@ -21,7 +21,7 @@ const pad = (n) => String(n).padStart(3, "0");
 const act = (n) => (n <= 164 ? 5 : n <= 172 ? 6 : 7);
 const live = (scene, save, id) => L.interacts(scene).find((i) => i.id === id)?.when(save);
 const WIRED = A.ACT57_SCENES.map((s) => s.scene);
-const GAP = [151, 154, 171, 172, 179, 183, 186, 188, 190];
+const GAP = [151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190];
 
 test("261 legacy pass: done && !turnaway opens 94/135 without _home_played; migration stamps it", () => {
   // Behavioral guard on un-normalized saves.
@@ -43,10 +43,10 @@ test("261 legacy pass: done && !turnaway opens 94/135 without _home_played; migr
 });
 
 test("261-279 wired verbatim, mapping, covers/GAP, no duplicated prose lines", () => {
-  assert.deepEqual(WIRED, [136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,152,153,155,156,157,158,159,160,161,162,163,164,165,167,168,169,170,173,174,175,176,177,178,180,181,182,184,185,187,189]);
+  assert.deepEqual(WIRED, [136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,152,153,155,156,157,158,159,160,162,165,167,168,169,170,173,174,175,176,177,178,180,181,182,184,185,187,189]);
   const seen = new Set(A45.ACT45_SCENES.flatMap((s) => s.lines.map((l) => l.srcLine)));
   for (const s of A.ACT57_SCENES) {
-    M.assertVerbatim(s.scene, s.lines);
+    for (const n of s.covers) M.assertVerbatim(n, s.lines.filter((l) => M.rowsForScene(n).some((r) => r.srcLine === l.srcLine)));
     assert.equal(s.nodeId, `act${act(s.scene)}_s${pad(s.scene)}`);
     assert.equal(s.terminalFlag, `act${act(s.scene)}_s${pad(s.scene)}_done`);
     assert.ok(C.LINES[s.nodeId], s.nodeId + " in LINES");
@@ -126,7 +126,7 @@ test("273-274 scene 165 separate from Jess 166; 167-172 pass-only; 173 both bran
   assert.deepEqual(s165.proseRanges, [[6326, 6395]]);
   assert.ok(!s165.lines.some((l) => l.srcLine >= 6401), "165 excludes apartment prose");
   assert.ok(!/walking through the park/.test(C.LINES.jess_home.text), "166 excludes park prose");
-  assert.equal(live("city", mk({ act5_s164_done: true }), "act6-s165"), true);
+  assert.equal(live("city", mk({ act5_s162_done: true }), "act6-s165"), true, "165 after 162 chain covering 164");
   assert.equal(live("track", mk({ lily_home_done: true }), "jess-home"), false, "no direct-after-Lily");
   assert.equal(live("track", mk({ act6_s165_done: true }), "jess-home"), true);
   assert.equal(live("track", mk({ act6_s165_done: true, jess_home_done: true }), "jess-home"), false);

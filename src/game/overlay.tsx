@@ -71,6 +71,9 @@ import { uiTransitionMs } from "./reduce-motion";
 import { listSlots, newestSlot, slotHeader, saveSlotLabel, slotActions, type SlotId, type SlotState } from "./save-slots";
 import { PANEL_TABS, panelTabKey, signedAffinity, bondPct, BOND_TICKS, bondUnlocks, nextBondGate, bondHistory, type PanelTabId } from "./bonds";
 import { journalEntries } from "./journal-notes";
+import { paginatePostWheel, pagerNext, pagerPrev, pagerState } from "./post-wheel";
+import { activeStoryScene, compassTo } from "./logic";
+import { activeSceneMapPin } from "./city-map";
 import { cityMapPoint, districtLock, districtMapPoint, districtPins, hoodStreets, isFogged, minimapPoint, recordWalkedCollector, sideAnchor, travelOptions, withWalked, youAreHereSidePoint, zoomBack, type MapZoom } from "./city-map";
 import { gridMenu, weaveRows, itemRows, itemActionId, GRID_REGIONS, alexStatusPips, bestNet, damagePreview, enrageLine, enemyPhaseBanner, enemyPhaseInputLocked, foeCards, foeStatusPips, offScreenChip, phaseStepMs, phaseSummary, pipText, reflectApplies, reflectChip, splitPips, turnOrder, weavingReadout } from "./grid-ui";
 import type { GridAct } from "./dungeon";
@@ -915,41 +918,46 @@ function ConversationLog() {
   );
 }
 
-/** Task 4: post-wheel text capped at 45dvh gets a visible fade + scroll cue while more text is below. */
-function PostWheelText({ text, textScale }: { text: string; textScale: number }) {
-  const ref = useRef<HTMLParagraphElement>(null);
-  const [more, setMore] = useState(false);
-  const phaseSpeed = useGame((s) => s.settings.gameplay.enemyPhaseSpeed);
-  const reduceMotion = useGame((s) => s.settings.reduceMotion);
-  const [phaseShown, setPhaseShown] = useState(0);
-  const [phaseFast, setPhaseFast] = useState(false);
-  const [phaseDone, setPhaseDone] = useState(true);
-  const check = () => {
-    const el = ref.current;
-    if (el) setMore(el.scrollHeight > el.clientHeight + 4 && el.scrollTop + el.clientHeight < el.scrollHeight - 4);
-  };
+/**
+ * Pre-321 A13: post-wheel text paginated line-by-line (sentence pages,
+ * post-wheel.ts) instead of one scrollable paragraph. Prev/Next page
+ * through the exact canon text; Continue appears only on the last page
+ * and advances dialogue. Keyboard: Right/PageDown/Enter/Space next,
+ * Left/PageUp prev. Gamepad: d-pad focuses Prev/Next, A confirms
+ * (central pad nav, dialogue scope). Speaker stays in the card header.
+ */
+function PostWheelText({ text, textScale, onDone }: { text: string; textScale: number; onDone: () => void }) {
+  const pages = paginatePostWheel(text);
+  const [page, setPage] = useState(0);
+  const logOpen = useGame((s) => s.logOpen);
+  useEffect(() => { setPage(0); }, [text]);
+  const state = pagerState(page, pages.length);
+  const next = () => { if (state.isLast) onDone(); else setPage(pagerNext(page, pages.length)); };
+  const prev = () => setPage(pagerPrev(page, pages.length));
   useEffect(() => {
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, [text]);
+    if (logOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "ArrowRight" || e.code === "PageDown") { e.preventDefault(); next(); }
+      else if (e.code === "ArrowLeft" || e.code === "PageUp") { e.preventDefault(); prev(); }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  });
   return (
-    <div className="relative">
+    <div>
       <p
-        ref={ref}
-        onScroll={check}
-        tabIndex={0}
-        aria-label="Story text, scrollable"
-        className="mt-1 max-h-[45dvh] overflow-y-auto pr-2 leading-relaxed text-paper [scrollbar-width:thin]"
+        aria-live="polite"
+        aria-label={`Story text, page ${state.page + 1} of ${state.pages}`}
+        className="mt-1 leading-relaxed text-paper"
         style={{ fontSize: `${scaledPt(12, textScale as 100 | 115 | 130)}pt` }}
       >
-        {text}
+        {pages[state.page]}
       </p>
-      {more && (
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-center bg-gradient-to-t from-ink via-ink/80 to-transparent pt-8 pb-0.5">
-          <span className="rounded-full border border-amber px-2 py-0.5 text-sm text-amber">Scroll ↓</span>
-        </div>
-      )}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <Btn disabled={state.isFirst} onClick={prev}>← Prev</Btn>
+        <span className="text-sm text-mute-strong" aria-hidden>{state.page + 1} / {state.pages}</span>
+        <Btn tone="solid" autoFocus onClick={next}>{state.isLast ? "Continue" : "Next →"}</Btn>
+      </div>
     </div>
   );
 }
@@ -978,8 +986,7 @@ function Dialogue() {
           <p className="font-display text-lg text-amber">{postWheel.speaker}</p>
           <LogButton />
         </div>
-        <PostWheelText text={postWheel.text} textScale={textScale} />
-        <div className="mt-3"><Btn onClick={advance}>Continue</Btn></div>
+        <PostWheelText text={postWheel.text} textScale={textScale} onDone={advance} />
       </section>
     </div>
   );
@@ -1033,6 +1040,7 @@ function PhonePanel() {
   const save = useGame((s) => s.save);
   const close = useGame((s) => s.closePanels);
   const reply = useGame((s) => s.phoneReply);
+  const markPhoneRead = useGame((s) => s.markPhoneRead);
   const [who, setWho] = useState<string | null>(null);
   // B-back: thread returns to the list first, then the panel closes (task 106).
   usePadBack(() => { if (who) setWho(null); else close(); return true; });
@@ -1055,7 +1063,7 @@ function PhonePanel() {
                   <li key={c.id}>
                     <button
                       type="button"
-                      onClick={() => setWho(c.id)}
+                      onClick={() => { markPhoneRead(c.id); setWho(c.id); }}
                       className="flex min-h-11 w-full items-center gap-3 rounded-card border border-line bg-panel p-2 text-left"
                     >
                       <img
@@ -1202,6 +1210,8 @@ function MapPanel() {
   const origin = save.scene === "city" ? { x: sim.x, z: sim.z } : save.scene === "bronzeville" ? (HOODS.find((h) => h.id === "south-0") ?? wardById(save.ward)) : wardById(save.ward);
   const hereHood = hoodAt(origin.x, origin.z);
   const hood = hoodsIn(selected).find((h) => h.id === hoodId) ?? hoodsIn(selected)[0]!;
+  // GM323: active story scene pin (same resolver as objective/Journal).
+  const storyPin = activeSceneMapPin(activeStoryScene(save));
   const back = () => { if (confirm) setConfirm(null); else if (zoom > 0) setZoom(zoomBack(zoom)); else close(); };
   // B-back steps out one zoom / cancels travel confirm, same as Esc (task 106).
   usePadBack(() => { back(); return true; });
@@ -1252,6 +1262,9 @@ function MapPanel() {
                 {(() => { const pt = hereHood ? youAreHereSidePoint(hereHood) : cityMapPoint(origin.x, origin.z); return (
                   <span data-testid="you-are-here" data-side={hereHood?.district} className="absolute -translate-x-1/2 translate-y-6 rounded-chip border border-amber bg-ink px-2 py-1 text-sm text-amber" style={{ left: `${pt.left}%`, top: `${pt.top}%` }}>▲ You{hereHood ? ` · ${hereHood.name}` : ""}</span>
                 ); })()}
+                {storyPin && (
+                  <span data-testid="story-pin" data-hood={storyPin.hoodId} className="absolute -translate-x-1/2 -translate-y-10 rounded-chip border-2 border-amber bg-ink px-2 py-1 text-sm font-medium text-amber" style={{ left: `${storyPin.left}%`, top: `${storyPin.top}%` }}>{storyPin.label}</span>
+                )}
               </div>
               <p className="mt-1 text-sm text-mute-strong">Stand-in art: painted labels are not approved geography. Arrows move · Enter opens · − / + zooms.</p>
               <ul className="mt-2 flex max-h-48 flex-col gap-1 overflow-y-auto sm:hidden">
@@ -1267,6 +1280,7 @@ function MapPanel() {
               <p className="mt-1 text-sm text-mute-strong">{picked.hours} {picked.ground}</p>
               <p className="mt-1 text-sm">Bus $3 · L free · Taxi from $30 · Uses a time slot · slots per method placeholder</p>
               <ul className="mt-2 flex flex-col gap-1 text-sm">
+                {storyPin && <li className="font-medium text-amber">{storyPin.label}</li>}
                 {districtPins(selected).map((pin) => <li key={pin.label}>{pin.icon} {pin.label}</li>)}
               </ul>
               {lock.locked ? (
@@ -1408,8 +1422,13 @@ function WakingMinimap({ hood, label, pos }: { hood: Hood | null; label: string;
   const nearby = HOODS.filter((h) => minimapPoint(h.x, h.z, centre).visible);
   const alex = minimapPoint(pos.x, pos.z, centre);
   const streetOff = (v: number) => ((v % 18) + 18) % 18;
+  // GM324: compass pointer to the active story trigger when it is in the
+  // current location (same resolver as objective/map/Journal).
+  const active = activeStoryScene(save);
+  const pointer = active && active.playableScene === save.scene ? compassTo(pos, active) : null;
+  const pointerPt = active && pointer ? minimapPoint(active.x, active.z, centre) : null;
   return (
-    <button type="button" onClick={() => setMode("map")} aria-label={`Minimap, ${place}. Open city map`}
+    <button type="button" onClick={() => setMode("map")} aria-label={`Minimap, ${place}.${pointer && active ? ` Story scene ${active.scene} is ${pointer.label}.` : ""} Open city map`}
       className="pointer-events-auto relative h-28 w-28 shrink-0 overflow-hidden rounded-card border border-line-strong bg-ink/95 text-left sm:h-[200px] sm:w-[200px]">
       <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden>
         <rect width="100" height="100" fill="#1c2430" />
@@ -1430,11 +1449,17 @@ function WakingMinimap({ hood, label, pos }: { hood: Hood | null; label: string;
             </g>
           );
         })}
+        {pointerPt && active && (
+          <g data-testid="minimap-story-pointer">
+            <circle cx={Math.max(4, Math.min(96, pointerPt.left))} cy={Math.max(4, Math.min(96, pointerPt.top))} r="4" fill="none" stroke="#e2a04a" strokeWidth="1.6" />
+            <text x={Math.max(4, Math.min(88, pointerPt.left + 5))} y={Math.max(8, Math.min(96, pointerPt.top))} fontSize="8" fill="#e2a04a">★{active.scene}</text>
+          </g>
+        )}
         <path data-testid="minimap-alex" d={`M${alex.left} ${alex.top - 5} L${alex.left + 4} ${alex.top + 4} L${alex.left} ${alex.top + 1.6} L${alex.left - 4} ${alex.top + 4} Z`}
           fill="#e2a04a" stroke="#141820" strokeWidth="0.8" />
       </svg>
       <span className="absolute top-1 right-2 text-sm font-bold text-paper">N ↑</span>
-      <span className="absolute bottom-1 left-2 max-w-[70%] truncate rounded-chip bg-ink/85 px-1 text-sm text-paper">{place}</span>
+      <span className="absolute bottom-1 left-2 max-w-[70%] truncate rounded-chip bg-ink/85 px-1 text-sm text-paper">{place}{pointer && active ? ` · ★${active.scene} ${pointer.label}` : ""}</span>
       <span className="absolute right-1 bottom-1 rounded-chip bg-amber px-1 text-sm font-medium text-ink">Map ⤢</span>
     </button>
   );
@@ -1449,6 +1474,8 @@ function JournalPanel() {
   const badge = journalBadge(stats.points);
   // Task 161: stored journal + reached Act II/home-gate scene notes (spoiler-safe).
   const entries = journalEntries(save);
+  // GM325: current objective line — active scene canon title + number only.
+  const activeScene = activeStoryScene(save);
   return (
     <PanelShell tab="journal" eyebrow="Notebook" title="What you kept" onClose={close}
       headerRight={badge ? <span className="rounded-full bg-amber px-2 py-1 text-sm font-medium text-ink">{badge} to spend</span> : undefined}>
@@ -1484,6 +1511,11 @@ function JournalPanel() {
               </article>
             ))}
           </div>
+        )}
+        {tab === "notes" && activeScene && (
+          <p className="rounded-card border border-amber bg-panel p-3 text-sm" data-testid="journal-objective">
+            <span className="font-medium text-amber">Current objective:</span> {activeScene.title} (Scene {activeScene.scene})
+          </p>
         )}
         {tab === "notes" && entries.length === 0 && (
           <p className="text-sm text-mute">Nothing kept yet. The city writes the first page.</p>

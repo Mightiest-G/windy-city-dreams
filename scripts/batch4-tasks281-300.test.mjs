@@ -157,10 +157,10 @@ test("292 Act IX entry: 216 done, legacy re-entry bridge, no new-save skip", () 
 test("293/294/300 manifest wired column, journal/bonds/actTitle, GAP list", () => {
   const manifest = readFileSync(new URL("../docs/act3-8-manifest.md", import.meta.url), "utf8");
   assert.match(manifest, /GDD act ranges differ.*discrepancy flagged, not resolved/s);
-  for (const n of ORDER) assert.match(manifest, new RegExp(`^\\| ${n} \\|[^|]+\\| (yes|no) \\| yes \\|$`, "m"), `${n} wired`);
-  const GAP = [89, 90, 151, 154, 171, 172, 179, 183, 186, 188, 190, 209];
+  for (const n of ORDER) assert.match(manifest, new RegExp(`^\\| ${n} \\|[^|]+\\| (yes|no) \\| yes \\|`, "m"), `${n} wired`);
+  const GAP = [89, 90, 102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
   for (const n of GAP) {
-    assert.match(manifest, new RegExp(`^\\| ${n} \\|[^|]+\\| (yes|no) \\| no \\|$`, "m"), `${n} GAP unwired`);
+    assert.match(manifest, new RegExp(`^\\| ${n} \\|[^|]+\\| (yes|no) \\| no \\|`, "m"), `${n} GAP unwired`);
     assert.ok(!JN.JOURNAL_NOTE_SCENES.includes(n), `${n} no journal note`);
   }
   const save = mk({ act8_s192_done: true, act8_s194_done: true, act8_s205_done: true, act8_s208_done: true, act8_s216_done: true });
@@ -216,9 +216,9 @@ test("298/299 release-check steps, build tag, release notes GAP list", () => {
   assert.deepEqual(RC.RELEASE_STEPS.map((s) => s.name),
     ["typecheck", "npm test", "build (cloudflare_pages)", "publish smoke", "Anya BT", "Riley BT", "lock regression"]);
   assert.deepEqual(RC.outputStats(".output-does-not-exist"), { bytes: 0, glbs: 0, exists: false });
-  assert.equal(BUILD_TAG, "rc23-tasks301-320");
+  assert.equal(BUILD_TAG, "rc24-tasks321-340");
   const notes = readFileSync(new URL("../docs/batch2-release-notes.md", import.meta.url), "utf8");
-  assert.ok(notes.includes("rc23-tasks301-320"));
+  assert.ok(notes.includes("rc24-tasks321-340"));
   assert.ok(notes.includes("89, 90, 151, 154, 171, 172, 179, 183,"));
   assert.ok(notes.includes("186, 188, 190, 209"));
 });

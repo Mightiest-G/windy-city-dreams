@@ -1,6 +1,6 @@
 # Windy City Dreams
 
-Build tag: `rc23-tasks301-320` (batch 5 tasks 301–320: Acts III–VIII story triggers moved to canon places, speaker/skip-flag fixes).
+Build tag: `rc24-tasks321-340` (pre-321 blockers + batch 5 tasks 321–340: Act VIII turn-away gates, collapsed shared scenes, active-scene objective/map/Journal).
 
 Game code (`src/`, `package.json`). Assets (models/audio/art) live on Cloudflare R2
 bucket `windy-city-dreams-assets` and load at runtime — not in this repo. See `docs/`

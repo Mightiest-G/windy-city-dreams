@@ -81,8 +81,34 @@ tests added. Story dedupe: speaker fixes 203 L7600, 212 L7990, 98 L3968
 `act5_s136_skipped`/`act5_s137_skipped`; scene 66 shortcuts deferred with
 reason in `docs/story-review-queue.md`. Olivia `LOC_S205_*` are ADAPTED
 pending approval and remain unwired.
-Measured at rc23 (GM320): tsc clean; npm test 467 pass / 0 skip / 0 fail
-script tests + 55/55 TS tests (this VM has the local GLBs, so the 4
-rc22 local-GLB skips pass here); cloudflare_pages build `.output`
-8,114,645 bytes, 0 GLBs; Anya BT 54 pass / 0 fail / 2 todo; Riley BT
-37/37; dec19 locks 9/9.
+Measured at rc23 (GM320, bot-measured): tsc clean; npm test 463 pass /
+4 skip / 0 fail script tests + 55/55 TS tests (the 4 skips are
+local-GLB-absent cases; on a VM with the GLBs they pass, 467/0/0);
+cloudflare_pages build `.output` 8,114,645 bytes, 0 GLBs; Anya BT
+54 pass / 0 fail / 2 todo; Riley BT 37/37; dec19 locks 9/9.
+
+## Pre-321 blockers + Batch #5 tasks 321–340 (rc24-tasks321-340)
+
+Build tag `rc24-tasks321-340`. Pre-321 Story blockers cleared: all 47
+v4.3.3 later-gate LOC keys ported verbatim (Act VIII ADAPTED turn-away
+lines data-only, not displayed pending Gabriel approval); Act VIII
+repair/home gates live with turn-away flags/skip sets and pass flags;
+Act IX entry after Lily 214 turn-away plus mid-Act IX/X resume
+triggers; Scene 66 shortcuts removed; shared Act IV–V sections
+collapsed to one chain each (covers/GAP, zero duplicated lines);
+PostWheelText paginated; Scene 52 source duplicate logged with
+dedupePost kept; manifest/inventory synced (108 triggers, 78 moved,
+18 canon-basement, 12 basement-fallback). GM321–340: active-scene
+resolver drives objective, waking-map pin, minimap compass pointer,
+and Journal current-objective line; day/sleep/energy/burnout
+guardrails; phone history + unread-on-open persistence; Conversation
+Log headers/cap; act titles incl. GAP-covered chains; Bonds/Journal
+ordering; no trigger live in two locations. GAP scenes now: 89, 90,
+102, 104, 106–109, 111, 112, 117–119, 127, 151, 154, 161, 163, 164,
+171, 172, 179, 183, 186, 188, 190, 209.
+Measured at rc24: tsc clean; npm test 481 pass / 0 skip / 0 fail script
+tests + 55/55 TS tests on this VM (local GLBs present; bot environment
+expected 477 pass / 4 skip / 0 fail + 55/55); cloudflare_pages build
+`dist` 8,190,393 bytes, 0 GLBs, rc24 tag baked in; publish smoke all
+checks pass; Anya BT 54 pass / 0 fail / 2 todo; Riley BT 37/37;
+dec19 locks 9/9. Browser/FPS/screenshot QA not run (VM Chromium).

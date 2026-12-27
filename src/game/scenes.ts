@@ -97,15 +97,14 @@ export const GROK_SCENES: Readonly<Record<string, number>> = {
   act3_s078: 78, act3_s079: 79, act3_s080: 80, act3_s081: 81, act3_s082: 82, act3_s084: 84,
   act3_s085: 85, act3_s086: 86, act3_s087: 87, act3_s088: 88, act3_s091: 91, act3_s092: 92,
   act3_s094: 94, act3_s095: 95, act3_s096: 96, act3_s097: 97, act3_s098: 98, act3_s099: 99, act3_s100: 100, // 89/90 unsplit GAP, no nodes
-  act4_s101: 101, act4_s102: 102, act4_s103: 103, act4_s104: 104, act4_s105: 105, act4_s106: 106, act4_s107: 107, act4_s108: 108, act4_s109: 109, act4_s110: 110, act4_s111: 111, act4_s112: 112, act4_s113: 113, act4_s114: 114, act4_s115: 115, act4_s116: 116, act4_s117: 117, act4_s118: 118, act4_s119: 119,
-  act5_s120: 120, act5_s121: 121, act5_s122: 122, act5_s123: 123, act5_s124: 124, act5_s125: 125, act5_s126: 126, act5_s127: 127, act5_s128: 128, act5_s129: 129, act5_s130: 130, act5_s131: 131, act5_s132: 132, act5_s133: 133, act5_s135: 135, // 134 lily_home gate below
+  act4_s101: 101, act4_s103: 103, act4_s105: 105, act4_s110: 110, act4_s113: 113, act4_s114: 114, act4_s115: 115, act4_s116: 116,
+  act5_s120: 120, act5_s121: 121, act5_s122: 122, act5_s123: 123, act5_s124: 124, act5_s125: 125, act5_s126: 126, act5_s128: 128, act5_s129: 129, act5_s130: 130, act5_s131: 131, act5_s132: 132, act5_s133: 133, act5_s135: 135, // 134 lily_home gate below
   // GM 261-280: Act V 136-164, Act VI 165/167-170, Act VII 173-189.
-  // Shared unmarked sections map to the first scene only (151/154/171/172/
-  // 179/183/186/188/190 are GAP, no node); 166 is the jess_home gate below.
+  // Shared unmarked sections map to the first scene only (151/154/161/163/
+  // 164/171/172/179/183/186/188/190 are GAP, no node); 166 is jess_home below.
   act5_s136: 136, act5_s137: 137, act5_s138: 138, act5_s139: 139, act5_s140: 140, act5_s141: 141, act5_s142: 142, act5_s143: 143,
   act5_s144: 144, act5_s145: 145, act5_s146: 146, act5_s147: 147, act5_s148: 148, act5_s149: 149, act5_s150: 150, act5_s152: 152,
-  act5_s153: 153, act5_s155: 155, act5_s156: 156, act5_s157: 157, act5_s158: 158, act5_s159: 159, act5_s160: 160, act5_s161: 161,
-  act5_s162: 162, act5_s163: 163, act5_s164: 164, act6_s165: 165, act6_s167: 167, act6_s168: 168, act6_s169: 169, act6_s170: 170,
+  act5_s153: 153, act5_s155: 155, act5_s156: 156, act5_s157: 157, act5_s158: 158, act5_s159: 159, act5_s160: 160, act5_s162: 162, act6_s165: 165, act6_s167: 167, act6_s168: 168, act6_s169: 169, act6_s170: 170,
   act7_s173: 173, act7_s174: 174, act7_s175: 175, act7_s176: 176, act7_s177: 177, act7_s178: 178, act7_s180: 180, act7_s181: 181,
   act7_s182: 182, act7_s184: 184, act7_s185: 185, act7_s187: 187, act7_s189: 189,
   // GM 281-300: Act VIII 191-216; 208/209 share one range, chain on 208

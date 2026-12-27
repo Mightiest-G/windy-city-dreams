@@ -46,8 +46,8 @@ test("17/27 Cancel is default focus; Esc/Back cancels New Game confirm", () => {
 test("20 Conversation Log rows and post-wheel text scale with Text Scale", () => {
   assert.ok(!overlay.includes("text-[16pt]"), "no fixed 16pt log rows");
   assert.match(overlay, /scaledPt\(16, textScale as 100 \| 115 \| 130\)/);
-  assert.match(overlay, /<PostWheelText text=\{postWheel\.text\} textScale=\{textScale\} \/>/);
-  assert.match(overlay, /function PostWheelText\(\{ text, textScale \}/);
+  assert.match(overlay, /<PostWheelText text=\{postWheel\.text\} textScale=\{textScale\} onDone=\{advance\} \/>/);
+  assert.match(overlay, /function PostWheelText\(\{ text, textScale, onDone \}/);
   assert.ok(SET.scaledPt(16, 130) > SET.scaledPt(16, 100));
   assert.ok(SET.scaledPt(12, 115) > SET.scaledPt(12, 100));
 });

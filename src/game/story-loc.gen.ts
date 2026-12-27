@@ -622,6 +622,31 @@ export const LOC_STRINGS: Record<string,string> = {
   "LOC_S057_HER_RXNSIGMA_01": "We? You skimmed the notes.",
   "LOC_S057_HER_RXNWITTY_01": "This isn't funny, Alex.",
   "LOC_S057_INVESTOR_POST_18": "Thank you for your time. We’ll be in touch",
+  "LOC_S192_ALEX_TURNAWAY_03": "The call ended before I could ask who did it. She probably didn't know either.",
+  "LOC_S192_JESS_TURNAWAY_01": "Yeah. I'm cleared. Coach told me an hour ago.",
+  "LOC_S192_JESS_TURNAWAY_02": "You didn't need to hear it from me. I've got practice.",
+  "LOC_S193_ALEX_TURNAWAY_03": "Her phone buzzed on the counter the whole time. She didn't look at it, and she didn't look at me.",
+  "LOC_S193_RILEY_TURNAWAY_01": "Don't. Everyone online already has an opinion. I don't need one in person.",
+  "LOC_S193_RILEY_TURNAWAY_02": "I'm fine. I'm totally fine. Go.",
+  "LOC_S195_ALEX_TURNAWAY_03": "She closed the door quietly. That was worse than slamming it.",
+  "LOC_S195_SARAH_TURNAWAY_01": "I'm handling it. I don't need a conscience on my porch.",
+  "LOC_S195_SARAH_TURNAWAY_02": "Sometimes the action is ugly. Go home, Alex.",
+  "LOC_S197_ALEX_TURNAWAY_03": "I left her on the bench under the stars. She didn't watch me go.",
+  "LOC_S197_OLIVIA_TURNAWAY_01": "Whatever you're about to say, it won't fix anything.",
+  "LOC_S197_OLIVIA_TURNAWAY_02": "Ew. Pity is gross. Leave me alone, Alex.",
+  "LOC_S201_ALEX_TURNAWAY_03": "Her laptop was open behind her. She angled the screen away before she shut the door.",
+  "LOC_S201_AMBER_TURNAWAY_01": "If you're here to tell me what I can't do, the line's long.",
+  "LOC_S201_AMBER_TURNAWAY_02": "I'll figure it out. I always do. Without you.",
+  "LOC_S205_ALEX_TURNAWAY_03": "The new place was smaller than her old foyer. She made sure I only saw the doorway.",
+  "LOC_S205_OLIVIA_TURNAWAY_01": "Don't look at the boxes. Don't look at anything.",
+  "LOC_S205_OLIVIA_TURNAWAY_02": "I don't need help. I need you to leave before you see more.",
+  "LOC_S208_ALEX_TURNAWAY_03": "She held the door like she might open it again. She didn't.",
+  "LOC_S208_ANYA_TURNAWAY_01": "Stefan says I don't need anybody else's plans. Maybe he's right.",
+  "LOC_S208_ANYA_TURNAWAY_02": "Don't make me pick tonight.",
+  "LOC_S214_ALEX_TURNAWAY_03": "It smelled like garlic in the hallway. The door stayed shut.",
+  "LOC_S214_LILY_TURNAWAY_01": "I made too much pasta. I'm going to eat it alone. That's… a choice.",
+  "LOC_S214_LILY_TURNAWAY_02": "Tonight it doesn't feel like a thank-you. It feels like a habit.",
+  "LOC_S286_OLIVIA_AFTER_TURNAWAY_01": "Don't make a thing of it. I told you to go. Twice. You came back anyway. That's… noted.",
 };
 export const LOC_COUNT = Object.keys(LOC_STRINGS).length;
 export const loc = (k:string)=>LOC_STRINGS[k] ?? k;
@@ -656,7 +681,9 @@ export const sceneLoc=(scene:number,flavor?:string)=>{const p=sceneLocParts(scen
  return [p.pre||p.post,flavor?p.wheel[flavor]:'',flavor?(p.reaction[flavor]??p.reaction[{aggressive:'agg',deflect:'def',direct:'dir',empathetic:'emp',flirt:'fli',sigma:'sig',witty:'wit'}[flavor]??'']):'',p.pre?dedupePost(flavor?(p.reaction[flavor]??p.reaction[{aggressive:'agg',deflect:'def',direct:'dir',empathetic:'emp',flirt:'fli',sigma:'sig',witty:'wit'}[flavor]??'']):undefined,p.post):''].filter(Boolean).join(' ')};
 // GM5: v4.3.3 later-gates home turn-aways for scenes 83/93/134/166, keyed to the
 // v4.3.3 pack (docs/story-packs/v4.3.3_handoff/loc/en.later_gates.v4_3_3.json,
-// on main since c69ba69): its 12 later-gate turn-away strings are loaded above.
+// on main since c69ba69): its later-gate turn-away strings are loaded above (pre-321: all 47 keys,
+// incl. Act VIII repair/home ADAPTED lines as data only — not wired into
+// dialogue/banner/log until Gabriel approves the ADAPTED text).
 // No turn-away prose is invented here.
 export const TURNAWAY_LINES: Record<string,string[]> = { amber:[loc('LOC_S083_AMBER_TURNAWAY_01'),loc('LOC_S083_AMBER_TURNAWAY_02'),loc('LOC_S083_ALEX_TURNAWAY_03')], anya:[loc('LOC_S052_ANYA_TURNAWAY_01'),loc('LOC_S052_ANYA_TURNAWAY_02'),loc('LOC_S052_ALEX_TURNAWAY_03')], jess:[loc('LOC_S166_JESS_TURNAWAY_01'),loc('LOC_S166_JESS_TURNAWAY_02'),loc('LOC_S166_ALEX_TURNAWAY_03')], lily:[loc('LOC_S134_LILY_TURNAWAY_01'),loc('LOC_S134_LILY_TURNAWAY_02'),loc('LOC_S134_ALEX_TURNAWAY_03')], riley:[loc('LOC_S065_RILEY_TURNAWAY_01'),loc('LOC_S065_RILEY_TURNAWAY_02'),loc('LOC_S065_ALEX_TURNAWAY_03')], sarah:[loc('LOC_S093_SARAH_TURNAWAY_01'),loc('LOC_S093_SARAH_TURNAWAY_02'),loc('LOC_S093_ALEX_TURNAWAY_03')] };
 export const turnawayText=(who:string)=> (TURNAWAY_LINES[who]??[]).filter(t=>t&&!/^LOC_/.test(t)).join(' ') || 'She turns you away.';

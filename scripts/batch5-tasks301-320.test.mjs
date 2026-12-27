@@ -38,7 +38,7 @@ const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const mk = (flags = {}, aff = 100) => ({ ...C.freshSave(), started: true, day: 6, slot: "afternoon", flags,
   affinity: Object.fromEntries(Object.keys(C.freshSave().affinity).map((w) => [w, aff])) });
 const pad = (n) => String(n).padStart(3, "0");
-const GAP = [89, 90, 151, 154, 171, 172, 179, 183, 186, 188, 190, 209];
+const GAP = [89, 90, 102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
 const HOME = { 83: ["amber", "cafe"], 93: ["sarah", "wells"], 134: ["lily", "laundry"], 166: ["jess", "track"] };
 const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i).filter((n) => !GAP.includes(n));
 const SCENE_IDS = ["bronzeville", "basement", "store", "theater", "laundry", "cafe", "argyle", "track", "wells", "edgewater", "crossroads", "factory", "city", "train", "dungeon"];
@@ -54,7 +54,10 @@ test("301/303 docs: rc22 counts corrected; Olivia LOC_S205 ADAPTED pending, unwi
   assert.ok(queue.includes("LOC_S205_OLIVIA_TURNAWAY_01/02"), "303 keys named");
   assert.ok(queue.includes("marked ADAPTED, pending"), "303 ADAPTED pending");
   assert.ok(!queue.includes("No\n  approved Olivia turn-away text exists"), "303 stale note gone");
-  for (const f of ["src/game/logic.ts", "src/game/content.ts", "src/game/story-loc.gen.ts", "src/game/scene-places.ts"])
+  // Pre-321: LOC_S205 strings ported as data only; never referenced by
+  // dialogue/banner/log wiring until Gabriel approves the ADAPTED text.
+  assert.ok(read("src/game/story-loc.gen.ts").includes("LOC_S205_OLIVIA_TURNAWAY_01"), "303 strings ported");
+  for (const f of ["src/game/logic.ts", "src/game/content.ts", "src/game/scene-places.ts", "src/game/store.ts", "src/game/overlay.tsx"])
     assert.ok(!read(f).includes("LOC_S205"), `${f} does not wire LOC_S205`);
 });
 
@@ -63,16 +66,16 @@ test("307-309 inventory + scene-places: wired 78-216, canon titles, counts", () 
   const ranges = M.parseMidarcRanges();
   for (const n of SEQ) assert.equal(SP.SCENE_PLACES[n].title, ranges.get(n).title, `${n} canon title`);
   const places = SEQ.map((n) => SP.SCENE_PLACES[n].place);
-  assert.equal(places.filter((p) => p === "basement-fallback").length, 15, "fallback count");
+  assert.equal(places.filter((p) => p === "basement-fallback").length, 12, "fallback count post-collapse");
   assert.equal(places.filter((p) => p === "basement").length, 18, "canon basement count");
   const generic = SEQ.filter((n) => !HOME[n]);
-  assert.equal(generic.length, 123);
-  assert.equal(generic.filter((n) => SP.triggerScene(n) !== "basement").length, 90, "moved count");
-  for (const n of [101, 110, 119, 178, 184, 189]) assert.equal(SP.triggerScene(n), "crossroads", `${n} dream-side`);
+  assert.equal(generic.length, 108);
+  assert.equal(generic.filter((n) => SP.triggerScene(n) !== "basement").length, 78, "moved count post-collapse");
+  for (const n of [101, 110, 116, 178, 184, 189]) assert.equal(SP.triggerScene(n), "crossroads", `${n} dream-side`);
   assert.equal(SP.triggerScene(94), "wells"); assert.equal(SP.triggerScene(135), "laundry");
   const inv = read("docs/scene-trigger-inventory.md");
   for (const n of generic) assert.ok(inv.includes(`| ${n} | ${triggerId(n)} |`), `inventory lists ${n}`);
-  assert.ok(inv.includes("90 moved"), "inventory post-move counts");
+  assert.ok(inv.includes("78 moved"), "inventory post-move counts");
 });
 
 test("310-318 every moved trigger: exactly one scene, canon label, no generic Scene N", () => {
@@ -205,7 +208,7 @@ test("306 act9EntryWhen never opens 217 without Act IX started or 216 done", () 
   assert.equal(entry({ act8_s216_done: true, act9_s217_done: true }), false);
 });
 
-test("story A5/A7/A8 speaker fixes + A11 skip flags; A6 deferred logged", () => {
+test("story A5/A7/A8 speaker fixes + A11 skip flags; A6 removed logged", () => {
   const sp = (scenes, scene, src) => scenes.find((s) => s.scene === scene).lines.find((l) => l.srcLine === src)?.speaker;
   assert.equal(sp(A8.ACT8_SCENES, 203, 7600), "Riley");
   assert.equal(sp(A8.ACT8_SCENES, 212, 7990), "Alexa");
@@ -221,11 +224,11 @@ test("story A5/A7/A8 speaker fixes + A11 skip flags; A6 deferred logged", () => 
   assert.equal(legacy.flags.act5_s136_skipped, true, "legacy stamp");
   assert.equal(legacy.flags.act5_s137_skipped, true);
   const queue = read("docs/story-review-queue.md");
-  assert.ok(queue.includes("A6 scene 66 shortcuts DEFERRED"), "A6 deferred with reason");
+  assert.ok(queue.includes("A6: Scene 66 shortcuts removed"), "A6 removed pre-321");
   assert.ok(queue.includes("caller is unnamed"), "A7 GAP logged");
 });
 
-test("320 build tag rc23-tasks301-320", () => {
-  assert.equal(BUILD_TAG, "rc23-tasks301-320");
-  assert.ok(read("README.md").includes("rc23-tasks301-320"));
+test("320 build tag rc24-tasks321-340", () => {
+  assert.equal(BUILD_TAG, "rc24-tasks321-340");
+  assert.ok(read("README.md").includes("rc24-tasks321-340"));
 });

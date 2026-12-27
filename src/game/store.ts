@@ -16,7 +16,10 @@ import {
   busOk,
 } from "./neighborhoods";
 import {
+  ACT8_GATES,
   actCombat,
+  applyAct8TurnAway,
+  beatReady,
   applyEffects,
   checkStat,
   gridStats,
@@ -390,6 +393,8 @@ type State = {
   advanceLine: () => void;
   closePanels: () => void;
   phoneReply: (beatId: string, choiceId: string) => void;
+  /** GM333: opening a thread marks its ready beats read (persisted). */
+  markPhoneRead: (who: string) => void;
   travel: (scene: SceneId) => void;
   arrive: (ward: string, ride: boolean) => void;
   goHood: (id: string, how: "walk" | "ride" | "bus" | "taxi") => void;
@@ -620,11 +625,20 @@ export const useGame = create<State>()(
       openTalk: (node) => {
         const id = aliasNode(node, get().save);
         if (!resolveLine(id, get().save)) return;
-        const who = talker(id);
+        const sceneNo = grokScene(id);
+        const act8Gate = sceneNo != null ? ACT8_GATES[sceneNo] : undefined;
+        const who = talker(id) ?? act8Gate?.who ?? null;
         const turned = gateTurnAway(get().save, id, who);
         if (turned && who) {
-          // Scope: only home gate is permanent turnaway. Second-date/repair gate skips that node only.
-          if (turned.gate === "home") {
+          if (act8Gate && sceneNo != null && (turned.gate === "actVIIIRepair" || turned.gate === "home")) {
+            // Pre-321 A2-A4: Act VIII repair/home turn-away — flags/skip
+            // set only. The ADAPTED lines stay unwired (Gabriel approval
+            // pending), so the banner/log carry a neutral status, never
+            // invented or unapproved prose.
+            const text = `${personName(who)} turned Alex away. (Scene ${sceneNo})`;
+            set({ save: applyAct8TurnAway(get().save, sceneNo), mode: "play", node: null, banner: text,
+              log: appendLog(get().log, { kind: "line", speaker: personName(who), text, scene: sceneNo, place: get().save.scene }) });
+          } else if (turned.gate === "home") {
             // GM5: the turn-away banner is also a Conversation Log line (scene-tagged),
             // so the gate outcome is in the log, not only a transient banner.
             set({ save: applyGateTurnAwayPermanent(get().save as any, who) as any, mode: "play", node: null, banner: turnawayText(who),
@@ -867,6 +881,20 @@ export const useGame = create<State>()(
         const back = get().panelReturn;
         set({ mode: back ?? "play", node: null, panelReturn: null });
       },
+      markPhoneRead: (who) => {
+        const save = get().save;
+        const thread = THREADS.find((t) => t.id === who);
+        if (!thread) return;
+        const phoneRead = { ...(save.phoneRead ?? {}) };
+        let changed = false;
+        for (const beat of thread.beats) {
+          if (!save.phoneChoices[beat.id] && beatReady(save, beat) && !phoneRead[beat.id]) {
+            phoneRead[beat.id] = true;
+            changed = true;
+          }
+        }
+        if (changed) set({ save: { ...save, phoneRead } });
+      },
       phoneReply: (beatId, choiceId) => {
         const save = get().save;
         if (save.phoneChoices[beatId]) return;
@@ -882,6 +910,7 @@ export const useGame = create<State>()(
         const withChoice: Save = {
           ...save,
           phoneChoices: { ...save.phoneChoices, [beatId]: choiceId },
+          phoneRead: { ...(save.phoneRead ?? {}), [beatId]: true },
         };
         playSfx("phone-ring", 0.2, 1.2);
         const applied = applyEffects(withChoice, effects ?? []);

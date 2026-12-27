@@ -14,11 +14,12 @@ import { parseMidarcRanges, rowsForScene, assertVerbatim } from "./midarc-prose.
 
 // scene -> scenes its chain covers (shared unmarked section, GAP for rest)
 export const ACT57_COVERS = {
-  150: [150, 151], 153: [153, 154], 170: [170, 171, 172], 178: [178, 179],
+  150: [150, 151], 153: [153, 154], 160: [160, 161], 162: [162, 163, 164],
+  170: [170, 171, 172], 178: [178, 179],
   182: [182, 183], 185: [185, 186], 187: [187, 188], 189: [189, 190],
 };
 export const ACT57_SCENE_NUMBERS = [
-  ...Array.from({ length: 164 - 136 + 1 }, (_, i) => 136 + i).filter((n) => n !== 151 && n !== 154),
+  ...Array.from({ length: 164 - 136 + 1 }, (_, i) => 136 + i).filter((n) => ![151, 154, 161, 163, 164].includes(n)),
   165, 167, 168, 169, 170,
   ...Array.from({ length: 189 - 173 + 1 }, (_, i) => 173 + i).filter((n) => ![179, 183, 186, 188].includes(n)),
 ];
@@ -29,16 +30,24 @@ export function buildAct57Scenes() {
   return ACT57_SCENE_NUMBERS.map((scene) => {
     const row = ranges.get(scene);
     if (!row) throw new Error(`gen-act5-7: scene ${scene} not in ranges`);
-    const lines = rowsForScene(scene);
+    // Pre-321 A10: collapsed groups concatenate covered scenes' verbatim
+    // rows in prose order, deduped by srcLine (shared-range groups unchanged).
+    const covers = ACT57_COVERS[scene] ?? [scene];
+    const seen = new Set();
+    const lines = [];
+    for (const n of covers)
+      for (const l of rowsForScene(n))
+        if (!seen.has(l.srcLine)) { seen.add(l.srcLine); lines.push(l); }
+    lines.sort((a, b) => a.srcLine - b.srcLine);
     if (!lines.length) throw new Error(`gen-act5-7: scene ${scene} empty`);
-    assertVerbatim(scene, lines);
+    for (const n of covers) assertVerbatim(n, lines.filter((l) => rowsForScene(n).some((r) => r.srcLine === l.srcLine)));
     const act = actOf57(scene);
     return {
       scene,
-      covers: ACT57_COVERS[scene] ?? [scene],
+      covers,
       nodeId: `act${act}_s${String(scene).padStart(3, "0")}`,
       title: row.title,
-      proseRanges: row.ranges,
+      proseRanges: covers.flatMap((n) => ranges.get(n).ranges),
       terminalFlag: `act${act}_s${String(scene).padStart(3, "0")}_done`,
       lines,
     };

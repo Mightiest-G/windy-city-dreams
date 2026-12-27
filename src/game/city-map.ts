@@ -121,3 +121,36 @@ export function hoodStreets(hood: Hood): { collector: string; cross: string[]; e
   const cross = [sorted[i - 1], sorted[i + 1]].filter(Boolean).map((h) => h!.name);
   return { collector: hood.name, cross, eastWest };
 }
+
+/**
+ * GM323: waking-map pin for the active story scene (logic.ts resolver).
+ * Basement-fallback and dream/crossroads scenes pin at the parents'
+ * bungalow (south-0) only — no invented city location beyond the basement.
+ */
+export type ActiveScenePin = { hoodId: string; district: DistrictId; label: string; left: number; top: number };
+const PLACE_HOOD: Record<string, string> = {
+  cafe: "central-0", laundry: "northwest-0", theater: "far-north-0",
+  argyle: "far-north-1", track: "near-west-0", wells: "central-1",
+  edgewater: "far-north-2", basement: "south-0", "basement-fallback": "south-0",
+  crossroads: "south-0", bronzeville: "south-0", store: "south-0",
+};
+const CITY_SCENE_HOOD: Record<number, string> = {
+  95: "far-north-2", 122: "far-north-1", 123: "far-north-2", 124: "far-north-2",
+  125: "far-north-2", 126: "far-north-2", 128: "south-0", 131: "central-0",
+  132: "northwest-0", 141: "far-north-2", 142: "far-north-2", 145: "central-0",
+  165: "near-west-0", 192: "near-west-0", 197: "far-north-2", 198: "far-north-2",
+  199: "far-north-2", 207: "south-0", 212: "south-0",
+};
+export function activeSceneMapPin(active: { scene: number; title: string; place: string } | null): ActiveScenePin | null {
+  if (!active) return null;
+  const hoodId = active.place === "city" ? (CITY_SCENE_HOOD[active.scene] ?? "south-0") : (PLACE_HOOD[active.place] ?? "south-0");
+  const hood = HOODS.find((h) => h.id === hoodId) ?? HOODS.find((h) => h.id === "south-0")!;
+  const pt = sideAnchor(hood.district);
+  return {
+    hoodId: hood.id,
+    district: hood.district,
+    label: `★ Story: ${active.title} (Scene ${active.scene}) · ${hood.name}`,
+    left: pt.left,
+    top: pt.top,
+  };
+}

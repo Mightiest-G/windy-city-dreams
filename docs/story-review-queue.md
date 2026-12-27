@@ -211,7 +211,7 @@ Status counts across 77 scenes: adapted ×3, summary-only ×3, verbatim ×71.
 4. Wire-or-drop ruling for unwired Act I script adapted tables (scenes 1/2/3/7).
 
 ## Pre-181 review notes
-- Scene 52: post-wheel dedupe (dedupePost) + pagination scroll cue in place;
+- Scene 52: post-wheel dedupe (dedupePost) in place; source duplicate logged pre-321 (below);
   duplicate-line regression covered by task 3 test.
 - Gift extra: data/helper only; $25 price is an unapproved proposal — not wired
   for sale pending Gabriel approval.
@@ -232,7 +232,7 @@ Status counts across 77 scenes: adapted ×3, summary-only ×3, verbatim ×71.
   (no duplicated lines) until Story Editor rules. Scene 88 wired from its
   assigned L3707-L3734 only; scene 91 follows 88 in play.
 
-## Act IV/V approximate splits (GM 241-260, logged GM 261-280)
+## Act IV/V approximate splits (GM 241-260, logged GM 261-280; COLLAPSED pre-321, see below)
 
 Shared sections were cut at paragraph boundaries where the second scene's
 title beat starts; the cuts are approximate, every wired line is verbatim
@@ -375,3 +375,47 @@ done flag; no wheel flavors or affinity invented.
   A13 PostWheelText pagination, A14 scene 52 duplicate, A15-A17.
 - Assets-batch1 (KTX2 compression) and bug-batch3 (older numbering, mostly
   done in GM201-300): no items overlapping GM301-320; deferred, not started.
+
+## Pre-321 blockers + GM 321-340 (rc24)
+
+- A1: all 47 v4.3.3 later-gate LOC keys are now in `story-loc.gen.ts`
+  verbatim (exact-string parity test in `scripts/story-loc-lint.test.mjs`).
+  The 25 Act VIII repair/home + scene 286 keys are data only: the ADAPTED
+  turn-away lines are NOT displayed in dialogue/banner/log until Gabriel
+  approves them. Approving them would let the neutral status banner be
+  replaced with the actual turn-away text; skip logic already works.
+- A2-A4: Act VIII gates live in play (Jess 192, Riley 193, Sarah 195,
+  Olivia 197 repair +40; Amber 201, Olivia 205 home +20, Anya 208,
+  Lily 214). Turn-away stamps `<who>_<kind>_done/_turnaway`, the gate
+  scene done flag, and explicit `act8_sNNN_skipped` follow-ons; pass
+  stamps `<who>_<kind>_played/_done`. Scene 286 softened line now
+  reachable when both Olivia turn-aways are set.
+- A6: Scene 66 shortcuts removed. 57/64/65 resolve only when
+  done/missed/turned away, closed/cold, or upstream-declined;
+  `act2_s077_done` and later `*_home_done` no longer release the bench.
+- A9/A10: shared Act IV-V sections collapsed to one chain each
+  (101/102, 103/104, 105-109, 110-112, 116-119, 126/127, 160/161,
+  162-164; `covers` metadata, GAP for covered scenes, zero duplicated
+  lines, line counts unchanged 341 + 584). Legacy saves that finished a
+  group's last scene stamp the collapsed chain done; partial progress
+  replays the chain.
+- A13: PostWheelText paginated (sentence pages, Prev/Next, keyboard +
+  gamepad focus/confirm, speaker header preserved, canon text exact).
+- A14: Scene 52 duplicate is a source duplicate by design — pack
+  reaction `LOC_S052_ALEX_RXNEMPATHETIC_01` and post line
+  `LOC_S052_ALEX_LINE_13` are both prose L2224; no distinct reaction
+  exists in the pack. `dedupePost` stays as the safety net, with a
+  source-level assertion in the loc lint.
+- A15: Act IX entry opens after 216 done OR Lily 214 turn-away
+  (215-216 skipped); mid-Act IX/X reload resume triggers 217-293 added
+  (first unfinished scene only). Dialogue node + Conversation Log are
+  session-only (L3) and are not persisted; reload re-enters via the
+  live trigger/resume point with flags intact (GM304 documented route).
+- GM321-340: active-scene resolver (`activeStoryScene`) drives
+  objective, waking-map pin, minimap compass pointer, and Journal
+  current-objective line from one source. Basement-fallback/dream
+  scenes pin at the bungalow only. Phone unread clears on thread open
+  and persists (`phoneRead`).
+- GAP scenes after pre-321: 89, 90, 102, 104, 106-109, 111, 112,
+  117-119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186,
+  188, 190, 209.

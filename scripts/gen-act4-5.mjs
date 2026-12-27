@@ -1,15 +1,21 @@
 // GM 241-260: generate src/game/act4-5.gen.ts (Act IV 101-119, Act V 120-133,135;
 // 134 is lily_home gate in content.ts) from verbatim prose via midarc-prose.mjs.
-// Shared-section splits: 101/102 and 103/104 share one ranges-doc section each;
-// split at the paragraph where the second scene's title beat starts (documented
-// approximate, no lines duplicated): 101 L4046-4064 / 102 L4067-4073;
-// 103 L4079-4088 / 104 L4091-4100. All other scenes use their Part 3 range as-is.
+// Pre-321 A9: shared Act IV-V sections are ONE chain mapped to the first
+// scene (covers), GAP for the rest, no duplicated lines: 101/102, 103/104,
+// 105-109, 110-112, 116-119, 126/127. Line order/speakers are exactly the
+// previously wired split sequence (101 L4046-4064 + 102 L4067-4073;
+// 103 L4079-4088 + 104 L4091-4100; other groups concatenate Part 3 ranges).
 import { writeFileSync } from "node:fs";
 import { parseMidarcRanges, rowsForScene, assertVerbatim } from "./midarc-prose.mjs";
 
+export const ACT45_COVERS = {
+  101: [101, 102], 103: [103, 104], 105: [105, 106, 107, 108, 109],
+  110: [110, 111, 112], 116: [116, 117, 118, 119], 126: [126, 127],
+};
+const ACT45_GAP = new Set([102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127]);
 export const ACT45_SCENE_NUMBERS = [
-  ...Array.from({ length: 19 }, (_, i) => 101 + i),
-  ...Array.from({ length: 14 }, (_, i) => 120 + i),
+  ...Array.from({ length: 19 }, (_, i) => 101 + i).filter((n) => !ACT45_GAP.has(n)),
+  ...Array.from({ length: 14 }, (_, i) => 120 + i).filter((n) => !ACT45_GAP.has(n)),
   135,
 ];
 const SPLIT = { 101: [4046, 4064], 102: [4067, 4073], 103: [4079, 4088], 104: [4091, 4100] };
@@ -19,19 +25,27 @@ export function buildAct45Scenes() {
   return ACT45_SCENE_NUMBERS.map((scene) => {
     const row = ranges.get(scene);
     if (!row) throw new Error(`gen-act4-5: scene ${scene} not in ranges`);
-    let lines = rowsForScene(scene);
-    if (SPLIT[scene]) {
-      const [a, b] = SPLIT[scene];
-      lines = lines.filter((l) => l.srcLine >= a && l.srcLine <= b);
+    const covers = ACT45_COVERS[scene] ?? [scene];
+    const seen = new Set();
+    const lines = [];
+    for (const n of covers) {
+      let rows = rowsForScene(n);
+      if (SPLIT[n]) {
+        const [a, b] = SPLIT[n];
+        rows = rows.filter((l) => l.srcLine >= a && l.srcLine <= b);
+      }
+      for (const l of rows) if (!seen.has(l.srcLine)) { seen.add(l.srcLine); lines.push(l); }
     }
+    lines.sort((a, b) => a.srcLine - b.srcLine);
     if (!lines.length) throw new Error(`gen-act4-5: scene ${scene} empty`);
-    assertVerbatim(scene, lines);
+    for (const n of covers) assertVerbatim(n, lines.filter((l) => rowsForScene(n).some((r) => r.srcLine === l.srcLine)));
     const act = scene <= 119 ? 4 : 5;
     return {
       scene,
+      covers,
       nodeId: `act${act}_s${String(scene).padStart(3, "0")}`,
       title: row.title,
-      proseRange: SPLIT[scene] ?? row.ranges[0],
+      proseRange: [Math.min(...lines.map((l) => l.srcLine)), Math.max(...lines.map((l) => l.srcLine))],
       terminalFlag: `act${act}_s${String(scene).padStart(3, "0")}_done`,
       lines,
     };
@@ -49,11 +63,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 // No invented prose, wheel flavors, or affinity: terminal Continue sets only
 // the scene done flag. Scene 134 is the existing lily_home gate (content.ts),
 // held until scene 133 done; scene 135 is pass-only (lily_home_played).
-// Shared sections 101/102, 103/104 split at documented paragraph boundaries
-// (see gen script); no prose line is duplicated across scenes.
+// Pre-321 A9: shared sections are one chain mapped to the first scene
+// (covers: 101/102, 103/104, 105-109, 110-112, 116-119, 126/127), GAP for
+// covered scenes; no prose line is duplicated across scenes.
 export type Act45Line = { speaker: string; text: string; srcLine: number };
 export type Act45Scene = {
-  scene: number; nodeId: string; title: string;
+  scene: number; covers: number[]; nodeId: string; title: string;
   proseRange: [number, number]; terminalFlag: string; lines: Act45Line[];
 };
 export type Act45NodeLine = {

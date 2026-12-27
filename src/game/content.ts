@@ -2161,19 +2161,17 @@ function benchPrereqResolved(f: Save["flags"], scene: number, chain: string[], c
   if (f[target + "_done"] || f[target + "_missed"] || f[target + "_turnaway"] ||
       f[target.replace("_home", "") + "_home_turnaway"]) return true;
   if (closed.some((k) => f[k])) return true;
-  // Act II chain already past this scene, or a later home gate resolved.
-  for (const k of Object.keys(f)) {
-    const m = k.match(/^act2_s(\d+)_done$/);
-    if (f[k] && m && Number(m[1]) > scene) return true;
-  }
-  if (f.amber_home_done || f.sarah_home_done || f.lily_home_done || f.jess_home_done) return true;
+  // Pre-321 A6: both early-open shortcuts removed — a later Act II scene
+  // done (e.g. act2_s077_done) or a later home gate done no longer
+  // resolves 57/64/65. Only done/missed/turnaway, closed/cold, or an
+  // upstream decline resolves the prerequisite.
   // An upstream decline breaks the invite chain (each invite needs prev_done),
   // so the target can never be offered.
   if (chain.slice(0, -1).some((n) => f[n + "_missed"])) return true;
   // Route never started but still startable: HOLD (GM/Story/Bug-096 pre-241).
   // Unstarted Amber/Sarah/Riley routes count as reachable, not resolved, so
   // scene 66 never opens before a still-playable 57/64/65. It releases only
-  // via the terminal/closed/upstream-missed/past-scene cases above.
+  // via the terminal/closed/upstream-missed cases above.
   return false;
 }
 
@@ -2832,6 +2830,7 @@ export function freshSave(): Save {
       },
     ],
     phoneChoices: {},
+    phoneRead: {},
     scene: "bronzeville",
     combat: null,
     avoidCount: 0,

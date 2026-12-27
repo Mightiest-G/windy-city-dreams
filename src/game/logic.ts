@@ -28,7 +28,7 @@ import { clampAffinity, freeGain, migrateAffinity } from "./affinity";
 import { countDreamPhase, countNoShow, isDreamDay, normalizeTally } from "./endings";
 import { COUNT_GROK_PROMISE_NOSHOWS, SAVE_VERSION, WOMEN } from "./endings.data";
 import { NO_SHOW_DELTA, applyAffinity, specScene } from "./dialogue";
-import { ACT_RANGES, actOf, grokScene } from "./scenes";
+import { ACT_RANGES, ACT9_10_SCENES, actOf, grokScene } from "./scenes";
 import { SCENE_PLACES, sceneTriggerLabel, triggerScene } from "./scene-places";
 import type {
   CharacterId,
@@ -274,6 +274,23 @@ export function normalizeSave(save: Save): Save {
   // Story A11: a Lily 134 turn-away skips 135-137; stamp the explicit skip
   // flags on legacy saves that resolved the turn-away before they existed.
   if (flags.lily_home_turnaway) { flags.act5_s136_skipped = true; flags.act5_s137_skipped = true; }
+  // Pre-321 A2-A4 legacy stamps: an Act VIII turn-away recorded before the
+  // skip wiring existed still resolves its gate scene + follow-on skips.
+  for (const [scene, gate] of Object.entries(ACT8_GATES)) {
+    if (flags[`${gate.who}_${gate.kind}_turnaway`]) {
+      flags[`${gate.who}_${gate.kind}_done`] = true;
+      flags[`act8_s${scene.padStart(3, "0")}_done`] = true;
+      for (const n of gate.skip) flags[`act8_s${String(n).padStart(3, "0")}_skipped`] = true;
+    }
+  }
+  // Pre-321 A9/A10 legacy splits: a save that finished the last scene of a
+  // now-collapsed group has finished the collapsed chain (partial progress
+  // replays the chain from its first scene; no soft-lock either way).
+  for (const [chain, last] of Object.entries(COLLAPSED_LAST)) {
+    const act = Number(chain) <= 119 ? 4 : 5;
+    if (flags[`act${act}_s${String(last).padStart(3, "0")}_done`])
+      flags[`act${act}_s${chain.padStart(3, "0")}_done`] = true;
+  }
   const gear = save.gear ?? emptyGear();
   const bag = Array.isArray(save.bag) ? save.bag : [];
   const dreamPool = "dreamPool" in save ? save.dreamPool : null;
@@ -309,6 +326,9 @@ export function normalizeSave(save: Save): Save {
     dreamPool,
     play_seconds: Math.max(0, Math.floor(save.play_seconds ?? 0)),
     walkedCollectors: Array.isArray(save.walkedCollectors) && save.walkedCollectors.length ? save.walkedCollectors.filter((x) => typeof x === "string") : ["south-0"],
+    phoneRead: save.phoneRead && typeof save.phoneRead === "object"
+      ? Object.fromEntries(Object.entries(save.phoneRead).filter(([, v]) => v === true))
+      : {},
   };
   const hadHp = typeof save.dreamRun?.hp === "number" && save.dreamRun.hp > 0;
   if (dreamRun && !hadHp) {
@@ -525,7 +545,13 @@ export function furthestScene(save: Save): number {
   for (const [flag, on] of Object.entries(save.flags ?? {})) {
     if (!on) continue;
     const generic = flag.match(/^act\d+_s(\d+)(?:_|$)/) ?? flag.match(/^scene_?(\d+)(?:_|$)/);
-    if (generic) { see(Number(generic[1])); continue; }
+    if (generic) {
+      const n = Number(generic[1]);
+      // GM336: a collapsed chain's done flag covers its GAP scenes too
+      // (116 covers 119, 170 covers 172, 189 covers 190, ...).
+      see(flag.endsWith("_done") ? (COLLAPSED_LAST[n] ?? n) : n);
+      continue;
+    }
     const base = flag.replace(/_(done|missed|turnaway|skipped)$/, "");
     see(grokScene(base));
     if (base.endsWith("_home")) see(grokScene(base));
@@ -574,6 +600,11 @@ export function objective(save: Save): string {
   if (save.flags.olivia_room && !save.flags.olivia_room_done) {
     return "Olivia's gate at Edgewater. Don't get comfortable.";
   }
+  // GM322: a live Acts III-X story trigger outranks the generic
+  // night/moth/mirror/date/rank fallbacks below (earlier specific
+  // objectives above still win). Canon title + scene number only.
+  const active = activeStoryScene(save);
+  if (active) return `${active.title} (Scene ${active.scene}).`;
   if (
     (save.slot === "night" || save.slot === "late") &&
     !save.flags.moth_dead &&
@@ -780,7 +811,18 @@ export function applyEffects(save: Save, effects: Effect[], attending: string | 
   for (const e of effects) {
     if (e.op === "flag") {
       if (e.on === false) delete next.flags[e.id];
-      else next.flags[e.id] = true;
+      else {
+        next.flags[e.id] = true;
+        // Pre-321 A2-A4 pass path: an Act VIII gate chain finishing via
+        // its terminal Continue also records <who>_<kind>_played/_done
+        // (never on a turn-away, which sets the done flag directly).
+        const gateScene = e.id.match(/^act8_s(\d{3})_done$/)?.[1];
+        const gate = gateScene ? ACT8_GATES[Number(gateScene)] : undefined;
+        if (gate && !next.flags[`${gate.who}_${gate.kind}_turnaway`]) {
+          next.flags[`${gate.who}_${gate.kind}_done`] = true;
+          next.flags[`${gate.who}_${gate.kind}_played`] = true;
+        }
+      }
     } else if (e.op === "affinity") {
       // Grok-authored points keep their value; only the range changed (-500..+500, affinity.ts). Free repeatable
       // sources are capped per woman per day (Proposal (Bug Triage), pending user; affinity.ts freeGain).
@@ -1518,10 +1560,48 @@ const homeResolved = (s: Save, node: string) =>
 // _home_done without a turn-away (normalizeSave also stamps _home_played).
 const homePass = (s: Save, who: string) =>
   Boolean(s.flags[`${who}_home_played`] || (s.flags[`${who}_home_done`] && !s.flags[`${who}_home_turnaway`]));
+// Pre-321 A9/A10 collapsed chains: chain scene -> last covered scene.
+// (101/102, 103/104, 105-109, 110-112, 116-119, 126/127, 160/161,
+// 162-164, plus the earlier shared chains 150/151, 153/154, 170-172,
+// 178/179, 182/183, 185/186, 187/188, 189/190, 208/209.)
+export const COLLAPSED_LAST: Readonly<Record<number, number>> = {
+  101: 102, 103: 104, 105: 109, 110: 112, 116: 119, 126: 127,
+  150: 151, 153: 154, 160: 161, 162: 164, 170: 172, 178: 179,
+  182: 183, 185: 186, 187: 188, 189: 190, 208: 209,
+};
+// Pre-321 A2-A4: Act VIII v4.3.3 gates (repair >= +40, Olivia home >= +20).
+// Turn-away resolves the gate scene, stamps explicit skip flags for the
+// follow-on set, scores 0, and the story continues at the next live scene.
+// The ADAPTED turn-away lines are loaded in story-loc.gen.ts as data only
+// and are NOT displayed (Gabriel approval pending); store.ts shows a
+// neutral status banner instead. Pass sets <who>_<kind>_played/_done via
+// applyEffects when the chain's terminal Continue lands.
+export type Act8Gate = { who: CharacterId; kind: "repair" | "home"; skip: readonly number[] };
+export const ACT8_GATES: Readonly<Record<number, Act8Gate>> = {
+  192: { who: "jess", kind: "repair", skip: [] },
+  193: { who: "riley", kind: "repair", skip: [194] },
+  195: { who: "sarah", kind: "repair", skip: [196] },
+  197: { who: "olivia", kind: "repair", skip: [198, 199] },
+  201: { who: "amber", kind: "repair", skip: [202, 203, 204] },
+  205: { who: "olivia", kind: "home", skip: [206] },
+  208: { who: "anya", kind: "repair", skip: [209, 210, 211] },
+  214: { who: "lily", kind: "repair", skip: [215, 216] },
+};
+export function applyAct8TurnAway(save: Save, scene: number): Save {
+  const gate = ACT8_GATES[scene];
+  if (!gate) return save;
+  const flags = { ...save.flags };
+  flags[`${gate.who}_${gate.kind}_done`] = true;
+  flags[`${gate.who}_${gate.kind}_turnaway`] = true;
+  delete flags[`${gate.who}_${gate.kind}_played`];
+  flags[`act8_s${pad3(scene)}_done`] = true;
+  for (const n of gate.skip) flags[`act8_s${pad3(n)}_skipped`] = true;
+  return { ...save, flags };
+}
 // GM 261-280 basement chain in scene-number order (156-157 after 155 even
 // though the prose places them before 146-149; shared unmarked sections
 // are one chain on the first scene: 150/153/170/178/182/185/187/189).
-const ACT57_ORDER = [136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,152,153,155,156,157,158,159,160,161,162,163,164,165,167,168,169,170,173,174,175,176,177,178,180,181,182,184,185,187,189] as const;
+const ACT57_ORDER = [136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,152,153,155,156,157,158,159,160,162,165,167,168,169,170,173,174,175,176,177,178,180,181,182,184,185,187,189] as const;
 const act57Node = (n: number) => `act${n <= 164 ? 5 : n <= 172 ? 6 : 7}_s${String(n).padStart(3, "0")}`;
 const act57When = (n: number) => (s: Save) => {
   if (s.flags[`${act57Node(n)}_done`]) return false;
@@ -1546,19 +1626,35 @@ const act57When = (n: number) => (s: Save) => {
 const ACT8_ORDER = [191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,210,211,212,213,214,215,216] as const;
 const act8Node = (n: number) => `act8_s${String(n).padStart(3, "0")}`;
 const act8When = (n: number) => (s: Save) => {
-  if (s.flags[`${act8Node(n)}_done`]) return false;
-  const prev = n === 191 ? "act7_s189_done" : `${act8Node(ACT8_ORDER[ACT8_ORDER.indexOf(n as never) - 1])}_done`;
-  return Boolean(s.flags[prev]);
+  if (s.flags[`${act8Node(n)}_done`] || s.flags[`${act8Node(n)}_skipped`]) return false;
+  if (n === 191) return Boolean(s.flags.act7_s189_done);
+  // Pre-321: a skipped follow-on resolves the chain exactly like a done
+  // scene, so the next live scene after a turn-away opens (195 after
+  // Riley 193 turn-away skips 194, 200 after Olivia 197, 207 after 205...).
+  const prev = ACT8_ORDER[ACT8_ORDER.indexOf(n as never) - 1];
+  return Boolean(s.flags[`${act8Node(prev)}_done`] || s.flags[`${act8Node(prev)}_skipped`]);
 };
 // GM292 Act IX entry: scene 216 done for saves playing through Act VIII.
 // Legacy bridge (re-entry only, no skip for new saves): a save that predates
 // the Act VIII wiring and already started Act IX (any act9_s2xx_done) may
 // re-enter 217 without 216; a save with only 189/Jess resolved must now
 // play 191-216 first. See docs/story-review-queue.md.
-const act9Started = (s: Save) => Object.entries(s.flags).some(([k, v]) => v && /^act9_s2\d\d_done$/.test(k));
-const act9EntryWhen = (s: Save) =>
-  !s.flags.act9_s217_done &&
-  Boolean(s.flags.act8_s216_done || (s.flags.act7_s189_done && act9Started(s)));
+const act9Started = (s: Save) => Object.entries(s.flags).some(([k, v]) => v && /^act(?:9|10)_s\d\d\d_done$/.test(k));
+// Pre-321 A15: Act IX opens after scene 216 done OR after a Lily 214
+// repair turn-away (215-216 skipped). A save that has not completed
+// Act VIII (e.g. only 189/Jess resolved) stays blocked; the legacy
+// bridge is re-entry only for saves already started in Act IX/X.
+const act9Unlocked = (s: Save) =>
+  Boolean(s.flags.act8_s216_done || s.flags.lily_repair_turnaway || (s.flags.act7_s189_done && act9Started(s)));
+const act9EntryWhen = (s: Save) => !s.flags.act9_s217_done && act9Unlocked(s);
+// Pre-321: mid-Act IX/X reload resume — one trigger per scene 217-293,
+// live only for the first unfinished scene once Act IX is unlocked, so a
+// reload after 217 (dialogue node is session state) re-enters the chain
+// instead of soft-locking. Completed scenes never replay.
+const act9Node = (n: number) => `${n >= 256 ? "act10" : "act9"}_s${pad3(n)}`;
+const act9ResumeWhen = (n: number) => (s: Save) =>
+  act9Unlocked(s) && !s.flags.act10_s293_done && !s.flags[`${act9Node(n)}_done`] &&
+  (n === 217 || Boolean(s.flags[`${act9Node(n - 1)}_done`]));
 const homeWhen = (node: string, prereq: (s: Save) => boolean) => (s: Save) =>
   (prereq(s) || Boolean(s.flags[node])) && !homeResolved(s, node);
 
@@ -1579,9 +1675,13 @@ const STORY_TRIGGERS: StoryTriggerDef[] = [
   { n: 84, id: "act3-s084", node: "act3_s084", when: (s: Save) => Boolean(s.flags.act3_s082_done) && homeResolved(s, "amber_home") && !s.flags.act3_s084_done },
   { n: 94, id: "act3-s094", node: "act3_s094", when: (s: Save) => homePass(s, "sarah") && Boolean(s.flags.act3_s092_done) && !s.flags.act3_s094_done },
   { n: 95, id: "act3-s095", node: "act3_s095", when: (s: Save) => Boolean(s.flags.act3_s094_done || s.flags.sarah_home_turnaway) && Boolean(s.flags.act3_s092_done) && !s.flags.act3_s095_done },
-  ...([...Array.from({ length: 19 }, (_, i) => 101 + i), ...Array.from({ length: 14 }, (_, i) => 120 + i)] as const).map((n) => {
+  // Pre-321 A9: collapsed Act IV-V chains only (GAP scenes have no
+  // trigger); each chain gates on the previous wired chain's done flag
+  // (120 after the 116 chain, which covers 119; 128 after 126/127).
+  ...([101, 103, 105, 110, 113, 114, 115, 116, 120, 121, 122, 123, 124, 125, 126, 128, 129, 130, 131, 132, 133] as const).map((n, i, order) => {
     const act = n <= 119 ? 4 : 5;
-    const prev = n === 101 ? "act3_s100_done" : n === 120 ? "act4_s119_done" : `act${act}_s${pad3(n - 1)}_done`;
+    const prevN = order[i - 1];
+    const prev = n === 101 ? "act3_s100_done" : `act${prevN <= 119 ? 4 : 5}_s${pad3(prevN)}_done`;
     return { n, id: `act${act}-s${pad3(n)}`, node: `act${act}_s${pad3(n)}`,
       when: (s: Save) => Boolean(s.flags[prev]) && !s.flags[`act${act}_s${pad3(n)}_done`] };
   }),
@@ -1608,6 +1708,82 @@ function storyInteracts(scene: SceneId): Interact[] {
 /** True when a live Acts III-VIII story trigger waits inside `scene` (door guard). */
 export function storyTriggerLiveIn(scene: SceneId, s: Save): boolean {
   return STORY_TRIGGERS.some((t) => triggerScene(t.n) === scene && SCENE_PLACES[t.n] && t.when(s));
+}
+
+/**
+ * GM321: active-scene resolver — the next live Acts III-X story trigger
+ * across all locations, derived from the existing `when` gates (story
+ * triggers, home gates 83/93/134/166, Act IX/X resume). No new story
+ * text: title/label are the canon Part 3 / Act IX-X titles. GAP and
+ * skipped scenes never resolve. Objective (322), map pin (323),
+ * minimap pointer (324) and Journal line (325) all read this one
+ * resolver so they cannot disagree (326).
+ */
+export type ActiveStoryScene = {
+  scene: number;
+  node: string;
+  triggerId: string;
+  title: string;
+  label: string;
+  /** Canon mapped place (scene-places.ts); "basement-fallback" stays basement. */
+  place: string;
+  /** Playable SceneId the trigger lives in. */
+  playableScene: SceneId;
+  x: number;
+  z: number;
+};
+const HOME_TRIGGER_DEFS: { n: number; id: string; node: string; scene: SceneId; x: number; z: number; when: (s: Save) => boolean }[] = [
+  { n: 83, id: "amber-home", node: "amber_home", scene: "cafe", x: 2.4, z: -1.55, when: homeWhen("amber_home", (s) => Boolean(s.flags.act3_s082_done)) },
+  { n: 93, id: "sarah-home", node: "sarah_home", scene: "wells", x: 1.8, z: -1.6, when: homeWhen("sarah_home", (s) => Boolean(s.flags.act3_s092_done)) },
+  { n: 134, id: "lily-home", node: "lily_home", scene: "laundry", x: 1.6, z: -1.4, when: (s) => Boolean(s.flags.act5_s133_done) && !homeResolved(s, "lily_home") },
+  { n: 166, id: "jess-home", node: "jess_home", scene: "track", x: 1.8, z: -1.6, when: (s) => Boolean(s.flags.act6_s165_done) && !homeResolved(s, "jess_home") },
+];
+export function activeStoryScene(save: Save): ActiveStoryScene | null {
+  const candidates: ActiveStoryScene[] = [];
+  for (const t of STORY_TRIGGERS) {
+    if (!t.when(save)) continue;
+    const playableScene = triggerScene(t.n);
+    const spot = t.n === 94 ? { x: 1.8, z: -0.6 } : t.n === 135 ? { x: 1.6, z: -0.4 }
+      : STORY_SPOT[playableScene] ?? { x: 0, z: 0.6 };
+    candidates.push({
+      scene: t.n, node: t.node, triggerId: t.id,
+      title: SCENE_PLACES[t.n]?.title ?? `Scene ${t.n}`,
+      label: sceneTriggerLabel(t.n),
+      place: SCENE_PLACES[t.n]?.place ?? "basement-fallback",
+      playableScene, ...spot,
+    });
+  }
+  for (const h of HOME_TRIGGER_DEFS) {
+    if (!h.when(save)) continue;
+    candidates.push({
+      scene: h.n, node: h.node, triggerId: h.id,
+      title: SCENE_PLACES[h.n]?.title ?? `Scene ${h.n}`,
+      label: sceneTriggerLabel(h.n),
+      place: SCENE_PLACES[h.n]?.place ?? h.scene,
+      playableScene: h.scene, x: h.x, z: h.z,
+    });
+  }
+  for (let n = 217; n <= 293; n++) {
+    if (!act9ResumeWhen(n)(save)) continue;
+    const title = ACT9_10_SCENES.find((r) => r.scene === n)?.title ?? `Scene ${n}`;
+    candidates.push({
+      scene: n, node: act9Node(n), triggerId: n === 217 ? "act9-entry" : `act9-resume-${n}`,
+      title, label: `${title} (Scene ${n})`,
+      place: "basement", playableScene: "basement", x: -1.2, z: 0.6,
+    });
+    break; // only the first unfinished Act IX/X scene can be live
+  }
+  candidates.sort((a, b) => a.scene - b.scene);
+  return candidates[0] ?? null;
+}
+/** GM324: compass bearing (deg, 0 = north/-z, clockwise) + distance to a point. */
+export function compassTo(from: { x: number; z: number }, to: { x: number; z: number }): { bearing: number; distance: number; label: string } {
+  const dx = to.x - from.x;
+  const dz = to.z - from.z;
+  const distance = Math.hypot(dx, dz);
+  const bearing = ((Math.atan2(dx, -dz) * 180) / Math.PI + 360) % 360;
+  const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  return { bearing, distance, label: distance < 0.05 ? "here" : dirs[Math.round(bearing / 45) % 8] };
 }
 
 export function interacts(scene: SceneId): Interact[] {
@@ -1752,7 +1928,12 @@ export function interacts(scene: SceneId): Interact[] {
       ...storyInteracts("basement"),
       // GM292: Act IX entry after scene 216 (legacy Act-IX-started bridge
       // in act9EntryWhen above; no Act VIII skip for new saves).
-      { id: "act9-entry", x: -1.2, z: 0.6, label: "The crack — deeper", when: act9EntryWhen, run: "talk", node: "act9_s217" },
+      // Pre-321: entry (217) + mid-Act IX/X resume triggers (218-293);
+      // exactly one is live at a time (act9ResumeWhen).
+      ...Array.from({ length: 293 - 217 + 1 }, (_, i) => 217 + i).map((n) => ({
+        id: n === 217 ? "act9-entry" : `act9-resume-${n}`, x: -1.2, z: 0.6,
+        label: "The crack — deeper", when: act9ResumeWhen(n), run: "talk" as const, node: act9Node(n),
+      })),
       {
         id: "up",
         x: 0,
@@ -2312,7 +2493,18 @@ export function beatReady(save: Save, beat: PhoneBeat): boolean {
   return true;
 }
 
+/** GM333: first ready, unanswered, UNREAD beat (the unread marker). */
 export function pendingPhone(save: Save, beats: PhoneBeat[]): PhoneBeat | null {
+  for (const beat of beats) {
+    if (save.phoneChoices[beat.id]) continue;
+    if (save.phoneRead?.[beat.id]) continue;
+    if (!beatReady(save, beat)) continue;
+    return beat;
+  }
+  return null;
+}
+/** First ready, unanswered beat whether read or not (reply availability). */
+export function readyPhone(save: Save, beats: PhoneBeat[]): PhoneBeat | null {
   for (const beat of beats) {
     if (save.phoneChoices[beat.id]) continue;
     if (!beatReady(save, beat)) continue;

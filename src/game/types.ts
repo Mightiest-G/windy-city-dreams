@@ -236,6 +236,8 @@ export type Save = {
   drive: CharacterId | null;
   journal: JournalEntry[];
   phoneChoices: Record<string, string>;
+  /** GM333: phone beats opened/read (beat id -> true). Absent on old saves = {}. */
+  phoneRead?: Record<string, boolean>;
   scene: SceneId;
   combat: CombatState | null;
   avoidCount: number;

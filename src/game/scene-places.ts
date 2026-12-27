@@ -2,7 +2,8 @@
 // Part 3, scenes 78-216) -> existing playable SceneId, or "basement-fallback"
 // where no matching place exists (trigger stays in the basement, relabelled).
 // No new prose: titles are copied from the Part 3 table. GAP scenes
-// (89, 90, 151, 154, 171, 172, 179, 183, 186, 188, 190, 209) have no entry.
+// (89, 90, 102, 104, 106-109, 111, 112, 117-119, 127, 151, 154, 161, 163,
+// 164, 171, 172, 179, 183, 186, 188, 190, 209) have no entry.
 // Home gates keep their existing places: 83 cafe, 93 wells, 134 laundry,
 // 166 track. Act IV 101-119 and nightmares 178-189 are dream-side
 // (crossroads, with Act II dream scenes 68-72).
@@ -34,24 +35,13 @@ export const SCENE_PLACES: Readonly<Record<number, ScenePlaceRow>> = {
   99: { title: "Riley's living room — Riley celebrates", place: "theater" },
   100: { title: "Alex's bedroom — Lily's interview", place: "basement" },
   101: { title: "Dream World crossroads — Entering another dream", place: "crossroads" },
-  102: { title: "Path to the labyrinth — Approaching", place: "crossroads" },
   103: { title: "Conscious Labyrinth — Entering the maze", place: "crossroads" },
-  104: { title: "Labyrinth corridor — High-school memories", place: "crossroads" },
   105: { title: "Central chamber — The conscious core", place: "crossroads" },
-  106: { title: "Room of Regrets — Entering the sphere", place: "crossroads" },
-  107: { title: "CEO reality — Successful Alex", place: "crossroads" },
-  108: { title: "Musician reality — Famous Alex", place: "crossroads" },
-  109: { title: "Love reality — Perfect relationship", place: "crossroads" },
   110: { title: "Labyrinth — Reality choices collapse", place: "crossroads" },
-  111: { title: "Plain door — Choosing uncertainty", place: "crossroads" },
-  112: { title: "Field of stars — Emerging from the labyrinth", place: "crossroads" },
   113: { title: "Parents' basement — False awakening", place: "crossroads" },
   114: { title: "Bathroom — The wrong reflection", place: "crossroads" },
   115: { title: "Kitchen — The false version of Mom", place: "crossroads" },
   116: { title: "Basement — Other Alex returns", place: "crossroads" },
-  117: { title: "Basement — Confrontation with Other Alex", place: "crossroads" },
-  118: { title: "Basement — Alex breaks the illusion", place: "crossroads" },
-  119: { title: "Parents' basement — Genuine awakening", place: "crossroads" },
   120: { title: "The Rusty Note — Anya performs", place: "basement-fallback" },
   121: { title: "The Rusty Note backstage — Anya opens up", place: "basement-fallback" },
   122: { title: "Outside The Rusty Note — The warning", place: "city" },
@@ -59,7 +49,6 @@ export const SCENE_PLACES: Readonly<Record<number, ScenePlaceRow>> = {
   124: { title: "Lincoln Park — Alex intervenes", place: "city" },
   125: { title: "Lincoln Park — Drive-by attack", place: "city" },
   126: { title: "Lincoln Park — Aftermath", place: "city" },
-  127: { title: "Lincoln Park — Olivia explains her situation", place: "city" },
   128: { title: "Walk home — Alex reflects", place: "city" },
   129: { title: "Parents' basement — Returning home", place: "basement" },
   130: { title: "Downtown café — Amber's investor ultimatum", place: "cafe" },
@@ -91,10 +80,7 @@ export const SCENE_PLACES: Readonly<Record<number, ScenePlaceRow>> = {
   158: { title: "Downtown club entrance — Alex finds Anya", place: "basement-fallback" },
   159: { title: "Club lounge — Anya performs privately", place: "basement-fallback" },
   160: { title: "Recording studio — Anya's controlled career", place: "basement-fallback" },
-  161: { title: "Studio hallway — Anya reveals the abuse", place: "basement-fallback" },
   162: { title: "Club performance venue — Anya performs under pressure", place: "basement-fallback" },
-  163: { title: "Club backstage — Alex confronts the situation", place: "basement-fallback" },
-  164: { title: "Club lounge — Alex talks privately with Anya", place: "basement-fallback" },
   165: { title: "Park — Alex finds Jess", place: "city" },
   166: { title: "Jess's apartment — Investigating the doping accusation", place: "track" },
   167: { title: "Training facility — Security-footage search", place: "track" },

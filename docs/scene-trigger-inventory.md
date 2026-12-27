@@ -1,4 +1,4 @@
-# Scene trigger inventory — Acts III–VIII (GM 307, updated GM 310–318)
+# Scene trigger inventory — Acts III–VIII (GM 307, updated pre-321)
 
 Inventory taken BEFORE the GM 310–317 move: every Acts III–VIII story trigger
 whose label was the generic `Scene N` in `src/game/logic.ts` `interacts()`.
@@ -9,9 +9,13 @@ Pre-move, all of them sat in the basement at (0, 0.6) except scene 94
 Post-move (GM 310–318): each trigger lives in the playable scene mapped in
 `src/game/scene-places.ts` from its canon location title (ranges doc Part 3),
 or stays in the basement marked `basement-fallback` where no matching place
-exists. Gates (`when`) are unchanged; labels are now canon title + scene
-number. Counts: 123 generic triggers; 90 moved out of the basement,
-18 canon-basement, 15 basement-fallback (33 stay in the basement).
+exists. Labels are canon title + scene number.
+
+Pre-321 A9/A10: shared Act IV–V sections collapsed to one chain each, so
+covered GAP scenes (102, 104, 106–109, 111, 112, 117–119, 127, 161, 163,
+164) no longer have triggers. Counts: 108 triggers;
+78 moved out of the basement, 18 canon-basement,
+12 basement-fallback (30 stay in the basement).
 
 | Scene | Trigger id | Pre-move scene | Pre-move coords | Post-move place | Post-move coords | Canon title |
 |---|---|---|---|---|---|---|
@@ -35,24 +39,13 @@ number. Counts: 123 generic triggers; 90 moved out of the basement,
 | 99 | act3-s099 | basement | (0, 0.6) | theater | (1.8, -0.6) | Riley's living room — Riley celebrates |
 | 100 | act3-s100 | basement | (0, 0.6) | basement | (0, 0.6) | Alex's bedroom — Lily's interview |
 | 101 | act4-s101 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Dream World crossroads — Entering another dream |
-| 102 | act4-s102 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Path to the labyrinth — Approaching |
 | 103 | act4-s103 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Conscious Labyrinth — Entering the maze |
-| 104 | act4-s104 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Labyrinth corridor — High-school memories |
 | 105 | act4-s105 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Central chamber — The conscious core |
-| 106 | act4-s106 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Room of Regrets — Entering the sphere |
-| 107 | act4-s107 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | CEO reality — Successful Alex |
-| 108 | act4-s108 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Musician reality — Famous Alex |
-| 109 | act4-s109 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Love reality — Perfect relationship |
 | 110 | act4-s110 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Labyrinth — Reality choices collapse |
-| 111 | act4-s111 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Plain door — Choosing uncertainty |
-| 112 | act4-s112 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Field of stars — Emerging from the labyrinth |
 | 113 | act4-s113 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Parents' basement — False awakening |
 | 114 | act4-s114 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Bathroom — The wrong reflection |
 | 115 | act4-s115 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Kitchen — The false version of Mom |
 | 116 | act4-s116 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Basement — Other Alex returns |
-| 117 | act4-s117 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Basement — Confrontation with Other Alex |
-| 118 | act4-s118 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Basement — Alex breaks the illusion |
-| 119 | act4-s119 | basement | (0, 0.6) | crossroads | (-1.6, 1.4) | Parents' basement — Genuine awakening |
 | 120 | act5-s120 | basement | (0, 0.6) | basement-fallback | (0, 0.6) | The Rusty Note — Anya performs |
 | 121 | act5-s121 | basement | (0, 0.6) | basement-fallback | (0, 0.6) | The Rusty Note backstage — Anya opens up |
 | 122 | act5-s122 | basement | (0, 0.6) | city | (4, 4) | Outside The Rusty Note — The warning |
@@ -60,7 +53,6 @@ number. Counts: 123 generic triggers; 90 moved out of the basement,
 | 124 | act5-s124 | basement | (0, 0.6) | city | (4, 4) | Lincoln Park — Alex intervenes |
 | 125 | act5-s125 | basement | (0, 0.6) | city | (4, 4) | Lincoln Park — Drive-by attack |
 | 126 | act5-s126 | basement | (0, 0.6) | city | (4, 4) | Lincoln Park — Aftermath |
-| 127 | act5-s127 | basement | (0, 0.6) | city | (4, 4) | Lincoln Park — Olivia explains her situation |
 | 128 | act5-s128 | basement | (0, 0.6) | city | (4, 4) | Walk home — Alex reflects |
 | 129 | act5-s129 | basement | (0, 0.6) | basement | (0, 0.6) | Parents' basement — Returning home |
 | 130 | act5-s130 | basement | (0, 0.6) | cafe | (-1.8, -0.6) | Downtown café — Amber's investor ultimatum |
@@ -91,10 +83,7 @@ number. Counts: 123 generic triggers; 90 moved out of the basement,
 | 158 | act5-s158 | basement | (0, 0.6) | basement-fallback | (0, 0.6) | Downtown club entrance — Alex finds Anya |
 | 159 | act5-s159 | basement | (0, 0.6) | basement-fallback | (0, 0.6) | Club lounge — Anya performs privately |
 | 160 | act5-s160 | basement | (0, 0.6) | basement-fallback | (0, 0.6) | Recording studio — Anya's controlled career |
-| 161 | act5-s161 | basement | (0, 0.6) | basement-fallback | (0, 0.6) | Studio hallway — Anya reveals the abuse |
 | 162 | act5-s162 | basement | (0, 0.6) | basement-fallback | (0, 0.6) | Club performance venue — Anya performs under pressure |
-| 163 | act5-s163 | basement | (0, 0.6) | basement-fallback | (0, 0.6) | Club backstage — Alex confronts the situation |
-| 164 | act5-s164 | basement | (0, 0.6) | basement-fallback | (0, 0.6) | Club lounge — Alex talks privately with Anya |
 | 165 | act6-s165 | basement | (0, 0.6) | city | (4, 4) | Park — Alex finds Jess |
 | 167 | act6-s167 | basement | (0, 0.6) | track | (-1.8, -0.6) | Training facility — Security-footage search |
 | 168 | act6-s168 | basement | (0, 0.6) | track | (-1.8, -0.6) | Jess's apartment — Reviewing the evidence |
@@ -138,10 +127,3 @@ number. Counts: 123 generic triggers; 90 moved out of the basement,
 | 214 | act8-s214 | basement | (0, 0.6) | laundry | (-2.2, -0.4) | Lily's apartment — Thank-you dinner |
 | 215 | act8-s215 | basement | (0, 0.6) | laundry | (-2.2, -0.4) | Lily's bedroom — Overnight stay |
 | 216 | act8-s216 | basement | (0, 0.6) | laundry | (-2.2, -0.4) | Lily's bedroom — Morning |
-
-Basement-fallback scenes (no existing playable place; not invented):
-84 (community center), 98 (investor meeting), 120–121 (The Rusty Note),
-146–148 (water tower / police station), 158–164 (club / recording studio),
-175 (Sarah's car). Act IV 101–119 and nightmares 178–189 moved to the
-dream crossroads (Story A12; GM313 dream-side relabel satisfied by the
-canon-title labels there).

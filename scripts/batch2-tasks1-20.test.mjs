@@ -72,15 +72,16 @@ test("task 3 scene 52 Empathetic post-wheel renders the playing line once", () =
   assert.equal(dedupePost("xyz", "abc def"), "abc def");
 });
 
-test("task 4 post-wheel scroll cue present in overlay", () => {
+test("task 4/A13 post-wheel paginated in overlay (scroll cue replaced pre-321)", () => {
   const o = src("overlay.tsx");
   assert.match(o, /PostWheelText/);
-  assert.match(o, /Scroll ↓/);
-  assert.match(o, /max-h-\[45dvh\]/);
+  assert.match(o, /paginatePostWheel/);
+  assert.match(o, /Next →/);
+  assert.ok(!o.includes("Scroll ↓"), "no scrollable post-wheel paragraph");
 });
 
 test("task 5 BUILD_TAG is current, not stale rc7-diner-mall", () => {
-  assert.equal(BUILD_TAG, "rc23-tasks301-320");
+  assert.equal(BUILD_TAG, "rc24-tasks321-340");
 });
 
 test("task 6 server installs ProgressEvent polyfill before importing Nitro build", () => {

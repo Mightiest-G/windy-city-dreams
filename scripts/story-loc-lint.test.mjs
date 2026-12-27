@@ -53,3 +53,32 @@ test("97 loc keys: scene 286 variant key + existing story-loc table are well-for
     assert.ok(v.trim().length > 0, `${k} empty`);
   }
 });
+
+test("pre-321 A1/A14: all 47 v4.3.3 later-gate LOC keys verbatim; scene 52 source duplicate", async () => {
+  const { readFileSync } = await import("node:fs");
+  const spec = readFileSync(new URL("../docs/story-packs/v4.3.3_handoff/GATE_TURNAWAY_SPEC_v4_3_3.md", import.meta.url), "utf8");
+  const expected = {};
+  for (const line of spec.split("\n")) {
+    const m = line.match(/`(LOC_[A-Z0-9_]+)`/);
+    if (!m || expected[m[1]]) continue;
+    let before = line.slice(0, m.index).trim().replace(/^-\s+/, "");
+    if (m[1] === "LOC_S286_OLIVIA_AFTER_TURNAWAY_01") {
+      if (!before.startsWith("**Text:**")) continue;
+      before = before.replace(/^\*\*Text:\*\*\s*/, "");
+    } else {
+      before = before.replace(/^\*\*[^*]+\*\*:\s*/, "").replace(/^\*Alex \(narration\)\*:\s*/, "");
+      // Continuity/journal variants carry a parenthetical before the colon.
+      const colon = before.indexOf("): ");
+      if (colon >= 0 && !/^[A-Z]/.test(before.slice(colon + 3, colon + 4)) === false) before = before.slice(colon + 3);
+      if (before.startsWith("`anya_single`")) before = before.replace(/^`anya_single`[^:]*:\s*/, "");
+    }
+    before = before.replace(/\s*⟨ADAPTED⟩.*$/, "").trim();
+    if (before && !before.includes("`")) expected[m[1]] = before;
+  }
+  assert.equal(Object.keys(expected).length, 47, Object.keys(expected).join(","));
+  for (const [k, v] of Object.entries(expected)) assert.equal(LOC.LOC_STRINGS[k], v, k);
+  // A14: pack reaction and post line are the same prose L2224 by design;
+  // dedupePost is the safety net, wording unchanged.
+  assert.equal(LOC.LOC_STRINGS.LOC_S052_ALEX_RXNEMPATHETIC_01, LOC.LOC_STRINGS.LOC_S052_ALEX_LINE_13);
+  assert.equal(LOC.dedupePost(LOC.LOC_STRINGS.LOC_S052_ALEX_RXNEMPATHETIC_01, LOC.LOC_STRINGS.LOC_S052_ALEX_LINE_13 + " Next."), "Next.");
+});
