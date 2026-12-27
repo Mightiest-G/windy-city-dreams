@@ -236,9 +236,13 @@ Status counts across 77 scenes: adapted ×3, summary-only ×3, verbatim ×71.
 
 ## Act III GAP (batch4 tasks 224-225)
 - Scenes 89/90 "Lily's apartment — Movie night / Growing emotional closeness"
-  share prose L3737-L3767 with no marked 89/90 split: left unsplit/unwired
-  (no duplicated lines) until Story Editor rules. Scene 88 wired from its
-  assigned L3707-L3734 only; scene 91 follows 88 in play.
+  share prose L3737-L3767. Wired in rc33 (batch7 tasks 509-511) at the
+  Gabriel-approved approximate split ~L3752 (89: L3737-L3751,
+  90: L3752-L3767), verbatim, no duplicated lines, play order
+  88 -> 89 -> 90 -> 91; Gabriel approved keeping the GAP split wired
+  (rc34 record, bug526). Scene 88 wired from its assigned L3707-L3734
+  only. Legacy past-91 saves stamp 89/90 done with *_legacy_skip so the
+  Journal does not list them as Finished (bug525).
 
 ## Act IV/V approximate splits (GM 241-260, logged GM 261-280; COLLAPSED pre-321, see below)
 

@@ -346,8 +346,15 @@ export function normalizeSave(save: Save): Save {
         (row) => plainRecord(row) && typeof row.id === "string" && typeof row.qty === "number" && Number.isFinite(row.qty) && row.qty > 0,
       )
     : [];
-  // Legacy saves already past scene 91 never replay newly wired 89/90.
-  if (flags.act3_s091_done) { flags.act3_s089_done = true; flags.act3_s090_done = true; }
+  // Legacy saves already past scene 91 never replay newly wired 89/90
+  // (Gabriel-approved GAP split, kept wired rc33+). Bug525: mark scenes
+  // the stamp adds as legacy skips so the Journal does not present
+  // unplayed 89/90 as Finished-with-title; played saves keep their notes.
+  if (flags.act3_s091_done) {
+    if (!flags.act3_s089_done) flags.act3_s089_legacy_skip = true;
+    if (!flags.act3_s090_done) flags.act3_s090_legacy_skip = true;
+    flags.act3_s089_done = true; flags.act3_s090_done = true;
+  }
   const dreamPool = "dreamPool" in save ? save.dreamPool : null;
   let dreamRun = migrateRun(save.dreamRun);
   // Affinity -500..+500 (save v2): a Grok save (v1, -20..100) moves over once (affinity.ts migrateAffinity).
@@ -371,7 +378,13 @@ export function normalizeSave(save: Save): Save {
     tally,
     slot,
     flags,
-    ranks: { ...ZERO_RANKS, ...(plainRecord(save.ranks) ? save.ranks : {}) },
+    // Bug524: only known rank keys with finite numeric values survive.
+    ranks: Object.fromEntries(
+      Object.keys(ZERO_RANKS).map((k) => [
+        k,
+        plainRecord(save.ranks) ? finiteOr((save.ranks as Record<string, unknown>)[k], 0) : 0,
+      ]),
+    ) as Save["ranks"],
     promises: { ...(plainRecord(save.promises) ? save.promises : {}) },
     journal: Array.isArray(save.journal)
       ? save.journal.filter(
@@ -387,10 +400,19 @@ export function normalizeSave(save: Save): Save {
     scene: (["bronzeville","basement","store","theater","laundry","cafe","argyle","track","wells","edgewater","crossroads","factory","city","train","dungeon"] as const).includes(save.scene) ? save.scene : "basement",
     dreamCoins: Math.max(0, finiteOr(save.dreamCoins, 0)),
     dreamStones: Math.max(0, finiteOr(save.dreamStones, 0)),
-    mark: save.mark ?? null,
+    // Bug523: a corrupt mark (string/number/array/non-finite x/z) is no mark.
+    mark:
+      plainRecord(save.mark) &&
+      typeof save.mark.x === "number" && Number.isFinite(save.mark.x) &&
+      typeof save.mark.z === "number" && Number.isFinite(save.mark.z)
+        ? save.mark
+        : null,
     dreamRun,
     soulGate: Boolean(save.soulGate),
-    ward: save.ward || "south",
+    // Bug524: unknown/corrupt ward resets to the south spawn ward.
+    ward: WARDS.some((w) => w.id === save.ward) ? save.ward : "south",
+    // Bug524: avoidCount is a finite integer >= 0 (sleep increments it).
+    avoidCount: Math.max(0, Math.floor(finiteOr(save.avoidCount, 0))),
     drive: save.drive ?? null,
     gear,
     bag,
@@ -400,6 +422,13 @@ export function normalizeSave(save: Save): Save {
     giftLastDay: normalizeGiftLastDay(save.giftLastDay),
     phoneRead: save.phoneRead && typeof save.phoneRead === "object"
       ? Object.fromEntries(Object.entries(save.phoneRead).filter(([, v]) => v === true))
+      : {},
+    // Bug522: phoneChoices null/array/non-object crashes phoneReply and
+    // the Phone panel; keep only string-valued choices.
+    phoneChoices: plainRecord(save.phoneChoices)
+      ? Object.fromEntries(
+          Object.entries(save.phoneChoices).filter(([, v]) => typeof v === "string"),
+        )
       : {},
   };
   const hadHp = typeof save.dreamRun?.hp === "number" && save.dreamRun.hp > 0;
@@ -447,20 +476,32 @@ export function normalizeSave(save: Save): Save {
 
 function migrateCombat(combat: CombatState | null, save: Save): CombatState | null {
   if (!combat) return null;
+  // Bug521: a corrupt combat (string/number/array/true/{} or missing core
+  // fields) is no fight at all — loading it used to land in mode "combat"
+  // and crash the panel on combat.enemyId.startsWith / combat.log.map.
+  // Legacy combats that only lack pdh/pdhmax/script still migrate below.
+  const finite = (v: unknown) => typeof v === "number" && Number.isFinite(v);
   if (
-    typeof combat.pdh === "number" &&
-    typeof combat.pdhmax === "number" &&
-    typeof combat.script === "number"
+    !plainRecord(combat) ||
+    typeof combat.enemyId !== "string" || !combat.enemyId ||
+    !finite(combat.php) || !finite(combat.pmax) ||
+    !finite(combat.ehp) || !finite(combat.emax) ||
+    !Array.isArray(combat.log) ||
+    !(combat.phase === "player" || combat.phase === "won" || combat.phase === "lost")
   )
+    return null;
+  const log = combat.log.filter((l) => typeof l === "string");
+  if (finite(combat.pdh) && finite(combat.pdhmax) && finite(combat.script) && log.length === combat.log.length)
     return combat;
   const s = sheet(save);
   return {
     ...combat,
-    pdh: typeof combat.pdh === "number" ? combat.pdh : Math.round(s.dhMax * 0.35),
-    pdhmax: combat.pdhmax || s.dhMax,
-    script: combat.script ?? 0,
-    fear: combat.fear ?? 0,
-    blur: combat.blur ?? 0,
+    log,
+    pdh: finite(combat.pdh) ? combat.pdh : Math.round(s.dhMax * 0.35),
+    pdhmax: finite(combat.pdhmax) && combat.pdhmax ? combat.pdhmax : s.dhMax,
+    script: finite(combat.script) ? combat.script : 0,
+    fear: finite(combat.fear) ? combat.fear : 0,
+    blur: finite(combat.blur) ? combat.blur : 0,
     charge: Boolean(combat.charge),
   };
 }

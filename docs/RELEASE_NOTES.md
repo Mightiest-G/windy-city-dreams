@@ -1,8 +1,70 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc33-tasks501-520`. Full per-batch history,
+Current build tag: `rc34-tasks521-540`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc34-tasks521-540 (batch 7 slice 2, tasks 521-540)
+
+Deduped across GM batch7 521-540, story-batch6 521-540, and
+bug-521-540 (bug528=GM538, bug539=GM543/544, bug540=GM554 done once).
+Bug521-526 corrupt-save fixes first: corrupt `combat` loads as no
+fight (valid and legacy pdh-less combats kept; slot load lands in
+play, real fight in combat), `phoneChoices` null/array/non-object
+becomes {} with non-string values dropped, corrupt `mark` becomes
+null (finite city spawn), `avoidCount` coerced to a finite integer
+>= 0, `ranks` keeps only known finite numeric keys, unknown `ward`
+resets to south, legacy past-91 saves stamp 89/90 with
+`*_legacy_skip` so the Journal does not list unplayed 89/90 as
+Finished (played saves keep their notes, no replay), and the stale
+89/90 record in the story review queue now matches the wired state
+— Gabriel approved keeping the GAP split wired at ~L3752. GM
+521-540: dialogue graph sweep (2,454 nodes, 0 broken next/choice
+targets, orphans only the documented unnumbered ambient/*_later
+nodes plus stripped amber_return/lily_return/olivia_room, 0 empty
+speaker/text, every GROK_SCENES entry maps back), Conversation Log
+cap 200 / L1-L8 via store actions, every scored wheel 7 slots as a
+permutation of +10/+7/+4/0/-4/-7/-10 (Acts IX-X scoring deferred),
+wheel toast delta = scaled affinity applied, played speaker per act
+I-X, sceneHeader 1-293 clean, home gates 52/65/83/93/134/166 stay
+turned away after reload (pre-gate old saves not grandfathered),
+scene 65 pass-chain and Hold On resume after reload without replay,
+legacy Riley beats absent, sceneTriggerLabel 1-293 (fallback
+"Scene N" recorded, no titles invented), 89/90 canon lines once
+with scene 88 ending L3734. Story 521-540: Act II 411 lines and
+Acts IX-X 500 lines verbatim at their cited prose lines (when the
+prose file is present; structural counts otherwise), encoding guard
+clean, the only whitespace hits are the two verbatim trailing
+spaces in the prose source (L5438/L5768, kept), no raw LOC_/token
+in dialogue, generic invite stubs 0, dedupePost, 24 epilogues
+clean, unnumbered passages unwired, srcLine order non-decreasing.
+Bug527-540 carried helpers: post-wheel pagination, elementMod
+(spear/gloves Body), status clamp/debuff/dark/lock/reflect/protect,
+dungeon genFloor reachability 50 seeds x 5 floors, restVitals/
+press-log/enemy HP, results/migrate/carried-DE, pure unwired
+sellGear/equipGear/unequipGear with slot validation, sim-t2
+report-only (full run: 7 finite JSON rows incl. small T2 +1/piece
+88% win and confusion 1-phase; not re-run inside npm test, ~59s).
+Gabriel approvals stand: gifts $25-$150, 1 per woman per 5 days,
++5 affinity; TRUE >= +320 / Good >= +290 / Bad <= -150;
+PARKS_SAMPLE_ON=false; WCD-2780 held unplaced; pending Gabriel
+decisions untouched; Alex shoulder R2 upload still pending, no
+R2 upload.
+
+Measured at rc34: tsc clean; new slice 31/31; npm test clean-box
+687 pass / 5 skip / 0 fail script tests (4 GLB + bug466 CI absent)
++ 55/55 TS, both blocks (local with GLBs + CI file present:
+692 pass / 0 skip / 0 fail + 55/55); Cloudflare dist 8,239,534
+bytes, .output 8,289,765 bytes, 0 GLB/audio in either, rc34 tag
+baked in; Anya BT 54 pass / 0 fail / 2 todo; Riley BT 37/37;
+dec19 locks 9/9; release-check --run exit 0, all steps passed
+(check:auth indeterminate exit 2, no dev server — reported, not
+failed). Scenes 89/90 wired (Gabriel-approved GAP split); remaining
+GAP scenes (25): 102, 104, 106, 107, 108, 109, 111, 112, 117, 118,
+119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188,
+190, 209. Documented unwired: 24, 35, 37. Pending Gabriel
+decisions, WCD-2780, and PARKS_SAMPLE_ON unchanged. Live site not
+verified by this slice.
 
 ## rc33-tasks501-520 (batch 7 slice 1, tasks 501-520)
 

@@ -130,6 +130,9 @@ export function characterIdForName(name: string): CharacterId | null {
 /** How the save resolved scene `n`, or null if it has not been reached/resolved. */
 export function sceneResolution(save: Save, n: number): SceneResolution | null {
   const f = save.flags ?? {};
+  // Bug525: 89/90 stamped done on a legacy past-91 save were never played;
+  // no Finished-with-title note (normalizeSave sets *_legacy_skip).
+  if ((n === 89 && f.act3_s089_legacy_skip) || (n === 90 && f.act3_s090_legacy_skip)) return null;
   const home = HOME_GATE[n];
   if (home) {
     // applyGateTurnAwayPermanent sets <who>_home_done too; turn-away wins.

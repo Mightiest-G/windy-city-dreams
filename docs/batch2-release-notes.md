@@ -429,3 +429,33 @@ HEAD 200 plus model/art/manifest samples.
 ## Batch #7 tasks 501–520 (rc33-tasks501-520)
 Build tag `rc33-tasks501-520`. Batch 7 slice 1 (deduped with story-batch6 501/519 and bug-501-600 501-506): CI test skips only when `.github/workflows/ci.yml` is absent ("workflow held: no workflows permission"), rc30/rc31/rc32 doc counts corrected above, `/bronzeville` server 404 case-insensitive, `normalizeSave` corrupt-bag drop + non-finite scalar coercion, `buyGear` non-finite wallet refusal, `dist/`+`.wrangler/` gitignored, scenes 89/90 wired verbatim L3737-L3767 at the approved split ~L3752 (play order 88 -> 89 -> 90 -> 91, GAP records moved for 89/90 only, legacy past-91 saves stamp 89/90), played-state tests 513-517 in `scripts/batch7-tasks501-520.test.mjs`. Gabriel approvals stand: gifts $25-$150, 1 per woman per 5 days, +5; TRUE >= +320 / Good >= +290 / Bad <= -150; PARKS_SAMPLE_ON=false; WCD-2780 held/unplaced; pending Gabriel decisions untouched; Alex shoulder R2 upload still pending, no upload.
 Measured at rc33: tsc clean; new slice 14/14; npm test clean-box 656 pass / 5 skip / 0 fail script tests (4 GLB + bug466 CI absent) + 55/55 TS, both blocks (local with GLBs + CI file present: 661 pass / 0 skip / 0 fail + 55/55); Cloudflare dist 8,237,470 bytes, .output 8,287,701 bytes, 0 GLB/audio in either, rc33 tag baked in; Anya BT 54 pass / 0 fail / 2 todo; Riley BT 37/37; dec19 locks 9/9; release-check --run exit 0, all steps passed (check:auth indeterminate exit 2, no dev server — reported, not failed). Scenes 89/90 wired; remaining GAP scenes (25): 102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209. Documented unwired: 24, 35, 37. Pending Gabriel decisions, WCD-2780, and PARKS_SAMPLE_ON unchanged. Committed locally only, not pushed by this slice.
+
+## Batch #7 tasks 521–540 (rc34-tasks521-540)
+Build tag `rc34-tasks521-540`. Batch 7 slice 2 (deduped across GM
+batch7 521-540, story-batch6 521-540, bug-521-540; bug528=GM538,
+bug539=GM543/544, bug540=GM554): bug521-526 corrupt-save fixes
+(combat/phoneChoices/mark/avoidCount/ranks/ward, legacy 89/90
+Journal `*_legacy_skip`, stale 89/90 record corrected — Gabriel
+approved keeping the GAP split wired), dialogue graph 0 broken /
+documented orphans only / 0 empty lines, Conversation Log L1-L8 +
+cap 200, wheel SCORE_SET permutation + toast agreement, home gates
+and scene 65/Hold On after reload, Act II 411 + Acts IX-X 500
+verbatim guards, encoding/whitespace/LOC guards (2 verbatim
+trailing spaces in prose source kept), unnumbered passages unwired,
+carried bug527-540 pure helpers incl. unwired sellGear/equipGear,
+sim-t2 report-only (full run 7 finite JSON rows). Gabriel approvals
+stand: gifts $25-$150, 1 per woman per 5 days, +5; TRUE >= +320 /
+Good >= +290 / Bad <= -150; PARKS_SAMPLE_ON=false; WCD-2780
+held/unplaced; pending Gabriel decisions untouched; Alex shoulder
+R2 upload still pending, no upload. Live site not verified.
+Measured at rc34: tsc clean; new slice 31/31; npm test clean-box
+687 pass / 5 skip / 0 fail script tests (4 GLB + bug466 CI absent)
++ 55/55 TS, both blocks (local 692/0/0 + 55/55); Cloudflare dist
+8,239,534 bytes, .output 8,289,765 bytes, 0 GLB/audio in either,
+rc34 tag baked in; Anya BT 54 pass / 0 fail / 2 todo; Riley BT
+37/37; dec19 locks 9/9; release-check --run exit 0, all steps
+passed (check:auth indeterminate exit 2, no dev server — reported,
+not failed). Scenes 89/90 wired; remaining GAP scenes (25): 102,
+104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154,
+161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209. Documented
+unwired: 24, 35, 37.
