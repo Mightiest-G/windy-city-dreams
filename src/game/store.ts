@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { dedupePost, loc, sceneLocParts, turnawayText } from "./story-loc.gen";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { THREADS, freshSave, resolveLine } from "./content";
+import { DISTRICTS, THREADS, freshSave, resolveLine } from "./content";
 import { HALL_NAME, dreamDefeat, exitBlocked, gridAct as runGrid, hallEpilogue, onDreamWin, shownPressLog, syncSim, type GridAct } from "./dungeon";
 import { DOORS, wardById } from "./city";
 import { sim } from "./input";
@@ -28,6 +28,7 @@ import {
   sleep,
   spawnPose,
   startCombat,
+  travelSlotAdvance,
   waitHour,
   winRewards,
   type Act,
@@ -921,16 +922,21 @@ export const useGame = create<State>()(
       },
       phoneReply: (beatId, choiceId) => {
         const save = get().save;
-        if (save.phoneChoices[beatId]) return;
         let effects: Effect[] | undefined;
+        let found = false;
         for (const thread of THREADS) {
           const beat = thread.beats.find((b) => b.id === beatId);
-          const choice = beat?.choices.find((c) => c.id === choiceId);
+          if (!beat) continue;
+          // Playtest: a corrupt saved choice id must not softlock the beat.
+          if (beat.choices.some((c) => c.id === save.phoneChoices[beatId])) return;
+          const choice = beat.choices.find((c) => c.id === choiceId);
           if (choice) {
+            found = true;
             if (choice.need && checkStat(save, choice.need.stat) < choice.need.min) return;
             effects = choice.effects;
           }
         }
+        if (!found) return;
         const withChoice: Save = {
           ...save,
           phoneChoices: { ...save.phoneChoices, [beatId]: choiceId },
@@ -1032,13 +1038,16 @@ export const useGame = create<State>()(
         const hood = hoodById(id);
         const save = get().save;
         if (!hood || isDreamScene(save.scene) || save.scene === "dungeon") return;
+        // Playtest: locked districts stay locked however the map was zoomed.
+        const district = DISTRICTS.find((d) => d.id === hood.district);
+        if (district && !district.open(save)) { set({ banner: district.closed }); return; }
         const from = save.scene;
         const ward = DISTRICT_WARD[hood.district];
         const mark = { x: hood.x, z: hood.z };
         if (how === "walk" && hood.home) {
           place("bronzeville", from);
           set((s) => ({
-            save: { ...save, scene: "bronzeville", ward: "south", mark: null, drive: null },
+            save: travelSlotAdvance({ ...save, scene: "bronzeville", ward: "south", mark: null, drive: null }),
             mode: "play" as const,
             node: null,
             banner: "Bronzeville. The block.",
@@ -1051,7 +1060,7 @@ export const useGame = create<State>()(
           playSfx("l-train-doors-closing", 0.35, 2);
           place("train", from, ward);
           set((s) => ({
-            save: { ...save, scene: "train", ward, mark, drive: null },
+            save: travelSlotAdvance({ ...save, scene: "train", ward, mark, drive: null }),
             mode: "play" as const,
             node: null,
             banner: `The L toward ${hood.name}. Step off when the doors open.`,
@@ -1060,11 +1069,11 @@ export const useGame = create<State>()(
           }));
           return;
         }
-        const origin = save.scene === "city" ? { x: sim.x, z: sim.z } : wardById(save.ward);
+        const origin = save.scene === "city" ? { x: sim.x, z: sim.z } : save.scene === "bronzeville" ? (HOODS.find((h) => h.id === "south-0") ?? wardById(save.ward)) : wardById(save.ward);
         const fare = how === "bus" ? 3 : how === "taxi" ? taxiFare(origin.x, origin.z, hood) : 0;
         if (fare > 0 && save.money < fare) return;
         const bump = how === "taxi" ? taxiBump(save, hood.who) : null;
-        const next = {
+        const next = travelSlotAdvance({
           ...save,
           money: save.money - fare,
           affinity: bump?.affinity ?? save.affinity,
@@ -1075,7 +1084,7 @@ export const useGame = create<State>()(
           mark,
           drive: null,
           walkedCollectors: how === "walk" ? [...new Set([...(save.walkedCollectors ?? ["south-0"]), hood.id])] : save.walkedCollectors,
-        };
+        });
         playSfx(how === "bus" ? "bus-brakes-hiss" : how === "taxi" ? "taxi-door-slam" : "footsteps-concrete", 0.35, 2);
         place("city", from, ward, undefined, mark);
         const banner =
@@ -1108,6 +1117,7 @@ export const useGame = create<State>()(
         }));
       },
       passHour: () => {
+        if (get().save.scene === "dungeon") return; // playtest: no waking time in grid
         const result = waitHour(get().save);
         if (result.burned) playSfx("defeat-stinger", 0.4, 3);
         if (result.burned) place("basement", get().save.scene);

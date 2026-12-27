@@ -313,7 +313,7 @@ test("bug449 rc24 collapsed-chain finish indistinguishable from legacy partial (
 });
 test("bug450/451 HUD landscape/portrait minimap + Talk/Next/Pause (source; screenshot in report)", () => {
   const css = read("src/styles.css"), overlay = read("src/game/overlay.tsx");
-  assert.match(css, /orientation: landscape\) and \(max-height: 500px\) \{\s*\n\s*\.game-root \.hud-minimap \{ height: 6\.5rem/);
+  assert.match(css, /orientation: landscape\) and \(max-height: 500px\) and \(min-width: 720px\) \{\s*\n\s*\.game-root \.hud-minimap \{ height: 6\.5rem/);
   assert.match(css, /\.game-root \.hud-stick \{ height: 6rem/);
   assert.match(css, /orientation: portrait\) and \(max-width: 639px\)/);
   assert.match(overlay, /hud-minimap-label/);
@@ -415,4 +415,4 @@ test("bug460 migrateAct1V42b in normalizeSave, zero affinity change", () => {
   assert.deepEqual(again.affinity, save.affinity, "idempotent");
   assert.match(read("src/game/logic.ts"), /migrateStoryPacks\(migrateAct1V42b\(drafted\)\)/);
 });
-test("460 build tag rc30", () => { assert.match(read("src/game/build.ts"), /rc38-story501-520/); });
+test("460 build tag rc30", () => { assert.match(read("src/game/build.ts"), /rc39-playtest/); });

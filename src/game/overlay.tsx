@@ -162,12 +162,14 @@ function Btn({
   disabled,
   tone = "ghost",
   autoFocus,
+  "aria-label": ariaLabel,
 }: {
   children: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
   tone?: "ghost" | "solid" | "danger";
   autoFocus?: boolean;
+  "aria-label"?: string;
 }) {
   const look =
     tone === "solid"
@@ -179,6 +181,7 @@ function Btn({
     <button
       type="button"
       autoFocus={autoFocus}
+      aria-label={ariaLabel}
       disabled={disabled}
       onClick={onClick}
       className={`min-h-11 rounded-card px-3 py-2 text-left text-sm font-medium disabled:opacity-40 ${look}`}
@@ -1002,13 +1005,13 @@ function Dialogue() {
   const focusedFlavor = WHEEL.find((w) => w.id === wheelFocus);
   return (
     <div className="safe-pad pointer-events-none absolute inset-x-0 bottom-0">
-      <section data-pad-scope="dialogue" style={{ animationDuration: `${uiTransitionMs("dialogue", reduceMotion)}ms` }} className={`dialogue-card ui-enter pointer-events-auto mx-auto max-w-2xl rounded-card border border-line bg-ink p-4 ${line.wheel ? "has-wheel" : ""}`}>
+      <section data-pad-scope="dialogue" style={{ animationDuration: `${uiTransitionMs("dialogue", reduceMotion)}ms` }} className={`dialogue-card ui-enter pointer-events-auto mx-auto max-h-[92dvh] max-w-2xl overflow-y-auto rounded-card border border-line bg-ink p-4 ${line.wheel ? "has-wheel" : ""}`}>
         <div className="dialogue-main">
           <div className="flex items-start justify-between gap-3">
             <p className="font-display text-lg text-amber">{line.speaker}</p>
             <LogButton />
           </div>
-          <p className="mt-1 leading-relaxed text-paper" style={{ fontSize: `${scaledPt(12, textScale)}pt` }}>{line.text}</p>
+          <p aria-live="polite" className="mt-1 leading-relaxed text-paper" style={{ fontSize: `${scaledPt(12, textScale)}pt` }}><span className="sr-only">{line.speaker}: </span>{line.text}</p>
           {line.wheel && !preWheelPending && (
             <p className="wheel-preview mt-2 text-sm text-mute-strong" aria-live="polite">
               {focusedFlavor ? (parts?.wheel[focusedFlavor.id] ?? PRE81_WHEEL_LINES[node]?.[focusedFlavor.id as keyof typeof PRE81_WHEEL_LINES[string]] ?? focusedFlavor.hint) : "Pick a tone"}
@@ -1225,8 +1228,8 @@ function MapPanel() {
         const step = e.code === "ArrowRight" || e.code === "ArrowDown" ? 1 : NINE.length - 1;
         setSelected(NINE[(i + step) % NINE.length]!.id);
       }
-      if (e.code === "Enter" && zoom === 0 && !lock.locked) setZoom(1);
-      if ((e.code === "Equal" || e.code === "NumpadAdd") && zoom < 2) setZoom((zoom + 1) as MapZoom);
+      if (e.code === "Enter" && zoom === 0 && !lock.locked && !(e.target instanceof HTMLElement && e.target.closest("button,input,select,textarea,a"))) { e.preventDefault(); setZoom(1); }
+      if ((e.code === "Equal" || e.code === "NumpadAdd") && zoom < 2 && !lock.locked) setZoom((zoom + 1) as MapZoom);
       if ((e.code === "Minus" || e.code === "NumpadSubtract") && zoom > 0) setZoom(zoomBack(zoom));
     };
     window.addEventListener("keydown", onKey, true);
@@ -1268,7 +1271,7 @@ function MapPanel() {
                   <span data-testid="story-pin" data-hood={storyPin.hoodId} className="absolute -translate-x-1/2 -translate-y-10 rounded-chip border-2 border-amber bg-ink px-2 py-1 text-sm font-medium text-amber" style={{ left: `${storyPin.left}%`, top: `${storyPin.top}%` }}>{storyPin.label}</span>
                 )}
               </div>
-              <p className="mt-1 text-sm text-mute-strong">Stand-in art: painted labels are not approved geography. Arrows move · Enter opens · − / + zooms.</p>
+              <p className="mt-1 text-sm text-mute-strong">Arrows move · Enter opens · − / + zooms.</p>
               <ul className="mt-2 flex max-h-48 flex-col gap-1 overflow-y-auto sm:hidden">
                 {NINE.map((d) => (
                   <li key={d.id}><Btn tone={d.id === selected ? "solid" : "ghost"} onClick={() => setSelected(d.id)}>{d.name} · {d.area}{districtLock(d.id, save).locked ? " · Locked" : ""}</Btn></li>
@@ -1280,7 +1283,7 @@ function MapPanel() {
               <p className="mt-2 font-display text-2xl">{picked.name} · {picked.area}</p>
               <p className="mt-1 text-sm text-mute-strong">{picked.blurb}</p>
               <p className="mt-1 text-sm text-mute-strong">{picked.hours} {picked.ground}</p>
-              <p className="mt-1 text-sm">Bus $3 · L free · Taxi from $30 · Uses a time slot · slots per method placeholder</p>
+              <p className="mt-1 text-sm">Bus $3 · L free · Taxi by distance from $30 · Every trip uses 1 time slot</p>
               <ul className="mt-2 flex flex-col gap-1 text-sm">
                 {storyPin && <li className="font-medium text-amber">{storyPin.label}</li>}
                 {districtPins(selected).map((pin) => <li key={pin.label}>{pin.icon} {pin.label}</li>)}
@@ -1402,7 +1405,7 @@ function MapPanel() {
         {confirm && (
           <div role="alertdialog" aria-label="Travel confirm" className="rounded-card border border-amber bg-panel p-4">
             <p className="font-display text-xl">{confirm.hood.name}</p>
-            <p className="mt-1 text-sm">{confirm.label}{confirm.cost ? ` · $${confirm.cost}` : ""} · Uses a time slot · slots per method placeholder. Nothing moves until you confirm.</p>
+            <p className="mt-1 text-sm">{confirm.label}{confirm.cost ? ` · $${confirm.cost}` : ""} · Uses 1 time slot. Nothing moves until you confirm.</p>
             <div className="mt-3 flex gap-2">
               <Btn autoFocus onClick={() => setConfirm(null)}>Cancel</Btn>
               <Btn tone="solid" onClick={() => { const c = confirm; setConfirm(null); goHood(c.hood.id, c.how); }}>Confirm travel</Btn>
@@ -2740,7 +2743,7 @@ export function Overlay() {
       }
       // Results owns input (task 29): Enter/Space continues, everything else waits.
       if (st.mode === "results") {
-        if ((e.code === "Enter" || e.code === "Space") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if ((e.code === "Enter" || e.code === "Space") && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target instanceof HTMLElement && e.target.closest("button,input,select,textarea,a"))) {
           e.preventDefault();
           st.closeResults();
         }
@@ -3061,7 +3064,11 @@ export function Overlay() {
                 {/* Bug451: portrait keeps Talk / Next phase / Pause reachable
                     (the actions row is sm+ only). */}
                 <Btn onClick={() => interactNearest()}>Talk</Btn>
-                {!isLate(save.slot) && <Btn onClick={passHour}>Next phase</Btn>}
+                {save.scene === "crossroads" && <RestPack save={save} />}
+                {sleepHour(save.slot, save.scene) && save.scene !== "crossroads" && save.scene !== "factory" && save.scene !== "dungeon" && (
+                  <Btn tone="solid" disabled={!bed} aria-label={bed ? "Sleep" : `Sleep. ${SLEEP_HINT}`} onClick={() => openTalk("sleep_gate")}>Sleep</Btn>
+                )}
+                {!isLate(save.slot) && save.scene !== "dungeon" && <Btn onClick={passHour}>Next phase</Btn>}
                 <Btn onClick={() => setMode("pause")}>Pause</Btn>
                 <Btn onClick={() => setMode("phone")}>Phone{unread ? " · new" : ""}</Btn>
                 <Btn onClick={() => setMode("map")}>Map</Btn>

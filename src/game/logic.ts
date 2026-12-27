@@ -391,11 +391,16 @@ export function normalizeSave(save: Save): Save {
     : emptyGear();
   // Tasks 507/508 + bug502: drop corrupt bag rows (null/string/numeric-id/
   // non-finite or non-positive qty) in order; valid rows unchanged.
-  const bag = Array.isArray(save.bag)
+  const rawBag = Array.isArray(save.bag)
     ? save.bag.filter(
         (row) => plainRecord(row) && typeof row.id === "string" && typeof row.qty === "number" && Number.isFinite(row.qty) && row.qty > 0,
       )
     : [];
+  // Playtest: legacy bag stone/dreamstone rows fold into counters (packCounts
+  // displayed them as owned but actions checked raw counters only).
+  const bagStoneQty = rawBag.filter((r) => r.id === "stone").reduce((n, r) => n + Math.floor(r.qty), 0);
+  const bagDreamStoneQty = rawBag.filter((r) => r.id === "dreamstone").reduce((n, r) => n + Math.floor(r.qty), 0);
+  const bag = rawBag.filter((r) => r.id !== "stone" && r.id !== "dreamstone");
   // Pre-541: a corrupt dreamPool (string/object/NaN) used to reach
   // carriedDe/sheet as NaN DE; finite values clamp at 0, the rest is
   // null (full), the fresh-save default.
@@ -442,11 +447,11 @@ export function normalizeSave(save: Save): Save {
     day: Math.max(1, Math.floor(finiteOr(save.day, 1))),
     money: Math.max(0, finiteOr(save.money, 42)),
     xp: Math.max(0, finiteOr(save.xp, 0)),
-    stones: Math.max(0, finiteOr(save.stones, 0)),
+    stones: Math.max(0, finiteOr(save.stones, 0)) + bagStoneQty,
     energy: Math.max(0, Math.min(100, finiteOr(save.energy, 100))),
     scene: (["bronzeville","basement","store","theater","laundry","cafe","argyle","track","wells","edgewater","crossroads","factory","city","train","dungeon"] as const).includes(save.scene) ? save.scene : "basement",
     dreamCoins: Math.max(0, finiteOr(save.dreamCoins, 0)),
-    dreamStones: Math.max(0, finiteOr(save.dreamStones, 0)),
+    dreamStones: Math.max(0, finiteOr(save.dreamStones, 0)) + bagDreamStoneQty,
     // Bug523: a corrupt mark (string/number/array/non-finite x/z) is no mark.
     mark:
       plainRecord(save.mark) &&
@@ -931,6 +936,13 @@ export function sleep(saveIn: Save): Save { const save = expirePackNodes(saveIn,
   delete next.flags.dodged_tonight;
   delete next.flags.worked_today;
   return next;
+}
+
+/** Gabriel approval 13 (2026-12-27): every map trip uses exactly 1 time slot (capped at late). */
+export function travelSlotAdvance(save: Save): Save {
+  const i = ORDER.indexOf(save.slot);
+  if (i < 0 || i >= ORDER.length - 1) return save;
+  return { ...save, slot: ORDER[i + 1] ?? save.slot };
 }
 
 export function waitHour(save: Save): { save: Save; burned: boolean } {

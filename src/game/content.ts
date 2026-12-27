@@ -2087,7 +2087,7 @@ const TONES: { stat: StatId; label: string }[] = [
 ];
 
 function shopLine(save: Save): Line {
-  const choices: Choice[] = SHOP.filter((item) => save.dreamCoins >= item.price).map((item) => ({
+  const choices: Choice[] = SHOP.filter((item) => save.dreamCoins >= item.price && (item.id === "stone" || item.id === "food" || !(save.bag ?? []).some((r) => r.id === item.id && r.qty > 0) && !Object.values(save.gear ?? {}).includes(item.id))).map((item) => ({
     label: `${item.name} · ${item.price}`,
     next: "dream_shop",
     effects:

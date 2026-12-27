@@ -6,7 +6,7 @@
   --color-panel: #263140;
   --color-line: #3c4a5c;
   --color-paper: #f3eadc;
-  --color-mute: #9c9386;
+  --color-mute: #b3aa9c;
   --color-amber: #e2a04a;
   --color-brick: #c4503c;
   --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
@@ -97,7 +97,7 @@ html[data-high-distinction="1"] .game-root section { border-style: solid; outlin
 
 /* Phone-landscape dialogue wheel (task 46, dialogue-wheel §2.1): left card, right wheel, far-right Say it. */
 .wheel-preview { display: none; }
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 720px) {
   .dialogue-card.has-wheel {
     display: grid; width: min(96vw, 56rem); max-width: none;
     grid-template-columns: minmax(0, 22.5rem) auto 5.5rem;
@@ -137,7 +137,7 @@ html[data-high-distinction="1"] .game-root section { border-style: solid; outlin
 .combat-regions [data-region="log"] { grid-area: log; }
 .combat-regions [data-region="confirm-bar"] { grid-area: confirm-bar; }
 .combat-regions [data-region="action-menu"] { grid-area: action-menu; }
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 720px) {
   .combat-regions {
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
     grid-template-columns: 15rem minmax(0, 1fr) 15rem;
@@ -173,7 +173,7 @@ html[data-high-distinction="1"] .game-root section { border-style: solid; outlin
 /* Bug450: short landscape (844x390) — shrink minimap + sticks and compact
    the status card so the bottom-left column never overlaps the status
    card / Dream Energy bar at top-left. */
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 720px) {
   .game-root .hud-minimap { height: 6.5rem; width: 6.5rem; }
   .game-root .hud-stick { height: 6rem; width: 6rem; }
   .game-root .hud-status { max-width: 12rem; padding: 0.5rem; }

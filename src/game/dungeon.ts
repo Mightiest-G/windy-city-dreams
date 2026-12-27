@@ -93,7 +93,7 @@ export function genFloor(dungeon: DungeonId, floorNum: number, seed: number): Fl
     { id: "stairs", kind: "stairs", x: Math.min(W - 2, bossAt.x + 1), z: bossAt.z },
   ];
   // rc4-fix2: the stairs tile is reserved, so no boss spawns on it (the second boss always stood on the stairs).
-  const taken = new Set<string>([`${ents[1].x},${ents[1].z}`]);
+  const taken = new Set<string>([`${ents[0].x},${ents[0].z}`, `${ents[1].x},${ents[1].z}`]);
   const offsets = [
     [0, 0],
     [1, 0],
@@ -107,19 +107,20 @@ export function genFloor(dungeon: DungeonId, floorNum: number, seed: number): Fl
     [2, 0],
     [0, 2],
   ];
-  const claim = (i: number) => {
+  const claimAt = (cx: number, cz: number, i: number) => {
     for (let k = 0; k < offsets.length; k += 1) {
       const o = offsets[(i + k) % offsets.length] ?? [0, 0];
-      const x = bossAt.x + o[0];
-      const z = bossAt.z + o[1];
+      const x = cx + o[0];
+      const z = cz + o[1];
       const key = `${x},${z}`;
       if (floor[z]?.[x] && !taken.has(key)) {
         taken.add(key);
         return { x, z };
       }
     }
-    return { x: bossAt.x, z: bossAt.z };
+    return { x: cx, z: cz };
   };
+  const claim = (i: number) => claimAt(bossAt.x, bossAt.z, i);
   bosses.forEach((id, i) => {
     const at = claim(i);
     ents.push({
@@ -148,59 +149,39 @@ export function genFloor(dungeon: DungeonId, floorNum: number, seed: number): Fl
     const pick = mobs[(i + Math.floor(rng() * Math.max(1, mobs.length))) % Math.max(1, mobs.length)] ?? mobs[0];
     // F5_HAS_MOBS off: the rolls still run (same traps/loot layout), only the mob is not placed.
     if (!withMobs) continue;
+    const at = claimAt(room.x, room.z, i);
     ents.push({
       id: `e-${floorNum}-${i}`,
       kind: "enemy",
-      x: Math.min(W - 2, room.x + (i % 2)),
-      z: Math.min(H - 2, room.z),
+      x: at.x,
+      z: at.z,
       enemyId: `dng:${dungeon}:${floorNum}:${pick?.id ?? "gearling"}:${i}`,
     });
   }
   for (let i = 0; i < 3; i += 1) {
     const room = centers[i % centers.length];
-    ents.push({
-      id: `trap-${floorNum}-${i}`,
-      kind: "trap",
-      x: Math.min(W - 2, (room?.x ?? 3) + 1),
-      z: Math.max(1, (room?.z ?? 4) - 1),
-    });
+    const at = claimAt(room?.x ?? 3, room?.z ?? 4, i + 3);
+    ents.push({ id: `trap-${floorNum}-${i}`, kind: "trap", x: at.x, z: at.z });
   }
   for (let i = 0; i < 2; i += 1) {
     const room = centers[(i + 1) % centers.length];
-    ents.push({
-      id: `pick-${floorNum}-${i}`,
-      kind: "pickup",
-      x: Math.max(1, (room?.x ?? 4) - 1),
-      z: room?.z ?? 4,
-    });
+    const at = claimAt(room?.x ?? 4, room?.z ?? 4, i + 2);
+    ents.push({ id: `pick-${floorNum}-${i}`, kind: "pickup", x: at.x, z: at.z });
   }
   if (rng() < 0.16) {
     const room = centers[1] ?? centers[0];
-    ents.push({
-      id: `stone-${floorNum}`,
-      kind: "stone",
-      x: Math.max(1, Math.min(W - 2, (room?.x ?? 4) + 1)),
-      z: Math.max(1, Math.min(H - 2, room?.z ?? 4)),
-    });
+    const at = claimAt(room?.x ?? 4, room?.z ?? 4, 1);
+    ents.push({ id: `stone-${floorNum}`, kind: "stone", x: at.x, z: at.z });
   }
   if (rng() < 0.7) {
     const gearId = DROP_GEAR[Math.floor(rng() * DROP_GEAR.length)] ?? "cap";
     const room = centers[2] ?? centers[0];
-    ents.push({
-      id: `gear-${floorNum}`,
-      kind: "gear",
-      gearId,
-      x: Math.max(1, Math.min(W - 2, room?.x ?? 4)),
-      z: Math.max(1, Math.min(H - 2, (room?.z ?? 4) + 1)),
-    });
+    const at = claimAt(room?.x ?? 4, room?.z ?? 4, 4);
+    ents.push({ id: `gear-${floorNum}`, kind: "gear", gearId, x: at.x, z: at.z });
   }
   const foodRoom = centers[Math.min(2, centers.length - 1)] ?? centers[0];
-  ents.push({
-    id: `food-${floorNum}`,
-    kind: "food",
-    x: Math.max(1, (foodRoom?.x ?? 3) - 1),
-    z: Math.max(1, foodRoom?.z ?? 4),
-  });
+  const foodAt = claimAt(foodRoom?.x ?? 3, foodRoom?.z ?? 4, 2);
+  ents.push({ id: `food-${floorNum}`, kind: "food", x: foodAt.x, z: foodAt.z });
   return { w: W, h: H, floor, ents, entry };
 }
 
@@ -671,7 +652,7 @@ function cloneRun(run: DreamRun): DreamRun {
   };
 }
 
-function takeTile(save: Save, run: DreamRun, map: FloorMap, x: number, z: number): { save: Save; banner: string | null; stop: boolean } {
+function takeTile(save: Save, run: DreamRun, map: FloorMap, x: number, z: number, stats?: GridStats): { save: Save; banner: string | null; stop: boolean } {
   const here = map.ents.filter((e) => living(run, e) && tileOf(run, e).x === x && tileOf(run, e).z === z);
   let banner: string | null = null;
   let stones = save.stones;
@@ -722,11 +703,11 @@ function takeTile(save: Save, run: DreamRun, map: FloorMap, x: number, z: number
   const trace = here.find((e) => e.kind === "trace");
   if (trace?.who) {
     run.looted.push(trace.id);
-    if (trace.who === "lily") run.de += 4;
+    if (trace.who === "lily") run.de = Math.min(stats?.de ?? run.de + 4, run.de + 4);
     if (trace.who === "amber") dreamCoins += 2;
     if (trace.who === "riley") dreamCoins += 1;
-    if (trace.who === "anya") run.dh += 2;
-    if (trace.who === "jess") run.hp += 2;
+    if (trace.who === "anya") run.dh = Math.min(stats?.dhMax ?? run.dh + 2, run.dh + 2);
+    if (trace.who === "jess") run.hp = Math.min(stats?.hp ?? run.hp + 2, run.hp + 2);
     if (trace.who === "sarah") run.fear = 0;
     if (trace.who === "olivia") dreamCoins += 3;
     banner = traceLine(trace.who);
@@ -799,6 +780,7 @@ function takeTile(save: Save, run: DreamRun, map: FloorMap, x: number, z: number
       fearedTurn: false,
       turn: "player" as const,
       acted: false,
+      moves: stats?.mov ?? run.moves,
       // New floor: the turn tile restarts at the entry and the moved flag clears (GM rev 2).
       turnFrom: { x: next.entry.x, z: next.entry.z },
       movedThisTurn: false,
@@ -1721,7 +1703,7 @@ function stepDreamInner(save: Save, input: "left" | "right" | "forward", stats: 
   }
   run.moves -= 1;
   run.movedThisTurn = true;
-  const stepped = takeTile(save, run, map, nx, nz);
+  const stepped = takeTile(save, run, map, nx, nz, stats);
   return { save: stepped.save, banner: stepped.banner };
 }
 

@@ -1,8 +1,22 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc38-story501-520`. Full per-batch history,
+Current build tag: `rc39-playtest`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc39-playtest (2026-12-27)
+
+Live rc38 playtest fixes: map travel uses exactly 1 time slot and no
+placeholder text; locked districts cannot be entered via map zoom or
+goHood; Bronzeville taxi quote equals charge; Next phase hidden/blocked
+in dungeon (portrait included) and portrait rail gains Sleep/Rest;
+dungeon entities no longer stack, stairs reset moves, trace vitals
+clamp; legacy bag stone/Dreamstone rows fold into counters; corrupt
+phone choice no longer softlocks; dream shop hides owned gear; dialogue
+scrolls and announces, Results/Map Enter no longer hijacks focused
+buttons, Btn forwards aria-label, mute contrast raised, short-landscape
+wheel guarded to >=720px. Approvals 8-12,14 implementation still
+pending (see docs/pending-gabriel-decisions.md); 13 travel landed.
 
 ## rc38-story501-520 (Story Batch 6 slice 1, tasks 502-520)
 

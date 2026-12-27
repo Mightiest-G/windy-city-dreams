@@ -80,7 +80,7 @@ test("41-45 map locks, pins, fog, travel, home stations, bus $3", () => {
   assert.equal(opts.find((o) => o.how === "bus").disabled, true);
   assert.ok(opts.filter((o) => o.how === "ride").length >= 2, "both home stations offered");
   assert.equal(MAP.zoomBack(2), 1); assert.equal(MAP.zoomBack(0), 0);
-  assert.match(overlay, /WakingMinimap/); assert.match(overlay, /Travel confirm/); assert.match(overlay, /Stand-in art/);
+  assert.match(overlay, /WakingMinimap/); assert.match(overlay, /Travel confirm/); assert.ok(!overlay.includes("Stand-in art"), "playtest: no stand-in label");
 });
 test("46-50 wheel/popup/toast/tokens/safe-area", () => {
   assert.match(overlay, /flavor-/); assert.match(overlay, /ArrowDown/);
