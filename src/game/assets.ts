@@ -105,3 +105,36 @@ export function releaseTracked(clear: (url: string) => void): number {
   tracked.clear();
   return urls.length;
 }
+
+/**
+ * Task 95 (Assets Batch 1): LOD1 meshes reuse LOD0 materials/textures in memory
+ * instead of loading duplicate embedded textures. Matches by material name;
+ * returns how many LOD1 mesh materials were replaced with the shared LOD0 one.
+ */
+export function shareLodMaterials(lod0: THREE.Object3D, lod1: THREE.Object3D): number {
+  const byName = new Map<string, THREE.Material>();
+  lod0.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    const mats = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
+    for (const m of mats) if (m.name && !byName.has(m.name)) byName.set(m.name, m);
+  });
+  let shared = 0;
+  lod1.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.material) return;
+    if (Array.isArray(mesh.material)) {
+      mesh.material = mesh.material.map((m) => {
+        const hit = m.name ? byName.get(m.name) : undefined;
+        if (hit && hit !== m) shared += 1;
+        return hit ?? m;
+      });
+    } else {
+      const hit = mesh.material.name ? byName.get(mesh.material.name) : undefined;
+      if (hit && hit !== mesh.material) {
+        mesh.material = hit;
+        shared += 1;
+      }
+    }
+  });
+  return shared;
+}

@@ -1,8 +1,12 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc49-assets61-80`. Full per-batch history,
+Current build tag: `rc50-assets81-100`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc50-assets81-100 (Assets Batch 1 slice 5, tasks 81-100)
+
+Meshopt+WebP instead of KTX2 (no KTX2Loader in the game). Parks WCD-2928..2940 + house basement/kitchen + peds riley/lily optimized and re-uploaded to R2: 17 files 13,093,272 -> 4,796,880 bytes (8,296,392 saved). Validator clean; HEAD 200 + CORS *. Decal PNG kept original. LOD material sharing (task 95); Bundle 2 dry-run only (98-99); full audit 369 keys HEAD 200 CORS * (100). WCD-2780 absolutely held (R2 404); PARKS_SAMPLE_ON=false. Audit: docs/assets-batch1-slice5.md; suite scripts/assets-batch1-slice5.test.mjs.
 
 ## rc49-assets61-80 (Assets Batch 1 slice 4, tasks 61-80)
 

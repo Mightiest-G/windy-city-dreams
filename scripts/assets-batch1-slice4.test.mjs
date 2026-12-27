@@ -1,4 +1,4 @@
-// Assets Batch 1 slice 4 (tasks 61-80, rc49-assets61-80): meshopt+WebP q80
+// Assets Batch 1 slice 4 (tasks 61-80, rc50-assets81-100): meshopt+WebP q80
 // instead of KTX2 (no KTX2Loader in the game). Storefronts WCD-2788..2795 + parks WCD-2916..2927 re-uploaded to R2. Guards holds: WCD-2780
 // absolutely held, parks OFF, no GLB in repo/output, slice doc size table.
 import { test } from "node:test";
@@ -13,10 +13,10 @@ const RC = await import("./release-check.mjs");
 const root = new URL("../", import.meta.url).pathname;
 const read = (p) => readFileSync(join(root, p), "utf8");
 
-test("build tag is rc49-assets61-80", () => {
-  assert.equal(BUILD_TAG, "rc49-assets61-80");
-  assert.ok(read("README.md").includes("Build tag: `rc49-assets61-80`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc49-assets61-80`/);
+test("build tag is rc50-assets81-100", () => {
+  assert.equal(BUILD_TAG, "rc50-assets81-100");
+  assert.ok(read("README.md").includes("Build tag: `rc50-assets81-100`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc50-assets81-100`/);
 });
 
 test("WCD-2780 held: slot url/sha256 null, absent from catalogue and parks sample", () => {
