@@ -25,7 +25,7 @@ export const RELEASE_STEPS = [
   },
   // Default build first so publish smoke checks a fresh .output, not a
   // stale one left by an earlier build (cloudflare build writes dist/).
-  { name: "publish smoke", cmd: "sh", args: ["-c", "npx vite build && npm run smoke"] },
+  { name: "publish smoke", cmd: "sh", args: ["-c", "npx vite build && echo __WCD_BUILD_END__ && npm run smoke"] },
   {
     name: "Anya BT",
     cmd: "node",
@@ -129,6 +129,37 @@ export function newBuildWarnings(output, baseline = BUILD_WARNING_BASELINE) {
     .filter((l) => !baseline.some((re) => re.test(l)));
 }
 
+/**
+ * Bug444: npm test must print BOTH summary blocks (script + TS); a single
+ * block means one suite never ran and exact counts are unavailable.
+ * Pack suites print exactly one. Returns an error string or null.
+ */
+export function summaryBlockError(name, blocks) {
+  const need = name === "npm test" ? 2 : 1;
+  if (blocks.length < need)
+    return `${name} printed ${blocks.length} test summary block(s), need ${need}; exact counts unavailable`;
+  return null;
+}
+
+/**
+ * Bug446: only the Vite build portion of a step's output is scanned for
+ * build warnings. Publish smoke runs `vite build && echo marker && smoke`;
+ * smoke output after the marker (its own warnings) is not build output.
+ */
+export const BUILD_END_MARKER = "__WCD_BUILD_END__";
+export function buildOutputOnly(output) {
+  const i = String(output).indexOf(BUILD_END_MARKER);
+  return i < 0 ? String(output) : String(output).slice(0, i);
+}
+
+/**
+ * Bug444: after publish smoke both built outputs must exist and be in
+ * budget — .output is required, not checked only when present.
+ */
+export function bundleDirOk(st) {
+  return withinBundleBudget(st);
+}
+
 function runStep(step) {
   console.log(`\n== ${step.name} ==`);
   const r = spawnSync(step.cmd, step.args, {
@@ -154,15 +185,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const { status, out } = runStep(s);
       if (s.name === "npm test" || PACK_SUITES.includes(s.name)) {
         const blocks = parseTestCounts(out);
-        if (!blocks.length) {
-          console.error(`release-check: ${s.name} printed no test summary; exact counts unavailable`);
+        const blockErr = summaryBlockError(s.name, blocks);
+        if (blockErr) {
+          console.error(`release-check: ${blockErr}`);
           process.exit(1);
         }
         counts[s.name] = blocks;
         if (s.name === "npm test") {
           // GM383: script tests first, TS tests second, never merged.
           console.log(`counts: script tests ${formatCounts(blocks[0])}`);
-          if (blocks[1]) console.log(`counts: TS tests ${formatCounts(blocks[1])}`);
+          console.log(`counts: TS tests ${formatCounts(blocks[1])}`);
         } else {
           console.log(`counts: ${s.name} ${formatCounts(blocks[0])}`);
           if (s.name === "Anya BT") console.log(`counts: Anya todo ${blocks[0].todo} (reported separately, GM384)`);
@@ -176,7 +208,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         }
       }
       if (s.name.startsWith("build") || s.name === "publish smoke") {
-        const fresh = newBuildWarnings(out);
+        const fresh = newBuildWarnings(buildOutputOnly(out));
         if (fresh.length) {
           console.error("release-check: new build warnings beyond baseline (GM385):");
           for (const w of fresh) console.error(`  ${w}`);
@@ -192,9 +224,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const dir of [".output", "dist"]) {
       const st = outputStats(dir);
       console.log(`${dir}: ${st.exists ? `${st.bytes} bytes (${(st.bytes / 1e6).toFixed(2)} MB), ${st.glbs} GLBs, ${st.audio} audio (mp3 ${st.mp3s} / wav ${st.wavs} / ogg ${st.oggs})` : "absent"}`);
-      // dist is the cloudflare_pages output of this run and must exist;
-      // .output is checked whenever a default build produced it.
-      if (dir === "dist" ? !withinBundleBudget(st) : st.exists && !withinBundleBudget(st)) ok = false;
+      // Bug444: dist (cloudflare_pages) and .output (publish smoke's
+      // default build) must both exist and be in budget after the run.
+      if (!bundleDirOk(st)) ok = false;
     }
     if (!ok) { console.error("release-check: bundle budget exceeded (GM381)"); process.exit(1); }
     console.log("release-check: all steps passed");

@@ -832,7 +832,7 @@ export const LINES: Record<string, Line> = {
   // chain riley_home_2..4 was written in canon voice under Gabriel's
   // 2026-12-26 approval (scene 65 was a stub before). Wheel/outcome/effects
   // unchanged; "Stay with it" now chains into the private-performance pass.
-  riley_home: { speaker: "Riley", text: loc("LOC_RILEY_PRE65_HOME_INVITE_01"), wheel: { scene: 65, outcome: { default: "Stay with it", aggressive: "Leave" } }, choices: [{ label: "Stay with it", next: "riley_home_2", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "slot" }] }] },
+  riley_home: { speaker: "Riley", text: loc("LOC_RILEY_PRE65_HOME_INVITE_01"), wheel: { scene: 65, outcome: { default: "Stay with it", aggressive: "Leave" } }, choices: [{ label: "Stay with it", next: "riley_home_2", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home_pass_pending" }, { op: "flag", id: "riley_home", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "slot" }] }] },
   riley_home_2: {
     speaker: "Riley",
     text: "Her place over the sports bar smelled like popcorn from downstairs and the lemon cleaner she only used when she was nervous. The rough cut was already queued on the TV, paused on her own face mid-sentence. \u201cRules,\u201d Riley said, pointing the remote at me like a weapon. \u201cYou watch the whole thing. You do not say be careful. And if the middle sags, you say the middle sags, because I already know and I need to hear somebody else say it.\u201d",
@@ -846,7 +846,7 @@ export const LINES: Record<string, Line> = {
   riley_home_4: {
     speaker: "Riley",
     text: "When the export bar finally crawled to done, Riley sat back on the floor with her head against the couch and did not reach for her phone. \u201cIt is not posted yet,\u201d she said. \u201cYou saw it first. That is a thing now. Do not make it weird.\u201d She said it like a warning. It landed like the opposite. I walked home past the ballpark lights with her rough cut still playing in my head, and for once I was not rehearsing what I should have said.",
-    choices: [{ label: "Head home", effects: [{ op: "flag", id: "riley_home_pass_seen" }, { op: "journal", id: "riley_home_pass", title: "Saw it first", body: "Riley showed me the rough cut before the internet got it. The middle sagged. I said so. She kept me anyway." }] }],
+    choices: [{ label: "Head home", effects: [{ op: "flag", id: "riley_home_pass_seen" }, { op: "flag", id: "riley_home_pass_pending", on: false }, { op: "journal", id: "riley_home_pass", title: "Saw it first", body: "Riley showed me the rough cut before the internet got it. The middle sagged. I said so. She kept me anyway." }] }],
   },
   // Tasks 146-149/GM5 home gates: gate/turn-away enforced in store openTalk
   // (affinity >=+20, old-save no grandfathering); pass prose is HOME_LINES above.
@@ -1983,6 +1983,9 @@ function benchPrereqResolved(f: Save["flags"], scene: number, chain: string[], c
 export function activeStory(id: CharacterId, save: Save): string | null {
   const f = save.flags;
   if (id === "riley") {
+    // Bug447: reload mid-pass-chain resumes at riley_home_2 until the pass
+    // is seen; the +8 already landed on "Stay with it", never twice.
+    if (f.riley_home_pass_pending && !f.riley_home_pass_seen && !f.riley_home_turnaway) return "riley_home_2";
     for (const n of ["riley_date","riley_wings","riley_rooftop","riley_wrigley","riley_vip","riley_helipad","riley_heli","riley_landing","riley_car","riley_home"]) if (f[n] && !f[n+"_done"]) return n;
     return null;
   }

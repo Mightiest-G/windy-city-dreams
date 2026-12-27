@@ -81,3 +81,12 @@ export function stickDirection(x: number, y: number, deadzone = 0.5): "up" | "do
   if (Math.abs(x) > deadzone) return x < 0 ? "left" : "right";
   return null;
 }
+
+/**
+ * Bug457: D-pad focus is scoped to the open panel's [data-pad-scope]
+ * element for every nav mode (title/pause/panels/dialogue/popup/results),
+ * never the whole .game-root HUD behind it. Returns the selector to query.
+ */
+export function padScopeSelector(mode: string): string {
+  return NAV_MODES.has(mode) ? `[data-pad-scope="${mode}"]` : ".game-root";
+}

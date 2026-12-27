@@ -288,9 +288,11 @@ export const PARKS_SAMPLE: readonly { id: string; dx: number; dz: number; yaw: n
  * never shipped. To swap the new file in: drop it at `url`, set `sha256` to its digest, add that line to
  * SHA256SUMS, and (optionally) push `{ id, dx, dz, yaw }` onto PARKS_SAMPLE.
  */
-export const HOTDOG_2780_SLOT: { id: "WCD-2780"; url: "/models/storefronts/WCD-2780.glb"; sha256: string | null; dx: number; dz: number; yaw: number } = {
+export const HOTDOG_2780_SLOT: { id: "WCD-2780"; url: string | null; sha256: string | null; dx: number; dz: number; yaw: number } = {
   id: "WCD-2780",
-  url: "/models/storefronts/WCD-2780.glb",
+  // Bug458: held/unplaced — no URL ships until the touched-up GLB is
+  // released; dx/dz/yaw keep the planned slot for that swap.
+  url: null,
   sha256: null,
   dx: 7.5,
   dz: 8.2,

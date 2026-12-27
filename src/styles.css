@@ -169,3 +169,17 @@ html[data-high-distinction="1"] .game-root section { border-style: solid; outlin
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
   .minimap-landscape-inset { display: block; }
 }
+
+/* Bug450: short landscape (844x390) — shrink minimap + sticks and compact
+   the status card so the bottom-left column never overlaps the status
+   card / Dream Energy bar at top-left. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .game-root .hud-minimap { height: 6.5rem; width: 6.5rem; }
+  .game-root .hud-stick { height: 6rem; width: 6rem; }
+  .game-root .hud-status { max-width: 12rem; padding: 0.5rem; }
+}
+/* Bug451: portrait (390x844) — minimap place label wraps instead of
+   clipping under the Map chip; Talk/Next phase/Pause ride the right rail. */
+@media (orientation: portrait) and (max-width: 639px) {
+  .game-root .hud-minimap-label { white-space: normal; overflow-wrap: anywhere; }
+}

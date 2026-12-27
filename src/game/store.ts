@@ -432,6 +432,14 @@ function wheelOpen(s: State): boolean {
 /** Grok's choice handling (was the body of pickChoice); `score` adds the v2 wheel scoring before the outcome lands. */
 function runChoice(get: Get, set: Set, node: string, choice: Choice, score?: (s: Save) => Scored, deferShown = false) {
   const save = get().save;
+  // Bug443: validate choice.next before any effects land. A missing node
+  // logs the raw id for developers, shows the generic line, and returns
+  // to play mode — never a dialogue mode with no line to show.
+  if (choice.next && !resolveLine(aliasNode(choice.next, save), save)) {
+    console.warn(`[wcd] missing dialogue node: ${choice.next} (from ${node})`);
+    set({ mode: "play", node: null, popup: null, postWheel: null, banner: "That moment isn't available yet." });
+    return;
+  }
   const applied = applyEffects(save, choice.effects ?? [], node);
   let toast: Toast | null = null;
   let popup: Popup | null = null;

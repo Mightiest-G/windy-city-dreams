@@ -279,6 +279,9 @@ let stepEl: HTMLAudioElement | null = null;
 // Task 11: each fading element owns its timer; a shared timer let a rapid track switch
 // cancel the new track's fade-in (volume stalled) and hard-cut the old track.
 const fadeTimers = new WeakMap<HTMLAudioElement, ReturnType<typeof setInterval>>();
+// Bug456: a pending fade completion (e.g. pause after fade-out) survives a
+// later fadeTo on the same element (volume change mid-crossfade).
+const fadeDone = new WeakMap<HTMLAudioElement, () => void>();
 let eventTimer = 18;
 let hidden = false; // task 89: tab hidden -> music/ambience/dream/steps paused
 const pausedByHide = new Set<HTMLAudioElement>();
@@ -306,19 +309,39 @@ export function setAudioVolumes(next: Partial<AudioVolumes>) {
 }
 
 const hasAudio = () => typeof window !== "undefined" && typeof Audio !== "undefined";
+/** Bug452: each failed audio URL recorded once; playback never stops for it. */
+export const audioErrors: string[] = [];
+export function recordAudioError(url: string) {
+  if (url && !audioErrors.includes(url)) audioErrors.push(url);
+}
 function el(src: string, loop: boolean, vol: number) {
-  const a = new Audio(assetUrl(src)); a.loop = loop; a.volume = vol; a.preload = "auto"; return a;
+  const url = assetUrl(src);
+  const a = new Audio(url); a.loop = loop; a.volume = vol; a.preload = "auto";
+  a.addEventListener?.("error", () => recordAudioError(url));
+  return a;
+}
+function playEl(a: HTMLAudioElement) {
+  try {
+    const r = a.play() as unknown as Promise<void> | undefined;
+    r?.catch?.(() => recordAudioError(a.src));
+  } catch { recordAudioError(a.src); }
 }
 function fadeTo(a: HTMLAudioElement, target: number, done?: () => void) {
   const prev = fadeTimers.get(a);
   if (prev) clearInterval(prev);
+  if (done) {
+    const prior = fadeDone.get(a);
+    fadeDone.set(a, prior ? () => { prior(); done(); } : done);
+  }
   const timer = setInterval(() => {
     const d = target - a.volume;
     if (Math.abs(d) < 0.02) {
       a.volume = target;
       clearInterval(timer);
       if (fadeTimers.get(a) === timer) fadeTimers.delete(a);
-      done?.();
+      const cb = fadeDone.get(a);
+      fadeDone.delete(a);
+      cb?.();
     } else a.volume = Math.max(0, Math.min(1, a.volume + Math.sign(d) * 0.02));
   }, 50);
   fadeTimers.set(a, timer);
@@ -326,7 +349,7 @@ function fadeTo(a: HTMLAudioElement, target: number, done?: () => void) {
 
 /** First user gesture: browsers block audio before it. Starts pending music/ambience. */
 export function unlockAudio() {
-  if (typeof window === "undefined" || unlocked) { if (musicEl?.paused && musicId !== "off") void musicEl.play().catch(() => {}); return; }
+  if (typeof window === "undefined" || unlocked) { if (musicEl?.paused && musicId !== "off") playEl(musicEl); return; }
   unlocked = true;
   if (musicId !== "off") setMusic(musicId, true);
   if (ambId) setAmbience(ambId, true);
@@ -340,7 +363,8 @@ export function setMusic(next: BgmId | "off", force = false) {
   const old = musicEl;
   if (next === "off") { if (old) fadeTo(old, 0, () => old.pause()); musicEl = null; return; }
   musicEl = el(BGM_TRACKS[next], true, 0);
-  if (!hidden) void musicEl.play().catch(() => {});
+  // Bug454: requested while hidden starts on show (counts as hide-paused).
+  if (hidden) pausedByHide.add(musicEl); else playEl(musicEl);
   fadeTo(musicEl, musicTarget());
   // Fade the old track out on its own timer instead of hard-cutting at 900 ms (task 11).
   if (old) fadeTo(old, 0, () => old.pause());
@@ -351,17 +375,37 @@ export function setAmbience(next: SfxId | null, force = false) {
   ambId = next;
   if (!hasAudio() || !unlocked) return;
   ambEl?.pause(); ambEl = null;
-  if (next) { ambEl = el(sfxPath(next), true, ambTarget()); if (!hidden) void ambEl.play().catch(() => {}); }
+  if (next) { ambEl = el(sfxPath(next), true, ambTarget()); if (hidden) pausedByHide.add(ambEl); else playEl(ambEl); }
 }
+
+/** Bug453: at most ~8 concurrent one-shots; one element reused per SFX id. */
+export const MAX_CONCURRENT_SFX = 8;
+const sfxEls = new Map<SfxId, HTMLAudioElement>();
+const sfxTimers = new Map<SfxId, ReturnType<typeof setTimeout>>();
+export const activeSfxCount = () =>
+  [...sfxEls.values()].filter((a) => !a.paused).length;
 
 /** One-shot SFX. Clips are 5-10s; `dur` slices short UI/combat hits. */
 export function playSfx(id: SfxId, vol = 0.5, dur?: number) {
   if (!hasAudio()) return;
+  // Bug455: no one-shots while the tab is hidden.
+  if (hidden || (typeof document !== "undefined" && document.hidden)) return;
   unlocked = true; // called from user-gesture handlers; also unlocks pending music
-  if (!hidden && musicId !== "off" && (!musicEl || musicEl.paused)) setMusic(musicId, true);
-  const a = el(sfxPath(id), false, volumes.muted ? 0 : clamp01(vol) * volumes.master * volumes.sfx);
-  void a.play().catch(() => {});
-  if (dur) setTimeout(() => { a.pause(); }, dur * 1000);
+  if (musicId !== "off" && (!musicEl || musicEl.paused)) setMusic(musicId, true);
+  let a = sfxEls.get(id);
+  if (!a) {
+    if (activeSfxCount() >= MAX_CONCURRENT_SFX) return; // cap: drop, never pile up
+    a = el(sfxPath(id), false, 0);
+    a.addEventListener?.("ended", () => { a!.pause(); });
+    sfxEls.set(id, a);
+  } else if (a.paused && activeSfxCount() >= MAX_CONCURRENT_SFX) return;
+  a.volume = volumes.muted ? 0 : clamp01(vol) * volumes.master * volumes.sfx;
+  try { a.currentTime = 0; } catch { /* not seekable yet */ }
+  playEl(a);
+  const prevTimer = sfxTimers.get(id);
+  if (prevTimer) clearTimeout(prevTimer);
+  if (dur) sfxTimers.set(id, setTimeout(() => { a!.pause(); }, dur * 1000));
+  else sfxTimers.delete(id);
 }
 
 /** Per-frame: footsteps while moving, distant city events, dream layer. */
@@ -369,12 +413,12 @@ export function tickAudio(dt: number, opts: { scene: SceneId; ward: string; mode
   sceneNow = opts.scene; wardNow = opts.ward;
   if (!hasAudio() || !unlocked || hidden) return;
   const dream = opts.scene === "crossroads" || opts.scene === "factory" || opts.scene === "dungeon";
-  if (dream && !dreamEl) { dreamEl = el("/audio/ambient_fiend.mp3", true, volumes.muted ? 0 : 0.16 * volumes.master * volumes.music); void dreamEl.play().catch(() => {}); }
+  if (dream && !dreamEl) { dreamEl = el("/audio/ambient_fiend.mp3", true, volumes.muted ? 0 : 0.16 * volumes.master * volumes.music); playEl(dreamEl); }
   if (!dream && dreamEl) { dreamEl.pause(); dreamEl = null; }
   // Footsteps: loop the concrete clip while actually walking in play mode.
   const stepClip = footstepsForScene(opts.scene);
   const walking = opts.mode === "play" && opts.speed > 0.4 && !dream && stepClip !== null;
-  if (walking && !stepEl && stepClip) { stepEl = el(sfxPath(stepClip), true, volumes.muted ? 0 : 0.22 * volumes.master * volumes.sfx); void stepEl.play().catch(() => {}); }
+  if (walking && !stepEl && stepClip) { stepEl = el(sfxPath(stepClip), true, volumes.muted ? 0 : 0.22 * volumes.master * volumes.sfx); playEl(stepEl); }
   if (!walking && stepEl) { stepEl.pause(); stepEl = null; }
   if (stepEl) stepEl.playbackRate = Math.min(1.5, 0.8 + opts.speed * 0.12);
   // Distant city life while outdoors.
@@ -401,7 +445,9 @@ export function handleVisibilityChange(isHidden: boolean) {
   if (hidden) {
     for (const a of els) if (!a.paused) { pausedByHide.add(a); a.pause(); }
   } else {
-    for (const a of els) if (pausedByHide.has(a) || a.paused) void a.play().catch(() => {});
+    // Bug454: resume only what hiding paused — never restart an element
+    // that was already paused (muted/faded/finished) before the hide.
+    for (const a of els) if (pausedByHide.has(a)) playEl(a);
     pausedByHide.clear();
     // Music/ambience requested while hidden (never started) start now.
     if (unlocked && musicId !== "off" && !musicEl) setMusic(musicId, true);

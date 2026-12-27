@@ -1,7 +1,7 @@
 import { CITY_LIMIT, DOORS, GRID_SCALE, WARDS, wardById } from "./city";
 import { hoodCover, lotBoxes } from "./city-kits";
 import { dressBoxes } from "./dress";
-import { expirePackNodes, migrateStoryPacks, anyaInviteReady, rileyInviteReady, invitePrevResolved, getAnyaHomeMode } from "./story-packs";
+import { expirePackNodes, migrateAct1V42b, migrateStoryPacks, anyaInviteReady, rileyInviteReady, invitePrevResolved, getAnyaHomeMode } from "./story-packs";
 import { ENEMIES, STATS, openDateLine, talkNode } from "./content";
 import { dreamEnemy, emptyRun, exitBlocked, floorOf, genFloor, type GridStats } from "./dungeon";
 import {
@@ -398,7 +398,7 @@ export function normalizeSave(save: Save): Save {
     !legacy &&
     tally === save.tally &&
     !stamped;
-  return migrateStoryPacks(drafted) as Save;
+  return migrateStoryPacks(migrateAct1V42b(drafted)) as Save;
 }
 
 function migrateCombat(combat: CombatState | null, save: Save): CombatState | null {
@@ -1297,6 +1297,14 @@ export function spawnPose(
   mark?: { x: number; z: number } | null,
 ): Pose {
   if (scene === "city" && mark) return { x: mark.x, z: mark.z, yaw: 0 };
+  if (scene === "city" && from) {
+    // GM444: leaving an interior returns Alex to its matching city door
+    // approach (ward picks cafe-vs-loft / edgewater-vs-Beverly), not the
+    // ward spawn. Approach sits 1.5 m street-side of the door prompt.
+    const door = DOORS.find((d) => d.scene === from && d.ward === ward)
+      ?? DOORS.find((d) => d.scene === from && !d.rank);
+    if (door) return { x: door.x, z: door.z + 1.5, yaw: Math.PI };
+  }
   if (scene === "city") {
     const w = wardById(ward || "south");
     return { x: w.x + 4, z: w.z, yaw: 0 };
@@ -1690,7 +1698,15 @@ const act9Resolved = (s: Save, n: number) =>
   Boolean(s.flags[`${act9Node(n)}_done`] || (n === 255 && s.flags.act9_s255_skipped));
 const act9ResumeWhen = (n: number) => (s: Save) =>
   act9Unlocked(s) && !s.flags.act10_s293_done && !act9Resolved(s, n) &&
-  (n === 217 || act9Resolved(s, n - 1));
+  (n === 217 || act9Resolved(s, n - 1)) &&
+  // Bug448: Hold On prose (act9_hold_on_1..5) unfinished blocks the 256
+  // resume; the hold-on trigger below replays it instead. BT342 stands:
+  // 255 stays skipped, never done, never replayed.
+  !(n === 256 && holdOnPending(s));
+/** Bug448: Hold On chosen (255 skipped) but its prose chain not finished. */
+export const holdOnPending = (s: Save) =>
+  Boolean(s.flags.act9_s255_skipped && !s.flags.act9_hold_on_done && !s.flags.act10_s256_done);
+export const holdOnResumeWhen = (s: Save) => act9Unlocked(s) && holdOnPending(s);
 const homeWhen = (node: string, prereq: (s: Save) => boolean) => (s: Save) =>
   (prereq(s) || Boolean(s.flags[node])) && !homeResolved(s, node);
 
@@ -1809,6 +1825,15 @@ export function activeStoryScene(save: Save): ActiveStoryScene | null {
       playableScene: h.scene, x: h.x, z: h.z,
     });
   }
+  if (holdOnResumeWhen(save)) {
+    // Bug448: first unfinished is the Hold On chain, not 256 (255 skipped).
+    candidates.push({
+      scene: 256, node: "act9_hold_on_1", triggerId: "act9-hold-on-resume",
+      title: ACT9_10_SCENES.find((r) => r.scene === 256)?.title ?? "Scene 256",
+      label: `${ACT9_10_SCENES.find((r) => r.scene === 256)?.title ?? "Scene 256"} (Scene 256)`,
+      place: "basement", playableScene: "basement", x: -1.2, z: 0.6,
+    });
+  }
   for (let n = 217; n <= 293; n++) {
     if (!act9ResumeWhen(n)(save)) continue;
     const title = ACT9_10_SCENES.find((r) => r.scene === n)?.title ?? `Scene ${n}`;
@@ -1829,6 +1854,8 @@ export function activeStoryScene(save: Save): ActiveStoryScene | null {
  * same activeStoryScene resolver as objective/map/Journal (GM321-326). */
 export const INTERIOR_POINTER_SCENES: readonly SceneId[] = [
   "basement", "store", "theater", "laundry", "cafe", "argyle", "track", "wells", "edgewater",
+  // GM441: crossroads story triggers get the same pointer agreement.
+  "crossroads",
 ];
 export type InteriorStoryPointer = {
   scene: number; title: string; label: string; playableScene: SceneId;
@@ -2004,6 +2031,9 @@ export function interacts(scene: SceneId): Interact[] {
         id: n === 217 ? "act9-entry" : `act9-resume-${n}`, x: -1.2, z: 0.6,
         label: "The crack — deeper", when: act9ResumeWhen(n), run: "talk" as const, node: act9Node(n),
       })),
+      // Bug448: reload during Hold On prose resumes act9_hold_on_1..5.
+      { id: "act9-hold-on-resume", x: -1.2, z: 0.6, label: "The crack — deeper",
+        when: holdOnResumeWhen, run: "talk" as const, node: "act9_hold_on_1" },
       {
         id: "up",
         x: 0,

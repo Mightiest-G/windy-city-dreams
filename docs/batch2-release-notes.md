@@ -292,3 +292,35 @@ tests + 55/55 TS (clean-box; with local GLBs 565 pass / 0 skip);
 Cloudflare build dist 8,219,672 bytes, 0 GLBs/audio; Anya BT 54/0/2
 todo; Riley 37/37; locks 9/9; release-check --run all steps passed.
 Browser/FPS/screenshot QA not run. Alex shoulder R2 upload pending.
+
+## Batch #6 tasks 441–460 (rc30-tasks441-460)
+Build tag `rc30-tasks441-460`. Slice 3 world/interiors/doors/map/pointer
+agreement (`scripts/batch6-tasks441-460.test.mjs`) + Bug Triage 441–460:
+gift-met in-person only (Scene 48 Alex-alone and Olivia 67 phone excluded;
+61/75/78 and six Act II in-person done flags count; affinity alone never),
+runChoice missing-node guard, release-check both npm-test summary blocks
++ required `.output` + Vite-only warning scan, PanelShell confirm-open
+document-wide alertdialog selector, Scene 65 pass-chain and Hold On
+prose resume after reload (BT342: 255 skipped, never replayed), HUD
+short-landscape minimap/stick shrink and portrait label wrap +
+Talk/Next phase/Pause right rail, audio error log / one-shot cap+reuse /
+visibility resume / hidden no-op / crossfade pause preservation,
+gamepad D-pad panel scope, HOTDOG_2780_SLOT/PARKS_SAMPLE_ON dedupe
+(false/unplaced), /bronzeville 404 on non-loopback hosts,
+migrateAct1V42b marker in normalizeSave (zero affinity change).
+Bug449: rc24 collapsed-chain saves are indistinguishable from legacy
+partial saves (identical flags: chain done, last covered not done, no
+completion stamp, nothing later), so normalizeSave keeps replaying the
+chain rather than risk losing legacy covered prose — documented for
+Gabriel, no behavior change. Alex shoulder R2 upload still pending
+(approval 15, not uploaded). Measured at rc30: tsc clean; new slice file 36/36; npm test 601 pass /
+0 skip / 0 fail script tests + 55/55 TS (local GLBs present; clean-box
+597 pass / 4 skip expected); Cloudflare build dist 8,228,189 bytes and
+.output 8,278,848 bytes, 0 GLBs, 0 mp3/wav/ogg in either; Anya BT
+54 pass / 0 fail / 2 todo; Riley BT 37/37; dec19 locks 9/9;
+release-check --run all steps passed (check:auth indeterminate exit 2).
+Bug450/451 HUD fixes are UNVERIFIED by screenshot: headless Chromium
+(/opt/meta-chromium/chrome via Playwright) fails to launch in this
+environment ("Target page, context or browser has been closed"), so
+844x390 / 390x844 screenshots could not be taken; verified by unit
+tests + CSS/source only.

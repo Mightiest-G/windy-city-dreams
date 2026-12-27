@@ -118,8 +118,12 @@ test("BT341 collapsed legacy partial replays; post-rc24 completion and legacy-la
 // ---- Bug Triage 342/343/346: Act IX/X resume ----
 test("BT342 Hold On 255 skipped never replays; exactly one resume; Let Her Go unchanged", () => {
   const hold = { act9_s255_skipped: true };
-  assert.deepEqual(resumeIds(act9Through(254, hold)), ["act9-resume-256"], "after Hold On + 254");
-  assert.equal(L.activeStoryScene(mk(act9Through(254, hold)))?.scene, 256, "pointer not back at 255");
+  // Bug448: Hold On prose unfinished resumes act9_hold_on_1, not 256;
+  // BT342 preserved: 255 skipped, never replayed.
+  assert.deepEqual(resumeIds(act9Through(254, hold)), ["act9-hold-on-resume"], "no 255/256 resume during Hold On prose");
+  assert.ok(L.interacts("basement").some((i) => i.id === "act9-hold-on-resume" && i.when(mk(act9Through(254, hold)))), "hold-on resume live");
+  assert.equal(L.activeStoryScene(mk(act9Through(254, hold)))?.node, "act9_hold_on_1", "pointer at Hold On, not 255");
+  assert.deepEqual(resumeIds(act9Through(254, { ...hold, act9_hold_on_done: true })), ["act9-resume-256"], "Hold On done -> 256");
   assert.deepEqual(resumeIds(act9Through(256, hold)), ["act9-resume-257"], "after 256 done");
   assert.deepEqual(resumeIds(act9Through(270, hold)), ["act9-resume-271"], "after 270 done");
   assert.deepEqual(resumeIds(act9Through(255)), ["act9-resume-256"], "Let Her Go: 255 done -> 256");
@@ -507,7 +511,7 @@ test("GM351 Pause order Resume/Save/Load/Settings/Journal/Bonds/Quit + unsaved c
 // ---- GM352/353: Save/Load ----
 test("GM352 loading a slot restores scene, flags, affinity, gear, bag exactly", () => {
   mem.clear(); SET.saveSettings(SET.DEFAULT_SETTINGS);
-  const save = { ...mk({ act3_s078_done: true, amber_met: true, anya_pre52_build: true, riley_pre65_build: true }, {
+  const save = { ...mk({ act3_s078_done: true, amber_met: true, anya_pre52_build: true, riley_pre65_build: true, act1_v42b_build: true }, {
     scene: "cafe", day: 9, slot: "evening", money: 123,
     affinity: { ...C.freshSave().affinity, amber: 77, riley: -12 },
     gear: { ...DR.emptyGear(), weapon: "sword", head: "cap" },
@@ -715,8 +719,8 @@ test("GM359 zoom-2 labels are real neighborhood names, no invented Ave/St suffix
 
 // ---- GM360: slice checks ----
 test("GM360 build tag current + README + release notes section", () => {
-  assert.equal(BUILD_TAG, "rc29-tasks421-440");
-  assert.ok(read("README.md").includes("rc29-tasks421-440"));
+  assert.equal(BUILD_TAG, "rc30-tasks441-460");
+  assert.ok(read("README.md").includes("rc30-tasks441-460"));
   const notes = read("docs/batch2-release-notes.md");
   assert.ok(notes.includes("rc24-tasks321-340"), "rc24 history kept");
   assert.ok(notes.includes("rc25-tasks341-360"), "rc25 history kept");

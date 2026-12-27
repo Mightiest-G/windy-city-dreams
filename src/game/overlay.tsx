@@ -67,10 +67,10 @@ import {
 } from "./conversation-log";
 import { BUILD_TAG } from "./build";
 import { canGiveGift, giftsFor } from "./gifts";
-import { padBackAction, padNavAction, pressedEdges, focusNextIndex } from "./gamepad-nav";
+import { padBackAction, padNavAction, padScopeSelector, pressedEdges, focusNextIndex } from "./gamepad-nav";
 import { uiTransitionMs } from "./reduce-motion";
 import { listSlots, newestSlot, slotHeader, saveSlotLabel, slotActions, type SlotId, type SlotState } from "./save-slots";
-import { PANEL_TABS, panelTabKey, signedAffinity, bondPct, BOND_TICKS, bondUnlocks, nextBondGate, bondHistory, type PanelTabId } from "./bonds";
+import { PANEL_TABS, confirmDialogOpen, panelTabKey, signedAffinity, bondPct, BOND_TICKS, bondUnlocks, nextBondGate, bondHistory, type PanelTabId } from "./bonds";
 import { journalEntries } from "./journal-notes";
 import { paginatePostWheel, pagerNext, pagerPrev, pagerState } from "./post-wheel";
 import { activeStoryScene, compassTo, interiorStoryPointer } from "./logic";
@@ -219,7 +219,7 @@ function PanelShell({
         list[(i + (e.shiftKey ? list.length - 1 : 1)) % list.length]?.focus();
         return;
       }
-      const confirmOpen = Boolean(sectionRef.current?.querySelector('[role="alertdialog"]'));
+      const confirmOpen = confirmDialogOpen(document); // Bug445: document-wide, same selector everywhere
       const next = panelTabKey(e.code, tab, e.ctrlKey || e.metaKey || e.altKey, confirmOpen);
       if (next && next !== tab) { e.preventDefault(); setMode(next); }
     };
@@ -228,7 +228,7 @@ function PanelShell({
   }, [tab, setMode]);
   return (
     <div className="safe-pad pointer-events-auto absolute inset-0 flex items-end justify-center bg-scrim sm:items-center" data-panel-shell>
-      <section ref={sectionRef}
+      <section ref={sectionRef} data-pad-scope={tab}
         role="dialog" aria-modal="true" aria-labelledby="panel-title"
         style={{ animationDuration: `${uiTransitionMs("panel", reduceMotion)}ms` }}
         className={`ui-enter flex max-h-[94dvh] w-full flex-col rounded-card border border-line-strong bg-ink-2 ${wide ? "max-w-5xl" : "max-w-3xl"}`}
@@ -328,7 +328,7 @@ function Analog({
   };
   return (
     <div
-      className="pointer-events-auto h-28 w-28 touch-none rounded-full border border-line bg-ink/80"
+      className="hud-stick pointer-events-auto h-28 w-28 touch-none rounded-full border border-line bg-ink/80"
       aria-label={label}
       onPointerDown={(e) => {
         e.stopPropagation();
@@ -438,7 +438,7 @@ function Title({ started }: { started: boolean }) {
     ? `${saveSlotLabel(newest.id)} · ${slotHeader(newest.record)}`
     : started ? `Day ${save.day} · ${slotLabel(save.slot)}` : null;
   return (
-    <div className="pointer-events-none absolute inset-0 flex items-end p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-8">
+    <div data-pad-scope="title" className="pointer-events-none absolute inset-0 flex items-end p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-8">
       <section className="pointer-events-auto max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-card border border-line bg-ink p-5 sm:p-7">
         <p className="text-sm tracking-widest text-amber uppercase">{actTitle(save)}</p>
         <h1 className="mt-2 font-display text-4xl leading-tight text-paper sm:text-5xl">
@@ -1444,7 +1444,7 @@ function WakingMinimap({ hood, label, pos }: { hood: Hood | null; label: string;
   const pointerPt = active && pointer ? minimapPoint(active.x, active.z, centre) : null;
   return (
     <button type="button" onClick={() => setMode("map")} aria-label={`Minimap, ${place}.${pointer && active ? ` Story scene ${active.scene} is ${pointer.label}.` : ""} Open city map`}
-      className="pointer-events-auto relative h-28 w-28 shrink-0 overflow-hidden rounded-card border border-line-strong bg-ink/95 text-left sm:h-[200px] sm:w-[200px]">
+      className="hud-minimap pointer-events-auto relative h-28 w-28 shrink-0 overflow-hidden rounded-card border border-line-strong bg-ink/95 text-left sm:h-[200px] sm:w-[200px]">
       <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden>
         <rect width="100" height="100" fill="#1c2430" />
         {[0, 25, 50, 75, 100].map((n) => (
@@ -1474,7 +1474,7 @@ function WakingMinimap({ hood, label, pos }: { hood: Hood | null; label: string;
           fill="#e2a04a" stroke="#141820" strokeWidth="0.8" />
       </svg>
       <span className="absolute top-1 right-2 text-sm font-bold text-paper">N ↑</span>
-      <span className="absolute bottom-1 left-2 max-w-[70%] truncate rounded-chip bg-ink/85 px-1 text-sm text-paper">{place}{pointer && active ? ` · ★${active.scene} ${pointer.label}` : ""}</span>
+      <span className="hud-minimap-label absolute bottom-1 left-1 max-w-[calc(100%-3.75rem)] rounded-chip bg-ink/85 px-1 text-sm leading-tight break-words text-paper">{place}{pointer && active ? ` · ★${active.scene} ${pointer.label}` : ""}</span>
       <span className="absolute right-1 bottom-1 rounded-chip bg-amber px-1 text-sm font-medium text-ink">Map ⤢</span>
     </button>
   );
@@ -2625,7 +2625,7 @@ function PausePanel() {
     return true;
   });
   return (
-    <div className="pointer-events-auto absolute inset-0 grid place-items-center overflow-y-auto bg-ink/70 p-3">
+    <div data-pad-scope="pause" className="pointer-events-auto absolute inset-0 grid place-items-center overflow-y-auto bg-ink/70 p-3">
       {view === "save" || view === "load" ? (
         <SaveLoadPanel kind={view} back={() => setView("menu")} />
       ) : view === "settings" ? (
@@ -2749,7 +2749,7 @@ export function Overlay() {
       if (st.mode !== "play") return;
       if (cityLoading()) return;
       // Panel binds (task 22): M opens the waking Map, L does not; Ctrl/Meta/Alt ignored.
-      const panel = panelKeyAction(e, st.settings, { confirmOpen: Boolean(document.querySelector('[role="alertdialog"]')) });
+      const panel = panelKeyAction(e, st.settings, { confirmOpen: confirmDialogOpen(document) });
       if (panel) st.setMode(panel);
     };
     window.addEventListener("keydown", onKey);
@@ -2814,8 +2814,8 @@ export function Overlay() {
           }
           // Dialogue/pop-up/Results navigate only their own card (never the Log
           // button — View opens the log — and never HUD/toast buttons behind it).
-          const scoped = ["dialogue","popup","results"].includes(st.mode);
-          const root = scoped ? document.querySelector(`[data-pad-scope="${st.mode}"]`) : document.querySelector(".game-root");
+          // Bug457: focus stays inside the open panel's [data-pad-scope].
+          const root = document.querySelector(padScopeSelector(st.mode)) ?? document.querySelector(".game-root");
           const els = [...(root?.querySelectorAll<HTMLElement>("button:not([disabled]):not([data-pad-skip])") ?? [])]
             .filter((e) => e.offsetParent !== null);
           if (!els.length) continue;
@@ -2873,7 +2873,7 @@ export function Overlay() {
       {playing && mode !== "dialogue" && mode !== "combat" && (
         <>
           <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2 pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] sm:p-3 sm:pr-[max(0.75rem,env(safe-area-inset-right))] sm:pl-[max(0.75rem,env(safe-area-inset-left))]" data-hud="top">
-            <div className={`pointer-events-auto max-w-[10.5rem] rounded-card border border-line bg-ink/95 p-2 sm:max-w-[14rem] sm:p-3 ${save.scene === "dungeon" ? "invisible" : ""}`}>
+            <div data-hud="status" className={`hud-status pointer-events-auto max-w-[10.5rem] rounded-card border border-line bg-ink/95 p-2 sm:max-w-[14rem] sm:p-3 ${save.scene === "dungeon" ? "invisible" : ""}`}>
               <p className="mb-1 text-sm tracking-widest text-amber uppercase" data-hud="act">{actTitle(save)}</p>
               <p className="font-display text-base leading-none sm:text-xl">
                 {calendar(save.day).short}
@@ -3059,6 +3059,11 @@ export function Overlay() {
             </div>
             <div className="flex flex-col items-end gap-2">
               <nav aria-label="Panels" className="pointer-events-auto flex flex-col gap-2 sm:hidden" data-hud="right-rail">
+                {/* Bug451: portrait keeps Talk / Next phase / Pause reachable
+                    (the actions row is sm+ only). */}
+                <Btn onClick={() => interactNearest()}>Talk</Btn>
+                {!isLate(save.slot) && <Btn onClick={passHour}>Next phase</Btn>}
+                <Btn onClick={() => setMode("pause")}>Pause</Btn>
                 <Btn onClick={() => setMode("phone")}>Phone{unread ? " · new" : ""}</Btn>
                 <Btn onClick={() => setMode("map")}>Map</Btn>
                 <Btn onClick={() => setMode("journal")}>Journal</Btn>

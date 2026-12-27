@@ -82,8 +82,10 @@ export const gateTurnAway = (affinity: number, gate: number) => affinity < gate;
 export const expiredOnSleep = (day: number, finishBy?: number, mandatory?: boolean) =>
   !mandatory && finishBy != null && day > effectiveFinishBy(finishBy)!;
 // Diner-mall v3: parks OFF, WCD-2780 held, GLBs on R2 nested models/{diner,storefronts,parks}/
-export const PARKS_SAMPLE_ON = false;
-export const HOTDOG_2780_SLOT = { id: "WCD-2780", url: null as string | null, sha256: null as string | null };
+// Bug458: single source of truth in storefront-assets.ts; re-exported here
+// so pack callers keep one import. PARKS_SAMPLE_ON stays false and the
+// WCD-2780 slot stays unplaced (url/sha256 null) until Gabriel releases it.
+export { PARKS_SAMPLE_ON, HOTDOG_2780_SLOT } from "./storefront-assets";
 export const DINER_MALL = {
   diner: { id: "WCD-2774", block: [-1, -1], front: [-43.56, -55.44], yaw: Math.PI, hood: "north-7" },
   mall: { id: "WCD-2776", block: [3, 3], front: [130.68, 118.8], yaw: Math.PI },
@@ -138,6 +140,15 @@ export function expirePackNodes<T extends PackSave>(save:T,effectiveDay=save.day
    delete flags.anya_room; flags.anya_home_turnaway=true;flags.anya_home_done=true;flags.anya_room_done=true;changed=true;}
  }
  const tally=(packNoShows||flags.anya_home_turnaway)&&save.tally?{...save.tally,...(flags.anya_home_turnaway?{skippableAttended:[...new Set([...(save.tally.skippableAttended??[]),52])]}:{}),noShows:(save.tally.noShows??0)+packNoShows,today:{...(save.tally.today?.day===effectiveDay?save.tally.today:{day:effectiveDay,dreamPhases:0,skipped:false}),skipped:packNoShows?true:(save.tally.today?.skipped??false)}}:packNoShows&&save.tally?{...save.tally,noShows:(save.tally.noShows??0)+packNoShows,today:{...(save.tally.today?.day===effectiveDay?save.tally.today:{day:effectiveDay,dreamPhases:0,skipped:false}),skipped:true}}:save.tally; return changed?{...save,flags,affinity,tally}:save;
+}
+export const ACT1_V42B_BUILD_FLAG="act1_v42b_build";
+/** Bug460: Act I v4.2b migration, ported into normalizeSave's chain.
+ * Marker-only: stamps act1_v42b_build once so a pre-v4.2b save is examined
+ * exactly once. Zero affinity change, no scene flags set or cleared —
+ * Act I outcomes already recorded stand as played. */
+export function migrateAct1V42b<T extends PackSave>(save:T):T{
+ if(save.flags[ACT1_V42B_BUILD_FLAG])return save;
+ return {...save,flags:{...save.flags,[ACT1_V42B_BUILD_FLAG]:true}};
 }
 export function migrateStoryPacks<T extends PackSave>(save:T):T{
  const flags={...save.flags};

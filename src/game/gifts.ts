@@ -71,11 +71,22 @@ const GIFT_NAMES: Record<CharacterId, string> = {
  * legacy save that already recorded a gift to her. Phone-only contact and
  * affinity alone do not count (story-batch5 A7 / bug-406 dedupe). */
 const MET_FLAGS: Record<CharacterId, readonly string[]> = {
-  riley: ["riley_date_done", "riley_honest", "riley_bit"],
-  amber: ["amber_date_done"], lily: ["lily_date_done"],
-  anya: ["anya_room_done", "anya_met"], jess: ["jess_room_done", "jess_met"],
-  sarah: ["sarah_room_done", "sarah_met"], olivia: ["olivia_room_done", "olivia_met"],
+  // Bug441/442: six Act II in-person done flags count for legacy saves
+  // without a tally (amber_lookbook/amber_failed, jess_door, sarah_flyers,
+  // riley_home, lily_bench). Olivia's scene 67 is a phone call
+  // (olivia_criticism_done) and never counts; affinity alone never counts.
+  riley: ["riley_date_done", "riley_honest", "riley_bit", "riley_home_done"],
+  amber: ["amber_date_done", "amber_lookbook_done", "amber_failed_done"],
+  lily: ["lily_date_done", "lily_bench_done"],
+  anya: ["anya_room_done", "anya_met"],
+  jess: ["jess_room_done", "jess_met", "jess_door_done"],
+  sarah: ["sarah_room_done", "sarah_met", "sarah_flyers_done"],
+  olivia: ["olivia_room_done", "olivia_met"],
 };
+/** Bug441: owned scenes that are NOT an in-person meeting — Scene 48 is
+ * Alex alone at Sarah's speech, Scene 67 is Olivia's phone call. Scenes
+ * 61 (Jess), 75 (Lily) and 78 (Amber) are in person and still count. */
+const NOT_MET_SCENES = new Set([48, 67]);
 export function hasMetWoman(
   save: Partial<Pick<Save, "tally" | "flags" | "ranks">>,
   who: CharacterId,
@@ -85,7 +96,7 @@ export function hasMetWoman(
   if (save.tally?.firstMet?.includes(who) || f[`met_${who}`] || f[`gift_given_${who}`]) return true;
   if (MET_FLAGS[who].some((k) => f[k])) return true;
   // Numbered scene she owns completed (bug421: Scene 78 Amber in person).
-  return Object.entries(SCENE_WHO).some(([n, owners]) => owners.includes(who) &&
+  return Object.entries(SCENE_WHO).some(([n, owners]) => !NOT_MET_SCENES.has(Number(n)) && owners.includes(who) &&
     Object.keys(f).some((k) => f[k] && k.endsWith(`_s${String(n).padStart(3, "0")}_done`)));
 }
 

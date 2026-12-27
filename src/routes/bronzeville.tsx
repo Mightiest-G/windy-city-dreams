@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { bronzevilleAllowed } from "@/game/bronzeville-stage";
 
@@ -9,7 +9,16 @@ const View = lazy(() =>
   import("@/game/bronzeville-stage-view").then((m) => ({ default: m.BronzevilleStageView })),
 );
 
-export const Route = createFileRoute("/bronzeville")({ component: Bronzeville });
+export const Route = createFileRoute("/bronzeville")({
+  // Bug459: outside dev (non-loopback host) this staging route is a 404,
+  // not a rendered page. The component keeps the "Not available." fallback
+  // for any path that reaches it without beforeLoad (SSR first paint).
+  beforeLoad: () => {
+    if (typeof window !== "undefined" && !bronzevilleAllowed(window.location.hostname))
+      throw notFound();
+  },
+  component: Bronzeville,
+});
 
 function Bronzeville() {
   const [state, setState] = useState<"wait" | "ok" | "no">("wait");

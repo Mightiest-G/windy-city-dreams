@@ -41,6 +41,14 @@ export const PANEL_TABS = [
   { id: "bonds", label: "Bonds", key: "B" },
 ] as const;
 export type PanelTabId = (typeof PANEL_TABS)[number]["id"];
+/** Bug445: one confirm-open detection everywhere — any [role="alertdialog"]
+ * in the document (PanelShell, Pause, Title, Map travel), not only inside
+ * the panel section that happens to own the key handler. */
+export const CONFIRM_DIALOG_SELECTOR = '[role="alertdialog"]';
+export function confirmDialogOpen(root: { querySelector: (sel: string) => unknown } | null | undefined): boolean {
+  return Boolean(root?.querySelector(CONFIRM_DIALOG_SELECTOR));
+}
+
 /** Q/E (and LB/RB) cycle; P/M/J/B jump. Returns null for other keys / modifiers. */
 export function panelTabKey(code: string, current: PanelTabId, mods = false, confirmOpen = false): PanelTabId | null {
   // GM395: panel tab shortcuts never fire while a confirm dialog is open.
