@@ -435,7 +435,63 @@ export function endingChecks(save: Save): { id: EndingId; pass: boolean; why: st
   ];
 }
 
-/** Summary card the ending flow shows (task 91): mechanics summary + canon epilogue prose only where it exists. */
+/**
+ * Short epilogues (Gabriel approval 2026-12-26): one per per-woman ending
+ * (21) plus SIGMA / LONER / LOSER. TRUE keeps the canon finale prose.
+ * Canon voice, short by design; the summary lines above them stay mechanics.
+ */
+export const EPILOGUES: Readonly<Partial<Record<Ending25Id, string>>> = {
+  SIGMA:
+    "The money came first and stayed first. Alex's name opened doors his basement never could, and every room he bought his way into stayed exactly as warm as he paid for. He told himself that was the point. Some nights, checking the balance like a pulse, he almost believed it.",
+  LONER:
+    "The dream got the best hours and the waking world got the leftovers. Alex learned every corridor of the other Chicago and forgot how to answer a text in this one. The women stopped asking. The crack in the plaster never did.",
+  LOSER:
+    "A year of almost. Almost out of the basement, almost somebody, almost loved. Alex kept the receipts for a life he meant to start, and the city, which does not wait, went on without asking him twice.",
+  "riley-good":
+    "Riley still films everything, but the camera goes in the bag when Alex asks, and he learned to ask like a person instead of a warning. Her rough cuts get his first watch and her worst days get his whole evening. Chicago looks good on them. She has the footage to prove it.",
+  "riley-neutral":
+    "Riley kept the channel and Alex kept his distance, and the space between those two facts is where they live now. She sends him links. He watches all of them. Neither of them calls it what it almost was.",
+  "riley-bad":
+    "Riley stopped sending the rough cuts. Somewhere out there a video Alex will never see has a comment section that loves her the way he kept failing to. He does not search for it. That is the closest thing to growth he managed.",
+  "amber-good":
+    "Amber's line took off and Alex was in the room for it — not as a model, not as a pitch, just the hour she kept sparing until it became the hour she protected. She still bills for jokes. His are free, and she hates how much she likes that.",
+  "amber-neutral":
+    "Amber got her empire and Alex got a standing invitation he never quite uses right. Coffee, no tape, twice a year. She respects him. She said so once, like it cost her money.",
+  "amber-bad":
+    "Amber closed the book on Alex the way she closes a bad quarter: fast, final, no sentiment in the ledger. Her name is on buildings now. His is not in her phone.",
+  "lily-good":
+    "Lily asks for company now without calling it a favor, and Alex shows up without turning it into a rescue. The machines finish. The sorry stays in the detergent. Some evenings that is the whole victory, and it is enough for both of them.",
+  "lily-neutral":
+    "Lily steadied her life mostly on her own, which she will tell you was the point. Alex folds when asked. She asks less than she used to. They are kind to each other in the way people are when the timing was the problem.",
+  "lily-bad":
+    "Lily learned to stop apologizing to Alex by stopping talking to him. The last sorry she ever sent him was for bothering him at all. He read it three times and answered none of them right.",
+  "anya-good":
+    "Anya plays finished songs now, and unfinished ones, and Alex is the room she tries both in. The walk-up on Argyle has two toothbrushes and a setlist on the fridge. She never did introduce anyone else. She introduced him.",
+  "anya-neutral":
+    "Anya's band became a band. Alex hears about the good shows a week after, from people who were there. She still sends him demos sometimes. He still listens all the way through. It is a friendship with the volume turned down.",
+  "anya-bad":
+    "Anya stopped sending songs. Whatever she is playing now, she plays it for rooms that never asked it to pay. Alex walks past Argyle sometimes and does not slow down. He tells himself that is respect.",
+  "jess-good":
+    "Jess still runs the split again, but now somebody is at the fence with water and no speech. Alex learned her language: show up, keep time, do not flinch at the hard days. She calls that love. She is not wrong.",
+  "jess-neutral":
+    "Jess made the team, made the standard, made a life that runs on time. Alex gets a text on race days and sends one back. Half-efforts became honest distance, and she respects the honesty more than she ever respected the effort.",
+  "jess-bad":
+    "Jess cut Alex the way she cuts a bad split: no meeting, no appeal. She needed someone who could handle it. He could not say so until she had already stopped asking.",
+  "sarah-good":
+    "Sarah still works the long hours, but the corner on Wells has two chairs now and she saves him the one facing the street. Duty, said like a schedule — and Alex is on it, in ink, a noun and not a speech.",
+  "sarah-neutral":
+    "Sarah's campaign became a career and Alex became a name she trusts in a crisis. They are allies, which she values, and almost more, which neither of them schedules. The city got the best of both of them.",
+  "sarah-bad":
+    "Sarah stopped trusting Alex with anything that mattered, then with anything at all. She still protects the city. She just made sure he was never again one of the people she had to protect it from.",
+  "olivia-good":
+    "Olivia's smaller place has a door Alex is allowed past now — boxes, bare walls, all of it. She still says don't get comfortable. She says it while making room on the couch, which for Olivia is a love language and a surrender.",
+  "olivia-neutral":
+    "Olivia rebuilt on her own terms and lets Alex witness exactly as much as she decides. Twenty minutes became an hour, sometimes. She respects the angle he never took. It is not trust. It is the doorway trust would use.",
+  "olivia-bad":
+    "Olivia made sure Alex only ever saw the doorway, and then she changed the locks on the whole street. Admiration spends. His ran out. She does not look at boxes anymore, and she does not look at him.",
+};
+
+/** Summary card the ending flow shows (task 91): mechanics summary + epilogue (canon finale for TRUE, short approved epilogue otherwise). */
 export type EndingCard = {
   ending25: Ending25Id | null;
   id: EndingId;
@@ -445,9 +501,9 @@ export type EndingCard = {
   validEndNotLoss: boolean;
   /** Mechanics summary lines (affinity/band/day/money/choice). Never invented story prose. */
   lines: string[];
-  /** Canon epilogue prose: only the group finale 288-293 (TRUE). Empty for every GAP ending. */
+  /** Epilogue prose: canon group finale 288-293 (TRUE) or the short approved epilogue. */
   epilogue: { scene: number; title: string; lines: string[] }[];
-  /** Set when no canon epilogue prose exists for this ending (per-woman / SIGMA / LONER / LOSER / stays-asleep). */
+  /** Set only when no ending was picked (nobody met); null for every real ending. */
   gap: string | null;
   returnLabel: "Return to Title";
 };
@@ -469,6 +525,7 @@ export function endingCard(result: EndingResult, save: Save): EndingCard {
   lines.push(`Day ${save.day} · $${save.money}.`);
   if (result.variant) lines.push(`Variant: stays asleep (replaces scenes ${STAYS_ASLEEP.replacesScenes[0]}-${STAYS_ASLEEP.replacesScenes[STAYS_ASLEEP.replacesScenes.length - 1]}).`);
   const canonFinale = result.id === "TRUE" && !result.variant;
+  const short = !canonFinale && result.ending25 ? EPILOGUES[result.ending25] : undefined;
   return {
     ending25: result.ending25,
     id: result.id,
@@ -476,8 +533,12 @@ export function endingCard(result: EndingResult, save: Save): EndingCard {
     variant: result.variant,
     validEndNotLoss: true,
     lines,
-    epilogue: canonFinale ? finaleProse() : [],
-    gap: canonFinale ? null : EPILOGUE_GAP,
+    epilogue: canonFinale
+      ? finaleProse()
+      : short
+        ? [{ scene: 0, title: `${row?.label ?? result.ending25} — epilogue`, lines: [short] }]
+        : [],
+    gap: canonFinale || short ? null : EPILOGUE_GAP,
     returnLabel: "Return to Title",
   };
 }

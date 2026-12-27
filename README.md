@@ -1,6 +1,6 @@
 # Windy City Dreams
 
-Build tag: `rc25-tasks341-360` (Bug Triage 341–349 + batch 5 tasks 341–360: collapsed-chain replay, Act IX/X resume, story-door resident guard, combat lock/turn order/status, checkpoints, equipment/inventory, Pause/Save/Load, accessibility, gamepad, audio catalog, camera, city-map labels).
+Build tag: `rc26-tasks361-380` (Gabriel approvals 2026-12-26 + batch 5 tasks 361-380: scene 65 Riley home pass, Alexa Hold On prose, short epilogues, ADAPTED Olivia turn-away display, GAP splits documented, legacy padding stripped, generous finish-by, gift catalogue $25-$150 / 1 per woman per 5 days, E2E simulations + reachability report).
 
 Game code (`src/`, `package.json`). Assets (models/audio/art) live on Cloudflare R2
 bucket `windy-city-dreams-assets` and load at runtime — not in this repo. See `docs/`

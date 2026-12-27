@@ -238,6 +238,8 @@ export type Save = {
   phoneChoices: Record<string, string>;
   /** GM333: phone beats opened/read (beat id -> true). Absent on old saves = {}. */
   phoneRead?: Record<string, boolean>;
+  /** Gifts (2026-12-26): last day each woman received a gift; 1 per woman per 5 days (gifts.ts). Absent on old saves = never. */
+  giftLastDay?: Partial<Record<CharacterId, number>>;
   scene: SceneId;
   combat: CombatState | null;
   avoidCount: number;

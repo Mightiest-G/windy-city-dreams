@@ -12,9 +12,10 @@
 // both play exactly the gen prose, nothing invented. The Alexa choice at the
 // end of scene 254 (after Death's question, L9160) offers the canon labels
 // "Let her go" / "Hold on" (endings.data.ts ALEXA_CHOICE): Let her go plays
-// scene 255's verbatim prose; Hold on has NO canon prose (Part 3 GAP), so it
-// skips 255 (act9_s255_skipped) straight to scene 256 — branch flags and the
-// existing chooseAlexa mechanics only (store.ts), no invented text.
+// scene 255's verbatim prose; Hold on plays the prose written under
+// Gabriel's 2026-12-26 approval (HOLD_ON_LINES below), skips 255
+// (act9_s255_skipped), then chains to scene 256. Branch flags and the
+// existing chooseAlexa mechanics (store.ts) are unchanged.
 //
 // Deliberately not wired here: the gen focus scores / Stay-Help-Leave pop-ups.
 // dialogue.gen.ts spec scenes stop at 77, so a wheel line for 217-293 could
@@ -64,8 +65,8 @@ export const ACT9_10_ENDING_NODE = ACT9_10_SCENE_NODES.find((n) => n.scene === 2
 export const ACT9_10_REVIEW = {
   summaryOnly: ACT9_10_SCENES.filter((s) => s.status === "summary-only").map((s) => s.scene),
   adapted: ACT9_10_SCENES.filter((s) => s.status === "adapted").map((s) => s.scene),
-  /** No Hold-on branch prose exists in canon (Part 3 GAP); none is invented. */
-  holdOnProseGap: true,
+  /** Hold-on prose written + wired 2026-12-26 (Gabriel approval); no longer a GAP. */
+  holdOnProseGap: false,
 } as const;
 
 function sceneLines(s: Act910Scene, nextScene: Act910Scene | null): Record<string, Line> {
@@ -91,7 +92,7 @@ function sceneLines(s: Act910Scene, nextScene: Act910Scene | null): Record<strin
           },
           {
             label: "Hold on",
-            next: "act10_s256",
+            next: "act9_hold_on_1",
             effects: [
               { op: "flag", id: `${base}_done` },
               { op: "flag", id: "act9_s255_skipped" },
@@ -116,9 +117,45 @@ function sceneLines(s: Act910Scene, nextScene: Act910Scene | null): Record<strin
   return out;
 }
 
+/**
+ * Alexa "Hold on" prose (Gabriel approval 2026-12-26, canon voice): Alex
+ * refuses the toll, Alexa stays as a silent ember, the heart stays immune,
+ * and the coma runs two weeks longer (REFUSE_RULE). A valid story end, not
+ * a loss. Chains act9_hold_on_1 -> ... -> act10_s256.
+ */
+export const HOLD_ON_NODE = "act9_hold_on_1";
+export const HOLD_ON_LINES: Record<string, Line> = {
+  act9_hold_on_1: {
+    speaker: "Narration",
+    text: "I closed my hand around her light and did not throw. \u201cNo,\u201d I said, and my voice did not break this time. \u201cYou don't get her. You don't get to call it mercy and take the only voice that ever talked me off the ledge.\u201d",
+    next: "act9_hold_on_2",
+  },
+  act9_hold_on_2: {
+    speaker: "Alexa",
+    text: "Alex. Listen to me. That heart is not going to open for a man holding on to the key. You know what this costs.",
+    next: "act9_hold_on_3",
+  },
+  act9_hold_on_3: {
+    speaker: "Narration",
+    text: "I knew. The toll was never really a memory or an emotion. It was her, and Death had dressed the price up like a lesson so I would pay it and call myself healed. I swung the rod at the heart instead. It rang like a bell and did not crack. Immune. It would stay immune while I held her, and we both understood what that meant.",
+    next: "act9_hold_on_4",
+  },
+  act9_hold_on_4: {
+    speaker: "Narration",
+    text: "\u201cThen it stays shut,\u201d I told Death. \u201cAnd you stay hungry.\u201d The barge, the river, the whole grey machinery of it pulled back like a tide that had been refused. Alexa's glow steadied in my fist — smaller, quieter, an ember instead of a voice. She would not speak again. I had known that part too, and chosen it anyway.",
+    next: "act9_hold_on_5",
+  },
+  act9_hold_on_5: {
+    speaker: "Narration",
+    text: "Waking took two weeks longer than it should have. When I finally opened my eyes, the basement ceiling was the same, Mom was asleep in the chair, and something warm and silent rode in my pocket like a coal that refused to go out. I had not saved the world. I had not even saved myself, exactly. But I had not let go, and the life waiting for me upstairs was going to have to be lived with the ember in it.",
+    choices: [{ label: "Continue", next: "act10_s256", effects: [{ op: "flag", id: "act9_hold_on_done" }] }],
+  },
+};
+
 export const ACT9_10_LINES: Record<string, Line> = Object.assign(
   {},
   ...ACT9_10_SCENES.map((s, i) => sceneLines(s, ACT9_10_SCENES[i + 1] ?? null)),
+  HOLD_ON_LINES,
 );
 
 /**
@@ -143,7 +180,7 @@ export function resolveAct910Line(node: string, save: Save): Line | undefined {
       choices: [
         {
           label: "Continue",
-          next: hold ? "act10_s256" : "act9_s255",
+          next: hold ? "act9_hold_on_1" : "act9_s255",
           effects: [
             { op: "flag", id: "act9_s254_done" },
             ...(hold ? [{ op: "flag" as const, id: "act9_s255_skipped" }] : []),

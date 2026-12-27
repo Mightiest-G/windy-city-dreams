@@ -63,8 +63,8 @@ export const CANON_BONUS: Readonly<Record<CharacterId, number>> = {
 
 /**
  * LOCKED §7.1(h) L307, L321 + Canon §1/§5 (prose doc Part 3, tasks 81-82): the "Hold on" branch at
- * scenes 253-255. Hold on is a valid story end, not a loss and not a game over. Mechanics/flags only:
- * no canon Hold-on prose exists (Part 3 GAP) and none is invented in this build.
+ * scenes 253-255. Hold on is a valid story end, not a loss and not a game over. Hold-on prose was
+ * written and wired under Gabriel's 2026-12-26 approval (act9-10-nodes.ts act9_hold_on_*).
  */
 export const REFUSE_RULE = {
   /** Flags written on Hold on (L307; Part 3: ALEXA_CHOICE=hold, TRUE_LOCKED, DEATH_TOLL_TAKEN,
@@ -134,10 +134,11 @@ export const EXTRAS: Readonly<
   nightmareReject: { raw: 8, once: "perWoman", who: null, scenes: [184] },
   // Canon L201: Riley's posted video, once (scenes 152-154).
   rileyVideo: { raw: -20, once: "perWoman", who: ["riley"], scenes: [152, 153, 154] },
-  // Canon L211 / GDD 7.2(d): Gift +5, once per woman per act ($25 cost: canon proposal, GIFT_COST; not charged here).
+  // Canon L211 / GDD 7.2(d): Gift +5. Gabriel 2026-12-26: $25+ depending on the gift, variety catalogue,
+  // limit 1 gift per woman per 5 days (gifts.ts); the +5 stays.
   gift: { raw: 5, once: "perWomanPerAct", who: null, scenes: [] },
 };
-/** Canon L211 Gift price (proposal, not user-approved, GDD L437). Data only; nothing in the build sells a gift. */
+/** Canon L211 Gift floor price. Gabriel 2026-12-26 approved $25+ depending on the gift; see gifts.ts catalogue ($25-$150). */
 export const GIFT_COST = 25;
 
 /** §7.1(e) L269: the flag the Sacrifice ("Let her go") choice writes. */
@@ -267,9 +268,10 @@ export type Ending25Row = {
   label: string;
   /** Mechanics requirement, spoiler-safe (thresholds are system info, not story text). */
   requirement: string;
-  /** Canon epilogue prose exists only for the group finale (scenes 288-293, the TRUE epilogue).
-   * Every other ending is a flagged GAP: no canon epilogue text, none invented (Part 3). */
-  epilogue: "canon-finale" | "gap";
+  /** TRUE keeps the canon group finale (scenes 288-293). Every other ending
+   * carries a short epilogue written under Gabriel's 2026-12-26 approval
+   * (endings.ts EPILOGUES). */
+  epilogue: "canon-finale" | "short";
 };
 
 const WOMAN_LABEL: Record<CharacterId, string> = {
@@ -289,15 +291,15 @@ export const ENDINGS_25: readonly Ending25Row[] = [
     requirement: `Let her go at scenes 253-255 and all seven women at +${TRUE_RULE.minAffinityAll} or above`,
   },
   {
-    id: "SIGMA", kind: "special", label: "SIGMA ending", epilogue: "gap",
+    id: "SIGMA", kind: "special", label: "SIGMA ending", epilogue: "short",
     requirement: `$${SPECIAL_RULES.sigma.minMoney} held with no woman at +${SPECIAL_RULES.sigma.maxAnyAffinity} or above (proposal, pending Gabriel)`,
   },
   {
-    id: "LONER", kind: "special", label: "LONER ending", epilogue: "gap",
+    id: "LONER", kind: "special", label: "LONER ending", epilogue: "short",
     requirement: `At least ${Math.round(SPECIAL_RULES.loner.minDreamDayShare * 100)}% dream days, or ${SPECIAL_RULES.loner.minNoShowsOrLeaves} no-shows + Leaves (proposal, pending Gabriel)`,
   },
   {
-    id: "LOSER", kind: "special", label: "LOSER ending", epilogue: "gap",
+    id: "LOSER", kind: "special", label: "LOSER ending", epilogue: "short",
     requirement: `Day ${SPECIAL_RULES.loser.dayReached} with nothing significant built (proposal, pending Gabriel)`,
   },
   ...WOMEN.flatMap((woman) =>
@@ -309,7 +311,7 @@ export const ENDINGS_25: readonly Ending25Row[] = [
         band,
         label: `${WOMAN_LABEL[woman]} — ${BAND_LABEL[band]} ending`,
         requirement: BAND_REQUIREMENT[band],
-        epilogue: "gap",
+        epilogue: "short",
       }),
     ),
   ),
@@ -319,9 +321,9 @@ export const ENDINGS_25: readonly Ending25Row[] = [
 export const FINALE_SCENES: readonly number[] = [288, 289, 290, 291, 292, 293];
 /** Save flag prefix marking an ending as reached (Journal unlock): `ending_seen_<Ending25Id>`. */
 export const ENDING_SEEN_PREFIX = "ending_seen_";
-/** GAP notice shown instead of invented epilogue prose (Part 3: no canon per-woman/special epilogue). */
+/** Shown only when no ending was picked at all (nobody met): no epilogue exists for that. */
 export const EPILOGUE_GAP =
-  "GAP: no canon epilogue prose exists for this ending yet, so none is shown. The summary above is mechanics only, pending Gabriel-approved ending text.";
+  "No ending picked yet: Alex has not met anyone in person, so there is no epilogue to show. The summary above is mechanics only.";
 
 /**
  * HUD bond labels on -500..+500 (were Grok's 70/45/25/10/-5 on -20..100). The cut-offs are the GDD bands and nothing

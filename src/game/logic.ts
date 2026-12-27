@@ -30,6 +30,7 @@ import { COUNT_GROK_PROMISE_NOSHOWS, SAVE_VERSION, WOMEN } from "./endings.data"
 import { NO_SHOW_DELTA, applyAffinity, specScene } from "./dialogue";
 import { ACT_RANGES, ACT9_10_SCENES, actOf, grokScene } from "./scenes";
 import { SCENE_PLACES, sceneTriggerLabel, triggerScene } from "./scene-places";
+import { normalizeGiftLastDay } from "./gifts";
 import type {
   CharacterId,
   CombatState,
@@ -240,6 +241,12 @@ export function normalizeSave(save: Save): Save {
     if (slot === "night") slot = "late";
     flags.clock6 = true;
   }
+  // Legacy padding stripped 2026-12-26 (Gabriel approval): pending
+  // amber_return / lily_return / olivia_room triggers clear on load so no
+  // old save reopens them; *_done history flags stay.
+  delete flags.amber_return;
+  delete flags.lily_return;
+  delete flags.olivia_room;
   const stamped = Boolean(
     flags.dung_north || flags.dung_east || flags.dung_south || flags.dung_west,
   );
@@ -346,6 +353,7 @@ export function normalizeSave(save: Save): Save {
     dreamPool,
     play_seconds: Math.max(0, Math.floor(save.play_seconds ?? 0)),
     walkedCollectors: Array.isArray(save.walkedCollectors) && save.walkedCollectors.length ? save.walkedCollectors.filter((x) => typeof x === "string") : ["south-0"],
+    giftLastDay: normalizeGiftLastDay(save.giftLastDay),
     phoneRead: save.phoneRead && typeof save.phoneRead === "object"
       ? Object.fromEntries(Object.entries(save.phoneRead).filter(([, v]) => v === true))
       : {},
@@ -599,14 +607,8 @@ export function objective(save: Save): string {
   if (save.flags.lily_date && !save.flags.lily_date_done) {
     return "Lily is at the Avondale machines, still apologizing. Northwest on the L.";
   }
-  if (save.flags.lily_return && !save.flags.lily_return_done) {
-    return "Lily wants to try asking without the sorry. Northwest.";
-  }
   if (save.flags.amber_date && !save.flags.amber_date_done) {
     return "Amber is costing money by the minute. Loop café. Don't waste it.";
-  }
-  if (save.flags.amber_return && !save.flags.amber_return_done) {
-    return "Amber can spare an hour. There is no tape. Don't waste it.";
   }
   if (save.flags.anya_room && !save.flags.anya_room_done) {
     return "Anya's walk-up on Argyle. Don't clap, and don't ask the song to pay.";
@@ -616,9 +618,6 @@ export function objective(save: Save): string {
   }
   if (save.flags.sarah_room && !save.flags.sarah_room_done) {
     return "Sarah is off duty on Wells. A noun, not a speech.";
-  }
-  if (save.flags.olivia_room && !save.flags.olivia_room_done) {
-    return "Olivia's gate at Edgewater. Don't get comfortable.";
   }
   // GM322: a live Acts III-X story trigger outranks the generic
   // night/moth/mirror/date/rank fallbacks below (earlier specific
@@ -650,13 +649,10 @@ const OPEN_PROMISES: { who: CharacterId; open: string; done: string }[] = [
   { who: "anya", open: "anya_lake", done: "anya_lake_done" },
   { who: "anya", open: "anya_mic", done: "anya_mic_done" },
   { who: "lily", open: "lily_date", done: "lily_date_done" },
-  { who: "lily", open: "lily_return", done: "lily_return_done" },
   { who: "amber", open: "amber_date", done: "amber_date_done" },
-  { who: "amber", open: "amber_return", done: "amber_return_done" },
   { who: "anya", open: "anya_room", done: "anya_room_done" },
   { who: "jess", open: "jess_room", done: "jess_room_done" },
   { who: "sarah", open: "sarah_room", done: "sarah_room_done" },
-  { who: "olivia", open: "olivia_room", done: "olivia_room_done" },
 ];
 
 function pushJournal(save: Save, id: string, title: string, body: string) {
@@ -1605,9 +1601,8 @@ export const collapsedCompletionFlag = (n: number) => `collapsed_s${String(n).pa
 // Pre-321 A2-A4: Act VIII v4.3.3 gates (repair >= +40, Olivia home >= +20).
 // Turn-away resolves the gate scene, stamps explicit skip flags for the
 // follow-on set, scores 0, and the story continues at the next live scene.
-// The ADAPTED turn-away lines are loaded in story-loc.gen.ts as data only
-// and are NOT displayed (Gabriel approval pending); store.ts shows a
-// neutral status banner instead. Pass sets <who>_<kind>_played/_done via
+// ADAPTED lines approved by Gabriel 2026-12-26: Olivia scene 205 displays
+// the Olivia 205 lines in store.ts; other gates keep the neutral status banner. Pass sets <who>_<kind>_played/_done via
 // applyEffects when the chain's terminal Continue lands.
 export type Act8Gate = { who: CharacterId; kind: "repair" | "home"; skip: readonly number[] };
 export const ACT8_GATES: Readonly<Record<number, Act8Gate>> = {
@@ -2532,7 +2527,15 @@ export function doorHint(
   };
 }
 
+/** Phone beats stripped with the legacy padding (2026-12-26); never ready. */
+export const LEGACY_STRIPPED_BEATS: ReadonlySet<string> = new Set([
+  "amber_2_stood", "amber_2_flirt", "amber_2_person",
+  "lily_2_fold", "lily_2_beans", "lily_2_job",
+  "olivia_2_spine", "olivia_2_job",
+]);
+
 export function beatReady(save: Save, beat: PhoneBeat): boolean {
+  if (LEGACY_STRIPPED_BEATS.has(beat.id)) return false;
   if (beat.id === "anya_2" && !anyaInviteReady(save as any)) return false;
   if (beat.id === "riley_home_invite") return rileyInviteReady(save as any) && !save.flags.riley_home && !save.phoneChoices[beat.id];
   const prev = invitePrevResolved(save as any, beat.id);

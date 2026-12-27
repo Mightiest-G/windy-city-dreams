@@ -828,10 +828,26 @@ export const LINES: Record<string, Line> = {
   riley_landing: { speaker: "Riley", text: sceneLocParts(33).pre, wheel: { scene: 33, outcome: { default: "Stay with it", aggressive: "Leave" } }, choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_landing_done" }, { op: "flag", id: "riley_landing", on: false }, { op: "flag", id: "riley_car" }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_landing_done" }, { op: "flag", id: "riley_landing", on: false }, { op: "slot" }, { op: "flag", id: "riley_33_left" }, { op: "flag", id: "riley_car_missed" }] }] },
   riley_car: { speaker: "Riley", text: sceneLocParts(34).pre, wheel: { scene: 34, outcome: { default: "Stay with it", aggressive: "Leave" } }, choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_car_done" }, { op: "flag", id: "riley_car", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_car_done" }, { op: "flag", id: "riley_car", on: false }, { op: "slot" }] }] },
   riley_home_turnaway: { speaker: "Riley", text: turnawayText("riley"), choices: [{ label: "Leave it there" }] },
-  // Scene 65 pass script is NOT in the approved riley_pre65_v3 pack (pack ends at the
-  // home invite + turnaway loc; S065_PASS is an end node, docs/story-packs/riley_pre65_v3/).
-  // Confirmed stub: approved invite line only, no invented prose, nothing post-wheel.
-  riley_home: { speaker: "Riley", text: loc("LOC_RILEY_PRE65_HOME_INVITE_01"), wheel: { scene: 65, outcome: { default: "Stay with it", aggressive: "Leave" } }, choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "slot" }] }] },
+  // Scene 65 Riley home pass: invite line is the approved pack loc; the pass
+  // chain riley_home_2..4 was written in canon voice under Gabriel's
+  // 2026-12-26 approval (scene 65 was a stub before). Wheel/outcome/effects
+  // unchanged; "Stay with it" now chains into the private-performance pass.
+  riley_home: { speaker: "Riley", text: loc("LOC_RILEY_PRE65_HOME_INVITE_01"), wheel: { scene: 65, outcome: { default: "Stay with it", aggressive: "Leave" } }, choices: [{ label: "Stay with it", next: "riley_home_2", effects: [{ op: "affinity", id: "riley", n: 8 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "clearDate", id: "riley" }, { op: "slot" }] }, { label: "Leave", effects: [{ op: "affinity", id: "riley", n: -6 }, { op: "flag", id: "riley_home_done" }, { op: "flag", id: "riley_home", on: false }, { op: "slot" }] }] },
+  riley_home_2: {
+    speaker: "Riley",
+    text: "Her place over the sports bar smelled like popcorn from downstairs and the lemon cleaner she only used when she was nervous. The rough cut was already queued on the TV, paused on her own face mid-sentence. \u201cRules,\u201d Riley said, pointing the remote at me like a weapon. \u201cYou watch the whole thing. You do not say be careful. And if the middle sags, you say the middle sags, because I already know and I need to hear somebody else say it.\u201d",
+    next: "riley_home_3",
+  },
+  riley_home_3: {
+    speaker: "Riley",
+    text: "The middle sagged. I said so, and she threw a cushion at my head and then rewound twenty seconds, nodding like I had handed her something instead of an insult. \u201cThere,\u201d she said. \u201cThat cut. That is where they will click away and that is where I fix it. See? You are useful when you are not auditioning to be my dad.\u201d She fixed it while I watched, talking the whole time, and for once the camera in the corner stayed off.",
+    next: "riley_home_4",
+  },
+  riley_home_4: {
+    speaker: "Riley",
+    text: "When the export bar finally crawled to done, Riley sat back on the floor with her head against the couch and did not reach for her phone. \u201cIt is not posted yet,\u201d she said. \u201cYou saw it first. That is a thing now. Do not make it weird.\u201d She said it like a warning. It landed like the opposite. I walked home past the ballpark lights with her rough cut still playing in my head, and for once I was not rehearsing what I should have said.",
+    choices: [{ label: "Head home", effects: [{ op: "flag", id: "riley_home_pass_seen" }, { op: "journal", id: "riley_home_pass", title: "Saw it first", body: "Riley showed me the rough cut before the internet got it. The middle sagged. I said so. She kept me anyway." }] }],
+  },
   // Tasks 146-149/GM5 home gates: gate/turn-away enforced in store openTalk
   // (affinity >=+20, old-save no grandfathering); pass prose is HOME_LINES above.
   ...HOME_LINES,
@@ -1158,7 +1174,7 @@ export const LINES: Record<string, Line> = {
   // Pre-81: Sarah 22/27/64, Lily 8/13/18/19/26/66, Jess 15/21/25/36/60, Olivia 67 canon script/wheel (PRE81_LINES above).
   ...PRE81_LINES,
   // Task 73: Olivia scene 30 mandatory first phone call (canon pack 01, single outcome);
-  // scene 67 is in PRE81_LINES. olivia_room legacy extra kept (strip decision pending Gabriel).
+  // scene 67 is in PRE81_LINES. olivia_room legacy node kept unreachable (stripped 2026-12-26).
   olivia_call: { speaker: "Olivia", text: sceneLocParts(30).pre, wheel: { scene: 30, outcome: { default: "Stay with it" } }, choices: [{ label: "Stay with it", effects: [{ op: "affinity", id: "olivia", n: 8 }, { op: "flag", id: "olivia_call_done" }, { op: "flag", id: "olivia_call", on: false }, { op: "flag", id: "olivia_met" }, { op: "clearDate", id: "olivia" }, { op: "slot" }] }] },
 };
 
@@ -1253,86 +1269,6 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
       inviteBeat("lily_lockout","lily_visit","I need help with something. I locked myself out of my apartment again. Can you come over and help?","I'm in.","Not this time."),
       inviteBeat("lily_inside","lily_lockout","Inside Lily's apartment — After the lockout","I'm in.","Not this time."),
       inviteBeat("lily_sink","lily_inside","Can you come over? I think I broke my sink.","I'm in.","Not this time."),
-      {
-        id: "lily_2_fold",
-        dayMin: 2,
-        needFlag: "lily_folded",
-        hideFlag: "lily_return_done",
-        incoming: "I didn't say sorry once on the walk home. That's a lot for me. Same machines, if you want the version where I ask instead of apologize.",
-        choices: [
-          {
-            id: "fold",
-            label: "I'll fold again.",
-            reply: "Okay. Don't make it a rescue.",
-            effects: [
-              { op: "flag", id: "lily_return" },
-              { op: "affinity", id: "lily", n: 8 },
-            ],
-          },
-          {
-            id: "earn",
-            label: "You don't have to earn it.",
-            reply: "I'm trying to believe that. Come anyway.",
-            effects: [
-              { op: "flag", id: "lily_return" },
-              { op: "flag", id: "lily_seen" },
-              { op: "affinity", id: "lily", n: 6 },
-            ],
-          },
-        ],
-      },
-      {
-        id: "lily_2_beans",
-        dayMin: 2,
-        needFlag: "lily_beans",
-        hideFlag: "lily_return_done",
-        incoming: "The beans are still beans. You asked, which was nicer than a plan. Come back if you want. I'll try not to narrate my failure.",
-        choices: [
-          {
-            id: "back",
-            label: "I'll come back.",
-            reply: "Machines. Bad lighting. Me, slightly less sorry.",
-            effects: [
-              { op: "flag", id: "lily_return" },
-              { op: "affinity", id: "lily", n: 6 },
-            ],
-          },
-          {
-            id: "plan",
-            label: "We should make a plan.",
-            reply: "That's the poster again. I'll be here if the poster stays home.",
-            effects: [{ op: "affinity", id: "lily", n: -2 }],
-          },
-        ],
-      },
-      {
-        id: "lily_2_job",
-        dayMin: 2,
-        needFlag: "lily_lectured",
-        hideFlag: "lily_return_done",
-        incoming: "You were right about the job. You were also a poster. I'm at the machines if you want to try that sentence again without the advice.",
-        choices: [
-          {
-            id: "fold",
-            label: "I'll just fold.",
-            reply: "Good. Leave the résumé in your pocket.",
-            effects: [
-              { op: "flag", id: "lily_return" },
-              { op: "flag", id: "lily_repair" },
-              { op: "affinity", id: "lily", n: 4 },
-            ],
-          },
-          {
-            id: "apply",
-            label: "Get the application in.",
-            reply: "Then don't come. I already have a mirror for that.",
-            effects: [
-              { op: "affinity", id: "lily", n: -4 },
-              { op: "flag", id: "lily_closed" },
-            ],
-          },
-        ],
-      },
     ],
   },
   {
@@ -1377,79 +1313,6 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
       inviteBeat("amber_pressure","amber_testing","Investor meeting at noon. Don’t be late.","I'll be there.","I can't make noon."),
       inviteBeat("amber_lookbook","amber_pressure","Downtown café — Amber's meeting","I'm in.","Not this time."),
       inviteBeat("amber_failed","amber_lookbook","Update: I need your help tomorrow. Investor follow-up meeting, 3 p.m. BE THERE.","I'll be there.","Not this time."),
-      {
-        id: "amber_2_stood",
-        dayMin: 2,
-        needFlag: "amber_stood",
-        hideFlag: "amber_return_done",
-        incoming: "You didn't waste the fitting. That's rarer than a six-pack. Ontario again. Not a fitting. I can spare an hour. Don't be late and don't get sentimental.",
-        choices: [
-          {
-            id: "person",
-            label: "I'll be a person.",
-            reply: "On time. No tape. Don't rehearse.",
-            effects: [
-              { op: "flag", id: "amber_return" },
-              { op: "affinity", id: "amber", n: 8 },
-            ],
-          },
-          {
-            id: "chart",
-            label: "Send the size chart.",
-            reply: "Then you wanted the job, not me. We're done.",
-            effects: [
-              { op: "affinity", id: "amber", n: -6 },
-              { op: "flag", id: "amber_sold" },
-            ],
-          },
-        ],
-      },
-      {
-        id: "amber_2_flirt",
-        dayMin: 2,
-        needFlag: "amber_flirt",
-        hideFlag: "amber_return_done",
-        incoming: "The tape measure is not a personality. Mine or yours. Come back and don't audition.",
-        choices: [
-          {
-            id: "no",
-            label: "No audition.",
-            reply: "Ontario. Coffee. Leave the bit at the L.",
-            effects: [
-              { op: "flag", id: "amber_return" },
-              { op: "affinity", id: "amber", n: 6 },
-            ],
-          },
-          {
-            id: "joke",
-            label: "It was a joke.",
-            reply: "I bill for jokes. Don't text me the invoice.",
-            effects: [
-              { op: "affinity", id: "amber", n: -4 },
-              { op: "flag", id: "amber_closed" },
-            ],
-          },
-        ],
-      },
-      {
-        id: "amber_2_person",
-        dayMin: 2,
-        needFlag: "amber_person",
-        hideFlag: "amber_return_done",
-        incoming: "You said you weren't a model. I respected the boundary and hated the lost hour. The coffee is still there if you can be unuseful on purpose and on time.",
-        choices: [
-          {
-            id: "unuseful",
-            label: "Unuseful. On time.",
-            reply: "Good. I don't know how to want that yet. Show me.",
-            effects: [
-              { op: "flag", id: "amber_return" },
-              { op: "flag", id: "amber_respected" },
-              { op: "affinity", id: "amber", n: 8 },
-            ],
-          },
-        ],
-      },
     ],
   },
   {
@@ -1742,64 +1605,6 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
       },
       // Task 73: mandatory scene-30 call surfaces once Olivia is met; no decline (mandatory).
       { id: "olivia_call_beat", needFlag: "olivia_met", hideAny: ["olivia_call", "olivia_call_done"], incoming: "Olivia called. Not texted. Called.", choices: [{ id: "answer", label: "Answer", reply: "Nice to hear from you, too, Olivia.", effects: [{ op: "flag", id: "olivia_call" }] }] },
-      {
-        id: "olivia_2_spine",
-        dayMin: 4,
-        needFlag: "olivia_spine",
-        blockFlag: "olivia_price",
-        hideFlag: "olivia_room_done",
-        hideAny: ["olivia_room", "olivia_room_done"],
-        incoming: "You didn't fawn. Annoying. I keep thinking about it, which I dislike. Gate at Edgewater. Twenty minutes. Don't get comfortable.",
-        choices: [
-          {
-            id: "nobow",
-            label: "Twenty minutes.",
-            reply: "Then the gate. Not the house. Don't practice a speech.",
-            effects: [
-              { op: "flag", id: "olivia_room" },
-              { op: "affinity", id: "olivia", n: 6 },
-            ],
-          },
-          {
-            id: "pay",
-            label: "What does your father pay?",
-            reply: "That's my lever, not yours. Don't come to the gate.",
-            effects: [
-              { op: "affinity", id: "olivia", n: -8 },
-              { op: "flag", id: "olivia_price" },
-            ],
-          },
-        ],
-      },
-      {
-        id: "olivia_2_job",
-        dayMin: 4,
-        needFlag: "olivia_asked",
-        blockFlag: "olivia_price",
-        hideFlag: "olivia_room_done",
-        hideAny: ["olivia_room", "olivia_room_done"],
-        incoming: "You asked what you get. Attention, if you don't embarrass me. The gate. Not the house. Twenty minutes. Don't get comfortable.",
-        choices: [
-          {
-            id: "noresume",
-            label: "I'll be on time.",
-            reply: "Edgewater gate. If you get sentimental, I will pretend we never texted.",
-            effects: [
-              { op: "flag", id: "olivia_room" },
-              { op: "affinity", id: "olivia", n: 6 },
-            ],
-          },
-          {
-            id: "pay",
-            label: "Then what's it worth?",
-            reply: "Worth is a word I use, not one you get to use on me. Don't come.",
-            effects: [
-              { op: "affinity", id: "olivia", n: -6 },
-              { op: "flag", id: "olivia_price" },
-            ],
-          },
-        ],
-      },
       inviteBeat("olivia_criticism","olivia_call","Alex. We need to talk.","I'm in.","Not this time."),
     ],
   },
@@ -2115,10 +1920,10 @@ export const MEET: Record<CharacterId, { node: string; label: string; effects: E
     ],
   },
   olivia: {
-    node: "olivia_room",
-    label: "Twenty minutes. I'll make them count.",
+    node: "olivia_call",
+    label: "Answer her call.",
     effects: [
-      { op: "flag", id: "olivia_room" },
+      { op: "flag", id: "olivia_call" },
       { op: "flag", id: "olivia_met" },
     ],
   },
@@ -2199,20 +2004,16 @@ export function activeStory(id: CharacterId, save: Save): string | null {
       benchPrereqResolved(f, 57, ["amber_date","amber_dinner","amber_testing","amber_pressure","amber_lookbook","amber_failed"], ["amber_closed","amber_sold"]) &&
       benchPrereqResolved(f, 64, ["sarah_room","sarah_protest","sarah_reform","sarah_flyers"], ["sarah_closed"]) &&
       benchPrereqResolved(f, 65, ["riley_date","riley_wings","riley_rooftop","riley_wrigley","riley_vip","riley_helipad","riley_heli","riley_landing","riley_car","riley_home"], ["riley_cold","riley_closed","riley_33_left"])) return "lily_bench";
-  if (id === "lily") {
-    if (f.lily_return && !f.lily_return_done) return "lily_return";
-    if (f.lily_date && !f.lily_date_done) return "lily_date";
-    return null;
-  }
-  if (id === "amber") {
-    if (f.amber_return && !f.amber_return_done) return "amber_return";
-    if (f.amber_date && !f.amber_date_done) return "amber_date";
-    return null;
-  }
+  // Legacy padding stripped 2026-12-26 (Gabriel approval): amber_return /
+  // lily_return / olivia_room triggers are gone; their nodes remain in LINES
+  // unreachable so old saves/log references never dangle, and normalizeSave
+  // clears the pending flags.
+  if (id === "lily") return f.lily_date && !f.lily_date_done ? "lily_date" : null;
+  if (id === "amber") return f.amber_date && !f.amber_date_done ? "amber_date" : null;
   if (id === "anya") { for (const n of ["anya_gig","anya_lake","anya_art","anya_sound","anya_mic","anya_room"]) if (f[n] && !f[n+"_done"]) return n; return null; }
   if (id === "jess") return f.jess_room && !f.jess_room_done ? "jess_room" : null;
   if (id === "sarah") return f.sarah_room && !f.sarah_room_done ? "sarah_room" : null;
-  return f.olivia_room && !f.olivia_room_done ? "olivia_room" : null;
+  return null; // olivia_room legacy trigger stripped 2026-12-26
 }
 
 function canStart(id: CharacterId, save: Save): boolean {
@@ -2224,7 +2025,7 @@ function canStart(id: CharacterId, save: Save): boolean {
   if (id === "anya") return !f.anya_gig_done && !f.anya_room_done && !f.anya_setlist;
   if (id === "jess") return !f.jess_room_done && !f.jess_medal;
   if (id === "sarah") return !f.sarah_room_done && !f.sarah_slogan;
-  return !f.olivia_room_done && !f.olivia_price;
+  return false; // Olivia starts by phone (olivia_1 -> scene 30 call), not the stripped olivia_room
 }
 
 export function talkNode(id: CharacterId, save: Save): string {
@@ -2713,7 +2514,6 @@ export function arcVoice(id: CharacterId, save: Save): { stage: string; line: st
   if (id === "lily") {
     if (f.lily_steady) return { stage: "Changed", line: "She asked for company and only almost apologized." };
     if (f.lily_poster || f.lily_closed) return { stage: "Stalled", line: "You handed her a plan. She already punishes herself." };
-    if (f.lily_return) return { stage: "Turning", line: "She wants to try one hour without the sorry. She might not make it." };
     if (f.lily_folded) return { stage: "Testing", line: "You folded while she apologized to the shirts. She noticed the patience." };
     if (f.lily_lectured) return { stage: "Testing", line: "You were right about the job and you said it like a poster." };
     if (f.lily_beans) return { stage: "Testing", line: "You asked, which was kinder than a plan. She is still narrating the mess." };
@@ -2723,7 +2523,6 @@ export function arcVoice(id: CharacterId, save: Save): { stage: string; line: st
   if (id === "amber") {
     if (f.amber_sat) return { stage: "Changed", line: "She spared an hour that wasn't a pitch, and she resented how much she meant it." };
     if (f.amber_sold || f.amber_closed) return { stage: "Stalled", line: "You asked for the product. She went back to work." };
-    if (f.amber_return) return { stage: "Turning", line: "No tape. One hour. Don't waste it and don't get soft about it." };
     if (f.amber_stood || f.amber_person) return { stage: "Testing", line: "You didn't waste the fitting. That is the only compliment she has." };
     if (f.amber_flirt) return { stage: "Testing", line: "You flirted with the tape. She bills for jokes." };
     if (f.amber_date) return { stage: "Testing", line: "Four minutes of her life. Don't compliment the struggle." };
@@ -2755,7 +2554,6 @@ export function arcVoice(id: CharacterId, save: Save): { stage: string; line: st
   if (f.olivia_unbought) return { stage: "Changed", line: "You wouldn't be furniture. She hated the lock she couldn't pick, and she didn't make you leave." };
   if (f.olivia_useful) return { stage: "Stalled", line: "She likes you useful. That is not the same as trust." };
   if (f.olivia_price) return { stage: "Stalled", line: "You reached for her lever. She took it back." };
-  if (f.olivia_room) return { stage: "Turning", line: "Twenty minutes at the gate. Don't get comfortable." };
   if (f.olivia_spine) return { stage: "Testing", line: "You didn't fawn. She is suspicious, which is her version of interested." };
   if (f.olivia_asked) return { stage: "Testing", line: "You asked what you get. She respects the angle." };
   return { stage: "Opening", line: "Calculated. Admiration spends. Honesty makes her suspicious." };

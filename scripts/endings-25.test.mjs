@@ -25,9 +25,9 @@ test("93 catalog: exactly 25 unique endings (21 per-woman + TRUE/SIGMA/LONER/LOS
   for (const id of ["TRUE", "SIGMA", "LONER", "LOSER"]) assert.ok(D.ENDINGS_25.some((r) => r.id === id), id);
   for (const w of WOMEN) for (const b of ["good", "neutral", "bad"])
     assert.ok(D.ENDINGS_25.some((r) => r.id === `${w}-${b}`), `${w}-${b}`);
-  // Epilogue prose only where canon: TRUE/group finale; every other ending is a flagged GAP.
+  // TRUE keeps canon finale; every other ending has a short epilogue (2026-12-26 approval).
   assert.equal(D.ENDINGS_25.find((r) => r.id === "TRUE").epilogue, "canon-finale");
-  assert.ok(D.ENDINGS_25.filter((r) => r.id !== "TRUE").every((r) => r.epilogue === "gap"));
+  assert.ok(D.ENDINGS_25.filter((r) => r.id !== "TRUE").every((r) => r.epilogue === "short"));
 });
 
 test("93 bands: Good >= +290, Neutral -149..+289, Bad <= -150 (boundaries exact)", () => {
@@ -142,7 +142,7 @@ test("86-88 per-woman: highest affinity wins, ties to first met, nobody met = no
   assert.equal(E.selectEnding(nobody).ending25, null);
 });
 
-test("91 summary cards: TRUE carries canon finale 288-293; others GAP, no invented prose", () => {
+test("91 summary cards: TRUE canon finale 288-293; others short approved epilogue", () => {
   const trueSave = E.letHerGo(mk(all(320)));
   const trueCard = E.endingCard(E.selectEnding(trueSave), trueSave);
   assert.equal(trueCard.gap, null);
@@ -152,8 +152,9 @@ test("91 summary cards: TRUE carries canon finale 288-293; others GAP, no invent
   const gapSave = mk({ riley: 300, amber: 0, lily: 0, anya: 0, jess: 0, sarah: 0, olivia: 0 });
   const gapCard = E.endingCard(E.selectEnding(gapSave), gapSave);
   assert.equal(gapCard.ending25, "riley-good");
-  assert.deepEqual(gapCard.epilogue, []);
-  assert.match(gapCard.gap, /GAP: no canon epilogue prose/);
+  assert.equal(gapCard.gap, null);
+  assert.equal(gapCard.epilogue.length, 1);
+  assert.match(gapCard.epilogue[0].lines[0], /Riley still films everything/);
   // Hold on card: valid end, never a loss.
   const heldSave = E.holdOnAlexa(mk({ riley: 300, amber: 0, lily: 0, anya: 0, jess: 0, sarah: 0, olivia: 0 }));
   const heldCard = E.endingCard(E.selectEnding(heldSave), heldSave);

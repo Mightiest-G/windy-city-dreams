@@ -165,3 +165,31 @@ rc25 tag baked in; publish smoke all checks pass; Anya BT 54 pass /
 `scripts/check-auth-invariant.mjs` imports missing
 `scripts/app-env-plugin.mjs` (pre-existing, not part of this slice).
 Browser/FPS/screenshot QA not run (VM Chromium).
+
+## Gabriel approvals 2026-12-26 + Batch #5 tasks 361–380 (rc26-tasks361-380)
+
+Build tag `rc26-tasks361-380`. Approvals recorded in
+`docs/gabriel-approvals-20261226.md`: scene 65 Riley home pass chain,
+Alexa Hold On prose (`act9_hold_on_1..5`), short epilogues (21 per-woman +
+SIGMA/LONER/LOSER; TRUE keeps canon finale), ADAPTED Olivia LOC_S205
+turn-away display, GAP approximate splits documented (reachability report
+`scripts/reachability-report.mjs`: 263 wired / 25 GAP-covered / 2 GAP
+shared-prose unwired / 3 documented unwired / 0 unreachable of 293),
+thresholds TRUE +320 / Good +290 / Bad -150 kept, legacy padding stripped
+(amber_2_*/lily_2_*/olivia_2_* beats, amber_return/lily_return/olivia_room
+triggers; normalize clears pending flags), generous finish-by (+21 grace
+days), gifts catalogue 16 items $25-$150, 1 per woman per 5 days, +5
+affinity, Bonds-panel wiring. Pre-361 blocker fixed: `npm run check:auth`
+loads again (`scripts/app-env-plugin.mjs` restored, `with-app-env.mjs`
+exports restored, plugin wired in vite.config). Alex shoulder R2 swap
+approved but pending upload (no safe R2 write route in repo; local GLBs
+exist). E2E suite `scripts/batch5-tasks361-380.test.mjs` covers happy
+path, four turn-aways, all-turned-away to 217, Let her go / Hold on
+finales, pre-finale playEnding, legacy migration, reachability/GAP,
+verbatim/no-invention guards, ADAPTED display, dec19 locks, owner
+decisions, gifts, check:auth, determinism. Measured at rc26: tsc clean; new slice file 16/16; npm test 524 pass /
+0 skip / 0 fail script tests + 55/55 TS tests; cloudflare_pages build
+`dist` 8,213,613 bytes, 0 GLBs, rc26 tag baked in; default build +
+publish smoke all checks pass; check:auth exit 0 against the dev server
+(/__app-env served), exit 2 indeterminate with no dev server. Browser/FPS/screenshot QA not run (no live browser in
+this environment).

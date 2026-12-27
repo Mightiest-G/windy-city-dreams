@@ -12,13 +12,14 @@ prose; each item waits on Gabriel (or GM/Story where noted).
 - `src/game/content.ts:1637` olivia_criticism invite
 Decision: approve canon/ADAPTED labels per invite, or keep generic.
 
-## Scene 65 `riley_home`
-Stub kept (GM Batch 2 task 79) vs Story Batch 1 task 4 (replace from prose
-doc Part 1). Decision: replace now or hold stub.
-
-## Amber legacy strip
-`amber_2_stood/flirt/person`, `amber_return` still in content.ts; strip is
-PENDING USER. Also finish-by day counts, ADAPTED wheel/invite/pop-up lines.
+## Decided 2026-12-26 (see docs/gabriel-approvals-20261226.md)
+Scene 65 Riley home pass written; Alexa Hold On prose written; short
+epilogues (21 per-woman + SIGMA/LONER/LOSER); ADAPTED lines incl. Olivia
+LOC_S205 turn-away display; GAP approximate splits; thresholds TRUE +320 /
+Good +290 / Bad -150 kept; legacy padding stripped (amber_2_*/amber_return/
+lily_return/olivia_room); generous finish-by (+21 grace days); gifts $25+
+variety catalogue, 1 per woman per 5 days, +5 affinity; Alex shoulder R2
+swap approved, pending upload (no safe R2 write route in repo).
 
 ## Dream Floor conflicts
 Memory Palace 5 floors vs Canon §8 4; Labyrinth boss order; Nightmare
@@ -39,10 +40,10 @@ fresh entry. Decision: adopt T2 gear/prices? Keep/drop Confusion?
 ## Task 91 SFX swaps
 Proposals only, none applied. Decision: approve swaps or keep current SFX.
 
-## Endings gaps (no invented prose)
-Alexa Hold-On branch prose; epilogue prose for 21 per-woman endings +
-SIGMA/LONER/LOSER; special-ending thresholds (GDD proposals in
-ENDINGS_CONFIG); ADAPTED lines 283-285; summary-only 219-221.
+## Endings remaining
+Special-ending thresholds beyond TRUE/Good/Bad (SIGMA/LONER/LOSER rules in
+ENDINGS_CONFIG) still GDD proposals; summary-only 219-221; difficulty
+preview still pending.
 
 ## Parents' house
 Interior GLBs on R2 unwired; canon conflict (exterior only vs interior

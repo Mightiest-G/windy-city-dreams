@@ -13,11 +13,11 @@ test("anya invite opens all done||missed",()=>{const f={anya_met:true,anya_gig_d
 test("anya next invite opens on prev missed",()=>assert.equal(L.beatReady(mk({anya_gig_missed:true}),beat("anya_lake_invite")),true));
 test("anya next invite closed prev unresolved past deadline",()=>assert.equal(L.beatReady(mk({},99),beat("anya_lake_invite")),false));
 // expiry timing -15
-test("sleep finish-by day still playable, next day -15",()=>{let s=mk({anya_gig_done:true,anya_lake:true},12);s=L.sleep(s);assert.equal(s.affinity.anya,15);assert.ok(s.flags.anya_lake_missed&&s.flags.anya_lake_done)});
+test("sleep generous finish-by day (12+21) still playable, next day -15",()=>{let s=mk({anya_gig_done:true,anya_lake:true},33);s=L.sleep(s);assert.equal(s.affinity.anya,15);assert.ok(s.flags.anya_lake_missed&&s.flags.anya_lake_done)});
 test("expiry before deadline no-op",()=>{const s=P.expirePackNodes(mk({anya_lake:true},12),12);assert.equal(s.affinity.anya,30);assert.ok(s.flags.anya_lake)});
-test("accepted mic expiry -15, art/sound 0",()=>{assert.equal(P.expirePackNodes(mk({anya_mic:true},38),38).affinity.anya,15);assert.equal(P.expirePackNodes(mk({anya_art:true},19),19).affinity.anya,30)});
-test("unaccepted expiry missed no penalty",()=>{const s=P.expirePackNodes(mk({},13),13);assert.ok(s.flags.anya_lake_missed);assert.equal(s.affinity.anya,30)});
-test("below0 lake gate skip no -15",()=>{const s=P.expirePackNodes(mk({anya_lake:true},13,{anya:-1}),13);assert.ok(s.flags.gate_skip_secondDate_anya);assert.equal(s.affinity.anya,-1)});
+test("accepted mic expiry -15, art/sound 0 (generous +21)",()=>{assert.equal(P.expirePackNodes(mk({anya_mic:true},59),59).affinity.anya,15);assert.equal(P.expirePackNodes(mk({anya_art:true},40),40).affinity.anya,30)});
+test("unaccepted expiry missed no penalty (generous +21)",()=>{const s=P.expirePackNodes(mk({},34),34);assert.ok(s.flags.anya_lake_missed);assert.equal(s.affinity.anya,30)});
+test("below0 lake gate skip no -15",()=>{const s=P.expirePackNodes(mk({anya_lake:true},34,{anya:-1}),34);assert.ok(s.flags.gate_skip_secondDate_anya);assert.equal(s.affinity.anya,-1)});
 test("mandatory gig/helipad never expire",()=>{const s=P.expirePackNodes(mk({anya_gig:true,riley_helipad:true},99),99);assert.ok(s.flags.anya_gig&&s.flags.riley_helipad)});
 // Riley chain 31-34 + invite open65
 test("riley invite progression missed opens next",()=>assert.equal(L.beatReady(mk({riley_date_missed:true}),beat("riley_wings_invite")),true));

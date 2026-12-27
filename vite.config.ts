@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { nitro } from "nitro/vite";
+import { appEnvPlugin } from "./scripts/app-env-plugin.mjs";
 
 /**
  * Build-time ready-models manifest (__WCD_READY_MODELS__, read in world.tsx): the character
@@ -36,6 +37,7 @@ export default defineConfig({
   // scripts/preview.mjs owns :8081 and expects strictPort.
   preview: { host: "127.0.0.1", port: 8081, strictPort: true },
   plugins: [
+    appEnvPlugin(),
     tanstackStart(),
     nitro({
       preset: process.env.VERCEL ? "vercel" : undefined,

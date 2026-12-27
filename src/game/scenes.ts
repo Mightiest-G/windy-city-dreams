@@ -149,7 +149,7 @@ export const GROK_SCENES: Readonly<Record<string, number>> = {
   act9_s235: 235, act9_s236: 236, act9_s237: 237, act9_s238: 238, act9_s239: 239, act9_s240: 240,
   act9_s241: 241, act9_s242: 242, act9_s243: 243, act9_s244: 244, act9_s245: 245, act9_s246: 246,
   act9_s247: 247, act9_s248: 248, act9_s249: 249, act9_s250: 250, act9_s251: 251, act9_s252: 252,
-  act9_s253: 253, act9_s254: 254, act9_s255: 255,
+  act9_s253: 253, act9_s254: 254, act9_s255: 255, act9_hold_on: 254, // Hold-on prose chain (2026-12-26 approval), variants act9_hold_on_1..5
   act10_s256: 256, act10_s257: 257, act10_s258: 258, act10_s259: 259, act10_s260: 260, act10_s261: 261,
   act10_s262: 262, act10_s263: 263, act10_s264: 264, act10_s265: 265, act10_s266: 266, act10_s267: 267,
   act10_s268: 268, act10_s269: 269, act10_s270: 270, act10_s271: 271, act10_s272: 272, act10_s273: 273,

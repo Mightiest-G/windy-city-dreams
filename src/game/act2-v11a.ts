@@ -1,6 +1,6 @@
 // Pack suite surface: live story-pack logic under pack names (modes default hold; shipped constants below).
 export * from "./story-packs";
-import { ANYA_PRE52, RILEY_PRE65, getAnyaHomeMode, getRileyHomeMode, getAnyaOldSavePolicy, applyGateTurnAwayPermanent, expirePackNodes } from "./story-packs";
+import { ANYA_PRE52, RILEY_PRE65, effectiveFinishBy, getAnyaHomeMode, getRileyHomeMode, getAnyaOldSavePolicy, applyGateTurnAwayPermanent, expirePackNodes } from "./story-packs";
 export const ACT2_ANYA_HOME_MODE="gated"; export const ACT2_RILEY_HOME_MODE="gated";
 export const ANYA_PRE52_DEADLINE=Object.fromEntries(ANYA_PRE52.map(x=>[x.node,x.finishBy]));
 export const ANYA_PRE52_DEADLINE_PROPOSAL=ANYA_PRE52_DEADLINE; export const ANYA_PRE52_DEADLINE_PENDING_USER=false;
@@ -9,11 +9,11 @@ export const RILEY_PRE65_DEADLINE_PENDING_USER=false;
 export const ANYA_OLD_SAVE_POLICY="turnaway"; export const ANYA_OLD_SAVE_POLICY_PENDING_USER=false;
 export const RILEY_OLD_SAVE_POLICY="turnaway"; export const RILEY_OLD_SAVE_POLICY_PENDING_USER=false;
 const res=(f:any,n:string)=>!!(f[n+"_done"]||f[n+"_missed"]);
-export const anyaPre52Resolved=(s:any)=>ANYA_PRE52.every(x=>res(s.flags,x.node)||(x.node==="anya_lake"&&s.flags.gate_skip_secondDate_anya)||(!x.mandatory&&s.day>x.finishBy));
+export const anyaPre52Resolved=(s:any)=>ANYA_PRE52.every(x=>res(s.flags,x.node)||(x.node==="anya_lake"&&s.flags.gate_skip_secondDate_anya)||(!x.mandatory&&s.day>effectiveFinishBy(x.finishBy)!));
 export const anyaInviteOpen=(s:any)=>getAnyaHomeMode()==="hold"?false:getAnyaHomeMode()==="exception"?!!s.flags.anya_met:!!s.flags.anya_met&&anyaPre52Resolved(s)&&!s.flags.anya_room_done&&!s.flags.anya_room_missed;
 export const isAnya2ReplyOpen=(s:any)=>anyaInviteOpen(s);
 export const anya2SmileReopened=(s:any)=>s.phoneChoices?.anya_2==="smile";
-export const rileyStepResolved=(s:any,node:string)=>{const x=RILEY_PRE65.find(y=>y.node===node) as any; if(!x)return false; if(res(s.flags,node))return true; if(node==="riley_car"&&s.flags.riley_33_left)return true; return !!(x.finishBy&&!x.mandatory&&s.day>x.finishBy)};
+export const rileyStepResolved=(s:any,node:string)=>{const x=RILEY_PRE65.find(y=>y.node===node) as any; if(!x)return false; if(res(s.flags,node))return true; if(node==="riley_car"&&s.flags.riley_33_left)return true; return !!(x.finishBy&&!x.mandatory&&s.day>effectiveFinishBy(x.finishBy)!)};
 export const rileyInviteOpen=(s:any)=>getRileyHomeMode()!=="gated"?false:!!s.flags.riley_date_done&&RILEY_PRE65.slice(1).every(x=>rileyStepResolved(s,x.node));
 export const expireRileyOpenNodes=(s:any)=>{const out:any=expirePackNodes(s,999,null); const flags={...out.flags}; for(const x of RILEY_PRE65)if(flags[x.node+"_missed"])flags[x.node]=false; return {...out,flags}};
 export const applyAnyaHomeTurnaway=(s:any)=>{const out:any=applyGateTurnAwayPermanent(s,"anya"); return {...out,tally:out.tally?{...out.tally,skippableAttended:[...new Set([...(out.tally.skippableAttended??[]),52])]}:out.tally}};

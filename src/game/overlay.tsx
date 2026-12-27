@@ -66,6 +66,7 @@ import {
   type LogEntry,
 } from "./conversation-log";
 import { BUILD_TAG } from "./build";
+import { canGiveGift, giftsFor } from "./gifts";
 import { padBackAction, padNavAction, pressedEdges, focusNextIndex } from "./gamepad-nav";
 import { uiTransitionMs } from "./reduce-motion";
 import { listSlots, newestSlot, slotHeader, saveSlotLabel, slotActions, type SlotId, type SlotState } from "./save-slots";
@@ -1648,6 +1649,7 @@ function JournalPanel() {
 function BondsPanel() {
   const save = useGame((s) => s.save);
   const close = useGame((s) => s.closePanels);
+  const giveGift = useGame((s) => s.giveGift);
   const romance = useGame((s) => s.settings.gameplay.romanceFraming);
   const [selected, setSelected] = useState<string>(CAST[0]!.id);
   const [pushed, setPushed] = useState(false);
@@ -1688,6 +1690,21 @@ function BondsPanel() {
         ))}
       </ul>
       <AffinityBreakdown who={c.id} save={save} />
+      <p className="mt-3 text-sm font-medium">Give a gift · ${save.money} · +5 affinity · 1 per woman per 5 days</p>
+      <ul className="mt-1 flex flex-col gap-1">
+        {giftsFor(c.id).slice(0, 6).map((g) => {
+          const verdict = canGiveGift(save, c.id, g.id);
+          return (
+            <li key={g.id} className="flex items-center justify-between gap-2 rounded-chip border border-line px-3 py-2 text-sm">
+              <span>{g.name}{g.likedBy.includes(c.id) ? " · a favorite" : ""}<span className="block text-mute-strong">{g.blurb}</span></span>
+              <Btn onClick={() => giveGift(c.id, g.id)} disabled={!verdict.ok} aria-label={`Give ${g.name} to ${c.name} for $${g.price}${verdict.ok ? "" : `: ${verdict.reason}`}`}>
+                ${g.price}
+              </Btn>
+            </li>
+          );
+        })}
+      </ul>
+      {(() => { const v = canGiveGift(save, c.id, giftsFor(c.id)[0]!.id); return v.ok ? null : <p className="mt-1 text-sm text-mute-strong">{v.reason}</p>; })()}
       {romance && <p className="mt-2 text-sm">{arc.line}</p>}
       <p className="mt-2 text-sm font-medium">What happened</p>
       <ul className="mt-1 flex flex-col gap-1 text-sm text-mute-strong">
@@ -1838,7 +1855,7 @@ function EndingsPanel({ save }: { save: Save }) {
             {row.reached ? " · reached" : ""}
             {row.projected ? " · on current course" : ""}{" "}
             <span className="text-mute">{row.requirement}</span>
-            {row.epilogue === "gap" && <span className="block text-amber">Epilogue prose: GAP (no canon text yet)</span>}
+            {row.epilogue === "short" && <span className="block text-mute">Short epilogue on the ending card</span>}
           </li>
         ))}
       </ul>
@@ -1856,8 +1873,8 @@ function EndingsPanel({ save }: { save: Save }) {
 }
 
 /**
- * Ending flow (tasks 91 + 176): summary card, canon epilogue prose only where it exists (group
- * finale 288-293 for TRUE), GAP notice otherwise, then Credits (Title's Credits view, Back to
+ * Ending flow (tasks 91 + 176): summary card, canon finale prose for TRUE,
+ * short approved epilogue for every other ending, then Credits (Title's Credits view, Back to
  * menu) or Return to Title. Hold on is never shown as a loss.
  */
 function EndingPanel() {

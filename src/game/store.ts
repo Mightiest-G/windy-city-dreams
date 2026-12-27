@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { dedupePost, sceneLocParts, turnawayText } from "./story-loc.gen";
+import { dedupePost, loc, sceneLocParts, turnawayText } from "./story-loc.gen";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { THREADS, freshSave, resolveLine } from "./content";
 import { HALL_NAME, dreamDefeat, exitBlocked, gridAct as runGrid, hallEpilogue, onDreamWin, shownPressLog, syncSim, type GridAct } from "./dungeon";
@@ -67,6 +67,7 @@ import { applyGateTurnAwayPermanent } from "./story-packs";
 import { applyAnyaRoomPopupResolution } from "./act2-v11a";
 import { ACT9_10_ENDING_NODE, ALEXA_CHOICE_NODE } from "./act9-10-nodes";
 import { playSfx } from "./audio";
+import { giveGift as applyGift } from "./gifts";
 import { newestSlot, readSlot, writeSlot, deleteSlot as deleteSlotRecord, type SlotId } from "./save-slots";
 import { defeatResults, victoryResults, type ResultsData } from "./results";
 import { applySettings, loadSettings, saveSettings, type Settings } from "./settings";
@@ -409,6 +410,8 @@ type State = {
   /** The Alexa choice at scenes 253-255 (Canon §1/§5): "let-go" / "hold" (legacy "sacrifice" / "refuse"
    * accepted). Playable nodes are act9-10-nodes.ts (task 167); pickChoice calls this on the branch. */
   chooseAlexa: (choice: AlexaChoiceId | "sacrifice" | "refuse") => void;
+  /** Gifts (2026-12-26): buy+give from the catalogue; 1 per woman per 5 days, +5 affinity (gifts.ts). */
+  giveGift: (who: CharacterId, giftId: string) => void;
   /** Ending summary card (task 91); non-null freezes play behind the ending flow until Return to Title. */
   ending: EndingCard | null;
   /** Run the selector, mark the ending reached, show its summary card. */
@@ -632,10 +635,13 @@ export const useGame = create<State>()(
         if (turned && who) {
           if (act8Gate && sceneNo != null && (turned.gate === "actVIIIRepair" || turned.gate === "home")) {
             // Pre-321 A2-A4: Act VIII repair/home turn-away — flags/skip
-            // set only. The ADAPTED lines stay unwired (Gabriel approval
-            // pending), so the banner/log carry a neutral status, never
-            // invented or unapproved prose.
-            const text = `${personName(who)} turned Alex away. (Scene ${sceneNo})`;
+            // set. ADAPTED lines approved by Gabriel 2026-12-26: Olivia's
+            // scene 205 home turn-away displays LOC_S205_OLIVIA_TURNAWAY_01/02
+            // + LOC_S205_ALEX_TURNAWAY_03 as canon/display text in banner+log.
+            // Other Act VIII gates keep the neutral status line.
+            const text = sceneNo === 205 && who === "olivia"
+              ? `${loc("LOC_S205_OLIVIA_TURNAWAY_01")} ${loc("LOC_S205_OLIVIA_TURNAWAY_02")} ${loc("LOC_S205_ALEX_TURNAWAY_03")}`
+              : `${personName(who)} turned Alex away. (Scene ${sceneNo})`;
             set({ save: applyAct8TurnAway(get().save, sceneNo), mode: "play", node: null, banner: text,
               log: appendLog(get().log, { kind: "line", speaker: personName(who), text, scene: sceneNo, place: get().save.scene }) });
           } else if (turned.gate === "home") {
@@ -1261,6 +1267,10 @@ export const useGame = create<State>()(
         // Ledger persistence: Hold on (TRUE_LOCKED + ember + 2-week coma) survives manual/slot loads.
         if (hold) writeLedger({ trueLocked: true, choice: "hold", ember: true, comaExtendedWeeks: 2 });
         set({ save: next });
+      },
+      giveGift: (who, giftId) => {
+        const r = applyGift(get().save, who, giftId);
+        set({ save: r.save, banner: r.ok ? `${r.reason} ${personName(who)} +5.` : r.reason });
       },
       playEnding: () => {
         const save = get().save;

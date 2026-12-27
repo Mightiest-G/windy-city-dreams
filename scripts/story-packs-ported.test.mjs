@@ -23,10 +23,10 @@ test("anya invite art loc label",()=>assert.equal(beat("anya_art_invite").incomi
 test("anya turnaway loc",()=>assert.match(LOC.turnawayText("anya"),/./)); 
 test("anya room full loc",()=>assert.equal(C.LINES.anya_room.text,LOC.sceneLocParts(52).pre));
 test("anya Make it pay no skip53",()=>assert.ok(!C.LINES.anya_room.choices.find(c=>c.label==="Make it pay").effects.some(e=>e.id==="anya_route_skip53")));
-test("anya expiry lake tally",()=>{const s=P.expirePackNodes(mk({anya_lake:true},13),13);assert.equal(s.tally.noShows,1);assert.equal(s.affinity.anya,15)});
-test("anya expiry mic tally",()=>{const s=P.expirePackNodes(mk({anya_mic:true},38),38);assert.equal(s.tally.noShows,1)});
+test("anya expiry lake tally (generous finish-by +21)",()=>{const s=P.expirePackNodes(mk({anya_lake:true},34),34);assert.equal(s.tally.noShows,1);assert.equal(s.affinity.anya,15)});
+test("anya expiry mic tally (generous finish-by +21)",()=>{const s=P.expirePackNodes(mk({anya_mic:true},59),59);assert.equal(s.tally.noShows,1)});
 test("anya burnout tally",()=>{const s=L.burnout(mk({anya_lake:true},13));assert.ok(s.tally.noShows>=1);assert.equal(s.affinity.anya,15)});
-test("anya gate skip no missed",()=>{const s=P.expirePackNodes(mk({anya_lake:true},13,{anya:-1}),13);assert.ok(!s.flags.anya_lake_missed&&s.flags.gate_skip_secondDate_anya)});
+test("anya gate skip no missed",()=>{const s=P.expirePackNodes(mk({anya_lake:true},34,{anya:-1}),34);assert.ok(!s.flags.anya_lake_missed&&s.flags.gate_skip_secondDate_anya)});
 test("anya mandatory gig no expiry",()=>assert.ok(P.expirePackNodes(mk({anya_gig:true},99),99).flags.anya_gig));
 test("anya home gate 20",()=>assert.equal(P.ANYA_HOME_GATE,20));
 test("anya invite ready all resolved",()=>assert.ok(P.anyaInviteReady(mk({anya_met:true,anya_gig_done:true,anya_lake_missed:true,anya_art_done:true,anya_sound_missed:true,anya_mic_done:true}))));

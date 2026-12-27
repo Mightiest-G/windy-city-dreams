@@ -80,9 +80,9 @@ function walk(branch, save = mk()) {
   return { st, scenes, nodes, steps, alexaChoiceLog };
 }
 
-test("163 verbatim: all 500 gen prose lines are the node texts, in order, nothing added", () => {
+test("163 verbatim: 500 gen prose lines + 5 approved Hold-on lines are the node texts", () => {
   assert.equal(SC.ACT9_10_SCENES.length, 77);
-  assert.equal(Object.keys(N.ACT9_10_LINES).length, 500);
+  assert.equal(Object.keys(N.ACT9_10_LINES).length, 505); // 500 verbatim + 5 Hold-on (2026-12-26)
   assert.equal(N.ACT9_10_SCENE_NODES.length, 77);
   for (const info of N.ACT9_10_SCENE_NODES) {
     const gen = SC.act910Scene(info.scene);
@@ -104,7 +104,7 @@ test("163 verbatim: all 500 gen prose lines are the node texts, in order, nothin
   // Canon-review flags (164/170): summary-only 219-221, adapted 283-285.
   assert.deepEqual(N.ACT9_10_REVIEW.summaryOnly, [219, 220, 221]);
   assert.deepEqual(N.ACT9_10_REVIEW.adapted, [283, 284, 285]);
-  assert.equal(N.ACT9_10_REVIEW.holdOnProseGap, true);
+  assert.equal(N.ACT9_10_REVIEW.holdOnProseGap, false); // Hold On prose wired 2026-12-26 approval
 });
 
 test("164-170 chain: terminal Continue sets done flag and chains 217..293 sequentially", () => {
@@ -127,21 +127,22 @@ test("164-170 chain: terminal Continue sets done flag and chains 217..293 sequen
   }
 });
 
-test("167 Alexa 253-255: canon labels only, Hold skips 255 prose, Let-go plays it", () => {
+test("167 Alexa 253-255: canon labels only, Hold plays approved prose + skips 255, Let-go plays 255", () => {
   const term = C.LINES[N.ALEXA_CHOICE_NODE];
   assert.deepEqual(term.choices.map((c) => c.label), ["Let her go", "Hold on"]);
   assert.deepEqual(term.choices.map((c) => c.label), D.ALEXA_CHOICE.options.map((o) => o.label));
   assert.equal(term.choices[0].next, "act9_s255");
-  assert.equal(term.choices[1].next, "act10_s256");
+  assert.equal(term.choices[1].next, "act9_hold_on_1");
   assert.ok(term.choices[1].effects.some((e) => e.id === "act9_s255_skipped"));
-  // No invented Hold-on prose node exists anywhere in the graph.
-  assert.ok(!Object.keys(N.ACT9_10_LINES).some((id) => /hold|refuse/i.test(id)));
+  // Hold-on prose chain (2026-12-26 approval) exists and ends at 256.
+  assert.deepEqual(Object.keys(N.HOLD_ON_LINES), ["act9_hold_on_1","act9_hold_on_2","act9_hold_on_3","act9_hold_on_4","act9_hold_on_5"]);
+  assert.equal(N.HOLD_ON_LINES.act9_hold_on_5.choices[0].next, "act10_s256");
 });
 
 test("175/171 Let her go: all 77 scenes advance in order and reach playEnding (TRUE)", () => {
   const { st, scenes, nodes, alexaChoiceLog } = walk("Let her go");
   assert.deepEqual(scenes, Array.from({ length: 77 }, (_, i) => 217 + i));
-  assert.equal(new Set(nodes).size, 500);
+  assert.equal(new Set(nodes).size, 500); // Let-go path: no Hold-on nodes
   assert.equal(st.ending.ending25, "TRUE");
   assert.equal(E.alexaChoice(st.save), "let-go");
   assert.ok(st.save.flags.act9_s255_done && !st.save.flags.act9_s255_skipped);
@@ -169,7 +170,7 @@ test("175/167 Hold on: 76 scenes + 255 skipped, toll once, journal wiped, still 
 });
 
 test("167/173 replay-safe: re-entering 254 routes by the recorded branch, no re-ask, no double toll", () => {
-  for (const [branch, next] of [["Hold on", "act10_s256"], ["Let her go", "act9_s255"]]) {
+  for (const [branch, next] of [["Hold on", "act9_hold_on_1"], ["Let her go", "act9_s255"]]) {
     const { st } = walk(branch);
     const aff = st.save.affinity.riley;
     useGame.setState({ mode: "play", node: null, ending: null });

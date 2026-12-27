@@ -8,7 +8,7 @@
 // every mandatory scene is infeasible in Node (Acts I-II need phone/sleep/
 // combat routing, scenes 24/35/37 have no dialogue node, 65 is the
 // Gabriel-gated stub). Strongest feasible: New Game via the store, every
-// wired scene 1-293 (excl. GAP + 65 stub + unwired 24/35/37) has a dialogue
+// wired scene 1-293 (excl. GAP + unwired 24/35/37) has a dialogue
 // node, and Acts III-VIII are played end-to-end through the real store
 // (openTalk + advanceLine/pickChoice) via their moved triggers, all-pass,
 // in scene order, ending at the Act IX entry. Acts IX-X chain walking is
@@ -46,7 +46,7 @@ const triggerId = (n) => HOME[n] ? `${HOME[n][0]}-home` : `act${n <= 100 ? 3 : n
 const findTrigger = (n) => SCENE_IDS.flatMap((scene) => L.interacts(scene).filter((i) => i.id === triggerId(n)).map((i) => ({ scene, ...i })));
 const doneFlag = (n) => HOME[n] ? `${HOME[n][0]}_home_done` : `act${n <= 100 ? 3 : n <= 119 ? 4 : n <= 164 ? 5 : n <= 172 ? 6 : n <= 190 ? 7 : 8}_s${pad(n)}_done`;
 
-test("301/303 docs: rc22 counts corrected; Olivia LOC_S205 ADAPTED pending, unwired", () => {
+test("301/303 docs: rc22 counts corrected; Olivia LOC_S205 ADAPTED approved + displayed (2026-12-26)", () => {
   const notes = read("docs/batch2-release-notes.md");
   assert.ok(notes.includes("453 pass / 4 skip / 0 fail"), "301 counts");
   assert.ok(!notes.includes("457 pass / 0 fail / 0 skip"), "301 stale counts gone");
@@ -54,10 +54,10 @@ test("301/303 docs: rc22 counts corrected; Olivia LOC_S205 ADAPTED pending, unwi
   assert.ok(queue.includes("LOC_S205_OLIVIA_TURNAWAY_01/02"), "303 keys named");
   assert.ok(queue.includes("marked ADAPTED, pending"), "303 ADAPTED pending");
   assert.ok(!queue.includes("No\n  approved Olivia turn-away text exists"), "303 stale note gone");
-  // Pre-321: LOC_S205 strings ported as data only; never referenced by
-  // dialogue/banner/log wiring until Gabriel approves the ADAPTED text.
+  // 2026-12-26 approval: ADAPTED LOC_S205 lines are canon/display, wired in store.ts only.
   assert.ok(read("src/game/story-loc.gen.ts").includes("LOC_S205_OLIVIA_TURNAWAY_01"), "303 strings ported");
-  for (const f of ["src/game/logic.ts", "src/game/content.ts", "src/game/scene-places.ts", "src/game/store.ts", "src/game/overlay.tsx"])
+  assert.ok(read("src/game/store.ts").includes("LOC_S205_OLIVIA_TURNAWAY_01"), "205 display wired");
+  for (const f of ["src/game/logic.ts", "src/game/content.ts", "src/game/scene-places.ts", "src/game/overlay.tsx"])
     assert.ok(!read(f).includes("LOC_S205"), `${f} does not wire LOC_S205`);
 });
 
@@ -130,7 +130,7 @@ test("302 playthrough: New Game, wired-node coverage, store walk 78-216 to Act I
     if ([24, 35, 37].includes(n)) { assert.equal(inv[n], undefined, `${n} documented unwired`); continue; }
     assert.ok(inv[n]?.some((k) => C.LINES[k]), `${n} has a dialogue node`);
   }
-  assert.ok(C.LINES.riley_home, "65 stub node exists, excluded as Gabriel-gated");
+  assert.ok(C.LINES.riley_home && C.LINES.riley_home_4, "65 pass chain wired (2026-12-26)");
   // Store walk, all-pass, through the moved triggers.
   let save = mk({ act2_s077_done: true });
   const visited = [];
@@ -228,7 +228,7 @@ test("story A5/A7/A8 speaker fixes + A11 skip flags; A6 removed logged", () => {
   assert.ok(queue.includes("caller is unnamed"), "A7 GAP logged");
 });
 
-test("320 build tag rc25-tasks341-360", () => {
-  assert.equal(BUILD_TAG, "rc25-tasks341-360");
-  assert.ok(read("README.md").includes("rc25-tasks341-360"));
+test("320 build tag rc26-tasks361-380", () => {
+  assert.equal(BUILD_TAG, "rc26-tasks361-380");
+  assert.ok(read("README.md").includes("rc26-tasks361-380"));
 });
