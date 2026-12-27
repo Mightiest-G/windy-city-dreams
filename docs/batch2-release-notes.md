@@ -435,8 +435,8 @@ Build tag `rc34-tasks521-540`. Batch 7 slice 2 (deduped across GM
 batch7 521-540, story-batch6 521-540, bug-521-540; bug528=GM538,
 bug539=GM543/544, bug540=GM554): bug521-526 corrupt-save fixes
 (combat/phoneChoices/mark/avoidCount/ranks/ward, legacy 89/90
-Journal `*_legacy_skip`, stale 89/90 record corrected — Gabriel
-approved keeping the GAP split wired), dialogue graph 0 broken /
+Journal `*_legacy_skip`, stale 89/90 record corrected — wired rc33 under the
+Gabriel-approved GAP split ~L3752), dialogue graph 0 broken /
 documented orphans only / 0 empty lines, Conversation Log L1-L8 +
 cap 200, wheel SCORE_SET permutation + toast agreement, home gates
 and scene 65/Hold On after reload, Act II 411 + Acts IX-X 500
@@ -459,3 +459,7 @@ not failed). Scenes 89/90 wired; remaining GAP scenes (25): 102,
 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154,
 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209. Documented
 unwired: 24, 35, 37.
+
+## Batch #7 tasks 541–560 (rc35-tasks541-560)
+Build tag `rc35-tasks541-560`. Batch 7 slice 3 (economy/shops/inventory/equipment/stats, tasks 541-560 in `scripts/batch7-tasks541-560.test.mjs`) plus pre-541 blockers: played scene chain 88->101,103 sequential through the store (97 before 98, 91->92 live, GAP 102/104 covered by collapsed 101/103, no node; no "Open envelope" label in repo), legacy gap saves stamp done + `*_legacy_skip` (89/90/91/92/93/94/95-101/103/105/110/113-116, Journal no Finished for unplayed, turn-away resolution kept), approvals doc item 5 records 89/90 wired rc33 under the Gabriel-approved GAP split ~L3752 with wiring directed by batch7 509-511 (no separate wiring approval claimed; rc34 overclaim phrasing removed), corrupt-save `dreamPool`/`spent`/`bonus`/`drive` sanitize + combat `pde`/`pdemax`/`round` defaults. Slice 3: shop buy exact/refusals unwired, pure unwired sellGear/equipGear/unequipGear, money/energy floors, gifts 16 x $25-$150 +5 1/woman/5days, clerk shift +$48/one slot + SIGMA unreachable (K51 not ported), waitHour/sleep bed-only/burnout, T1 round-half-up (defeat/Guard round-down), spear/gloves Body + max HP 200, T2 sim report-only finite (7 rows, small-N in-suite), bag/wallet separation, DE clamp/chocolate note, level/results non-negative, inventory save/load. Gabriel approvals stand: gifts $25-$150, 1 per woman per 5 days, +5; TRUE >= +320 / Good >= +290 / Bad <= -150; PARKS_SAMPLE_ON=false; WCD-2780 held/unplaced; pending Gabriel decisions untouched; Alex shoulder R2 upload still pending, no upload. Browser QA not run; live site not re-verified.
+Measured at rc35: tsc clean; new slice 26/26; npm test clean-box 713 pass / 5 skip / 0 fail script tests (4 GLB + bug466 CI absent; derived from local 718/0/0 minus those 5) + 55/55 TS, both blocks; Cloudflare dist 8,241,914 bytes, .output 8,292,145 bytes, 0 GLB/audio in either, rc35 tag baked in; Anya BT 54 pass / 0 fail / 2 todo; Riley BT 37/37; dec19 locks 9/9; release-check --run exit 0, all steps passed (check:auth indeterminate exit 2, no dev server — reported, not failed). Remaining GAP scenes (25): 102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209. Documented unwired: 24, 35, 37.

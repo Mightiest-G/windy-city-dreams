@@ -130,9 +130,14 @@ export function characterIdForName(name: string): CharacterId | null {
 /** How the save resolved scene `n`, or null if it has not been reached/resolved. */
 export function sceneResolution(save: Save, n: number): SceneResolution | null {
   const f = save.flags ?? {};
-  // Bug525: 89/90 stamped done on a legacy past-91 save were never played;
-  // no Finished-with-title note (normalizeSave sets *_legacy_skip).
-  if ((n === 89 && f.act3_s089_legacy_skip) || (n === 90 && f.act3_s090_legacy_skip)) return null;
+  // Bug525 + pre-541: a scene stamped done on a legacy past-it save was
+  // never played; no Finished-with-title note (normalizeSave sets
+  // *_legacy_skip for 89/90/91/92/95-101/103).
+  if (n === 93 && f.sarah_home_legacy_skip && !f.sarah_home_turnaway) return null;
+  if (n >= 78) {
+    const legacyBase = `${n >= 256 ? "act10" : n >= 217 ? "act9" : n >= 191 ? "act8" : n >= 173 ? "act7" : n >= 165 ? "act6" : n >= 120 ? "act5" : n >= 101 ? "act4" : "act3"}_s${String(n).padStart(3, "0")}`;
+    if (f[`${legacyBase}_legacy_skip`]) return null;
+  }
   const home = HOME_GATE[n];
   if (home) {
     // applyGateTurnAwayPermanent sets <who>_home_done too; turn-away wins.

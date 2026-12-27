@@ -1,8 +1,76 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc34-tasks521-540`. Full per-batch history,
+Current build tag: `rc35-tasks541-560`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc35-tasks541-560 (batch 7 slice 3, tasks 541-560 + pre-541 blockers)
+
+Pre-541 blockers first. Scene chain verified and locked by played
+test: 88 -> 89 -> 90 -> 91 -> 92 -> 93 (Sarah home gate) -> 94 ->
+95 -> 96 -> 97 -> 98 -> 99 -> 100 -> 101 -> 103 through the store,
+so scene 97 plays before 98 (no 90 -> 98 bypass in current code;
+no "Open envelope" label exists in the repo), 91 -> 92 is live, and
+GAP 102/104 stay covered by the collapsed 101/103 chains with no
+node. Legacy saves with a gap bounded by a done scene stamp the
+missing scenes done + `*_legacy_skip` (89/90/91/92/93/94/95-101/
+103/105/110/113-116): no out-of-order replay and the Journal never
+lists unplayed stamped scenes as Finished (played scenes keep
+their notes; a recorded Sarah turn-away keeps its resolution).
+Approvals wording corrected: `docs/gabriel-approvals-20261226.md`
+item 5 now records 89/90 wired in rc33 under the Gabriel-approved
+GAP approximate split ~L3752, with the wiring directed by batch7
+tasks 509-511; no separate Gabriel approval of the wiring itself
+is claimed, and the rc34 "approved keeping wired" phrasing is
+removed from the review queue and release notes. Corrupt-save:
+`dreamPool` non-finite/object becomes null (finite clamps at 0),
+`spent`/`bonus` keep only known StatIds with finite non-negative
+integer points (wil/res fold kept), `drive` is a CharacterId or
+null, and combat missing/corrupt `pde`/`pdemax`/`round` defaults
+(full DE against sheet max, round 1; pde clamped) so DE is never
+undefined. Slice 3 (541-560): every `DREAMAGE_SHOP` item buys at
+exact Dreamage price once; short wallet / owned / unknown refuse
+without mutation and the shop stays unwired; pure `sellGear` /
+`equipGear` / `unequipGear` (already present) tested unwired with
+slot validation, duplicate/equipped/missing refusals, replaced
+piece back to bag; money never below 0 across gifts, shop buys,
+bus fare, and money effects; gifts stay 16, $25-$150, +5 affinity,
+1 per woman per 5 days (day +4 refused, day +5 allowed, women
+independent); clerk shift +$48 and exactly one slot, SIGMA still
+unreachable while the K51 job economy is not ported; activity
+energy cost cannot drive energy below 0 (unaffordable activity
+burns out and pays nothing); `waitHour` one slot / -6 energy /
+burnout only under the existing rule; `sleep` bed-only via
+bed_night -> sleep_gate, day +1, energy 100; burnout does not
+double-apply on reload and keeps story flags; T1 stat math round
+half up with defeat-loss and Guard round-down exceptions; spear
+and gloves stay Body, max HP stays 200 with T1 equipped; T2 armor
+report-only (`sim-t2-mirror-confusion.mjs` small-N run in-suite:
+7 finite JSON rows incl. +1/piece and 1-of-3 Mirror Self
+Confusion; no T2 gear, no Mirror Self Confusion in combat);
+bag qty consistent after buy/equip/unequip/sell with no duplicate
+rows; Dreamage and money wallets separate; carried DE clamps to
+max and the chocolate note fires only on a real increase;
+level/results never write negative XP/currency and defeat loss
+keeps round-down; inventory/gear survive save/load including a
+corrupt bag cleaned by `normalizeSave`. Gabriel approvals stand:
+gifts $25-$150, 1 per woman per 5 days, +5 affinity; TRUE >= +320
+/ Good >= +290 / Bad <= -150; PARKS_SAMPLE_ON=false; WCD-2780 held
+unplaced; pending Gabriel decisions untouched; Alex shoulder R2
+upload still pending, no R2 upload.
+
+Measured at rc35: tsc clean; new slice 26/26; npm test clean-box
+713 pass / 5 skip / 0 fail script tests (4 GLB + bug466 CI absent;
+derived from local 718 pass / 0 skip / 0 fail by subtracting those
+5 skip-on-clean-box tests) + 55/55 TS, both blocks; Cloudflare
+dist 8,241,914 bytes, .output 8,292,145 bytes, 0 GLB/audio in
+either, rc35 tag baked in; Anya BT 54 pass / 0 fail / 2 todo;
+Riley BT 37/37; dec19 locks 9/9; release-check --run exit 0, all
+steps passed (check:auth indeterminate exit 2, no dev server —
+reported, not failed). Remaining GAP scenes (25): 102, 104, 106,
+107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163,
+164, 171, 172, 179, 183, 186, 188, 190, 209. Documented unwired:
+24, 35, 37. Browser QA not run; live site not re-verified.
 
 ## rc34-tasks521-540 (batch 7 slice 2, tasks 521-540)
 
@@ -18,7 +86,8 @@ resets to south, legacy past-91 saves stamp 89/90 with
 `*_legacy_skip` so the Journal does not list unplayed 89/90 as
 Finished (played saves keep their notes, no replay), and the stale
 89/90 record in the story review queue now matches the wired state
-— Gabriel approved keeping the GAP split wired at ~L3752. GM
+(wired rc33 under the Gabriel-approved GAP split ~L3752; see
+`docs/gabriel-approvals-20261226.md` item 5). GM
 521-540: dialogue graph sweep (2,454 nodes, 0 broken next/choice
 targets, orphans only the documented unnumbered ambient/*_later
 nodes plus stripped amber_return/lily_return/olivia_room, 0 empty

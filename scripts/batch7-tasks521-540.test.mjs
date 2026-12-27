@@ -144,7 +144,7 @@ test("bug526 no current doc says 89/90 unwired (historical/task notes excluded)"
   const queue = read("docs/story-review-queue.md");
   assert.ok(!queue.includes("left unsplit/unwired"), "stale Act III GAP record updated");
   assert.match(queue, /Gabriel-approved approximate split ~L3752/);
-  assert.match(queue, /Gabriel approved keeping the GAP split wired/);
+  assert.match(queue, /no separate wiring approval is recorded/);
   for (const f of readdirSync(new URL("../docs/", import.meta.url)).filter((f) => f.endsWith(".md"))) {
     if (f === "batch2-release-notes.md") continue; // historical per-rc record
     const doc = read(`docs/${f}`);
@@ -578,7 +578,7 @@ test("bug540/GM554 sim-t2 report-only: script parses, +1/piece + confusion label
 });
 
 // ---------- GM540 record + holds ----------
-test("GM540 holds unchanged: gifts, thresholds, PARKS/WCD-2780, pending, rc34 tag", () => {
+test("GM540 holds unchanged: gifts, thresholds, PARKS/WCD-2780, pending, current tag", () => {
   assert.equal(G.GIFTS.length, 16);
   for (const g of G.GIFTS) assert.ok(g.price >= 25 && g.price <= 150, `${g.id} $25-$150`);
   assert.equal(G.GIFT_COOLDOWN_DAYS, 5); assert.equal(G.GIFT_AFFINITY, 5);
@@ -589,7 +589,7 @@ test("GM540 holds unchanged: gifts, thresholds, PARKS/WCD-2780, pending, rc34 ta
   const pending = read("docs/pending-gabriel-decisions.md");
   for (const s of ["Invite-label stubs", "Dream Floor conflicts", "Scenes 43-45", "Alex shoulder"])
     assert.ok(pending.includes(s), `pending untouched: ${s}`);
-  assert.match(read("src/game/build.ts"), /rc34-tasks521-540/);
-  assert.match(read("README.md"), /Build tag: `rc34-tasks521-540`/);
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc34-tasks521-540`/);
+  assert.match(read("src/game/build.ts"), /rc35-tasks541-560/);
+  assert.match(read("README.md"), /Build tag: `rc35-tasks541-560`/);
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc35-tasks541-560`/);
 });

@@ -224,17 +224,22 @@ function statusDefaults(run: DreamRun): DreamRun {
  * WIL merged into RES as Willpower (Oct 25, 2026 11:00 AM CT). Old saves keyed points under "wil" (and a stray
  * "res" if any); fold them into "willpower" (missing = 0) and drop the old keys. Idempotent.
  */
+const STAT_IDS: readonly StatId[] = ["cha", "willpower", "per", "dex", "int", "phy", "dream"];
 export function migrateWillpower(points: Save["spent"] | undefined): Save["spent"] {
   // Bug467: corrupt spent/bonus (null, string, array) recovers as {}.
   if (!points || typeof points !== "object" || Array.isArray(points)) return {};
-  if (!("wil" in points) && !("res" in points)) return points;
-  const old = { ...(points ?? {}) } as Record<string, number | undefined>;
-  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
-  const total = num(old.willpower) + num(old.wil) + num(old.res);
-  delete old.wil;
-  delete old.res;
-  delete old.willpower;
-  return points ? { ...(old as Save["spent"]), willpower: total } : {};
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+  const raw = points as Record<string, unknown>;
+  // Pre-541: only known StatIds with finite, non-negative integer points
+  // survive (a string/NaN/negative/unknown key used to reach sheet()).
+  const clean: Save["spent"] = {};
+  for (const id of STAT_IDS) if (id in raw) clean[id] = num(raw[id]);
+  if ("wil" in raw || "res" in raw)
+    clean.willpower = num(raw.willpower) + num(raw.wil) + num(raw.res);
+  const unchanged =
+    Object.keys(raw).length === Object.keys(clean).length &&
+    STAT_IDS.every((id) => !(id in raw) || raw[id] === clean[id]);
+  return unchanged ? points : clean;
 }
 
 /** Bug467: plain-object check for corrupt-save recovery (null/array/primitive = corrupt). */
@@ -301,6 +306,46 @@ export function normalizeSave(save: Save): Save {
       for (const n of gate.skip) flags[`act8_s${String(n).padStart(3, "0")}_skipped`] = true;
     }
   }
+  // Legacy saves already past a wired scene never replay it out of
+  // order. Scenes 89/90 were wired rc33 under the Gabriel-approved GAP
+  // split (~L3752; batch7 509-511 instructed the wiring); 91-116 are
+  // the sequential chain after them (93 Sarah home gate + 94 follow-on
+  // included; a recorded turn-away keeps its Journal resolution).
+  // Bug525: mark scenes the stamp adds as legacy skips so the Journal
+  // does not list unplayed scenes as Finished-with-title; played saves
+  // keep their notes. GAP 102/104 have no node and are never stamped.
+  // Only gaps bounded above by a done scene stamp (walk back from each
+  // done chain scene): stamping a far-past save's whole early chain
+  // would make the first unstamped trigger (e.g. 120) live out of order.
+  {
+    const chain: [number, string][] = [
+      ...[89, 90, 91, 92].map(
+        (n) => [n, `act3_s${String(n).padStart(3, "0")}`] as [number, string],
+      ),
+      [93, "sarah_home"],
+      ...[94, 95, 96, 97, 98, 99, 100].map(
+        (n) => [n, `act3_s${String(n).padStart(3, "0")}`] as [number, string],
+      ),
+      [101, "act4_s101"],
+      [103, "act4_s103"],
+      // Collapsed-chain starts after 103 stamp the same way when a
+      // legacy save is already past them (105/110/113-116).
+      ...[105, 110, 113, 114, 115, 116].map(
+        (n) => [n, `act4_s${n}`] as [number, string],
+      ),
+    ];
+    const resolved = (base: string) =>
+      Boolean(flags[`${base}_done`] || (base === "sarah_home" && flags.sarah_home_turnaway));
+    chain.forEach(([, base], i) => {
+      if (!resolved(base)) return;
+      for (let j = i - 1; j >= 0; j--) {
+        const prev = chain[j][1];
+        if (resolved(prev)) break;
+        flags[`${prev}_legacy_skip`] = true;
+        flags[`${prev}_done`] = true;
+      }
+    });
+  }
   // Pre-321 A9/A10 + Bug Triage 341 collapsed groups: finishing the group's
   // last covered scene (or skipping it, e.g. Anya 208 turn-away skips 209)
   // finishes the collapsed chain. A legacy save part-way through a group
@@ -346,16 +391,13 @@ export function normalizeSave(save: Save): Save {
         (row) => plainRecord(row) && typeof row.id === "string" && typeof row.qty === "number" && Number.isFinite(row.qty) && row.qty > 0,
       )
     : [];
-  // Legacy saves already past scene 91 never replay newly wired 89/90
-  // (Gabriel-approved GAP split, kept wired rc33+). Bug525: mark scenes
-  // the stamp adds as legacy skips so the Journal does not present
-  // unplayed 89/90 as Finished-with-title; played saves keep their notes.
-  if (flags.act3_s091_done) {
-    if (!flags.act3_s089_done) flags.act3_s089_legacy_skip = true;
-    if (!flags.act3_s090_done) flags.act3_s090_legacy_skip = true;
-    flags.act3_s089_done = true; flags.act3_s090_done = true;
-  }
-  const dreamPool = "dreamPool" in save ? save.dreamPool : null;
+  // Pre-541: a corrupt dreamPool (string/object/NaN) used to reach
+  // carriedDe/sheet as NaN DE; finite values clamp at 0, the rest is
+  // null (full), the fresh-save default.
+  const dreamPool =
+    typeof save.dreamPool === "number" && Number.isFinite(save.dreamPool)
+      ? Math.max(0, save.dreamPool)
+      : null;
   let dreamRun = migrateRun(save.dreamRun);
   // Affinity -500..+500 (save v2): a Grok save (v1, -20..100) moves over once (affinity.ts migrateAffinity).
   const legacy = save.version !== SAVE_VERSION;
@@ -413,7 +455,8 @@ export function normalizeSave(save: Save): Save {
     ward: WARDS.some((w) => w.id === save.ward) ? save.ward : "south",
     // Bug524: avoidCount is a finite integer >= 0 (sleep increments it).
     avoidCount: Math.max(0, Math.floor(finiteOr(save.avoidCount, 0))),
-    drive: save.drive ?? null,
+    // Pre-541: drive is a CharacterId or null; anything else is no ride.
+    drive: (WOMEN as readonly string[]).includes(save.drive as string) ? save.drive : null,
     gear,
     bag,
     dreamPool,
@@ -491,12 +534,22 @@ function migrateCombat(combat: CombatState | null, save: Save): CombatState | nu
   )
     return null;
   const log = combat.log.filter((l) => typeof l === "string");
-  if (finite(combat.pdh) && finite(combat.pdhmax) && finite(combat.script) && log.length === combat.log.length)
+  // Pre-541: legacy/corrupt combats missing pde/pdemax/round used to
+  // surface DE undefined/NaN in the panel and round arithmetic.
+  const deOk =
+    finite(combat.pdemax) && combat.pdemax > 0 &&
+    finite(combat.pde) && combat.pde >= 0 && combat.pde <= combat.pdemax &&
+    finite(combat.round) && combat.round >= 1;
+  if (deOk && finite(combat.pdh) && finite(combat.pdhmax) && finite(combat.script) && log.length === combat.log.length)
     return combat;
   const s = sheet(save);
+  const pdemax = finite(combat.pdemax) && combat.pdemax > 0 ? combat.pdemax : s.de;
   return {
     ...combat,
     log,
+    pde: finite(combat.pde) ? Math.max(0, Math.min(pdemax, combat.pde)) : pdemax,
+    pdemax,
+    round: finite(combat.round) && combat.round >= 1 ? Math.floor(combat.round) : 1,
     pdh: finite(combat.pdh) ? combat.pdh : Math.round(s.dhMax * 0.35),
     pdhmax: finite(combat.pdhmax) && combat.pdhmax ? combat.pdhmax : s.dhMax,
     script: finite(combat.script) ? combat.script : 0,

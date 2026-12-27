@@ -24,8 +24,13 @@ it landed in code. Items are decisions, not proposals; the pending list in
    164, 171, 172, 179, 183, 186, 188, 190, 209. Covered prose plays inside
    its collapsed chain; `scripts/reachability-report.mjs` documents each
    GAP scene's covering chain as the approved approximate split. 89/90
-   share prose L3737–L3767 (approximate split ~L3752) and remain unwired —
-   wiring them needs that prose range ported, a separate slice.
+   share prose L3737–L3767 (approximate split ~L3752). Update (rc33,
+   batch7 tasks 509–511): that prose range was ported verbatim and 89/90
+   were wired in play order 88 → 89 → 90 → 91 under this approved split,
+   as the batch7 slice-1 instruction directed. Gabriel's approval here
+   is the approximate split (item 5); no separate approval of the wiring
+   itself is recorded beyond item 5 plus that batch7 instruction. The
+   remaining 25 GAP scenes stay covered by their collapsed chains.
 6. **Thresholds kept**: TRUE all ≥ +320, Good ≥ +290, Bad ≤ −150
    (`endings.data.ts` BANDS / TRUE_RULE unchanged). **Legacy padding
    stripped**: `amber_2_*` / `lily_2_*` / `olivia_2_*` phone beats deleted;
