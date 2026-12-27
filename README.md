@@ -1,6 +1,6 @@
 # Windy City Dreams
 
-Build tag: `rc26-tasks361-380` (Gabriel approvals 2026-12-26 + batch 5 tasks 361-380: scene 65 Riley home pass, Alexa Hold On prose, short epilogues, ADAPTED Olivia turn-away display, GAP splits documented, legacy padding stripped, generous finish-by, gift catalogue $25-$150 / 1 per woman per 5 days, E2E simulations + reachability report).
+Build tag: `rc27-tasks381-400` (batch 5 tasks 381-400: bundle/R2 budgets, release-check exact counts + build-warning baseline, Node perf baseline, save-size budget, story review-queue index, manifest sync, error-handling/input/accessibility/regression tests; on top of Gabriel approvals 2026-12-26 + tasks 361-380).
 
 Game code (`src/`, `package.json`). Assets (models/audio/art) live on Cloudflare R2
 bucket `windy-city-dreams-assets` and load at runtime — not in this repo. See `docs/`
@@ -23,6 +23,10 @@ npm run test:game     # diner-mall, story-pack, Conversation Log, audio, tasks81
 npm run smoke         # publish smoke (offline); WCD_SMOKE_ONLINE=1 adds R2 HEAD checks incl. all 6 BGM + 103 SFX
 npm run smoke:headless # headless browser smoke (Playwright if its Chromium is installed, else fetch fallback)
 npm run typecheck
+node scripts/release-check.mjs          # print release steps
+node scripts/release-check.mjs --run    # full gate: exact script/TS/pack counts, build warnings, bundle budget
+node scripts/perf-baseline.mjs          # Node-side timings (not FPS)
+node scripts/reachability-report.mjs    # scene 1-293 wired/GAP/unwired report
 ```
 
 ## Assets / R2

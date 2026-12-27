@@ -627,7 +627,14 @@ export const useGame = create<State>()(
       clearBanner: () => set({ banner: null }),
       openTalk: (node) => {
         const id = aliasNode(node, get().save);
-        if (!resolveLine(id, get().save)) return;
+        if (!resolveLine(id, get().save)) {
+          // GM393: missing dialogue node — log the raw id as a diagnostic
+          // for developers, but never show it to the player; the banner is
+          // generic and no story flags/mode change.
+          console.warn(`[wcd] missing dialogue node: ${id}`);
+          set({ banner: "That moment isn't available yet." });
+          return;
+        }
         const sceneNo = grokScene(id);
         const act8Gate = sceneNo != null ? ACT8_GATES[sceneNo] : undefined;
         const who = talker(id) ?? act8Gate?.who ?? null;

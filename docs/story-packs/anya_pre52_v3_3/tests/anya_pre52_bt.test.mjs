@@ -21,6 +21,7 @@ const { beatReady, burnout, normalizeSave, sleep } = await jiti.import("../../..
 const S = await jiti.import("../../../../src/game/scenes.ts");
 const A2 = await jiti.import("../../../../src/game/act2-v11a.ts");
 const { useGame } = await jiti.import("../../../../src/game/store.ts");
+const PACKS = await jiti.import("../../../../src/game/story-packs.ts");
 const { THREADS, LINES, resolveLine, freshSave, MEET, talkNode } = C;
 const SRC_DIR = new URL("../../../../src/game/", import.meta.url);
 const mk = (patch = {}) => ({ ...freshSave(), started: true, ...patch });
@@ -262,6 +263,10 @@ test("C8 shipped mode is gated only together with all five live nodes [RED-NOW]"
 });
 
 // ---- C9: deadlines (USER-APPROVED days 5, 12, 18, 25, 37) and expiry by deadline and on sleep ---------------------------------
+// Gabriel approval 2026-12-26 (rc26): generous finish-by — expiry/step-resolved
+// use effectiveFinishBy() = authored finishBy + 21 grace days. The authored
+// config days below are unchanged; deadline-expiry tests run at the
+// effective day. (Anya BT was 50/4 after rc26 until this update, rc27.)
 const PROPOSAL = { anya_gig: 5, anya_lake: 12, anya_art: 18, anya_sound: 25, anya_mic: 37 };
 const deadline = () => { const D = A2.ANYA_PRE52_DEADLINE; assert.ok(D && NODES.every((n) => Number.isInteger(D[n])), "ANYA_PRE52_DEADLINE must give every node a day"); return D; };
 test("C9 the deadline config carries the user-approved days from GDD 7.2(f): 5, 12, 18, 25, 37 [RED-NOW]", () => {
@@ -277,8 +282,8 @@ test("C9 invites 9, 14, 20, 29 resolve the day after their deadline; scene 4 (ma
   const D = deadline();
   const f = need("anyaStepResolved");
   NODES.forEach((n, i) => {
-    assert.equal(f(withAnya(doneFlags(i), 5, { day: D[n] }), n), false, n + " on its deadline day");
-    assert.equal(f(withAnya(doneFlags(i), 5, { day: D[n] + 1 }), n), n !== "anya_gig", n + " the day after");
+    assert.equal(f(withAnya(doneFlags(i), 5, { day: PACKS.effectiveFinishBy(D[n]) }), n), false, n + " on its effective deadline day");
+    assert.equal(f(withAnya(doneFlags(i), 5, { day: PACKS.effectiveFinishBy(D[n]) + 1 }), n), n !== "anya_gig", n + " the day after");
   });
   assert.equal(f(withAnya({ anya_gig_done: true }, 5, { day: 200 }), "anya_gig"), true, "scene 4 resolves when played");
   assert.equal(f(withAnya({}, 0, { day: 200 }), "anya_gig"), false, "scene 4 unplayed stays unresolved however late");
@@ -288,9 +293,9 @@ test("C9 sleep past a deadline expires an open node: -15 for 9 and 29 (gate pass
   const D = deadline();
   const cases = [["anya_lake", 1, -15, 1], ["anya_art", 2, 0, 0], ["anya_sound", 3, 0, 0], ["anya_mic", 4, -15, 1]];
   for (const [n, pre, delta, ns] of cases) {
-    const s = withAnya({ ...doneFlags(pre), [n]: true }, 30, { day: D[n] });
+    const s = withAnya({ ...doneFlags(pre), [n]: true }, 30, { day: PACKS.effectiveFinishBy(D[n]) });
     const out = sleep(s);
-    assert.equal(out.day, D[n] + 1, n);
+    assert.equal(out.day, PACKS.effectiveFinishBy(D[n]) + 1, n);
     assert.equal(out.affinity.anya, 30 + delta, n);
     assert.equal(noShows(out), ns, n);
     assert.equal(out.flags[n], undefined, n);
@@ -299,7 +304,7 @@ test("C9 sleep past a deadline expires an open node: -15 for 9 and 29 (gate pass
 }));
 test("C9 sleep on the deadline day itself expires nothing [RED-NOW]", () => withMode("gated", () => {
   const D = deadline();
-  const out = sleep(withAnya({ anya_gig_done: true, anya_lake: true }, 30, { day: D.anya_lake - 1 }));
+  const out = sleep(withAnya({ anya_gig_done: true, anya_lake: true }, 30, { day: PACKS.effectiveFinishBy(D.anya_lake) - 1 }));
   assert.equal(out.flags.anya_lake, true);
   assert.equal(out.affinity.anya, 30);
 }));
@@ -318,7 +323,7 @@ test("C9/R4 sleep leaves other women's accepted dates untouched (riley_date, lil
 }));
 test("C9/R4 the same-day comparison: an open accepted Anya date IS expired by sleep past its deadline (the difference from the other women) [RED-NOW]", () => withMode("gated", () => {
   const D = deadline();
-  const out = sleep(withAnya({ anya_gig_done: true, anya_lake: true, riley_date: true }, 30, { day: D.anya_lake }));
+  const out = sleep(withAnya({ anya_gig_done: true, anya_lake: true, riley_date: true }, 30, { day: PACKS.effectiveFinishBy(D.anya_lake) }));
   assert.equal(out.flags.anya_lake, undefined);
   assert.equal(out.flags.riley_date, true);
 }));
@@ -360,7 +365,7 @@ test("C10/R2 accepted scene-9 invite, Anya -4, expires at burnout: gate skip, no
 }));
 test("C10/R2 accepted scene-9 invite, Anya -4, expires by the day deadline on sleep: gate skip, no -15 [RED-NOW]", () => withMode("gated", () => {
   const D = deadline();
-  gateSkipOk(sleep(withAnya({ anya_gig_done: true, anya_lake: true }, -4, { day: D.anya_lake })), -4);
+  gateSkipOk(sleep(withAnya({ anya_gig_done: true, anya_lake: true }, -4, { day: PACKS.effectiveFinishBy(D.anya_lake) })), -4);
 }));
 test("C10/R2 boundary: exactly 0 is not below the gate, so an expired accepted invite takes the -15 [RED-NOW]", () => withMode("gated", () => {
   const out = burn({ anya_gig_done: true, anya_lake: true }, 0);

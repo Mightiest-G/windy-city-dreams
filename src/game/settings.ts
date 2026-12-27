@@ -171,7 +171,10 @@ export function saveSettings(
 export function panelKeyAction(
   e: { code?: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean },
   settings: Settings,
+  opts: { confirmOpen?: boolean } = {},
 ): Exclude<BindAction, "interact" | "log"> | null {
+  // GM395: panel shortcuts never fire while a confirm dialog is open.
+  if (opts.confirmOpen) return null;
   if (!e.code || e.ctrlKey || e.metaKey || e.altKey) return null;
   const binds = settings.controls.binds;
   for (const action of ["map", "journal", "phone", "bonds"] as const) {

@@ -219,7 +219,8 @@ function PanelShell({
         list[(i + (e.shiftKey ? list.length - 1 : 1)) % list.length]?.focus();
         return;
       }
-      const next = panelTabKey(e.code, tab, e.ctrlKey || e.metaKey || e.altKey);
+      const confirmOpen = Boolean(sectionRef.current?.querySelector('[role="alertdialog"]'));
+      const next = panelTabKey(e.code, tab, e.ctrlKey || e.metaKey || e.altKey, confirmOpen);
       if (next && next !== tab) { e.preventDefault(); setMode(next); }
     };
     window.addEventListener("keydown", onKey, true);
@@ -2733,7 +2734,7 @@ export function Overlay() {
       if (st.mode !== "play") return;
       if (cityLoading()) return;
       // Panel binds (task 22): M opens the waking Map, L does not; Ctrl/Meta/Alt ignored.
-      const panel = panelKeyAction(e, st.settings);
+      const panel = panelKeyAction(e, st.settings, { confirmOpen: Boolean(document.querySelector('[role="alertdialog"]')) });
       if (panel) st.setMode(panel);
     };
     window.addEventListener("keydown", onKey);

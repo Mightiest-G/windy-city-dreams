@@ -1,8 +1,8 @@
-# Act III–VIII manifest (tasks 152–156, pre-321 sync)
+# Act III–VIII manifest (tasks 152–156, pre-321 sync; Wired column sync-tested GM389, rc27)
 
 Coverage vs GROK_SCENES + scenes.gen.ts (293 table). Batch3 ranges used;
 GDD act ranges differ (III 78–100, IV 101–119, V 120–164, VI 165–172, VII 173–190, VIII 191–216) — discrepancy flagged, not resolved.
-Pre-321: shared Act IV-V sections collapsed to one chain each (Wired=no for covered GAP scenes); Act VIII turn-away flags/skip sets live (ADAPTED lines data-only, not displayed).
+Pre-321: shared Act IV-V sections collapsed to one chain each (Wired=no for covered GAP scenes); Act VIII turn-away flags/skip sets live. GM389: Wired=yes iff the scene is in GROK_SCENES (139 rows, scenes 78-216), asserted by scripts/batch5-tasks381-400.test.mjs; ADAPTED Olivia LOC_S205 turn-away lines approved and displayed 2026-12-26 (rc26).
 
 ## Act 3 (scenes 78–109)
 

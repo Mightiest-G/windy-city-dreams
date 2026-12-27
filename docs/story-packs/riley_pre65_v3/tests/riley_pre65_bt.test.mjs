@@ -22,6 +22,7 @@ const { beatReady, burnout, normalizeSave, sleep } = await jiti.import("../../..
 const S = await jiti.import("../../../../src/game/scenes.ts");
 const A2 = await jiti.import("../../../../src/game/act2-v11a.ts");
 const E = await jiti.import("../../../../src/game/endings.data.ts");
+const PACKS = await jiti.import("../../../../src/game/story-packs.ts");
 const { THREADS, LINES, freshSave } = C;
 
 const mk = (patch = {}) => ({ ...freshSave(), started: true, ...patch });
@@ -281,6 +282,8 @@ test("C8: GATES_ENFORCED.home includes riley when gated ships [RED-NOW]", () => 
 });
 
 // ---- C9 & C10 (R2, R3, R4): deadlines, mandatory exemption, sleep-expiry, below-0 gate skip ---------------
+// Gabriel approval 2026-12-26 (rc26): generous finish-by — sleep expiry uses
+// effectiveFinishBy() = authored finishBy + 21 grace days (rc27 BT update).
 test("C9 (R3, user Dec 19): RILEY_PRE65_DEADLINE is 7/13/19/27 for scenes 6/11/16/23 and omits mandatory 31/32/33 [RED-NOW]", () => {
   assert.ok(A2.RILEY_PRE65_DEADLINE && typeof A2.RILEY_PRE65_DEADLINE === "object");
   assert.deepEqual({ ...A2.RILEY_PRE65_DEADLINE }, { riley_wings: 7, riley_rooftop: 13, riley_wrigley: 19, riley_vip: 27 });
@@ -322,9 +325,9 @@ test("C10 (C6): accepted riley_wings expiring while Riley >= 0 also takes 0 affi
 
 test("C9 (user Dec 19: sleep-expiry): sleep after the finish-by day expires an accepted optional Riley invite with 0 affinity [RED-NOW]", () => withMode("gated", () => {
   for (const [node, dl] of [["riley_wings", 7], ["riley_rooftop", 13], ["riley_wrigley", 19], ["riley_vip", 27]]) {
-    const s0 = mk({ day: dl, slot: "night", energy: 50, flags: { riley_date_done: true, [node]: true }, affinity: aff(11.5) });
+    const s0 = mk({ day: PACKS.effectiveFinishBy(dl), slot: "night", energy: 50, flags: { riley_date_done: true, [node]: true }, affinity: aff(11.5) });
     const next = sleep(s0);
-    assert.ok(next.day > dl, "sleep should advance the day");
+    assert.ok(next.day > PACKS.effectiveFinishBy(dl), "sleep should advance the day");
     assert.equal(next.flags[node + "_missed"], true, node);
     assert.equal(next.flags[node] ?? false, false, node);
     assert.equal(next.affinity.riley, 11.5, node);
@@ -333,9 +336,9 @@ test("C9 (user Dec 19: sleep-expiry): sleep after the finish-by day expires an a
 }));
 
 test("C9 (user Dec 19): sleep on the finish-by day itself keeps an accepted optional Riley invite open [RED-NOW]", () => withMode("gated", () => {
-  const s0 = mk({ day: 6, slot: "night", energy: 50, flags: { riley_date_done: true, riley_wings: true }, affinity: aff(11.5) });
+  const s0 = mk({ day: PACKS.effectiveFinishBy(7) - 1, slot: "night", energy: 50, flags: { riley_date_done: true, riley_wings: true }, affinity: aff(11.5) });
   const next = sleep(s0);
-  assert.equal(next.day, 7);
+  assert.equal(next.day, PACKS.effectiveFinishBy(7));
   assert.equal(next.flags.riley_wings, true);
   assert.equal(next.flags.riley_wings_missed ?? false, false);
 }));

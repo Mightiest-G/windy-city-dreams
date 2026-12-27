@@ -4,6 +4,14 @@ For Story Editor & Game Master review. Index only: locators and status, no prose
 reproduced and none invented. Generated 2026-12-26 by grepping the wired sources
 below; counts were computed from those files, not hand-typed.
 
+**GM388 consolidated open index:** see "Open index (GM388, rc27)" at the end
+of this file for every open GAP scene and pending entry with scene numbers
+in one list. Where older sections below conflict with Gabriel's
+2026-12-26 approvals (scene 65, Hold On, epilogues, ADAPTED Olivia
+LOC_S205 display, GAP approximate splits, legacy strip, generous
+finish-by, gifts), the approvals doc `docs/gabriel-approvals-20261226.md`
+and the GM388 index win.
+
 ## Sources grepped
 
 - `src/game/content.ts` — ADAPTED ×7, MISSING_DRAFT ×0
@@ -419,3 +427,90 @@ done flag; no wheel flavors or affinity invented.
 - GAP scenes after pre-321: 89, 90, 102, 104, 106-109, 111, 112,
   117-119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186,
   188, 190, 209.
+
+## Open index (GM388, rc27-tasks381-400)
+
+One consolidated list of open GAP and pending entries, with scene numbers.
+Decided 2026-12-26 items (scene 65 Riley home pass, Alexa Hold On prose
+253-255, short epilogues, ADAPTED Olivia LOC_S205 turn-away display at
+205, GAP approximate splits, legacy padding strip, generous finish-by,
+gifts $25-$150 / 1 per woman per 5 days / +5) are closed and not listed
+as open below; see `docs/gabriel-approvals-20261226.md`.
+
+### GAP scenes (no node of their own; reachability report is the source)
+
+- GAP covered by a collapsed chain, approximate split approved
+  2026-12-26 (prose plays inside the chain; split point is the review
+  item): 102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127,
+  151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209.
+- GAP shared prose, unwired (89/90 Lily movie night / growing closeness
+  share L3737-L3767, approximate split ~L3752 approved, still unwired):
+  89, 90.
+- Documented unwired, no dialogue node exists: 24, 35, 37.
+- Full GAP list (27): 89, 90, 102, 104, 106, 107, 108, 109, 111, 112,
+  117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186,
+  188, 190, 209. Reachability at rc27: 263 wired / 25 GAP-covered /
+  2 GAP shared-prose unwired / 3 documented unwired / 0 unreachable
+  of 293 (`node scripts/reachability-report.mjs`).
+
+### Pending story entries by scene
+
+- Scenes 1, 2, 3, 7: Act I script ADAPTED tables pack-only, wire-or-drop
+  ruling open. Scenes 24, 35, 37: no ADAPTED mentions, documented
+  unwired (above).
+- Scenes 4, 5, 6, 9, 10, 11, 12, 14, 16, 17, 20, 23, 28, 29, 30, 31,
+  32, 33, 34: wired ADAPTED wheel/reaction loc lines pending approval
+  (270 keys, Act I table above). Scene 19 approved adapted.
+- Scenes 8, 13, 15, 18, 21, 22, 25, 26, 27, 36: PRE81 stubScene
+  wheel/reaction ADAPTED pending approval (19 approved).
+- Scenes 38, 42: Grok-authored live nodes, verify content vs canon.
+- Scenes 43, 44, 45: identification probable, not confirmed; confirm
+  before/with wiring. Scene 43 Real Alex combat hook pending.
+- Scenes 50, 52, 57: Act II loc wheel/reaction ADAPTED pending.
+  Scene 52 source duplicate (reaction = post line, prose L2224) by
+  design; dedupePost stays.
+- Scene 53: 6 adapted wheel flavors + stay/leave pop-up labels pending;
+  canon empathetic option verbatim.
+- Scene 54: adapted variant-if-52-not-attended line not wired.
+- Scenes 60, 64, 66, 67: PRE81 wheel/reaction ADAPTED pending.
+  Scene 66 chocolate refuse lines adapted pending; scene 66 bench
+  shortcuts removed pre-321 (A6), release rule is Story's to confirm.
+- Scenes 98: caller unnamed in canon prose, neutral "Voice" label
+  stands, GAP awaiting Story Editor ruling.
+- Scene 139: prose order vs scene order wired as-is; unassigned prose
+  L5282-L5414 stays unwired. Scene 192: scene-number order vs prose
+  placement to confirm. Unassigned Act VIII prose L7499-L7576, L7621,
+  L7627-L7765 stays unwired, no scene number without a ruling.
+- Scenes 219, 220, 221: summary-only, one recap prose line each, no
+  dialogue exists; play as recap or cut, do not invent prose.
+- Scenes 283, 284, 285: adapted split of one shared prose paragraph
+  (L9989) across the 283-287 visits; canon sign-off open.
+- Scene 286: softened dual-turn-away line ADAPTED, user-approved
+  2026-11-29; standard prose verbatim. Closed, listed for traceability.
+- Acts IX-X scoring wheels/pop-ups (217-293): not wired, deferred until
+  approved packs land; no flavors/scores invented meanwhile.
+- Invite-label stubs (generic "I'm in." / "Not this time."): Lily
+  invites, amber_lookbook, Jess invites, Sarah invites (22/27 canon
+  labels where present), olivia_criticism; approve labels or keep
+  generic (`docs/pending-gabriel-decisions.md`).
+
+### Pending owner / system decisions (no scene, or scene noted)
+
+- Dream Floor: Memory Palace 5 floors vs Canon 4; Labyrinth boss
+  order; Nightmare pairing; hall locks tied to legacy `*_room_done` /
+  `mirror_dead`; generic floor transition lines; alignment options.
+  Dreamstones heal +16 vs currency-only; grid-combat losing rule.
+- T2 armor / Mirror Self Confusion sims: adopt T2 gear/prices?
+  keep/drop Confusion? (report-only sims, 2026-12-26).
+- Task 91 SFX swaps: proposals only, none applied.
+- Endings: special-ending thresholds beyond TRUE +320 / Good +290 /
+  Bad -150 (SIGMA/LONER/LOSER rules) still GDD proposals; difficulty
+  preview pending.
+- Parents' house interior GLBs on R2 unwired; canon conflict (exterior
+  only vs interior rooms).
+- Alex shoulder R2 swap approved 2026-12-26, pending upload (no safe
+  R2 write route in repo).
+- Other open rulings: 90-cover diner-mall layout vs port rc7-later-gates;
+  taxi fare formula; L named-station drop; zoom-1 hub vs 180-hood
+  names; travel time slots; PARKS_SAMPLE_ON stays false and WCD-2780
+  stays unwired until their gates clear (GM382).

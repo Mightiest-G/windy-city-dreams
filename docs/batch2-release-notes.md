@@ -193,3 +193,51 @@ decisions, gifts, check:auth, determinism. Measured at rc26: tsc clean; new slic
 publish smoke all checks pass; check:auth exit 0 against the dev server
 (/__app-env served), exit 2 indeterminate with no dev server. Browser/FPS/screenshot QA not run (no live browser in
 this environment).
+
+## Batch #5 tasks 381–400 (rc27-tasks381-400)
+
+Build tag `rc27-tasks381-400`. Budgets, release gate, docs: bundle budget
+test (.output/dist under 10 MB, 0 GLBs, 0 audio; GM381), R2 budget test
+(only catalogued asset URLs — active-assets manifest + WCD_ASSETS + audio
+catalogue + documented exceptions; `PARKS_SAMPLE_ON = false` in both
+modules, WCD-2780 unwired with null URL/sha; GM382), release-check exact
+counts (script and TS blocks parsed and printed separately, never merged;
+GM383), pack-suite failure gate with Anya todo reported separately
+(GM384), build-warning baseline (chunk-size warning baselined, any new
+warning fails; GM385), Node perf baseline in `docs/perf-baseline.md`
+(content load + story-graph walk, marked not FPS; GM386), late-game save
+size budget (< 256 KB serialized, slot round-trip; GM387), consolidated
+story review-queue open index with scene numbers (GM388), act3-8 manifest
+Wired-column sync test vs GROK_SCENES (139 rows; GM389), README build tag
++ test commands incl. release-check (GM390). Error handling/input/
+accessibility/regression: missing dialogue node logs a diagnostic and
+shows no raw node id (GM393), failed optional GLB loads keep the plain
+fallback block (GM394), keyboard panel shortcuts (panel binds + panel
+tab keys) do not fire while a confirm alertdialog is open (GM395),
+story trigger labels carry canon location titles, never generic
+`Scene N` (GM396), Conversation Log/Journal/Bonds/Phone/Map open+close
+without changing story flags (GM397), ending tally inputs survive
+save/load through the finale (GM398). Gift cooldown tests from rc26
+verified present (1 gift per woman per 5 days, $25-$150, +5).
+Measured at rc27: tsc clean; new slice file 18/18; npm test 542 pass /
+0 skip / 0 fail script tests + 55/55 TS tests; cloudflare_pages build
+`dist` 8,214,224 bytes and `.output` 8,264,905 bytes, 0 GLBs, 0 mp3/wav/ogg in either, rc27 tag baked in both;
+publish smoke all checks pass; Anya BT 54 pass / 0 fail / 2 todo;
+Riley BT 37/37; dec19 locks 9/9; release-check --run all steps passed
+with exact counts (check:auth indeterminate exit 2 with no dev server,
+reported not failed; diverged exit 1 still fails). Pre-381 fix: Anya BT
+(50 pass / 4 fail) and Riley BT (36/1) deadline-expiry expectations
+updated to the approved generous finish-by effective days
+(authored + 21 grace), restoring 54/0/2-todo and 37/37. Browser/FPS/screenshot QA not run (no live browser
+in this environment).
+Remaining GAP scenes (27): 89, 90, 102, 104, 106, 107, 108, 109, 111,
+112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183,
+186, 188, 190, 209 (25 covered by collapsed chains with approved
+approximate splits; 89/90 shared-prose unwired; documented unwired
+24, 35, 37). Remaining owner decisions: invite-label stubs, Dream Floor
+conflicts + Dreamstones, scenes 43-45 identification, T2 armor /
+Confusion, Task 91 SFX swaps, special-ending thresholds + difficulty
+preview, parents' house interior, Alex shoulder R2 upload, diner-mall
+layout / taxi fare / L station / zoom-1 hub / travel slots — see
+`docs/pending-gabriel-decisions.md` and the GM388 index in
+`docs/story-review-queue.md`.

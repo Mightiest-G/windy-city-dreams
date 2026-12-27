@@ -2032,7 +2032,7 @@ export function interacts(scene: SceneId): Interact[] {
   if (scene === "laundry") {
     return [
       { id: "lily", x: -1.2, z: -1.4, label: "Lily", when: () => true, run: "talk", cast: "lily" },
-      { id: "lily-home", x: 1.6, z: -1.4, label: "Lily's apartment", when: (s) => Boolean(s.flags.act5_s133_done) && !homeResolved(s, "lily_home"), run: "talk", node: "lily_home" },
+      { id: "lily-home", x: 1.6, z: -1.4, label: sceneTriggerLabel(134) /* GM396 canon title */, when: (s) => Boolean(s.flags.act5_s133_done) && !homeResolved(s, "lily_home"), run: "talk", node: "lily_home" },
       ...storyInteracts("laundry"),
       {
         id: "out",
@@ -2058,7 +2058,7 @@ export function interacts(scene: SceneId): Interact[] {
         run: "talk",
         cast: "amber",
       },
-      { id: "amber-home", x: 2.4, z: -1.55, label: "Amber's studio", when: homeWhen("amber_home", (s) => Boolean(s.flags.act3_s082_done)), run: "talk", node: "amber_home" },
+      { id: "amber-home", x: 2.4, z: -1.55, label: sceneTriggerLabel(83) /* GM396 canon title */, when: homeWhen("amber_home", (s) => Boolean(s.flags.act3_s082_done)), run: "talk", node: "amber_home" },
       {
         id: "out",
         x: 0,
@@ -2091,9 +2091,9 @@ export function interacts(scene: SceneId): Interact[] {
         cast: who.id,
       },
       ...(scene === "wells"
-        ? [{ id: "sarah-home", x: 1.8, z: -1.6, label: "Sarah's house", when: homeWhen("sarah_home", (s: Save) => Boolean(s.flags.act3_s092_done)), run: "talk" as const, node: "sarah_home" }]
+        ? [{ id: "sarah-home", x: 1.8, z: -1.6, label: sceneTriggerLabel(93) /* GM396 canon title */, when: homeWhen("sarah_home", (s: Save) => Boolean(s.flags.act3_s092_done)), run: "talk" as const, node: "sarah_home" }]
         : scene === "track"
-          ? [{ id: "jess-home", x: 1.8, z: -1.6, label: "Jess's apartment", when: (s: Save) => Boolean(s.flags.act6_s165_done) && !homeResolved(s, "jess_home"), run: "talk" as const, node: "jess_home" }]
+          ? [{ id: "jess-home", x: 1.8, z: -1.6, label: sceneTriggerLabel(166) /* GM396 canon title */, when: (s: Save) => Boolean(s.flags.act6_s165_done) && !homeResolved(s, "jess_home"), run: "talk" as const, node: "jess_home" }]
           : []),
       {
         id: "out",

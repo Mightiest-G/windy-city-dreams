@@ -42,8 +42,9 @@ export const PANEL_TABS = [
 ] as const;
 export type PanelTabId = (typeof PANEL_TABS)[number]["id"];
 /** Q/E (and LB/RB) cycle; P/M/J/B jump. Returns null for other keys / modifiers. */
-export function panelTabKey(code: string, current: PanelTabId, mods = false): PanelTabId | null {
-  if (mods) return null;
+export function panelTabKey(code: string, current: PanelTabId, mods = false, confirmOpen = false): PanelTabId | null {
+  // GM395: panel tab shortcuts never fire while a confirm dialog is open.
+  if (mods || confirmOpen) return null;
   const jump = PANEL_TABS.find((t) => `Key${t.key}` === code);
   if (jump) return jump.id;
   const i = PANEL_TABS.findIndex((t) => t.id === current);

@@ -71,3 +71,22 @@ R2 models was **not** measured; do not read these numbers as FPS.
   on this VM (launch closed; no system chrome) — FPS/load/screenshots/touch
   targets/F1-F5 overlays UNVERIFIED; smoke script now covers panel walk,
   screenshots, network/memory when a browser exists.
+
+## rc27-tasks381-400 Node baseline (GM386, 2026-12-26)
+
+Node-side timings only (`node scripts/perf-baseline.mjs`, this VM,
+Node v24.22.1) — **not FPS** and not browser/city load with live R2
+models; do not read these numbers as FPS.
+
+- Content load (import `content.ts` + `logic.ts` + `scenes.ts` +
+  reachability report): 469.58 ms; 2,443 dialogue nodes, 263 wired
+  GROK scenes.
+- Story graph walk: `reachabilityRows` (293 scenes) 0.6159 ms/call
+  (20 reps, 12.32 ms total); `activeStoryScene` 0.0594 ms/call
+  (1,000 reps); `interacts` across all 15 scenes (495 interacts)
+  0.2828 ms/call (100 reps).
+- Save serialize: `JSON.stringify(freshSave())` 0.0042 ms/call,
+  1,022 bytes fresh; late-game save budget is tested at GM387
+  (< 256 KB serialized, slot round-trip).
+- Still not measured: FPS, city load/streaming with live R2 models,
+  rendered touch targets (no launchable browser on this VM).
