@@ -203,9 +203,9 @@ test("531 whitespace guard: only 2 trailing-space lines, both faithful to source
   assert.ok(prose[5768 - 1].endsWith("It was Riley. "), "L5768 source trailing space");
 });
 
-test("532 choice label source check: 458 labels classified; generic invite stubs listed, unchanged", (t) => {
+test("532 choice label source check: 483 labels classified; generic invite stubs listed, unchanged", (t) => {
   const labels = Object.entries(C.LINES).flatMap(([id, l]) => (l.choices ?? []).map((c) => [id, c.label]));
-  assert.equal(labels.length, 458, "458 dialogue choice labels");
+  assert.equal(labels.length, 483, "483 dialogue choice labels (+25 rc51 split Continue)");
   assert.deepEqual(labels.filter(([, l]) => l === "I'm in." || l === "Not this time."), [],
     "no generic invite stubs in dialogue choices");
   const phone = C.THREADS.flatMap((th) => th.beats.flatMap((b) => (b.choices ?? []).map((c) => c.label)));
@@ -222,7 +222,7 @@ test("532 choice label source check: 458 labels classified; generic invite stubs
     else if (proseNorm.includes(norm(label).replace(/[.!?]$/, ""))) verbatim++;
     else adapted++;
   }
-  assert.deepEqual({ system, verbatim, adapted }, { system: 304, verbatim: 21, adapted: 133 },
+  assert.deepEqual({ system, verbatim, adapted }, { system: 329, verbatim: 21, adapted: 133 },
     "labels: generic system / verbatim prose / approved-ADAPTED-or-stub");
 });
 
@@ -339,9 +339,9 @@ test("539/540 record + holds: Lily 26 record stands, slice audit doc present, th
   const audit = read("docs/story-batch6-slice2-audit.md");
   for (const n of [521, 522, 523, 524, 525, 526, 527, 530, 532, 533, 535, 536, 537, 538, 540])
     assert.ok(audit.includes(String(n)), `audit records task ${n}`);
-  assert.equal(BUILD_TAG, "rc50-assets81-100");
-  assert.ok(read("README.md").includes("rc50-assets81-100"), "README tag");
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc50-assets81-100`/);
+  assert.equal(BUILD_TAG, "rc51-sigma-gap25");
+  assert.ok(read("README.md").includes("rc51-sigma-gap25"), "README tag");
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc51-sigma-gap25`/);
   assert.equal(P.PARKS_SAMPLE_ON, false, "PARKS_SAMPLE_ON=false");
   assert.match(read("src/game/endings.data.ts"), /minAffinityAll: 320/, "TRUE >= +320 unchanged");
   assert.match(read("src/game/endings.data.ts"), /BANDS = \{ good: 290, bad: -150 \}/, "Good/Bad unchanged");

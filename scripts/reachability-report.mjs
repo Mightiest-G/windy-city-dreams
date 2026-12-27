@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * Task 372 reachability report: every scene 1-293, whether it is wired
- * (dialogue node), a home gate, a logged GAP (covered by a collapsed chain
- * or unwired), or documented unwired. GAP approximate splits were approved
- * by Gabriel 2026-12-26 (docs/gabriel-approvals-20261226.md): the covered
- * prose plays inside its chain; the split points below are the approved
- * approximate boundaries, documented rather than re-chained in this slice.
+ * (dialogue node), a home gate, or documented unwired. rc51 GAP-25
+ * split: the 25 formerly collapsed-chain GAP scenes are wired one node
+ * per scene at the approved approximate splits (Gabriel item 5,
+ * 2026-12-26, docs/gabriel-approvals-20261226.md), so no GAP scenes
+ * remain; only 24/35/37 are documented unwired.
  *
  * Usage: node scripts/reachability-report.mjs [--json]
  */
@@ -14,27 +14,20 @@ register("./ts-loader.mjs", import.meta.url);
 
 const SC = await import("../src/game/scenes.ts");
 const C = await import("../src/game/content.ts");
-const L = await import("../src/game/logic.ts");
 
-/** Scenes with no node of their own: prose covered by a collapsed chain. */
-export const GAP_SCENES = [
-  102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127,
-  151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209,
-];
+/** Scenes with no node of their own. Empty since the rc51 GAP-25 split. */
+export const GAP_SCENES = [];
 /** Documented unwired (no dialogue node exists in the build). */
 export const UNWIRED_SCENES = [24, 35, 37];
 /** Home gates (affinity >= +20 turn-away scenes). */
 export const HOME_GATES = { 52: "anya", 65: "riley", 83: "amber", 93: "sarah", 134: "lily", 166: "jess", 205: "olivia" };
 
 /**
- * Approved approximate GAP splits (2026-12-26): GAP scene -> chain scene
- * whose collapsed prose covers it. 89/90 were wired batch7 tasks 509-511
- * at the approved approximate split ~L3752 and are no longer GAP.
+ * Formerly: GAP scene -> covering collapsed chain. Since the rc51
+ * GAP-25 split every such scene has its own node, so this is always
+ * null; kept so report consumers keep their shape.
  */
-export function gapCoveredBy(n) {
-  for (const [chain, last] of Object.entries(L.COLLAPSED_LAST)) {
-    if (n > Number(chain) && n <= last) return Number(chain);
-  }
+export function gapCoveredBy(_n) {
   return null;
 }
 

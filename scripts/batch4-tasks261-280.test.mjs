@@ -21,7 +21,7 @@ const pad = (n) => String(n).padStart(3, "0");
 const act = (n) => (n <= 164 ? 5 : n <= 172 ? 6 : 7);
 const live = (scene, save, id) => L.interacts(scene).find((i) => i.id === id)?.when(save);
 const WIRED = A.ACT57_SCENES.map((s) => s.scene);
-const GAP = [151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190];
+const GAP = [151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190]; // rc51: split, own nodes
 
 test("261 legacy pass: done && !turnaway opens 94/135 without _home_played; migration stamps it", () => {
   // Behavioral guard on un-normalized saves.
@@ -43,7 +43,7 @@ test("261 legacy pass: done && !turnaway opens 94/135 without _home_played; migr
 });
 
 test("261-279 wired verbatim, mapping, covers/GAP, no duplicated prose lines", () => {
-  assert.deepEqual(WIRED, [136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,152,153,155,156,157,158,159,160,162,165,167,168,169,170,173,174,175,176,177,178,180,181,182,184,185,187,189]);
+  assert.deepEqual(WIRED, [...Array.from({length:29},(_,i)=>136+i),165,167,168,169,170,171,172,...Array.from({length:18},(_,i)=>173+i)]); // rc51 split: 136-190 minus 166 gate
   const seen = new Set(A45.ACT45_SCENES.flatMap((s) => s.lines.map((l) => l.srcLine)));
   for (const s of A.ACT57_SCENES) {
     for (const n of s.covers) M.assertVerbatim(n, s.lines.filter((l) => M.rowsForScene(n).some((r) => r.srcLine === l.srcLine)));
@@ -54,14 +54,14 @@ test("261-279 wired verbatim, mapping, covers/GAP, no duplicated prose lines", (
     assert.equal(SLOTS.storySceneIndex(mk({ [s.terminalFlag]: true })), s.scene);
     for (const l of s.lines) { assert.ok(!seen.has(l.srcLine), `dup srcLine ${l.srcLine}`); seen.add(l.srcLine); }
   }
-  // Shared unmarked sections: one chain on the first scene, GAP rest.
+  // rc51 GAP-25 split: formerly GAP scenes have their own node/mapping.
   for (const n of GAP) {
-    assert.equal(C.LINES[`act${act(n)}_s${pad(n)}`], undefined, `${n} GAP no node`);
-    assert.equal(SC.GROK_SCENES[`act${act(n)}_s${pad(n)}`], undefined, `${n} GAP unmapped`);
+    assert.ok(C.LINES[`act${act(n)}_s${pad(n)}`], `${n} split node exists`);
+    assert.equal(SC.GROK_SCENES[`act${act(n)}_s${pad(n)}`], n, `${n} split mapped`);
   }
-  assert.deepEqual(A.ACT57_SCENES.find((s) => s.scene === 150).covers, [150, 151]);
-  assert.deepEqual(A.ACT57_SCENES.find((s) => s.scene === 170).covers, [170, 171, 172]);
-  assert.deepEqual(A.ACT57_SCENES.find((s) => s.scene === 189).covers, [189, 190]);
+  assert.deepEqual(A.ACT57_SCENES.find((s) => s.scene === 150).covers, [150]);
+  assert.deepEqual(A.ACT57_SCENES.find((s) => s.scene === 170).covers, [170]);
+  assert.deepEqual(A.ACT57_SCENES.find((s) => s.scene === 189).covers, [189]);
   assert.equal(C.LINES.act6_s166, undefined, "166 is jess_home gate");
   assert.equal(SC.GROK_SCENES.jess_home, 166);
   // Every covered scene 136-190 is accounted for exactly once.
@@ -126,21 +126,23 @@ test("273-274 scene 165 separate from Jess 166; 167-172 pass-only; 173 both bran
   assert.deepEqual(s165.proseRanges, [[6326, 6395]]);
   assert.ok(!s165.lines.some((l) => l.srcLine >= 6401), "165 excludes apartment prose");
   assert.ok(!/walking through the park/.test(C.LINES.jess_home.text), "166 excludes park prose");
-  assert.equal(live("city", mk({ act5_s162_done: true }), "act6-s165"), true, "165 after 162 chain covering 164");
+  assert.equal(live("city", mk({ act5_s162_done: true }), "act6-s165"), false, "165 waits for 163/164 (rc51 split)");
+  assert.equal(live("city", mk({ act5_s164_done: true }), "act6-s165"), true, "165 after 164");
   assert.equal(live("track", mk({ lily_home_done: true }), "jess-home"), false, "no direct-after-Lily");
   assert.equal(live("track", mk({ act6_s165_done: true }), "jess-home"), true);
   assert.equal(live("track", mk({ act6_s165_done: true, jess_home_done: true }), "jess-home"), false);
   assert.equal(live("track", mk({ jess_home_played: true, act6_s165_done: true }), "act6-s167"), true); // bug282: +165
   assert.equal(live("track", mk({ jess_home_done: true, act6_s165_done: true }), "act6-s167"), true, "legacy Jess pass");
   assert.equal(live("track", mk({ jess_home_done: true, jess_home_turnaway: true, act6_s165_done: true }), "act6-s167"), false, "turn-away skips 167-172");
-  assert.equal(live("cafe", mk({ act6_s170_done: true }), "act7-s173"), true);
+  assert.equal(live("cafe", mk({ act6_s170_done: true }), "act7-s173"), false, "173 waits for 171/172 (rc51 split)");
+  assert.equal(live("cafe", mk({ act6_s172_done: true }), "act7-s173"), true);
   assert.equal(live("cafe", mk({ act6_s165_done: true, jess_home_turnaway: true }), "act7-s173"), true);
   assert.equal(live("cafe", mk({ jess_home_turnaway: true }), "act7-s173"), false, "173 waits for 165 on legacy turn-away");
 });
 
-test("279 nightmare order 178 -> 180 -> 181 -> 182 -> 184 Lily -> 185 -> 187 -> 189 -> Act IX", () => {
-  const order = [[177, "act7-s178"], [178, "act7-s180"], [180, "act7-s181"], [181, "act7-s182"],
-    [182, "act7-s184"], [184, "act7-s185"], [185, "act7-s187"], [187, "act7-s189"]];
+test("279 nightmare order 178 -> 179 -> 180 -> 181 -> 182 -> 183 -> 184 Lily -> 185 -> 186 -> 187 -> 188 -> 189 -> 190 -> Act IX", () => {
+  const order = [[177, "act7-s178"], [178, "act7-s179"], [179, "act7-s180"], [180, "act7-s181"], [181, "act7-s182"],
+    [182, "act7-s183"], [183, "act7-s184"], [184, "act7-s185"], [185, "act7-s186"], [186, "act7-s187"], [187, "act7-s188"], [188, "act7-s189"], [189, "act7-s190"]];
   for (const [prev, id] of order) {
     assert.equal(live("crossroads", mk({}), id), false, `${id} not early`);
     assert.equal(live("crossroads", mk({ [`act7_s${pad(prev)}_done`]: true }), id), true, `${id} after ${prev}`);
@@ -154,14 +156,14 @@ test("279 nightmare order 178 -> 180 -> 181 -> 182 -> 184 Lily -> 185 -> 187 -> 
   assert.equal(live("basement", mk({ act8_s216_done: true, act9_s217_done: true }), "act9-entry"), false);
 });
 
-test("280 journal/bonds/actTitle for Acts V-VII, spoiler-safe GAP exclusion", () => {
+test("280 journal/bonds/actTitle for Acts V-VII, split scenes included (rc51)", () => {
   const save = mk({ act5_s138_done: true, act5_s150_done: true, act6_s165_done: true, act7_s184_done: true, act7_s189_done: true });
   const notes = JN.sceneNotes(save);
   assert.deepEqual(notes.map((n) => n.scene), [189, 184, 165, 150, 138]);
   assert.ok(JN.sceneBondHistory(save, "lily").some((x) => x.includes("Scene 184")));
   assert.ok(JN.sceneBondHistory(save, "jess").some((x) => x.includes("Scene 165")));
   assert.ok(JN.sceneBondHistory(save, "riley").some((x) => x.includes("Scene 150")));
-  for (const n of GAP) assert.ok(!JN.JOURNAL_NOTE_SCENES.includes(n), `${n} no journal note`);
+  for (const n of GAP) assert.ok(JN.JOURNAL_NOTE_SCENES.includes(n), `${n} journal note scope (rc51 split)`);
   assert.equal(L.actTitle(mk({ act5_s164_done: true })), "Act VI");
   assert.equal(L.actTitle(mk({ act6_s165_done: true })), "Act VI");
   assert.equal(L.actTitle(mk({ act6_s172_done: true })), "Act VII");

@@ -582,11 +582,11 @@ export const LINES: Record<string, Line> = {
   ...buildAct3Lines(),
   // Act IV 101-119 + Act V 120-133,135 verbatim chains, GM 241-260 (act4-5.gen.ts).
   ...buildAct45Lines(),
-  // Act V 136-164 + Act VI 165,167-170 + Act VII 173-189 verbatim chains,
+  // Act V 136-164 + Act VI 165,167-172 + Act VII 173-190 verbatim chains,
   // GM 261-280 (act5-7.gen.ts; 166 is the jess_home gate below).
   ...buildAct57Lines(),
-  // Act VIII 191-216 verbatim chains, GM 281-300 (act8.gen.ts; 209 shared
-  // with 208 GAP, 190 already covered by the 189 chain).
+  // Act VIII 191-216 verbatim chains, GM 281-300 (act8.gen.ts; rc51
+  // GAP-25 split: 209 and 190 are their own nodes).
   ...buildAct8Lines(),
   // Acts IX-X verbatim chains, tasks 163-171 (act9-10-nodes.ts): 217 -> 293,
   // Alexa branch at 254, finale 288-293 feeding playEnding via store.ts.

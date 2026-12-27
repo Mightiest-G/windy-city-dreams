@@ -30,7 +30,12 @@ it landed in code. Items are decisions, not proposals; the pending list in
    as the batch7 slice-1 instruction directed. Gabriel's approval here
    is the approximate split (item 5); no separate approval of the wiring
    itself is recorded beyond item 5 plus that batch7 instruction. The
-   remaining 25 GAP scenes stay covered by their collapsed chains.
+   remaining 25 GAP scenes stayed covered by their collapsed chains
+   until rc51. Update (rc51-sigma-gap25): all 25 were split into their
+   own nodes under this approved approximate split — chain lines
+   partitioned verbatim, no duplication or loss (1142 lines before and
+   after), play order unchanged; no GAP scenes remain (reachability
+   290 wired / 0 GAP / 3 documented unwired / 0 unreachable of 293).
 6. **Thresholds kept**: TRUE all ≥ +320, Good ≥ +290, Bad ≤ −150
    (`endings.data.ts` BANDS / TRUE_RULE unchanged). **Legacy padding
    stripped**: `amber_2_*` / `lily_2_*` / `olivia_2_*` phone beats deleted;

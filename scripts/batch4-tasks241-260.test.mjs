@@ -15,7 +15,7 @@ const SC = await import("../src/game/scenes.ts");
 const JN = await import("../src/game/journal-notes.ts");
 const SLOTS = await import("../src/game/save-slots.ts");
 const mk = (flags = {}) => ({ ...C.freshSave(), started: true, day: 6, slot: "afternoon", flags });
-const WIRED = [101,103,105,110,113,114,115,116,120,121,122,123,124,125,126,128,129,130,131,132,133,135]; // pre-321 collapsed
+const WIRED = [...Array.from({length:19},(_,i)=>101+i),120,121,122,123,124,125,126,127,128,129,130,131,132,133,135]; // rc51 GAP-25 split: every scene wired
 const pad = (n) => String(n).padStart(3, "0");
 const live = (scene, save, id) => L.interacts(scene).find((i) => i.id === id)?.when(save);
 
@@ -67,9 +67,11 @@ test("241-260 chains walk to terminal Continue + done flag only", () => {
 test("241-260 triggers in story order; lily gate held until 133; 135 pass-only", () => {
   assert.equal(live("crossroads", mk({}), "act4-s101"), false);
   assert.equal(live("crossroads", mk({ act3_s100_done: true }), "act4-s101"), true);
-  assert.equal(live("crossroads", mk({ act3_s100_done: true, act4_s101_done: true }), "act4-s102"), undefined, "102 GAP collapsed into 101");
-  assert.equal(live("crossroads", mk({ act3_s100_done: true, act4_s101_done: true }), "act4-s103"), true);
-  assert.equal(live("basement", mk({ act4_s116_done: true }), "act5-s120"), true, "120 after 116 chain covering 119");
+  assert.equal(live("crossroads", mk({ act3_s100_done: true, act4_s101_done: true }), "act4-s102"), true, "102 own trigger (rc51 split)");
+  assert.equal(live("crossroads", mk({ act3_s100_done: true, act4_s101_done: true }), "act4-s103"), false, "103 waits for 102");
+  assert.equal(live("crossroads", mk({ act4_s101_done: true, act4_s102_done: true }), "act4-s103"), true);
+  assert.equal(live("basement", mk({ act4_s116_done: true }), "act5-s120"), false, "120 waits for 117-119 (rc51 split)");
+  assert.equal(live("basement", mk({ act4_s119_done: true }), "act5-s120"), true, "120 after 119");
   assert.equal(live("laundry", mk({ act5_s132_done: true }), "act5-s133"), true);
   // Lily home: not during Act III / on sarah resolved / on invite flag alone.
   assert.equal(live("laundry", mk({ sarah_home_done: true }), "lily-home"), false);
@@ -90,6 +92,7 @@ test("241-260 journal/bonds/index/actTitle for Act IV/V + Act III labels", () =>
   assert.equal(SLOTS.storySceneIndex(save), 135);
   assert.equal(SC.actOf(85), 3); assert.equal(SC.actOf(101), 4); assert.equal(SC.actOf(120), 5);
   assert.equal(L.actTitle(mk({ act3_s100_done: true })), "Act IV");
-  assert.equal(L.actTitle(mk({ act4_s116_done: true })), "Act V", "116 chain covers 119");
+  assert.equal(L.actTitle(mk({ act4_s116_done: true })), "Act IV", "116 alone no longer covers 119 (rc51 split)");
+  assert.equal(L.actTitle(mk({ act4_s119_done: true })), "Act V", "119 ends Act IV");
   assert.equal(L.actTitle(mk({ act5_s133_done: true })), "Act V", "no early Act V jump from lily gate alone");
 });

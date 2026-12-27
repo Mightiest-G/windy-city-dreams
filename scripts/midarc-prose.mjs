@@ -269,3 +269,37 @@ export function assertVerbatim(scene, lines) {
     );
   }
 }
+
+/**
+ * rc51 GAP-25 split: partition a formerly collapsed chain's verbatim
+ * lines among its scenes at the approved approximate splits (Gabriel
+ * item 5, 2026-12-26). The chain sequence is built exactly as before
+ * (same lines, speakers, order); this only chooses cut points:
+ *  - scenes with disjoint prose ranges keep exactly their own lines;
+ *  - `splitSrc` thresholds (101/102, 103/104) cut by source line;
+ *  - shared-range groups cut at equal row-count boundaries
+ *    (round(i * rows / scenes)).
+ * Concatenating the parts reproduces the chain exactly: no line is
+ * duplicated or lost. Throws if any part would be empty.
+ */
+export function splitChainLines(group, chainLines, splitSrc = null) {
+  const k = group.length;
+  if (k === 1) return [chainLines];
+  const sets = group.map((n) => new Set(rowsForScene(n).map((r) => r.srcLine)));
+  const disjoint = sets.every((s, i) => sets.every((t, j) => i === j || [...s].every((x) => !t.has(x))));
+  let parts;
+  if (disjoint) {
+    parts = sets.map((s) => chainLines.filter((l) => s.has(l.srcLine)));
+  } else if (splitSrc) {
+    parts = group.map((_, i) =>
+      chainLines.filter((l) => (i === 0 || l.srcLine > splitSrc[i - 1]) && (i === k - 1 || l.srcLine <= splitSrc[i])));
+  } else {
+    parts = group.map((_, i) =>
+      chainLines.slice(Math.round((i * chainLines.length) / k), Math.round(((i + 1) * chainLines.length) / k)));
+  }
+  if (parts.some((p) => !p.length)) throw new Error(`splitChainLines: empty part for group ${group.join("/")}`);
+  const joined = parts.flat();
+  if (joined.length !== chainLines.length || joined.some((l, i) => l !== chainLines[i]))
+    throw new Error(`splitChainLines: partition of ${group.join("/")} does not reproduce the chain`);
+  return parts;
+}

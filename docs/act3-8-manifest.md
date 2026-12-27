@@ -2,7 +2,7 @@
 
 Coverage vs GROK_SCENES + scenes.gen.ts (293 table). Batch3 ranges used;
 GDD act ranges differ (III 78–100, IV 101–119, V 120–164, VI 165–172, VII 173–190, VIII 191–216) — discrepancy flagged, not resolved.
-Pre-321: shared Act IV-V sections collapsed to one chain each (Wired=no for covered GAP scenes); Act VIII turn-away flags/skip sets live. GM389: Wired=yes iff the scene is in GROK_SCENES (139 rows, scenes 78-216), asserted by scripts/batch5-tasks381-400.test.mjs; ADAPTED Olivia LOC_S205 turn-away lines approved and displayed 2026-12-26 (rc26).
+rc51 GAP-25 split: formerly collapsed chains are one node per scene at the approved approximate splits (Gabriel item 5); no GAP scenes remain. Act VIII turn-away flags/skip sets live. GM389: Wired=yes iff the scene is in GROK_SCENES (139 rows, scenes 78-216), asserted by scripts/batch5-tasks381-400.test.mjs; ADAPTED Olivia LOC_S205 turn-away lines approved and displayed 2026-12-26 (rc26).
 
 ## Act 3 (scenes 78–109)
 
@@ -31,38 +31,38 @@ Pre-321: shared Act IV-V sections collapsed to one chain each (Wired=no for cove
 | 98 | Amber's investor meeting — Her breakthrough | no | yes |  |
 | 99 | Riley's living room — Riley celebrates | no | yes |  |
 | 100 | Alex's bedroom — Lily's interview | no | yes |  |
-| 101 | Dream World crossroads — Entering another dream | yes | yes | collapsed chain covers 101, 102 |
-| 102 | Path to the labyrinth — Approaching | yes | no | GAP (covered by collapsed chain, no node) |
-| 103 | Conscious Labyrinth — Entering the maze | yes | yes | collapsed chain covers 103, 104 |
-| 104 | Labyrinth corridor — High-school memories | yes | no | GAP (covered by collapsed chain, no node) |
-| 105 | Central chamber — The conscious core | yes | yes | collapsed chain covers 105, 106, 107, 108, 109 |
-| 106 | Room of Regrets — Entering the sphere | yes | no | GAP (covered by collapsed chain, no node) |
-| 107 | CEO reality — Successful Alex | yes | no | GAP (covered by collapsed chain, no node) |
-| 108 | Musician reality — Famous Alex | yes | no | GAP (covered by collapsed chain, no node) |
-| 109 | Love reality — Perfect relationship | yes | no | GAP (covered by collapsed chain, no node) |
+| 101 | Dream World crossroads — Entering another dream | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 102 | Path to the labyrinth — Approaching | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 103 | Conscious Labyrinth — Entering the maze | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 104 | Labyrinth corridor — High-school memories | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 105 | Central chamber — The conscious core | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 106 | Room of Regrets — Entering the sphere | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 107 | CEO reality — Successful Alex | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 108 | Musician reality — Famous Alex | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 109 | Love reality — Perfect relationship | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
 
 ## Act 4 (scenes 110–134)
 
 | Scene | Title | Mandatory | Wired | Notes |
 |---|---|---|---|---|
-| 110 | Labyrinth — Reality choices collapse | yes | yes | collapsed chain covers 110, 111, 112 |
-| 111 | Plain door — Choosing uncertainty | yes | no | GAP (covered by collapsed chain, no node) |
-| 112 | Field of stars — Emerging from the labyrinth | yes | no | GAP (covered by collapsed chain, no node) |
+| 110 | Labyrinth — Reality choices collapse | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 111 | Plain door — Choosing uncertainty | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 112 | Field of stars — Emerging from the labyrinth | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
 | 113 | Parents' basement — False awakening | yes | yes |  |
 | 114 | Bathroom — The wrong reflection | yes | yes |  |
 | 115 | Kitchen — The false version of Mom | yes | yes |  |
-| 116 | Basement — Other Alex returns | yes | yes | collapsed chain covers 116, 117, 118, 119 |
-| 117 | Basement — Confrontation with Other Alex | yes | no | GAP (covered by collapsed chain, no node) |
-| 118 | Basement — Alex breaks the illusion | yes | no | GAP (covered by collapsed chain, no node) |
-| 119 | Parents' basement — Genuine awakening | yes | no | GAP (covered by collapsed chain, no node) |
+| 116 | Basement — Other Alex returns | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 117 | Basement — Confrontation with Other Alex | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 118 | Basement — Alex breaks the illusion | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 119 | Parents' basement — Genuine awakening | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
 | 120 | The Rusty Note — Anya performs | no | yes |  |
 | 121 | The Rusty Note backstage — Anya opens up | no | yes |  |
 | 122 | Outside The Rusty Note — The warning | yes | yes |  |
 | 123 | Lincoln Park — Olivia's father-related threat | yes | yes |  |
 | 124 | Lincoln Park — Alex intervenes | yes | yes |  |
 | 125 | Lincoln Park — Drive-by attack | yes | yes |  |
-| 126 | Lincoln Park — Aftermath | yes | yes | collapsed chain covers 126, 127 |
-| 127 | Lincoln Park — Olivia explains her situation | yes | no | GAP (covered by collapsed chain, no node) |
+| 126 | Lincoln Park — Aftermath | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 127 | Lincoln Park — Olivia explains her situation | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
 | 128 | Walk home — Alex reflects | no | yes |  |
 | 129 | Parents' basement — Returning home | no | yes |  |
 | 130 | Downtown café — Amber's investor ultimatum | yes | yes |  |
@@ -90,21 +90,21 @@ Pre-321: shared Act IV-V sections collapsed to one chain each (Wired=no for cove
 | 147 | Ground beneath the water tower — Alex takes responsibility | yes | yes |  |
 | 148 | Police station — Alex is detained | yes | yes |  |
 | 149 | Riley's driveway — Riley apologizes | no | yes |  |
-| 150 | Riley's apartment — Riley tries to apologize | yes | yes | collapsed chain covers 150, 151 |
-| 151 | Riley's living room — Riley's apology | no | no | GAP (covered by collapsed chain, no node) |
+| 150 | Riley's apartment — Riley tries to apologize | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 151 | Riley's living room — Riley's apology | no | yes | rc51 GAP-25 split, own node (approved approximate split) |
 | 152 | Alex's bedroom — Viral-video humiliation | yes | yes |  |
-| 153 | Alex's living room — Riley apologizes in person | yes | yes | collapsed chain covers 153, 154 |
-| 154 | Alex's living room — Rebuilding trust | no | no | GAP (covered by collapsed chain, no node) |
+| 153 | Alex's living room — Riley apologizes in person | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 154 | Alex's living room — Rebuilding trust | no | yes | rc51 GAP-25 split, own node (approved approximate split) |
 | 155 | Alex's living room — Gaming with Riley | no | yes |  |
 | 156 | Amber's house — Business brainstorming | no | yes |  |
 | 157 | Riley's place — Filming preparation | no | yes |  |
 | 158 | Downtown club entrance — Alex finds Anya | no | yes |  |
 | 159 | Club lounge — Anya performs privately | no | yes |  |
-| 160 | Recording studio — Anya's controlled career | no | yes | collapsed chain covers 160, 161 |
-| 161 | Studio hallway — Anya reveals the abuse | no | no | GAP (covered by collapsed chain, no node) |
-| 162 | Club performance venue — Anya performs under pressure | no | yes | collapsed chain covers 162, 163, 164 |
-| 163 | Club backstage — Alex confronts the situation | no | no | GAP (covered by collapsed chain, no node) |
-| 164 | Club lounge — Alex talks privately with Anya | no | no | GAP (covered by collapsed chain, no node) |
+| 160 | Recording studio — Anya's controlled career | no | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 161 | Studio hallway — Anya reveals the abuse | no | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 162 | Club performance venue — Anya performs under pressure | no | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 163 | Club backstage — Alex confronts the situation | no | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 164 | Club lounge — Alex talks privately with Anya | no | yes | rc51 GAP-25 split, own node (approved approximate split) |
 | 165 | Park — Alex finds Jess | no | yes |  |
 | 166 | Jess's apartment — Investigating the doping accusation | no | yes |  |
 
@@ -115,27 +115,27 @@ Pre-321: shared Act IV-V sections collapsed to one chain each (Wired=no for cove
 | 167 | Training facility — Security-footage search | no | yes |  |
 | 168 | Jess's apartment — Reviewing the evidence | no | yes |  |
 | 169 | Training facility coach's office — Confronting the coach | no | yes |  |
-| 170 | Jess's apartment — Relief | no | yes | collapsed chain covers 170, 171, 172 |
-| 171 | Training facility — Continued investigation | no | no | GAP (covered by collapsed chain, no node) |
-| 172 | Jess's apartment — Preparing for the review | no | no | GAP (covered by collapsed chain, no node) |
+| 170 | Jess's apartment — Relief | no | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 171 | Training facility — Continued investigation | no | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 172 | Jess's apartment — Preparing for the review | no | yes | rc51 GAP-25 split, own node (approved approximate split) |
 | 173 | Sarah's café meeting — Political pressure | no | yes |  |
 | 174 | Alex's basement — Sarah's necklace | no | yes |  |
 | 175 | Sarah's car — Leaving Alex's home | no | yes |  |
 | 176 | Alex's basement — Alex processes the gift | no | yes |  |
 | 177 | Alex's basement — Messages arrive | yes | yes |  |
-| 178 | Nightmare Realm crossroads — Entering the nightmare | yes | yes | collapsed chain covers 178, 179 |
-| 179 | Nightmare Realm — Approaching the volcano | yes | no | GAP (covered by collapsed chain, no node) |
+| 178 | Nightmare Realm crossroads — Entering the nightmare | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 179 | Nightmare Realm — Approaching the volcano | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
 | 180 | Volcanic coliseum — Riley's nightmare | yes | yes |  |
 | 181 | Volcanic coliseum — Anya's nightmare | yes | yes |  |
-| 182 | Volcanic coliseum — Amber's nightmare | yes | yes | collapsed chain covers 182, 183 |
-| 183 | Volcanic coliseum — Amber's confrontation | yes | no | GAP (covered by collapsed chain, no node) |
+| 182 | Volcanic coliseum — Amber's nightmare | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 183 | Volcanic coliseum — Amber's confrontation | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
 | 184 | String arena — Lily's nightmare boss form | yes | yes |  |
-| 185 | Olympic stadium — Jess's nightmare | yes | yes | collapsed chain covers 185, 186 |
-| 186 | Olympic stadium — Fighting Jess's nightmare | yes | no | GAP (covered by collapsed chain, no node) |
-| 187 | Paper-storm arena — Sarah's nightmare | yes | yes | collapsed chain covers 187, 188 |
-| 188 | Paper-storm arena — Confronting Sarah's nightmare | yes | no | GAP (covered by collapsed chain, no node) |
-| 189 | Nightmare coliseum — Olivia's nightmare | yes | yes | collapsed chain covers 189, 190 |
-| 190 | Nightmare coliseum — Facing Olivia's trauma | yes | no | GAP (covered by collapsed chain, no node) |
+| 185 | Olympic stadium — Jess's nightmare | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 186 | Olympic stadium — Fighting Jess's nightmare | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 187 | Paper-storm arena — Sarah's nightmare | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 188 | Paper-storm arena — Confronting Sarah's nightmare | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 189 | Nightmare coliseum — Olivia's nightmare | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
+| 190 | Nightmare coliseum — Facing Olivia's trauma | yes | yes | rc51 GAP-25 split, own node (approved approximate split) |
 | 191 | Alex's basement — Waking from the nightmare | yes | yes |  |
 
 ## Act 8 (scenes 192–216)
@@ -158,8 +158,8 @@ Pre-321: shared Act IV-V sections collapsed to one chain each (Wired=no for cove
 | 205 | Olivia's new home — Alex offers help | no | yes | Olivia home gate +20, turn-away skips 206 |
 | 206 | Olivia's home — Olivia accepts the opportunity | no | yes |  |
 | 207 | Street — Alex walks home | no | yes |  |
-| 208 | Anya's apartment — Alex proposes a new plan | no | yes | collapsed chain covers 208, 209 |
-| 209 | Outside Anya's apartment — Leaving together | no | no | GAP (covered by collapsed chain, no node) |
+| 208 | Anya's apartment — Alex proposes a new plan | no | yes | Anya repair gate +40, turn-away skips 209-211 |
+| 209 | Outside Anya's apartment — Leaving together | no | yes | rc51 GAP-25 split, own node (approved approximate split) |
 | 210 | Riley's driveway — Arriving with Anya | no | yes |  |
 | 211 | Riley's living room — Music collaboration | no | yes |  |
 | 212 | Street — Alex walks home | no | yes |  |

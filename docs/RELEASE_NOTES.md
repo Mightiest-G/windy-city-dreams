@@ -1,8 +1,16 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc50-assets81-100`. Full per-batch history,
+Current build tag: `rc51-sigma-gap25`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc51-sigma-gap25 (SIGMA reachable + GAP-25 split)
+
+SIGMA reachable: district job/gig pay scales with lifetime shifts worked — work level 1-7 (+1 per 30 shifts, cap x7 at 180 shifts), pay = base x level; shift count read from existing `job_<district>_<day>` flags so old saves count retroactively, no schema change. Mechanics only, no new prose; Shift card shows scaled pay + work level line. Clerk $48 shift, district quest $20, energy/slot windows unchanged; jobs give no affinity; SIGMA rule unchanged (money >= $300,000 and max affinity < 250). Sim with real functions (openJobs slot windows, jobEffects, applyEffects, waitHour, sleep; greedy highest-pay-first): dedicated grind (6 shifts/day cap) reaches $300k on day 277, year-end $401,842, level 7, max affinity 0, sigmaQualifies true; casual 3 shifts/day year-end $187,642, no SIGMA. `unreachable()` no longer lists SIGMA.
+
+GAP-25 split: all 25 former GAP scenes (102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209) split from their 17 collapsed chains into own nodes at Gabriel item-5 approved approximate splits. Chain line sequences partitioned verbatim (disjoint prose ranges keep own lines; shared ranges equal row-count boundaries; 101/102, 103/104 at pre-existing source-line thresholds): 89 scenes -> 114 scenes, 1142 lines before and after, 0 mismatches, no duplication/loss, play order unchanged. Places/titles/journal/bonds inherited from chain focus; gates: 173 after 172, 191 after 190, Anya 208 turn-away still skips 209-211. Legacy saves migrate in normalizeSave (completion stamp / last-scene / later-scene stamps covered scenes done+legacy_skip; pre-321 head-only partial replays split scenes; sparse far-past saves wake no split trigger). Reachability: 290 wired / 0 GAP-covered / 3 documented unwired (24/35/37) / 0 unreachable of 293.
+
+Holds unchanged: WCD-2780 held unplaced, PARKS_SAMPLE_ON=false, gifts $25-150 variety 1/woman/5days +5, thresholds TRUE>=+320 Good>=+290 Bad<=-150. Suite scripts/sigma-gap25.test.mjs (9 tests); npm test 914 script + 55 TS pass / 0 fail; tsc clean.
 
 ## rc50-assets81-100 (Assets Batch 1 slice 5, tasks 81-100)
 

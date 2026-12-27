@@ -97,22 +97,23 @@ export const GROK_SCENES: Readonly<Record<string, number>> = {
   act3_s078: 78, act3_s079: 79, act3_s080: 80, act3_s081: 81, act3_s082: 82, act3_s084: 84,
   act3_s085: 85, act3_s086: 86, act3_s087: 87, act3_s088: 88, act3_s089: 89, act3_s090: 90, act3_s091: 91, act3_s092: 92,
   act3_s094: 94, act3_s095: 95, act3_s096: 96, act3_s097: 97, act3_s098: 98, act3_s099: 99, act3_s100: 100, // 89/90 wired batch7 509-511 (approved split ~L3752)
-  act4_s101: 101, act4_s103: 103, act4_s105: 105, act4_s110: 110, act4_s113: 113, act4_s114: 114, act4_s115: 115, act4_s116: 116,
-  act5_s120: 120, act5_s121: 121, act5_s122: 122, act5_s123: 123, act5_s124: 124, act5_s125: 125, act5_s126: 126, act5_s128: 128, act5_s129: 129, act5_s130: 130, act5_s131: 131, act5_s132: 132, act5_s133: 133, act5_s135: 135, // 134 lily_home gate below
-  // GM 261-280: Act V 136-164, Act VI 165/167-170, Act VII 173-189.
-  // Shared unmarked sections map to the first scene only (151/154/161/163/
-  // 164/171/172/179/183/186/188/190 are GAP, no node); 166 is jess_home below.
+  // rc51 GAP-25 split: every formerly collapsed-chain scene (102, 104,
+  // 106-109, 111, 112, 117-119, 127, 151, 154, 161, 163, 164, 171, 172,
+  // 179, 183, 186, 188, 190, 209) has its own node at the approved
+  // approximate split; no GAP scenes remain.
+  act4_s101: 101, act4_s102: 102, act4_s103: 103, act4_s104: 104, act4_s105: 105, act4_s106: 106, act4_s107: 107, act4_s108: 108, act4_s109: 109, act4_s110: 110, act4_s111: 111, act4_s112: 112, act4_s113: 113, act4_s114: 114, act4_s115: 115, act4_s116: 116, act4_s117: 117, act4_s118: 118, act4_s119: 119,
+  act5_s120: 120, act5_s121: 121, act5_s122: 122, act5_s123: 123, act5_s124: 124, act5_s125: 125, act5_s126: 126, act5_s127: 127, act5_s128: 128, act5_s129: 129, act5_s130: 130, act5_s131: 131, act5_s132: 132, act5_s133: 133, act5_s135: 135, // 134 lily_home gate below
+  // GM 261-280: Act V 136-164, Act VI 165/167-172, Act VII 173-190; 166 is jess_home below.
   act5_s136: 136, act5_s137: 137, act5_s138: 138, act5_s139: 139, act5_s140: 140, act5_s141: 141, act5_s142: 142, act5_s143: 143,
-  act5_s144: 144, act5_s145: 145, act5_s146: 146, act5_s147: 147, act5_s148: 148, act5_s149: 149, act5_s150: 150, act5_s152: 152,
-  act5_s153: 153, act5_s155: 155, act5_s156: 156, act5_s157: 157, act5_s158: 158, act5_s159: 159, act5_s160: 160, act5_s162: 162, act6_s165: 165, act6_s167: 167, act6_s168: 168, act6_s169: 169, act6_s170: 170,
-  act7_s173: 173, act7_s174: 174, act7_s175: 175, act7_s176: 176, act7_s177: 177, act7_s178: 178, act7_s180: 180, act7_s181: 181,
-  act7_s182: 182, act7_s184: 184, act7_s185: 185, act7_s187: 187, act7_s189: 189,
-  // GM 281-300: Act VIII 191-216; 208/209 share one range, chain on 208
-  // only (209 GAP, no node); 190 stays covered by the 189 chain above.
+  act5_s144: 144, act5_s145: 145, act5_s146: 146, act5_s147: 147, act5_s148: 148, act5_s149: 149, act5_s150: 150, act5_s151: 151, act5_s152: 152,
+  act5_s153: 153, act5_s154: 154, act5_s155: 155, act5_s156: 156, act5_s157: 157, act5_s158: 158, act5_s159: 159, act5_s160: 160, act5_s161: 161, act5_s162: 162, act5_s163: 163, act5_s164: 164, act6_s165: 165, act6_s167: 167, act6_s168: 168, act6_s169: 169, act6_s170: 170, act6_s171: 171, act6_s172: 172,
+  act7_s173: 173, act7_s174: 174, act7_s175: 175, act7_s176: 176, act7_s177: 177, act7_s178: 178, act7_s179: 179, act7_s180: 180, act7_s181: 181,
+  act7_s182: 182, act7_s183: 183, act7_s184: 184, act7_s185: 185, act7_s186: 186, act7_s187: 187, act7_s188: 188, act7_s189: 189, act7_s190: 190,
+  // GM 281-300: Act VIII 191-216; 208/209 split rc51, one node each.
   act8_s191: 191, act8_s192: 192, act8_s193: 193, act8_s194: 194, act8_s195: 195, act8_s196: 196,
   act8_s197: 197, act8_s198: 198, act8_s199: 199, act8_s200: 200, act8_s201: 201, act8_s202: 202,
   act8_s203: 203, act8_s204: 204, act8_s205: 205, act8_s206: 206, act8_s207: 207, act8_s208: 208,
-  act8_s210: 210, act8_s211: 211, act8_s212: 212, act8_s213: 213, act8_s214: 214, act8_s215: 215,
+  act8_s209: 209, act8_s210: 210, act8_s211: 211, act8_s212: 212, act8_s213: 213, act8_s214: 214, act8_s215: 215,
   act8_s216: 216,
   amber_home: 83, sarah_home: 93, lily_home: 134, jess_home: 166,
   act2_s053_flirt: 53, act2_s053_sigma: 53, act2_s053_direct: 53, act2_s053_deflect: 53,

@@ -40,7 +40,7 @@ const mk = (flags = {}, aff = 100) => ({ ...C.freshSave(), started: true, day: 6
 const pad = (n) => String(n).padStart(3, "0");
 const GAP = [102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
 const HOME = { 83: ["amber", "cafe"], 93: ["sarah", "wells"], 134: ["lily", "laundry"], 166: ["jess", "track"] };
-const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i).filter((n) => !GAP.includes(n));
+const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i); // rc51 GAP-25 split: all wired
 const SCENE_IDS = ["bronzeville", "basement", "store", "theater", "laundry", "cafe", "argyle", "track", "wells", "edgewater", "crossroads", "factory", "city", "train", "dungeon"];
 const triggerId = (n) => HOME[n] ? `${HOME[n][0]}-home` : `act${n <= 100 ? 3 : n <= 119 ? 4 : n <= 164 ? 5 : n <= 172 ? 6 : n <= 190 ? 7 : 8}-s${pad(n)}`;
 const findTrigger = (n) => SCENE_IDS.flatMap((scene) => L.interacts(scene).filter((i) => i.id === triggerId(n)).map((i) => ({ scene, ...i })));
@@ -66,16 +66,16 @@ test("307-309 inventory + scene-places: wired 78-216, canon titles, counts", () 
   const ranges = M.parseMidarcRanges();
   for (const n of SEQ) assert.equal(SP.SCENE_PLACES[n].title, ranges.get(n).title, `${n} canon title`);
   const places = SEQ.map((n) => SP.SCENE_PLACES[n].place);
-  assert.equal(places.filter((p) => p === "basement-fallback").length, 12, "fallback count post-collapse");
-  assert.equal(places.filter((p) => p === "basement").length, 18, "canon basement count");
+  assert.equal(places.filter((p) => p === "basement-fallback").length, 15, "fallback count post-split (rc51)");
+  assert.equal(places.filter((p) => p === "basement").length, 19, "canon basement count");
   const generic = SEQ.filter((n) => !HOME[n]);
-  assert.equal(generic.length, 110); // +89/90 wired batch7
-  assert.equal(generic.filter((n) => SP.triggerScene(n) !== "basement").length, 80, "moved count post-collapse +89/90 laundry");
+  assert.equal(generic.length, 135); // +89/90 batch7, +25 rc51 split
+  assert.equal(generic.filter((n) => SP.triggerScene(n) !== "basement").length, 101, "moved count post-split");
   for (const n of [101, 110, 116, 178, 184, 189]) assert.equal(SP.triggerScene(n), "crossroads", `${n} dream-side`);
   assert.equal(SP.triggerScene(94), "wells"); assert.equal(SP.triggerScene(135), "laundry");
   const inv = read("docs/scene-trigger-inventory.md");
   for (const n of generic) assert.ok(inv.includes(`| ${n} | ${triggerId(n)} |`), `inventory lists ${n}`);
-  assert.ok(inv.includes("80 moved"), "inventory post-move counts");
+  assert.ok(inv.includes("101 moved"), "inventory post-split counts");
 });
 
 test("310-318 every moved trigger: exactly one scene, canon label, no generic Scene N", () => {
@@ -110,7 +110,7 @@ test("319 gates preserved: sequential all-pass, next never early, spot prereqs",
   assert.equal(live(138, { lily_home_turnaway: true }), false, "138 turn-away needs 133");
   assert.equal(live(167, { jess_home_played: true }), false, "167 needs 165");
   assert.equal(live(173, { jess_home_turnaway: true }), false, "173 needs 165 on turn-away");
-  assert.equal(live(192, {}), false); assert.equal(live(210, { act8_s207_done: true }), false, "210 after 208");
+  assert.equal(live(192, {}), false); assert.equal(live(210, { act8_s208_done: true }), false, "210 after 209 (rc51 split)");
   // Door guard: live story trigger opens its non-rank city door.
   const save = mk({ act2_s077_done: true }, 0);
   const city = L.interacts("city");
@@ -123,10 +123,10 @@ test("302 playthrough: New Game, wired-node coverage, store walk 78-216 to Act I
   mem.clear(); useGame.getState().newGame();
   assert.equal(useGame.getState().save.started, true);
   assert.equal(useGame.getState().save.scene, "bronzeville");
-  // Wired coverage 1-293: GAP unwired, 65 Gabriel-gated stub, 24/35/37 no node.
+  // Wired coverage 1-293: rc51 split scenes wired, 24/35/37 no node.
   const inv = {}; for (const [k, v] of Object.entries(SC.GROK_SCENES)) (inv[v] ??= []).push(k);
   for (let n = 1; n <= 293; n++) {
-    if (GAP.includes(n)) { assert.equal(inv[n], undefined, `${n} GAP unwired`); continue; }
+    if (GAP.includes(n)) { assert.ok(inv[n]?.some((k) => C.LINES[k]), `${n} split scene wired (rc51)`); continue; }
     if ([24, 35, 37].includes(n)) { assert.equal(inv[n], undefined, `${n} documented unwired`); continue; }
     assert.ok(inv[n]?.some((k) => C.LINES[k]), `${n} has a dialogue node`);
   }
@@ -230,7 +230,7 @@ test("story A5/A7/A8 speaker fixes + A11 skip flags; A6 removed logged", () => {
   assert.ok(queue.includes("caller is unnamed"), "A7 GAP logged");
 });
 
-test("320 build tag rc50-assets81-100", () => {
-  assert.equal(BUILD_TAG, "rc50-assets81-100");
-  assert.ok(read("README.md").includes("rc50-assets81-100"));
+test("320 build tag rc51-sigma-gap25", () => {
+  assert.equal(BUILD_TAG, "rc51-sigma-gap25");
+  assert.ok(read("README.md").includes("rc51-sigma-gap25"));
 });

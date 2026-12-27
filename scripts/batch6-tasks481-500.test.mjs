@@ -264,12 +264,14 @@ test("493 perf baseline marked Node timings not FPS, rc32 tag refreshed", () => 
   assert.match(section, /256 KB/);
 });
 
-test("494 GM388 open index aligned with the 25 GAP scenes (89/90 wired batch7)", () => {
-  assert.equal(REACH.GAP_SCENES.length, 25);
+test("494 GM388 open index aligned with the 25 GAP scenes, split rc51", () => {
+  assert.equal(REACH.GAP_SCENES.length, 0, "no GAP scenes remain (rc51 split)");
   const queue = read("docs/story-review-queue.md");
   const index = queue.slice(queue.indexOf("## Open index (GM388")).replace(/\s+/g, " ");
-  assert.ok(index.includes(REACH.GAP_SCENES.join(", ")), "full 25-scene GAP list in GM388 index");
-  assert.ok(index.includes("265 wired / 25 GAP-covered /"), "reachability totals in index");
+  const FORMER_GAP = [102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
+  assert.ok(index.includes(FORMER_GAP.join(", ")), "historical 25-scene GAP list kept in GM388 index");
+  assert.ok(index.includes("Resolved rc51"), "rc51 split resolution recorded");
+  assert.ok(index.includes("290 wired / 0 GAP-covered /"), "rc51 reachability totals in index");
   assert.deepEqual(REACH.UNWIRED_SCENES, [24, 35, 37], "documented unwired unchanged");
 });
 
@@ -285,12 +287,12 @@ test("495 act3-8 manifest Wired column in sync with GROK_SCENES", () => {
 });
 
 test("496 README lists current build tag + release-check command", () => {
-  assert.equal(BUILD_TAG, "rc50-assets81-100");
+  assert.equal(BUILD_TAG, "rc51-sigma-gap25");
   const readme = read("README.md");
-  assert.ok(readme.includes("Build tag: `rc50-assets81-100`"), "README current tag");
+  assert.ok(readme.includes("Build tag: `rc51-sigma-gap25`"), "README current tag");
   for (const cmd of ["npm test", "node scripts/release-check.mjs --run", "npm run typecheck", "npm run smoke"])
     assert.ok(readme.includes(cmd), `README lists ${cmd}`);
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc50-assets81-100`/);
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc51-sigma-gap25`/);
   assert.match(read("docs/batch2-release-notes.md"), /tasks 481–500 \(rc32-tasks481-500\)/);
 });
 
@@ -355,4 +357,4 @@ test("499 gold-master gate composition present (run standalone, not in-suite)", 
   assert.match(read("docs/batch6-tasks481-500-audit.md"), /rc32-tasks481-500/);
 });
 
-test("500 build tag rc33 (current)", () => { assert.match(read("src/game/build.ts"), /rc50-assets81-100/); });
+test("500 build tag rc33 (current)", () => { assert.match(read("src/game/build.ts"), /rc51-sigma-gap25/); });

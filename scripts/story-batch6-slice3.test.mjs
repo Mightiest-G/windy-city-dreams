@@ -31,7 +31,7 @@ const pad = (n) => String(n).padStart(3, "0");
 const WOMEN = ["riley", "amber", "lily", "anya", "jess", "sarah", "olivia"];
 const HOME = { 83: "amber", 93: "sarah", 134: "lily", 166: "jess" };
 const GAP = [102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
-const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i).filter((n) => !GAP.includes(n));
+const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i); // rc51 GAP-25 split: all wired
 const SCENE_IDS = ["bronzeville", "basement", "store", "theater", "laundry", "cafe", "argyle", "track", "wells", "edgewater", "crossroads", "factory", "city", "train", "dungeon", "parents"];
 const mk = (flags = {}, aff = 0, extra = {}) => {
   const save = { ...C.freshSave(), started: true, day: 6, slot: "afternoon",
@@ -190,7 +190,7 @@ test("544 all-turn-away run: 52/65/home/Act VIII gates turned away via openTalk,
     assert.ok(save.flags[`${who}_repair_turnaway`] || (who === "olivia" && save.flags.olivia_home_turnaway), `${who} Act VIII gate turned away`);
   assert.ok(save.flags.olivia_home_turnaway, "Olivia 205 turned away");
   // Documented pass-only follow-ons never play; everything else does.
-  assert.deepEqual(gateSkipped, [94, 135, 136, 137, 167, 168, 169, 170, 194, 196, 198, 199, 202, 203, 204, 206, 210, 211, 215, 216],
+  assert.deepEqual(gateSkipped, [94, 135, 136, 137, 167, 168, 169, 170, 171, 172, 194, 196, 198, 199, 202, 203, 204, 206, 209, 210, 211, 215, 216], // +171/172/209 rc51 split follow-ons
     "only documented gate-skip follow-ons are skipped");
   assert.equal(L.activeStoryScene(save)?.scene, 217, "story reaches Act IX entry");
   const end = playAct9({ ...save, affinity: Object.fromEntries(WOMEN.map((w) => [w, 0])) });
@@ -499,7 +499,7 @@ test("560 slice 3 record: 293-row reachability summary, holds unchanged, rc43 ta
   const rows = REACH.reachabilityRows();
   const summary = REACH.reachabilitySummary(rows);
   assert.equal(rows.length, 293, "293 reachability rows");
-  assert.deepEqual(summary, { total: 293, wired: 265, gapCovered: 25, gapUnwired: 0, documentedUnwired: 3, unreachable: 0, homeGates: 7, reachable: 290 },
+  assert.deepEqual(summary, { total: 293, wired: 290, gapCovered: 0, gapUnwired: 0, documentedUnwired: 3, unreachable: 0, homeGates: 7, reachable: 290 },
     "reachability summary actual counts");
   assert.deepEqual(rows.filter((r) => r.status.startsWith("documented")).map((r) => r.scene), [24, 35, 37], "documented unwired rows");
   assert.equal(SA.PARKS_SAMPLE_ON, false, "PARKS_SAMPLE_ON=false held");
@@ -509,9 +509,9 @@ test("560 slice 3 record: 293-row reachability summary, holds unchanged, rc43 ta
   assert.ok(G.GIFTS.every((g) => g.price >= 25 && g.price <= 150), "gifts $25-150");
   assert.equal(G.GIFT_AFFINITY, 5, "gift +5");
   assert.equal(G.GIFT_COOLDOWN_DAYS, 5, "gift 1 per woman per 5 days");
-  assert.equal(BUILD_TAG, "rc50-assets81-100");
-  assert.ok(read("README.md").includes("rc50-assets81-100"), "README tag");
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc50-assets81-100`/);
+  assert.equal(BUILD_TAG, "rc51-sigma-gap25");
+  assert.ok(read("README.md").includes("rc51-sigma-gap25"), "README tag");
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc51-sigma-gap25`/);
   const audit = read("docs/story-batch6-slice3-audit.md");
   for (const n of [541, 545, 550, 555, 560]) assert.ok(audit.includes(String(n)), `audit records task ${n}`);
   assert.match(audit, /293/, "audit reachability rows");

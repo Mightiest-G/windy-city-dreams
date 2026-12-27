@@ -370,7 +370,8 @@ export function buildSkippableScenes(): number[] {
 /**
  * Parts of the tier rules this build cannot reach (shown, not faked). TRUE: scenes 253-255 prose/choice
  * data is wired (act9-10.gen.ts) but no playable dialogue node reaches it yet (content.ts hookup).
- * SIGMA: Grok pay tops out near $78k a year and the K51 job economy (GDD §7.2) is not ported. LOSER: the
+ * SIGMA is reachable since rc51: district shift pay scales with work level (neighborhoods.ts), so a
+ * dedicated grind clears $300k inside the year with no woman at >= +250. LOSER: the
  * skippable-scene clause can only count the skippable scenes the build has.
  */
 export function unreachable(): Partial<Record<EndingId, string>> {
@@ -378,7 +379,6 @@ export function unreachable(): Partial<Record<EndingId, string>> {
   const built = new Set(Object.values(GROK_SCENES));
   const place = (n: number) => sceneRow(n)?.title.split(" — ")[0] ?? `scene ${n}`;
   const out: Partial<Record<EndingId, string>> = {
-    SIGMA: "not reachable in this build ($300k needs the K51 job economy, not ported)",
     LOSER: skip.length
       ? `only ${skip.map((n) => `scene ${n} (${place(n)})`).join(", ")} can count`
       : "skippable clause not reachable in this build (no skippable scene has content)",

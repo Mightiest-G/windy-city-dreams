@@ -32,7 +32,7 @@ const pad = (n) => String(n).padStart(3, "0");
 const WOMEN = ["riley", "amber", "lily", "anya", "jess", "sarah", "olivia"];
 const HOME = { 83: "amber", 93: "sarah", 134: "lily", 166: "jess" };
 const GAP = [102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
-const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i).filter((n) => !GAP.includes(n));
+const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i); // rc51 GAP-25 split: all wired
 const doneFlag = (n) => HOME[n] ? `${HOME[n]}_home_done` : `act${n <= 100 ? 3 : n <= 119 ? 4 : n <= 164 ? 5 : n <= 172 ? 6 : n <= 190 ? 7 : 8}_s${pad(n)}_done`;
 const mk = (flags = {}, aff = 0, extra = {}) => ({ ...C.freshSave(), started: true, day: 6, slot: "afternoon",
   flags: { clock6: true, saw_computer: true, found_stone: true, mirror_dead: true, ...flags },
@@ -290,9 +290,9 @@ test("518 turn-away banner sweep: every gate banner approved or empty/system, ne
 });
 
 test("519/520 holds + docs accuracy: thresholds, parks, WCD-2780, 89/90, pending untouched, build tag", () => {
-  assert.equal(BUILD_TAG, "rc50-assets81-100");
-  assert.ok(read("README.md").includes("rc50-assets81-100"), "README tag");
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc50-assets81-100`/);
+  assert.equal(BUILD_TAG, "rc51-sigma-gap25");
+  assert.ok(read("README.md").includes("rc51-sigma-gap25"), "README tag");
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc51-sigma-gap25`/);
   assert.equal(PACKS.PARKS_SAMPLE_ON, false, "PARKS_SAMPLE_ON=false");
   const endingsData = read("src/game/endings.data.ts");
   assert.match(endingsData, /minAffinityAll: 320/, "TRUE >= +320 unchanged");

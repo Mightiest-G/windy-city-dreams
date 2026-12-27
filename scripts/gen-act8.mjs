@@ -1,32 +1,37 @@
 // GM 281-300: generate src/game/act8.gen.ts (Act VIII scenes 191-216) from
-// verbatim prose via midarc-prose.mjs. Scene 190 is already covered by the
-// 189 chain (act5-7.gen.ts) and is not duplicated. Scenes 208/209 share
-// L7912-L7924 with no marked split: one chain on 208 covers [208, 209],
-// 209 is GAP (no node/flag), precedent 150/151 etc. Scene 192 (Jess call,
+// verbatim prose via midarc-prose.mjs. Scene 190 is its own node in
+// act5-7.gen.ts (rc51 GAP-25 split) and is not duplicated. Scenes 208/209
+// share L7912-L7924 with no marked split: rc51 splits the chain at the
+// approved approximate split (Gabriel item 5, 2026-12-26), one node per
+// scene, no verbatim line duplicated or lost. Scene 192 (Jess call,
 // L7579-L7588) is placed in scene-number order after 191 even though the
 // prose puts it inside L7499-L7621; scene 204 keeps its two sections in
 // prose order. Scenes 205/206 (Olivia home gate) are both wired verbatim,
 // 206 after 205 done; no Olivia turn-away text is invented (pending in
 // docs/story-review-queue.md).
 import { writeFileSync } from "node:fs";
-import { parseMidarcRanges, rowsForScene, assertVerbatim } from "./midarc-prose.mjs";
+import { parseMidarcRanges, rowsForScene, assertVerbatim, splitChainLines } from "./midarc-prose.mjs";
 
-// scene -> scenes its chain covers (shared unmarked section, GAP for rest)
-export const ACT8_COVERS = { 208: [208, 209] };
-export const ACT8_SCENE_NUMBERS = Array.from({ length: 216 - 191 + 1 }, (_, i) => 191 + i)
-  .filter((n) => n !== 209);
+// formerly collapsed group, split one node per scene (rc51)
+export const ACT8_GROUPS = { 208: [208, 209] };
+export const ACT8_SCENE_NUMBERS = Array.from({ length: 216 - 191 + 1 }, (_, i) => 191 + i);
 
 export function buildAct8Scenes() {
   const ranges = parseMidarcRanges();
+  const linesByScene = new Map();
+  for (const group of Object.values(ACT8_GROUPS)) {
+    const parts = splitChainLines(group, rowsForScene(group[0]));
+    group.forEach((n, i) => linesByScene.set(n, parts[i]));
+  }
   return ACT8_SCENE_NUMBERS.map((scene) => {
     const row = ranges.get(scene);
     if (!row) throw new Error(`gen-act8: scene ${scene} not in ranges`);
-    const lines = rowsForScene(scene);
+    const lines = linesByScene.get(scene) ?? rowsForScene(scene);
     if (!lines.length) throw new Error(`gen-act8: scene ${scene} empty`);
     assertVerbatim(scene, lines);
     return {
       scene,
-      covers: ACT8_COVERS[scene] ?? [scene],
+      covers: [scene],
       nodeId: `act8_s${String(scene).padStart(3, "0")}`,
       title: row.title,
       proseRanges: row.ranges,
@@ -46,8 +51,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 // assert every line is a verbatim substring of its prose range
 // (quote-normalized).
 // No invented prose, wheel flavors, or affinity: terminal Continue sets only
-// the scene done flag. Scene 190 is covered by the 189 chain (act5-7.gen.ts);
-// 208/209 share L7912-L7924, one chain on 208 covers both, 209 GAP (no node).
+// the scene done flag. Scene 190 is its own node in act5-7.gen.ts (rc51
+// GAP-25 split); 208/209 share L7912-L7924, split at the approved
+// approximate split, one node per scene, no line duplicated or lost.
 // Scene 192 is placed in scene-number order; its prose sits inside
 // L7499-L7621. Scenes 205/206 Olivia gate: both verbatim, 206 after 205
 // done, no invented turn-away (pending, docs/story-review-queue.md).

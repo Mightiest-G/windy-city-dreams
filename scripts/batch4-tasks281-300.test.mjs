@@ -25,7 +25,7 @@ const mk = (flags = {}) => ({ ...C.freshSave(), started: true, day: 6, slot: "af
 const pad = (n) => String(n).padStart(3, "0");
 const live = (scene, save, id) => L.interacts(scene).find((i) => i.id === id)?.when(save);
 const WIRED = A8.ACT8_SCENES.map((s) => s.scene);
-const ORDER = [191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,210,211,212,213,214,215,216];
+const ORDER = [191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216]; // rc51: 209 split in
 
 test("bug281-282/284-286 gate prereqs: 138 turn-away, 167, 135, 94, 85", () => {
   // 281: turn-away path needs 133; pass path (137) unchanged.
@@ -60,7 +60,7 @@ test("bug283 speaker pins in regenerated act5-7 chains", () => {
     155: { 6113: "Riley", 6119: "Riley" },
     156: { 5723: "Amber", 5726: "Alex", 5759: "Amber" },
     157: { 5792: "Riley", 5804: "Riley" },
-    176: { 6689: "Sarah" }, 178: { 6791: "Alexa" },
+    176: { 6689: "Sarah" }, 179: { 6791: "Alexa" }, // rc51: L6791 sits in split scene 179
   };
   for (const [scene, byLine] of Object.entries(pins)) {
     const s = A57.ACT57_SCENES.find((x) => x.scene === Number(scene));
@@ -85,11 +85,12 @@ test("281-291 Act VIII wired verbatim, mapping, covers/GAP, no dup srcLines vs a
     assert.equal(SLOTS.storySceneIndex(mk({ [s.terminalFlag]: true })), s.scene);
     for (const l of s.lines) { assert.ok(!seen.has(l.srcLine), `dup srcLine ${l.srcLine}`); seen.add(l.srcLine); }
   }
-  // 190 covered by 189 chain, not duplicated; 209 GAP.
+  // rc51 split: 190 is act7_s190 (act5-7), 209 is its own Act VIII node.
   assert.equal(C.LINES.act8_s190, undefined);
-  assert.equal(C.LINES.act8_s209, undefined, "209 GAP no node");
-  assert.equal(SC.GROK_SCENES.act8_s209, undefined, "209 GAP unmapped");
-  assert.deepEqual(A8.ACT8_SCENES.find((s) => s.scene === 208).covers, [208, 209]);
+  assert.ok(C.LINES.act7_s190, "190 own node");
+  assert.ok(C.LINES.act8_s209, "209 split node exists");
+  assert.equal(SC.GROK_SCENES.act8_s209, 209, "209 split mapped");
+  assert.deepEqual(A8.ACT8_SCENES.find((s) => s.scene === 208).covers, [208]);
   const covered = A8.ACT8_SCENES.flatMap((s) => s.covers);
   assert.deepEqual([...covered].sort((a, b) => a - b),
     Array.from({ length: 216 - 191 + 1 }, (_, i) => 191 + i));
@@ -121,8 +122,10 @@ test("281-291 chains walk to terminal Continue + done flag only (no wheel/affini
 
 test("297 mandatory chain 191-216 reachable sequentially, then 217; Olivia 206 after 205", () => {
   const flags = {};
-  assert.equal(live("basement", mk(flags), "act8-s191"), false, "191 waits for 189");
+  assert.equal(live("basement", mk(flags), "act8-s191"), false, "191 waits for 190");
   flags.act7_s189_done = true;
+  assert.equal(live("basement", mk(flags), "act8-s191"), false, "189 alone does not open 191 (rc51 split)");
+  flags.act7_s190_done = true;
   for (const n of ORDER) {
     const id = `act8-s${pad(n)}`;
     assert.equal(live(SP.triggerScene(n), mk({ ...flags }), id), true, `${id} live in order`);
@@ -133,11 +136,13 @@ test("297 mandatory chain 191-216 reachable sequentially, then 217; Olivia 206 a
     assert.equal(live(SP.triggerScene(n), mk({ ...flags }), id), false, `${id} closes when done`);
   }
   assert.equal(live("basement", mk(flags), "act9-entry"), true, "217 after 216");
-  // Documented order details: 192 after 191, 210 after 208 (209 skipped).
+  // Documented order details: 192 after 191, 209 after 208, 210 after 209
+  // (rc51 split; an Anya 208 turn-away skips 209-211 instead).
   assert.equal(live("city", mk({ act8_s191_done: true }), "act8-s192"), true);
-  assert.equal(live("theater", mk({ act8_s208_done: true }), "act8-s210"), true);
+  assert.equal(live("argyle", mk({ act8_s208_done: true }), "act8-s209"), true);
+  assert.equal(live("theater", mk({ act8_s208_done: true }), "act8-s210"), false, "210 waits for 209");
+  assert.equal(live("theater", mk({ act8_s209_done: true }), "act8-s210"), true);
   assert.equal(live("theater", mk({ act8_s207_done: true }), "act8-s210"), false);
-  assert.equal(L.interacts("basement").find((i) => i.id === "act8-s209"), undefined, "no 209 trigger");
 });
 
 test("292 Act IX entry: 216 done, legacy re-entry bridge, no new-save skip", () => {
@@ -154,14 +159,14 @@ test("292 Act IX entry: 216 done, legacy re-entry bridge, no new-save skip", () 
   assert.equal(entry({ act9_s218_done: true }), true, "BT343 legacy started resumes without 189/216");
 });
 
-test("293/294/300 manifest wired column, journal/bonds/actTitle, GAP list", () => {
+test("293/294/300 manifest wired column, journal/bonds/actTitle, split list (rc51)", () => {
   const manifest = readFileSync(new URL("../docs/act3-8-manifest.md", import.meta.url), "utf8");
   assert.match(manifest, /GDD act ranges differ.*discrepancy flagged, not resolved/s);
   for (const n of ORDER) assert.match(manifest, new RegExp(`^\\| ${n} \\|[^|]+\\| (yes|no) \\| yes \\|`, "m"), `${n} wired`);
   const GAP = [102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
   for (const n of GAP) {
-    assert.match(manifest, new RegExp(`^\\| ${n} \\|[^|]+\\| (yes|no) \\| no \\|`, "m"), `${n} GAP unwired`);
-    assert.ok(!JN.JOURNAL_NOTE_SCENES.includes(n), `${n} no journal note`);
+    assert.match(manifest, new RegExp(`^\\| ${n} \\|[^|]+\\| (yes|no) \\| yes \\|`, "m"), `${n} split wired (rc51)`);
+    assert.ok(JN.JOURNAL_NOTE_SCENES.includes(n), `${n} journal note scope (rc51)`);
   }
   const save = mk({ act8_s192_done: true, act8_s194_done: true, act8_s205_done: true, act8_s208_done: true, act8_s216_done: true });
   assert.deepEqual(JN.sceneNotes(save).map((n) => n.scene), [216, 208, 205, 194, 192]);
@@ -217,7 +222,7 @@ test("298/299 release-check steps, build tag, release notes GAP list", () => {
     ["typecheck", "check:auth", "npm test", "build (cloudflare_pages)", "publish smoke", "Anya BT", "Riley BT", "lock regression"]);
   assert.deepEqual(RC.outputStats(".output-does-not-exist"),
     { bytes: 0, glbs: 0, mp3s: 0, wavs: 0, oggs: 0, audio: 0, exists: false }); // BT347
-  assert.equal(BUILD_TAG, "rc50-assets81-100");
+  assert.equal(BUILD_TAG, "rc51-sigma-gap25");
   const notes = readFileSync(new URL("../docs/batch2-release-notes.md", import.meta.url), "utf8");
   assert.ok(notes.includes("rc24-tasks321-340"));
   assert.ok(notes.includes("89, 90, 151, 154, 171, 172, 179, 183,"));

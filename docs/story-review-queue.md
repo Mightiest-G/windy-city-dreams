@@ -459,6 +459,12 @@ as open below; see `docs/gabriel-approvals-20261226.md`.
   188, 190, 209. Reachability at rc33: 265 wired / 25 GAP-covered /
   3 documented unwired / 0 unreachable
   of 293 (`node scripts/reachability-report.mjs`).
+- **Resolved rc51:** all 25 GAP scenes split into their own nodes at the
+  approved approximate splits (Gabriel item 5) — chain lines partitioned
+  verbatim, no duplication or loss (1142 lines before and after), play
+  order unchanged. No GAP scenes remain; reachability at rc51: 290
+  wired / 0 GAP-covered / 3 documented unwired / 0 unreachable of 293.
+  The historical list above is kept for traceability.
 
 ### Pending story entries by scene
 

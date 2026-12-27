@@ -43,7 +43,10 @@ Proposals only, none applied. Decision: approve swaps or keep current SFX.
 ## Endings remaining
 Special-ending thresholds beyond TRUE/Good/Bad (SIGMA/LONER/LOSER rules in
 ENDINGS_CONFIG) still GDD proposals; summary-only 219-221; difficulty
-preview still pending.
+preview still pending. Update (rc51-sigma-gap25): SIGMA is now reachable
+in-build via work-level job pay scaling (dedicated grind reaches $300k
+day 277 in sim; rule unchanged: >= $300,000 and max affinity < 250);
+the SIGMA/LONER/LOSER rule values themselves remain as recorded.
 
 ## Parents' house
 Decided 2026-12-27 (approval 11): R2 interior wired, no occupants invented.

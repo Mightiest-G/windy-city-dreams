@@ -309,10 +309,44 @@ export const DISTRICT_QUESTS: DistrictQuest[] = [
 const JOB_BY_DISTRICT = new Map(DISTRICT_JOBS.map((j) => [j.district, j]));
 const QUEST_BY_DISTRICT = new Map(DISTRICT_QUESTS.map((q) => [q.district, q]));
 
+/**
+ * Job/gig economy scaling (SIGMA reachable, rc51): district shift pay
+ * scales with lifetime shifts worked. Every 30 shifts raises the work
+ * level by 1; pay is base x level, capped at level 7 (180 shifts).
+ * Mechanics only — no affinity, no new prose; the clerk's fixed $48
+ * shift and district quest pay are unchanged. A dedicated grind
+ * (~6 shifts/day, energy/slot windows as authored) clears the SIGMA
+ * $300k bar inside the 365-day year; casual work does not (simulated
+ * in scripts/sigma-gap25.test.mjs). Shift count is read from the
+ * existing job_<district>_<day> flags, so old saves count retroactively
+ * and no save-schema change is needed.
+ */
+export const WORK_SHIFTS_PER_LEVEL = 30;
+export const WORK_MAX_LEVEL = 7;
 
-export function jobEffects(job: DistrictJob, day: number): Choice["effects"] {
+export function workShifts(save: Pick<Save, "flags">): number {
+  let n = 0;
+  for (const flag of Object.keys(save.flags)) {
+    if (!save.flags[flag]) continue;
+    for (const job of DISTRICT_JOBS) {
+      if (flag.startsWith(`job_${job.district}_`) && /^\d+$/.test(flag.slice(job.district.length + 5))) { n += 1; break; }
+    }
+  }
+  return n;
+}
+
+/** Work level 1..7; also the district-shift pay multiplier. */
+export function workLevel(save: Pick<Save, "flags">): number {
+  return Math.min(WORK_MAX_LEVEL, 1 + Math.floor(workShifts(save) / WORK_SHIFTS_PER_LEVEL));
+}
+
+export function jobPay(job: DistrictJob, save?: Pick<Save, "flags">): number {
+  return job.pay * (save ? workLevel(save) : 1);
+}
+
+export function jobEffects(job: DistrictJob, day: number, save?: Pick<Save, "flags">): Choice["effects"] {
   return [
-    { op: "money", n: job.pay },
+    { op: "money", n: jobPay(job, save) },
     { op: "energy", n: -job.energy },
     { op: "xp", n: 6 },
     { op: "flag", id: `job_${job.district}_${day}` },
@@ -351,7 +385,7 @@ export function hoodLine(id: string, save: Save): Line {
   if (hood.event) text = `${text} Something is already happening. The bus stops here.`;
   if (job && job.slots.includes(save.slot) && !save.flags[`job_${job.district}_${save.day}`] && (!job.needFlag || save.flags[job.needFlag])) {
     text = `${job.title}. ${job.body}`;
-    choices.push({ label: `Take the ${job.title.toLowerCase()}`, effects: jobEffects(job, save.day) });
+    choices.push({ label: `Take the ${job.title.toLowerCase()} · $${jobPay(job, save)}`, effects: jobEffects(job, save.day, save) });
   }
   if (quest && save.flags[quest.id] && !save.flags[`${quest.id}_done`]) {
     text = quest.done;

@@ -1,5 +1,5 @@
 import type { CharacterId, Choice, Effect, Line, Save, Slot } from "./types";
-import { jobEffects, openDistrictQuests, openJobs, questOfferEffects } from "./neighborhoods";
+import { jobEffects, jobPay, openDistrictQuests, openJobs, questOfferEffects, workLevel, workShifts } from "./neighborhoods";
 
 export const ZERO_RANKS: Record<CharacterId, number> = {
   riley: 0,
@@ -325,11 +325,13 @@ export function boardLine(save: Save): Line {
 
 export function jobsLine(save: Save): Line {
   const choices: Choice[] = openJobs(save).map((job) => ({
-    label: `${job.title} · $${job.pay}`,
-    effects: jobEffects(job, save.day),
+    label: `${job.title} · $${jobPay(job, save)}`,
+    effects: jobEffects(job, save.day, save),
   }));
-  if (!choices.length) return { speaker: "Shift card", text: "Nothing open this hour, or you already did the shift." };
-  return { speaker: "Shift card", text: "A shift in one of the nine districts. It costs the hour in your legs.", choices };
+  const level = workLevel(save);
+  const shifts = workShifts(save);
+  if (!choices.length) return { speaker: "Shift card", text: `Nothing open this hour, or you already did the shift. Work level ${level} · pay x${level} · ${shifts} shifts.` };
+  return { speaker: "Shift card", text: `A shift in one of the nine districts. It costs the hour in your legs. Work level ${level} · pay x${level} · ${shifts} shifts.`, choices };
 }
 
 export function linkNode(id: CharacterId, save: Save): string | null {

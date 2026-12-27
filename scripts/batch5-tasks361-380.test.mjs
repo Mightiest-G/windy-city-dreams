@@ -31,7 +31,7 @@ const mk = (flags = {}, aff = 100, extra = {}) => ({ ...C.freshSave(), started: 
   affinity: Object.fromEntries(WOMEN.map((w) => [w, typeof aff === "object" ? (aff[w] ?? 100) : aff])), ...extra });
 const GAP = REACH.GAP_SCENES;
 const HOME = { 83: "amber", 93: "sarah", 134: "lily", 166: "jess" };
-const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i).filter((n) => !GAP.includes(n));
+const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i); // rc51 GAP-25 split: all wired
 const SCENE_IDS = ["bronzeville", "basement", "store", "theater", "laundry", "cafe", "argyle", "track", "wells", "edgewater", "crossroads", "factory", "city", "train", "dungeon"];
 const triggerId = (n) => HOME[n] ? `${HOME[n]}-home` : `act${n <= 100 ? 3 : n <= 119 ? 4 : n <= 164 ? 5 : n <= 172 ? 6 : n <= 190 ? 7 : 8}-s${pad(n)}`;
 const findTrigger = (n) => SCENE_IDS.flatMap((scene) => L.interacts(scene).filter((i) => i.id === triggerId(n)).map((i) => ({ scene, ...i })))[0];
@@ -275,10 +275,11 @@ test("372/373 reachability report + GAP list with approved approximate splits", 
   assert.equal(rows.length, 293);
   const summary = REACH.reachabilitySummary(rows);
   assert.equal(summary.unreachable, 0, JSON.stringify(summary));
-  assert.equal(summary.wired, 265); // 89/90 wired batch7 509-511
-  assert.equal(summary.gapCovered + summary.gapUnwired, GAP.length);
-  assert.deepEqual(GAP, [102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209]);
-  for (const n of GAP) assert.ok(REACH.gapCoveredBy(n), `${n} covered by a chain`);
+  assert.equal(summary.wired, 290); // 89/90 batch7 + 25 rc51 GAP-25 split
+  assert.equal(summary.gapCovered + summary.gapUnwired, 0);
+  assert.deepEqual(GAP, [], "no GAP scenes remain (rc51 split)");
+  for (const n of [102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209])
+    assert.equal(rows.find((r) => r.scene === n).status, "wired", `${n} split scene wired`);
   assert.ok(!GAP.includes(89) && !GAP.includes(90), "89/90 wired, no longer GAP");
   const out = execFileSync("node", ["scripts/reachability-report.mjs"], { encoding: "utf8" });
   assert.ok(out.includes("summary") && out.includes('"total":293'), "372 script prints report");
@@ -422,7 +423,7 @@ test("379 determinism: happy-path simulation twice, identical scene order + flag
   assert.deepEqual(a.save.affinity, b.save.affinity);
 });
 
-test("380 build tag rc50-assets81-100", () => {
-  assert.equal(BUILD_TAG, "rc50-assets81-100");
-  assert.ok(read("README.md").includes("rc50-assets81-100"));
+test("380 build tag rc51-sigma-gap25", () => {
+  assert.equal(BUILD_TAG, "rc51-sigma-gap25");
+  assert.ok(read("README.md").includes("rc51-sigma-gap25"));
 });

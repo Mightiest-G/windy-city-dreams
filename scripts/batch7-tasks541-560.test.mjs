@@ -60,28 +60,28 @@ function playNode(node) {
 }
 
 // ---------- Pre-541: scene chain 88..104 ----------
-test("pre541 chain 88->101,103 sequential through the store; 97 reachable, 91->92 live, GAP 102/104 no node", () => {
+test("pre541 chain 88->104 sequential through the store; 97 reachable, 91->92 live, split 102/104 own nodes (rc51)", () => {
   resetStore(mk({ act3_s087_done: true }));
   const visited = [];
   for (let i = 0; i < 20; i++) {
     const active = L.activeStoryScene(useGame.getState().save);
     assert.ok(active, "a next scene is always live in 88..103");
     visited.push(active.scene);
-    if (active.scene === 103) { playNode(active.node); break; }
+    if (active.scene === 104) { playNode(active.node); break; }
     if (active.scene === 93) {
       // Sarah home gate pass (its own wheel/gate tests live in 521-540).
       const s = useGame.getState().save;
       useGame.setState({ save: { ...s, flags: { ...s.flags, sarah_home_played: true, sarah_home_done: true } } });
     } else playNode(active.node);
   }
-  assert.deepEqual(visited, [88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 103],
-    "no bypass: 90 does not jump to 98, 97 plays before 98, 102/104 GAP covered by 101/103");
+  assert.deepEqual(visited, [88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104],
+    "no bypass: 90 does not jump to 98, 97 plays before 98, 102/104 split scenes play in order (rc51)");
   const save = useGame.getState().save;
   for (const n of [88, 89, 90, 91, 92, 94, 95, 96, 97, 98, 99, 100])
     assert.ok(save.flags[`act3_s${String(n).padStart(3, "0")}_done`], `scene ${n} done`);
-  assert.ok(save.flags.act4_s101_done && save.flags.act4_s103_done);
-  assert.equal(L.activeStoryScene(save)?.scene, 105, "104 GAP covered, 105 next");
-  assert.ok(!C.LINES.act4_s102 && !C.LINES.act4_s104, "GAP 102/104 have no node");
+  assert.ok(save.flags.act4_s101_done && save.flags.act4_s102_done && save.flags.act4_s103_done && save.flags.act4_s104_done);
+  assert.equal(L.activeStoryScene(save)?.scene, 105, "105 next after split 104");
+  assert.ok(C.LINES.act4_s102 && C.LINES.act4_s104, "split 102/104 have own nodes (rc51)");
 });
 
 test("pre541 Sarah turn-away path still reaches 95->96->97->98 in order", () => {
@@ -278,7 +278,7 @@ test("546 gift rules: 16 gifts $25-$150, +5, 1/woman/5days, day+4 refused day+5 
   assert.ok(G.giveGift(first.save, "amber", "fabric-shears").ok, "one woman does not block another");
 });
 
-test("547 clerk shift reward: +$48, one slot, worked_today; SIGMA unreachable (K51 not ported)", () => {
+test("547 clerk shift reward: +$48, one slot, worked_today; SIGMA reachable via work levels (rc51)", () => {
   const choice = C.LINES.clerk.choices.find((c) => c.label === "Take the shift");
   assert.ok(choice);
   const save = mk({}, { money: 10, energy: 90, slot: "morning" });
@@ -286,7 +286,7 @@ test("547 clerk shift reward: +$48, one slot, worked_today; SIGMA unreachable (K
   assert.equal(r.save.money, 58, "documented $48 only");
   assert.equal(r.save.slot, "afternoon", "exactly one slot advanced");
   assert.ok(r.save.flags.worked_today);
-  assert.match(EN.unreachable().SIGMA ?? "", /not reachable.*K51/);
+  assert.equal(EN.unreachable().SIGMA, undefined, "SIGMA reachable since rc51 work-level scaling");
 });
 
 test("548 activity energy cost cannot drive energy below 0; refused activity burns out instead", () => {

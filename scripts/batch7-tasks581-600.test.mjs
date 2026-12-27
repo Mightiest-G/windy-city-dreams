@@ -68,7 +68,7 @@ const resetStore = (save) => useGame.setState({
 
 // ---- full-run happyPath (pattern: scripts/batch5-tasks361-380.test.mjs) ----
 const HOME = { 83: "amber", 93: "sarah", 134: "lily", 166: "jess" };
-const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i).filter((n) => !GAP.includes(n));
+const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i); // rc51 GAP-25 split: all wired
 const triggerId = (n) => HOME[n] ? `${HOME[n]}-home` : `act${n <= 100 ? 3 : n <= 119 ? 4 : n <= 164 ? 5 : n <= 172 ? 6 : n <= 190 ? 7 : 8}-s${pad(n)}`;
 const findTrigger = (n) => SCENE_IDS.flatMap((scene) => L.interacts(scene).filter((i) => i.id === triggerId(n)).map((i) => ({ scene, ...i })))[0];
 const doneFlag = (n) => HOME[n] ? `${HOME[n]}_home_done` : `act${n <= 100 ? 3 : n <= 119 ? 4 : n <= 164 ? 5 : n <= 172 ? 6 : n <= 190 ? 7 : 8}_s${pad(n)}_done`;
@@ -252,10 +252,11 @@ test("588 SIGMA/LONER/LOSER reachability reported, pending rules unchanged", () 
   const loser = mk({}, 0, { day: 365 });
   assert.equal(EN.selectEnding(loser).ending25, "LOSER", "day 365 nothing built = LOSER");
   assert.notEqual(EN.selectEnding(mk({}, 0, { day: 364 })).ending25, "LOSER", "day 364 is not LOSER yet");
-  // Reachability report: SIGMA unreachable in-build (K51 job economy not
-  // ported), LOSER skippable clause listed; LONER has no reachability gap.
+  // Reachability report: SIGMA reachable since rc51 work-level job
+  // scaling (sim in scripts/sigma-gap25.test.mjs), LOSER skippable clause
+  // listed; LONER has no reachability gap.
   const reach = EN.unreachable();
-  assert.match(reach.SIGMA, /K51 job economy, not ported/, "SIGMA remains unreachable in this build");
+  assert.equal(reach.SIGMA, undefined, "SIGMA reachable in this build (rc51)");
   assert.match(reach.LOSER, /can count/, "LOSER skippable-scene clause reported");
   assert.equal(reach.LONER, undefined, "LONER reachable, no gap reported");
   assert.equal(reach.TRUE, undefined, "TRUE choice scenes wired, no gap reported");
@@ -361,16 +362,16 @@ test("592-593 bundle under 10MB 0 GLB/audio when built, only catalogued R2 base,
 });
 
 // ---------- 594: manifest parity ----------
-test("594 act3-8 manifest Wired column matches GROK_SCENES incl 89/90; 25 GAP remain", () => {
+test("594 act3-8 manifest Wired column matches GROK_SCENES incl 89/90; no GAP remain (rc51)", () => {
   const rows = [...read("docs/act3-8-manifest.md").matchAll(/^\| (\d+) \| .*? \| (yes|no) \| (yes|no) \|/gm)]
     .map((m) => [Number(m[1]), m[3]]);
   assert.equal(rows.length, 139, "scenes 78-216");
   const wired = new Set(Object.values(SC.GROK_SCENES));
   for (const [n, w] of rows) assert.equal(w === "yes", wired.has(n), `scene ${n} Wired=${w} vs GROK_SCENES`);
-  assert.deepEqual(rows.filter(([, w]) => w === "no").map(([n]) => n), GAP, "unwired rows are exactly the 25 GAP scenes");
+  assert.deepEqual(rows.filter(([, w]) => w === "no").map(([n]) => n), [], "no unwired rows in 78-216 (rc51 split)");
   assert.equal(rows.find(([n]) => n === 89)[1], "yes", "scene 89 wired");
   assert.equal(rows.find(([n]) => n === 90)[1], "yes", "scene 90 wired");
-  assert.deepEqual(REACH.GAP_SCENES, GAP);
+  assert.deepEqual(REACH.GAP_SCENES, [], "no GAP scenes remain (rc51)");
   assert.deepEqual(REACH.UNWIRED_SCENES, [24, 35, 37], "documented unwired unchanged");
 });
 
@@ -392,9 +393,9 @@ test("595-596 pending decisions undecided, PARKS/WCD-2780 held, gifts approved r
 
 // ---------- 597-600: tag, docs, gate composition ----------
 test("597-600 BUILD_TAG/README/release notes agree rc38; gold-master gate composition", () => {
-  assert.equal(BUILD_TAG, "rc50-assets81-100");
-  assert.match(read("README.md"), /Build tag: `rc50-assets81-100`/);
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc50-assets81-100`/);
+  assert.equal(BUILD_TAG, "rc51-sigma-gap25");
+  assert.match(read("README.md"), /Build tag: `rc51-sigma-gap25`/);
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc51-sigma-gap25`/);
   assert.match(read("docs/RELEASE_NOTES.md"), /581-600/);
   assert.match(read("docs/batch2-release-notes.md"), /tasks 581–600 \(rc37-tasks581-600\)/);
   const names = RC.RELEASE_STEPS.map((s) => s.name);

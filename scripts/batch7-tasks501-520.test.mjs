@@ -177,8 +177,8 @@ test("509-511 scenes 89/90 verbatim at approved split, wired 88->89->90->91", ()
   assert.notEqual(L.activeStoryScene(legacy)?.scene, 89);
 });
 
-test("512 GAP records moved only for 89/90; other 25 GAP + unwired 24/35/37 unchanged", () => {
-  assert.equal(REACH.GAP_SCENES.length, 25);
+test("512 GAP records: 89/90 wired batch7, other 25 split rc51; unwired 24/35/37 unchanged", () => {
+  assert.equal(REACH.GAP_SCENES.length, 0, "no GAP scenes remain (rc51 split)");
   assert.ok(!REACH.GAP_SCENES.includes(89) && !REACH.GAP_SCENES.includes(90));
   assert.deepEqual(REACH.UNWIRED_SCENES, [24, 35, 37]);
   const rows = REACH.reachabilityRows();
@@ -190,8 +190,10 @@ test("512 GAP records moved only for 89/90; other 25 GAP + unwired 24/35/37 unch
   assert.match(manifest, /^\| 90 \|[^|]+\| no \| yes \|/m);
   const queue = read("docs/story-review-queue.md");
   const index = queue.slice(queue.indexOf("## Open index (GM388")).replace(/\s+/g, " ");
-  assert.ok(index.includes(REACH.GAP_SCENES.join(", ")), "open index GAP list current");
-  assert.ok(index.includes("265 wired / 25 GAP-covered /"), "open index totals current");
+  assert.ok(index.includes("102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209"),
+    "open index keeps historical GAP list");
+  assert.ok(index.includes("Resolved rc51"), "open index records rc51 split");
+  assert.ok(index.includes("290 wired / 0 GAP-covered /"), "open index totals current");
   assert.ok(!index.includes("GAP shared prose, unwired"), "89/90 no longer listed unwired");
 });
 
@@ -316,7 +318,7 @@ test("518-520 holds unchanged: gifts, thresholds, PARKS/WCD-2780, pending decisi
   const pending = read("docs/pending-gabriel-decisions.md");
   for (const s of ["Invite-label stubs", "Dream Floor conflicts", "Scenes 43-45", "Alex shoulder"])
     assert.ok(pending.includes(s), `pending decision untouched: ${s}`);
-  assert.match(read("src/game/build.ts"), /rc50-assets81-100/);
-  assert.match(read("README.md"), /Build tag: `rc50-assets81-100`/);
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc50-assets81-100`/);
+  assert.match(read("src/game/build.ts"), /rc51-sigma-gap25/);
+  assert.match(read("README.md"), /Build tag: `rc51-sigma-gap25`/);
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc51-sigma-gap25`/);
 });

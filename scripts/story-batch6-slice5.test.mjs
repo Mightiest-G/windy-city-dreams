@@ -37,7 +37,7 @@ const pad = (n) => String(n).padStart(3, "0");
 const WOMEN = ["riley", "amber", "lily", "anya", "jess", "sarah", "olivia"];
 const HOME = { 83: "amber", 93: "sarah", 134: "lily", 166: "jess" };
 const GAP = [102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
-const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i).filter((n) => !GAP.includes(n));
+const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i); // rc51 GAP-25 split: all wired
 const mk = (flags = {}, aff = 0, extra = {}) => {
   const save = { ...C.freshSave(), started: true, day: 6, slot: "afternoon", journal: [],
     flags: { clock6: true, saw_computer: true, found_stone: true, mirror_dead: true, ...flags },
@@ -271,9 +271,9 @@ test("590 canon prose diff guard: wired story gen files hash-pinned, only approv
   const pins = {
     "src/game/act2.gen.ts": "244016e162409b3393c125c59cc9a3517b92246ba194b3d506d57bc717307195",
     "src/game/act3.gen.ts": "e1743bbbb05ffadd9eb527ab97ea2e72615d2b070eff9c7b1359f5a45c4ace99",
-    "src/game/act4-5.gen.ts": "5f7ddd8133d5f5b528b4f5cf45661376ad734347e63641494739b066d5f97ce6",
-    "src/game/act5-7.gen.ts": "d7f254f8f2cdb3692941e67234e28868ceed477233daeda1111d0d622c5696e1",
-    "src/game/act8.gen.ts": "ec425881ccf9e4092c0cbb9b7692b141d96be17418818c0822c71c605f30a966",
+    "src/game/act4-5.gen.ts": "2b70db410461389bb53688746eb1ea6eb15e12973605c395eb3ae6f6b4a8fc6d", // rc51 GAP-25 split (lines partitioned verbatim)
+    "src/game/act5-7.gen.ts": "55aa73e4a89eca81bb23af42d0c497dd4f664a4516a2bda0da2180f4c1aa1b09", // rc51 split
+    "src/game/act8.gen.ts": "09900708d8ab538c8495174707b51c732f745933a4ff9f2796e545bd8b0a2165", // rc51 split (209)
     "src/game/act9-10.gen.ts": "f7cea497925fb681df24ca02c54dd8374e8258147aab5c89924b9ddbfd205ef9",
     "src/game/story-loc.gen.ts": "41612e1333b310f196626f0d2221d1ba0ef5d33c986ee0fb65d66fa1a01f0c37",
     "src/game/dialogue.gen.ts": "9fcfe56046543ecb82244670c2323558729f4091815eb1648c3ffff01a9e585d",
@@ -305,15 +305,15 @@ test("591 ADAPTED allowlist: only approved turn-away lines display, unapproved A
   console.log("591 allowlist: 205 trio + 214_02 displayed; 192/193/195/197/201/208 data-only");
 });
 
-test("592 manifest sync: act3-8 Wired column matches GROK_SCENES, GAP 89/90 wired, 25 GAP unwired", () => {
+test("592 manifest sync: act3-8 Wired column matches GROK_SCENES, GAP 89/90 wired, 25 GAP split rc51", () => {
   const rows = [...read("docs/act3-8-manifest.md").matchAll(/^\| (\d+) \|[^|]*\|[^|]*\| (yes|no) \|/gm)]
     .map((m) => ({ scene: Number(m[1]), wired: m[2] === "yes" }));
   assert.equal(rows.length, 139, "manifest rows 78-216");
   const wiredScenes = new Set(Object.values(SC.GROK_SCENES).filter((n) => n >= 78 && n <= 216));
   for (const r of rows) assert.equal(r.wired, wiredScenes.has(r.scene), `scene ${r.scene} Wired column`);
   for (const n of [89, 90]) assert.ok(wiredScenes.has(n), `GAP ${n} wired (Gabriel approval)`);
-  assert.deepEqual(rows.filter((r) => !r.wired).map((r) => r.scene), GAP, "unwired rows are exactly the 25 GAP scenes");
-  console.log(`592 manifest rows=${rows.length} wired=${wiredScenes.size} gap=${GAP.length}`);
+  assert.deepEqual(rows.filter((r) => !r.wired).map((r) => r.scene), [], "no unwired rows in 78-216 (rc51 split)");
+  console.log(`592 manifest rows=${rows.length} wired=${wiredScenes.size} gap=0 (rc51)`);
 });
 
 test("593 review queue sync: rc24 trade-off, journal note, Lily 26 recorded; GAP index matches the 25 GAP scenes", () => {
@@ -389,15 +389,15 @@ test("597 pack suites exist: Anya BT + Riley BT wired into release-check, counts
   console.log("597 Anya/Riley BT present + release-gated");
 });
 
-test("598 build tag and docs: rc50-assets81-100 in build/README/release notes, audit records counts and sizes", () => {
-  assert.equal(BUILD_TAG, "rc50-assets81-100");
-  assert.match(read("README.md"), /Build tag: `rc50-assets81-100`/, "README current tag");
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc50-assets81-100`/, "release notes current tag");
+test("598 build tag and docs: rc51-sigma-gap25 in build/README/release notes, audit records counts and sizes", () => {
+  assert.equal(BUILD_TAG, "rc51-sigma-gap25");
+  assert.match(read("README.md"), /Build tag: `rc51-sigma-gap25`/, "README current tag");
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc51-sigma-gap25`/, "release notes current tag");
   assert.match(read("docs/RELEASE_NOTES.md"), /## rc45-story581-600 \(Story Batch 6 slice 5, tasks 581-600\)/, "release notes slice 5 section");
   const audit = read("docs/story-batch6-slice5-audit.md");
   assert.match(audit, /`npm test` local \d+ pass \/ 0 skip \/ 0 fail/, "audit records exact npm counts");
   assert.match(audit, /Cloudflare `dist` [\d,]+ bytes,\s+`\.output` [\d,]+ bytes/, "audit records measured bundle sizes");
-  console.log("598 tag rc50-assets81-100 everywhere current");
+  console.log("598 tag rc51-sigma-gap25 everywhere current");
 });
 
 test("599 gold-master gate composition: tsc, npm test, cloudflare build, smoke, BT, dec19 in release-check", () => {

@@ -37,7 +37,7 @@ const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const pad = (n) => String(n).padStart(3, "0");
 const GAP = [102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
 const HOME = { 83: "amber", 93: "sarah", 134: "lily", 166: "jess" };
-const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i).filter((n) => !GAP.includes(n));
+const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i); // rc51 GAP-25 split: all wired
 const actOfN = (n) => n <= 100 ? 3 : n <= 119 ? 4 : n <= 164 ? 5 : n <= 172 ? 6 : n <= 190 ? 7 : 8;
 const doneFlag = (n) => HOME[n] ? `${HOME[n]}_home_done` : `act${actOfN(n)}_s${pad(n)}_done`;
 const mk = (flags = {}, aff = 100, extra = {}) => ({
@@ -135,21 +135,23 @@ test("pre-321 A6 Scene 66 shortcuts removed (negative probes)", () => {
   assert.ok(bench({ amber_closed: true, sarah_closed: true, riley_cold: true }), "closed/cold releases");
 });
 
-test("pre-321 A9/A10 collapsed chains: covers, GAP no node/trigger/place, legacy stamp", () => {
+test("pre-321 A9/A10 chains split rc51: own node/trigger/place/journal, legacy stamp", () => {
   const groups = { 101: [101, 102], 103: [103, 104], 105: [105, 106, 107, 108, 109], 110: [110, 111, 112], 116: [116, 117, 118, 119], 126: [126, 127], 160: [160, 161], 162: [162, 163, 164] };
   for (const [chain, covers] of Object.entries(groups)) {
     const n = Number(chain);
     assert.ok(C.LINES[`act${actOfN(n)}_s${pad(n)}`], `${n} chain node`);
     for (const m of covers.slice(1)) {
-      assert.equal(C.LINES[`act${actOfN(m)}_s${pad(m)}`], undefined, `${m} GAP no node`);
-      assert.equal(SP.SCENE_PLACES[m], undefined, `${m} GAP no place`);
-      assert.ok(!JN.JOURNAL_NOTE_SCENES.includes(m), `${m} GAP no journal note`);
+      assert.ok(C.LINES[`act${actOfN(m)}_s${pad(m)}`], `${m} split node (rc51)`);
+      assert.ok(SP.SCENE_PLACES[m], `${m} split place (rc51)`);
+      assert.ok(JN.JOURNAL_NOTE_SCENES.includes(m), `${m} journal note scope (rc51)`);
     }
   }
-  // Legacy: finishing a group's last scene stamps the collapsed chain.
-  assert.ok(L.normalizeSave(mk({ act4_s119_done: true })).flags.act4_s116_done);
+  // Legacy: a far-past save stamps the whole split group; partial
+  // post-split progress (117 done, 116 not) is left alone.
+  const far = L.normalizeSave(mk({ act4_s119_done: true }));
+  assert.ok(far.flags.act4_s116_done && far.flags.act4_s117_done && far.flags.act4_s118_done, "far-past stamps group");
   assert.ok(L.normalizeSave(mk({ act5_s164_done: true })).flags.act5_s162_done);
-  assert.ok(!L.normalizeSave(mk({ act4_s117_done: true })).flags.act4_s116_done, "partial replays chain");
+  assert.ok(!L.normalizeSave(mk({ act4_s117_done: true })).flags.act4_s116_done, "partial left alone");
 });
 
 test("pre-321 A13 PostWheel pagination: exact text, pager state, overlay wiring", () => {
@@ -278,26 +280,30 @@ test("334-335 Conversation Log headers 78-216 + 200 cap session-only", () => {
   assert.ok(!JSON.stringify(mk({})).includes("session line"), "log not in Save (L3)");
 });
 
-test("336-338 act titles from done flags incl. GAP-covered; Bonds/Journal ordering", () => {
+test("336-338 act titles from done flags incl. split scenes; Bonds/Journal ordering", () => {
   assert.equal(L.actTitle(mk({ act3_s100_done: true })), "Act IV");
-  assert.equal(L.actTitle(mk({ act4_s116_done: true })), "Act V", "116 covers 119");
-  assert.equal(L.actTitle(mk({ act5_s162_done: true })), "Act VI", "162 covers 164 = Act V end");
-  assert.equal(L.actTitle(mk({ act6_s170_done: true })), "Act VII", "170 covers 172");
-  assert.equal(L.actTitle(mk({ act7_s189_done: true })), "Act VIII", "189 covers 190");
+  assert.equal(L.actTitle(mk({ act4_s116_done: true })), "Act IV", "116 alone (rc51 split)");
+  assert.equal(L.actTitle(mk({ act4_s119_done: true })), "Act V", "119 ends Act IV");
+  assert.equal(L.actTitle(mk({ act5_s162_done: true })), "Act V", "162 alone (rc51 split)");
+  assert.equal(L.actTitle(mk({ act5_s164_done: true })), "Act VI", "164 = Act V end");
+  assert.equal(L.actTitle(mk({ act6_s170_done: true })), "Act VI", "170 alone (rc51 split)");
+  assert.equal(L.actTitle(mk({ act6_s172_done: true })), "Act VII", "172 ends Act VI");
+  assert.equal(L.actTitle(mk({ act7_s189_done: true })), "Act VII", "189 alone (rc51 split)");
+  assert.equal(L.actTitle(mk({ act7_s190_done: true })), "Act VIII", "190 ends Act VII");
   assert.equal(L.actTitle(mk({ act8_s216_done: true })), "Act IX");
   assert.equal(L.actTitle(mk({ act9_s255_done: true })), "Act X");
   assert.equal(L.actTitle(mk({ act4_s101_done: true })), "Act IV", "no advance mid-act");
-  // 337: Bonds include reached Acts III-VIII scenes, exclude GAP.
+  // 337: Bonds include reached Acts III-VIII scenes incl. rc51 split scenes.
   const flags = {};
   for (const n of SEQ) { flags[doneFlag(n)] = true; if (HOME[n]) flags[`${HOME[n]}_home_played`] = true; }
   const save = mk(flags);
   for (const who of ["riley", "amber", "lily", "anya", "jess", "sarah", "olivia"]) {
     const history = JN.sceneBondHistory(save, who);
     assert.ok(history.length > 0, `${who} bond history`);
-    for (const n of GAP) assert.ok(!history.some((h) => h.startsWith(`Scene ${n} `) || h.startsWith(`Scene ${n} —`)), `${who} excludes GAP ${n}`);
+    for (const n of GAP.filter((m) => m <= 119)) assert.ok(!history.some((h) => h.startsWith(`Scene ${n} `) || h.startsWith(`Scene ${n} —`)), `${who} Act IV dream split ${n} has no bond owner`);
   }
-  assert.ok(JN.sceneBondHistory(save, "olivia").some((h) => h.includes("Scene 126")), "126 chain in Olivia history");
-  assert.ok(!JN.sceneBondHistory(save, "olivia").some((h) => h.includes("Scene 127")), "127 GAP excluded");
+  assert.ok(JN.sceneBondHistory(save, "olivia").some((h) => h.includes("Scene 126")), "126 in Olivia history");
+  assert.ok(JN.sceneBondHistory(save, "olivia").some((h) => h.includes("Scene 127")), "127 split scene in Olivia history (rc51)");
   // 338: Journal Notes newest first across Acts II-VIII.
   const notes = JN.sceneNotes(mk({ act2_s077_done: true, ...flags }));
   const scenes = notes.map((n) => n.scene);
@@ -336,7 +342,7 @@ test("302/GM304 full walk from newGame 1-216 + Act IX/X chain; log session-only 
   };
   let walked = 0;
   for (let n = 1; n <= 216; n++) {
-    if (GAP.includes(n) || [24, 35, 37, 65].includes(n)) continue;
+    if ([24, 35, 37, 65].includes(n)) continue; // rc51: split scenes walk too
     const node = pickNode(n);
     assert.ok(node, `${n} wired node`);
     const save = useGame.getState().save;
@@ -361,10 +367,10 @@ test("302/GM304 full walk from newGame 1-216 + Act IX/X chain; log session-only 
 });
 
 test("340 build tag + docs counts", () => {
-  assert.equal(BUILD_TAG, "rc50-assets81-100");
-  assert.ok(read("README.md").includes("rc50-assets81-100"));
+  assert.equal(BUILD_TAG, "rc51-sigma-gap25");
+  assert.ok(read("README.md").includes("rc51-sigma-gap25"));
   const notes = read("docs/batch2-release-notes.md");
   assert.ok(notes.includes("463 pass /\n4 skip / 0 fail") || notes.includes("463 pass / 4 skip / 0 fail"), "rc23 bot counts");
   assert.ok(notes.includes("rc24-tasks321-340"));
-  assert.ok(read("docs/scene-trigger-inventory.md").includes("110 triggers"));
+  assert.ok(read("docs/scene-trigger-inventory.md").includes("135 triggers"));
 });

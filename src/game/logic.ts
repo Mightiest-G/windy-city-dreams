@@ -318,7 +318,8 @@ export function normalizeSave(save: Save): Save {
   // included; a recorded turn-away keeps its Journal resolution).
   // Bug525: mark scenes the stamp adds as legacy skips so the Journal
   // does not list unplayed scenes as Finished-with-title; played saves
-  // keep their notes. GAP 102/104 have no node and are never stamped.
+  // keep their notes. Split scenes (102/104/...) stamp in the rc51
+  // GAP-25 migration below.
   // Only gaps bounded above by a done scene stamp (walk back from each
   // done chain scene): stamping a far-past save's whole early chain
   // would make the first unstamped trigger (e.g. 120) live out of order.
@@ -333,7 +334,7 @@ export function normalizeSave(save: Save): Save {
       ),
       [101, "act4_s101"],
       [103, "act4_s103"],
-      // Collapsed-chain starts after 103 stamp the same way when a
+      // Split-group heads after 103 stamp the same way when a
       // legacy save is already past them (105/110/113-116).
       ...[105, 110, 113, 114, 115, 116].map(
         (n) => [n, `act4_s${n}`] as [number, string],
@@ -351,33 +352,43 @@ export function normalizeSave(save: Save): Save {
       }
     });
   }
-  // Pre-321 A9/A10 + Bug Triage 341 collapsed groups: finishing the group's
-  // last covered scene (or skipping it, e.g. Anya 208 turn-away skips 209)
-  // finishes the collapsed chain. A legacy save part-way through a group
-  // (chain-start done, last covered not done, no post-rc24 completion stamp,
-  // no later scene done) replays the collapsed chain so the remaining
-  // covered prose still plays; a post-rc24 completion (completion stamp
-  // from applyEffects) or any later scene done never replays it.
-  for (const [chainKey, last] of Object.entries(COLLAPSED_LAST)) {
-    const chain = Number(chainKey);
-    const doneFlag = collapsedDoneFlag(chain);
-    const completionFlag = collapsedCompletionFlag(chain);
-    const lastDone = Boolean(flags[collapsedDoneFlag(last)] || flags[`act${collapsedAct(last)}_s${String(last).padStart(3, "0")}_skipped`]);
-    if (lastDone) {
-      flags[doneFlag] = true;
-      flags[completionFlag] = true;
-    } else if (flags[doneFlag] && !flags[completionFlag]) {
-      const laterDone = Object.entries(flags).some(([k, v]) => {
-        const m = v ? k.match(/^act\d+_s(\d{3})_(?:done|skipped)$/) : null;
-        return m != null && Number(m[1]) > last;
-      });
-      // Only the eight pre-321 groups were split before rc24; earlier shared
-      // chains (150/153/170/178/182/185/187/189/208) were already collapsed,
-      // so chain-start done alone is a completion there, never a replay.
-      const pre321Group = [101, 103, 105, 110, 116, 126, 160, 162].includes(chain);
-      if (laterDone || !pre321Group) flags[completionFlag] = true;
-      else delete flags[doneFlag]; // partial legacy progress: replay the chain
-    }
+  // rc51 GAP-25 split migration: formerly collapsed chains are one node
+  // per scene now. A legacy save that finished a chain (post-rc24
+  // completion stamp, any later scene done, or a shared chain whose head
+  // done always meant completion) gets the covered scenes stamped done +
+  // legacy_skip (prose already played inside the chain; Journal stays
+  // unchanged, Bug525). A pre-321 partial (head done only, no stamp, no
+  // later scene) replays the split scenes from the head, exactly as it
+  // replayed the collapsed chain.
+  // Post-split partial progress (a covered scene done/skipped) is left
+  // alone; the prev-scene trigger gates resume it. A sparse far-past
+  // save with no group flags is NOT stamped: its head trigger is not
+  // live (prev scene undone), and stamping would wake the following
+  // non-group scene out of order.
+  for (const group of Object.values(SPLIT_GROUPS)) {
+    const head = group[0]!;
+    const last = group[group.length - 1]!;
+    const covered = group.slice(1);
+    const headDone = Boolean(flags[collapsedDoneFlag(head)]);
+    const completion = Boolean(flags[collapsedCompletionFlag(head)]);
+    const laterDone = Object.entries(flags).some(([k, v]) => {
+      const m = v ? k.match(/^act\d+_s(\d{3})_(?:done|skipped)$/) : null;
+      return m != null && Number(m[1]) > last;
+    });
+    // A covered scene done/skipped is post-split partial progress, left
+    // alone — unless the group's last scene is done or a later scene is,
+    // which proves the whole group resolved (pre-rc24 split saves).
+    const coveredTouched = covered.some((n) => flags[collapsedDoneFlag(n)] || flags[`act${collapsedAct(n)}_s${String(n).padStart(3, "0")}_skipped`]);
+    if (coveredTouched && !flags[collapsedDoneFlag(last)] && !laterDone) continue;
+    const pre321Group = [101, 103, 105, 110, 116, 126, 160, 162].includes(head);
+    const stamp = (n: number) => {
+      if (!flags[collapsedDoneFlag(n)])
+        flags[`act${collapsedAct(n)}_s${String(n).padStart(3, "0")}_legacy_skip`] = true;
+      flags[collapsedDoneFlag(n)] = true;
+    };
+    if (headDone && (completion || laterDone || !pre321Group)) covered.forEach(stamp);
+    else if (headDone && !coveredTouched) delete flags[collapsedDoneFlag(head)]; // partial legacy progress: replay split scenes
+    else if (flags[collapsedDoneFlag(last)]) group.forEach(stamp);
   }
   const gear = plainRecord(save.gear)
     ? (Object.fromEntries(
@@ -725,9 +736,7 @@ export function furthestScene(save: Save): number {
     const generic = flag.match(/^act\d+_s(\d+)(?:_|$)/) ?? flag.match(/^scene_?(\d+)(?:_|$)/);
     if (generic) {
       const n = Number(generic[1]);
-      // GM336: a collapsed chain's done flag covers its GAP scenes too
-      // (116 covers 119, 170 covers 172, 189 covers 190, ...).
-      see(flag.endsWith("_done") ? (COLLAPSED_LAST[n] ?? n) : n);
+      see(n); // rc51: every scene has its own done flag (GAP-25 split)
       continue;
     }
     const base = flag.replace(/_(done|missed|turnaway|skipped)$/, "");
@@ -990,12 +999,6 @@ export function applyEffects(save: Save, effects: Effect[], attending: string | 
         // Pre-321 A2-A4 pass path: an Act VIII gate chain finishing via
         // its terminal Continue also records <who>_<kind>_played/_done
         // (never on a turn-away, which sets the done flag directly).
-        // Bug Triage 341: a collapsed chain finishing now stamps its
-        // completion, so normalizeSave never mistakes it for partial
-        // legacy progress and replays it.
-        const collapsedScene = e.id.match(/^act\d+_s(\d{3})_done$/)?.[1];
-        if (collapsedScene && COLLAPSED_LAST[Number(collapsedScene)])
-          next.flags[collapsedCompletionFlag(Number(collapsedScene))] = true;
         const gateScene = e.id.match(/^act8_s(\d{3})_done$/)?.[1];
         const gate = gateScene ? ACT8_GATES[Number(gateScene)] : undefined;
         if (gate && !next.flags[`${gate.who}_${gate.kind}_turnaway`]) {
@@ -1754,21 +1757,25 @@ const homeResolved = (s: Save, node: string) =>
 // _home_done without a turn-away (normalizeSave also stamps _home_played).
 const homePass = (s: Save, who: string) =>
   Boolean(s.flags[`${who}_home_played`] || (s.flags[`${who}_home_done`] && !s.flags[`${who}_home_turnaway`]));
-// Pre-321 A9/A10 collapsed chains: chain scene -> last covered scene.
-// (101/102, 103/104, 105-109, 110-112, 116-119, 126/127, 160/161,
-// 162-164, plus the earlier shared chains 150/151, 153/154, 170-172,
-// 178/179, 182/183, 185/186, 187/188, 189/190, 208/209.)
-export const COLLAPSED_LAST: Readonly<Record<number, number>> = {
-  101: 102, 103: 104, 105: 109, 110: 112, 116: 119, 126: 127,
-  150: 151, 153: 154, 160: 161, 162: 164, 170: 172, 178: 179,
-  182: 183, 185: 186, 187: 188, 189: 190, 208: 209,
+// rc51 GAP-25 split: formerly collapsed chains, now one node per scene
+// at the approved approximate splits (Gabriel item 5, 2026-12-26).
+// Group head -> the scenes its chain used to cover; normalizeSave uses
+// this only to migrate legacy saves. No collapsed chains remain.
+export const SPLIT_GROUPS: Readonly<Record<number, readonly number[]>> = {
+  101: [101, 102], 103: [103, 104], 105: [105, 106, 107, 108, 109],
+  110: [110, 111, 112], 116: [116, 117, 118, 119], 126: [126, 127],
+  150: [150, 151], 153: [153, 154], 160: [160, 161], 162: [162, 163, 164],
+  170: [170, 171, 172], 178: [178, 179], 182: [182, 183], 185: [185, 186],
+  187: [187, 188], 189: [189, 190], 208: [208, 209],
 };
-/** Act number for a collapsed-chain scene (101-119 IV, 120-164 V, 165-172 VI, 173-190 VII, 191+ VIII). */
+/** No collapsed chains remain after the rc51 GAP-25 split. */
+export const COLLAPSED_LAST: Readonly<Record<number, number>> = {};
+/** Act number for a split-group scene (101-119 IV, 120-164 V, 165-172 VI, 173-190 VII, 191+ VIII). */
 export function collapsedAct(n: number): number {
   return n <= 119 ? 4 : n <= 164 ? 5 : n <= 172 ? 6 : n <= 190 ? 7 : 8;
 }
 export const collapsedDoneFlag = (n: number) => `act${collapsedAct(n)}_s${String(n).padStart(3, "0")}_done`;
-/** Bug Triage 341: stamped when a collapsed chain finishes post-rc24 (applyEffects / turn-away). */
+/** Bug Triage 341 legacy stamp: a collapsed chain finished post-rc24 (read by normalizeSave migration only). */
 export const collapsedCompletionFlag = (n: number) => `collapsed_s${String(n).padStart(3, "0")}_done`;
 // Pre-321 A2-A4: Act VIII v4.3.3 gates (repair >= +40, Olivia home >= +20).
 // Turn-away resolves the gate scene, stamps explicit skip flags for the
@@ -1796,14 +1803,13 @@ export function applyAct8TurnAway(save: Save, scene: number): Save {
   flags[`${gate.who}_${gate.kind}_turnaway`] = true;
   delete flags[`${gate.who}_${gate.kind}_played`];
   flags[`act8_s${pad3(scene)}_done`] = true;
-  if (COLLAPSED_LAST[scene]) flags[collapsedCompletionFlag(scene)] = true; // BT341: 208 turn-away resolves 208/209
   for (const n of gate.skip) flags[`act8_s${pad3(n)}_skipped`] = true;
   return { ...save, flags };
 }
 // GM 261-280 basement chain in scene-number order (156-157 after 155 even
-// though the prose places them before 146-149; shared unmarked sections
-// are one chain on the first scene: 150/153/170/178/182/185/187/189).
-const ACT57_ORDER = [136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,152,153,155,156,157,158,159,160,162,165,167,168,169,170,173,174,175,176,177,178,180,181,182,184,185,187,189] as const;
+// though the prose places them before 146-149; rc51 GAP-25 split scenes
+// play in number order inside their former chain).
+const ACT57_ORDER = [136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190] as const;
 const act57Node = (n: number) => `act${n <= 164 ? 5 : n <= 172 ? 6 : 7}_s${String(n).padStart(3, "0")}`;
 const act57When = (n: number) => (s: Save) => {
   if (s.flags[`${act57Node(n)}_done`]) return false;
@@ -1813,23 +1819,24 @@ const act57When = (n: number) => (s: Save) => {
   // actually reached); the pass path (137 done) is unchanged.
   if (n === 138) return Boolean(s.flags.act5_s137_done || (s.flags.lily_home_turnaway && s.flags.act5_s133_done));
   // 167-172 are Jess 166 pass-only follow-ons (v4.3.3 skip set); 173 then
-  // opens after 170 (170-172 chain) or after a Jess turn-away past 165.
+  // opens after 172 (rc51 split; legacy 170-chain saves stamp 171/172 in
+  // normalizeSave) or after a Jess turn-away past 165.
   // Bug282: 167 also requires 165 done, not a Jess home pass alone.
   if (n === 167) return homePass(s, "jess") && Boolean(s.flags.act6_s165_done);
-  if (n === 173) return Boolean(s.flags.act6_s170_done || (s.flags.jess_home_turnaway && s.flags.act6_s165_done));
+  if (n === 173) return Boolean(s.flags.act6_s172_done || (s.flags.jess_home_turnaway && s.flags.act6_s165_done));
   const prev = n === 136 ? "act5_s135_done" : `${act57Node(ACT57_ORDER[ACT57_ORDER.indexOf(n as never) - 1])}_done`;
   return Boolean(s.flags[prev]);
 };
 // GM 281-300 basement chain, Act VIII in scene-number order (192 Jess call
-// placed here even though the prose puts it inside L7499-L7621; 208 chain
-// covers shared 208/209, so 209 has no trigger and 210 follows 208; 205/206
+// placed here even though the prose puts it inside L7499-L7621; rc51 split
+// 208 -> 209 -> 210, and an Anya 208 turn-away skips 209-211; 205/206
 // Olivia gate wired verbatim both chains, 206 after 205 done, no invented
 // turn-away — pending in docs/story-review-queue.md).
-const ACT8_ORDER = [191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,210,211,212,213,214,215,216] as const;
+const ACT8_ORDER = [191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216] as const;
 const act8Node = (n: number) => `act8_s${String(n).padStart(3, "0")}`;
 const act8When = (n: number) => (s: Save) => {
   if (s.flags[`${act8Node(n)}_done`] || s.flags[`${act8Node(n)}_skipped`]) return false;
-  if (n === 191) return Boolean(s.flags.act7_s189_done || s.flags.act7_s190_done); // BT346
+  if (n === 191) return Boolean(s.flags.act7_s190_done); // rc51: 190 is its own scene (legacy 189-chain saves stamp it)
   // Pre-321: a skipped follow-on resolves the chain exactly like a done
   // scene, so the next live scene after a turn-away opens (195 after
   // Riley 193 turn-away skips 194, 200 after Olivia 197, 207 after 205...).
@@ -1892,10 +1899,9 @@ const STORY_TRIGGERS: StoryTriggerDef[] = [
   { n: 84, id: "act3-s084", node: "act3_s084", when: (s: Save) => Boolean(s.flags.act3_s082_done) && homeResolved(s, "amber_home") && !s.flags.act3_s084_done },
   { n: 94, id: "act3-s094", node: "act3_s094", when: (s: Save) => homePass(s, "sarah") && Boolean(s.flags.act3_s092_done) && !s.flags.act3_s094_done },
   { n: 95, id: "act3-s095", node: "act3_s095", when: (s: Save) => Boolean(s.flags.act3_s094_done || s.flags.sarah_home_turnaway) && Boolean(s.flags.act3_s092_done) && !s.flags.act3_s095_done },
-  // Pre-321 A9: collapsed Act IV-V chains only (GAP scenes have no
-  // trigger); each chain gates on the previous wired chain's done flag
-  // (120 after the 116 chain, which covers 119; 128 after 126/127).
-  ...([101, 103, 105, 110, 113, 114, 115, 116, 120, 121, 122, 123, 124, 125, 126, 128, 129, 130, 131, 132, 133] as const).map((n, i, order) => {
+  // Act IV-V in scene-number order (rc51 GAP-25 split: every scene has
+  // its own trigger, gating on the previous scene's done flag).
+  ...([101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133] as const).map((n, i, order) => {
     const act = n <= 119 ? 4 : 5;
     const prevN = order[i - 1];
     const prev = n === 101 ? "act3_s100_done" : `act${prevN <= 119 ? 4 : 5}_s${pad3(prevN)}_done`;
@@ -1941,8 +1947,8 @@ export function residentFirstMeetingBlocked(scene: SceneId, who: CharacterId, s:
  * GM321: active-scene resolver — the next live Acts III-X story trigger
  * across all locations, derived from the existing `when` gates (story
  * triggers, home gates 83/93/134/166, Act IX/X resume). No new story
- * text: title/label are the canon Part 3 / Act IX-X titles. GAP and
- * skipped scenes never resolve. Objective (322), map pin (323),
+ * text: title/label are the canon Part 3 / Act IX-X titles. Skipped
+ * scenes never resolve. Objective (322), map pin (323),
  * minimap pointer (324) and Journal line (325) all read this one
  * resolver so they cannot disagree (326).
  */

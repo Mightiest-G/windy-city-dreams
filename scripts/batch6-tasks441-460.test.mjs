@@ -58,9 +58,9 @@ test("GM441 objective/map pin/Journal/pointer agree in basement, cafe, crossroad
   // Journal line renders the same resolver fields (overlay source).
   assert.match(read("src/game/overlay.tsx"), /Current objective:<\/span> \{activeScene\.title\} \(Scene \{activeScene\.scene\}\)/);
 });
-test("GM442 basement-fallback inventory: 12 rows, no matching playable place, none invented", () => {
+test("GM442 basement-fallback inventory: 15 rows, no matching playable place, none invented", () => {
   const rows = Object.entries(SP.SCENE_PLACES).filter(([, r]) => r.place === "basement-fallback");
-  assert.deepEqual(rows.map(([n]) => +n), [84, 98, 120, 121, 146, 147, 148, 158, 159, 160, 162, 175]);
+  assert.deepEqual(rows.map(([n]) => +n), [84, 98, 120, 121, 146, 147, 148, 158, 159, 160, 161, 162, 163, 164, 175]); // +161/163/164 rc51 split
   for (const [n, r] of rows) {
     assert.equal(SP.triggerScene(+n), "basement", `${n} trigger stays basement`);
     assert.ok(r.title.length > 3, `${n} canon title kept`);
@@ -415,4 +415,4 @@ test("bug460 migrateAct1V42b in normalizeSave, zero affinity change", () => {
   assert.deepEqual(again.affinity, save.affinity, "idempotent");
   assert.match(read("src/game/logic.ts"), /migrateStoryPacks\(migrateAct1V42b\(drafted\)\)/);
 });
-test("460 build tag rc30", () => { assert.match(read("src/game/build.ts"), /rc50-assets81-100/); });
+test("460 build tag rc30", () => { assert.match(read("src/game/build.ts"), /rc51-sigma-gap25/); });

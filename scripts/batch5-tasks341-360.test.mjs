@@ -73,44 +73,50 @@ const stairsStep = (runExtra = {}) => {
   return DUN.stepDream(save, "forward", L.gridStats(save));
 };
 
-// ---- Bug Triage 341: collapsed-chain legacy mid-group replay ----
-test("BT341 collapsed legacy partial replays; post-rc24 completion and legacy-last do not", () => {
+// ---- Bug Triage 341 + rc51 GAP-25 split migration ----
+test("BT341 split legacy: partial replays, completion/last/later stamp covered, mid resumes", () => {
+  const actOf = (n) => n <= 100 ? 3 : n <= 119 ? 4 : n <= 164 ? 5 : n <= 172 ? 6 : n <= 190 ? 7 : 8;
+  const through = (n) => {
+    const flags = { amber_home_done: true, sarah_home_done: true, lily_home_done: true, lily_home_played: true, jess_home_done: true, jess_home_played: true };
+    for (let i = 78; i <= n; i++) flags[`act${actOf(i)}_s${pad(i)}_done`] = true;
+    return flags;
+  };
   const groups = [
-    [101, 102, "act3_s100_done", 103], [103, 104, "act4_s101_done", 105],
-    [105, 109, "act4_s103_done", 110], [110, 112, "act4_s105_done", 113],
-    [116, 119, "act4_s115_done", 120], [126, 127, "act5_s125_done", 128],
-    [160, 161, "act5_s159_done", 162], [162, 164, "act5_s160_done", 165],
+    [101, 102, 103], [103, 104, 105], [105, 109, 110], [110, 112, 113],
+    [116, 119, 120], [126, 127, 128], [160, 161, 162], [162, 164, 165],
   ];
-  for (const [chain, last, prev, next] of groups) {
+  for (const [chain, last, next] of groups) {
     const done = L.collapsedDoneFlag(chain);
-    // Partial legacy: chain-start done, last covered not done -> replay chain.
-    const partial = L.normalizeSave(mk({ [prev]: true, [done]: true }));
-    assert.equal(partial.flags[done], undefined, `${chain} partial clears chain done`);
+    // Partial legacy (pre-321 group, head done only): replay split scenes.
+    const partial = L.normalizeSave(mk({ ...through(chain - 1), [done]: true }));
+    assert.equal(partial.flags[done], undefined, `${chain} partial clears head done`);
     assert.equal(L.activeStoryScene(partial)?.scene, chain, `${chain} partial replays`);
-    // Post-rc24: finishing the chain stamps completion; saved before next
-    // scene, normalize must not replay it.
-    const finished = L.applyEffects(mk({ [prev]: true }), [{ op: "flag", id: done }]).save;
-    assert.ok(finished.flags[L.collapsedCompletionFlag(chain)], `${chain} completion stamp`);
-    const reloaded = L.normalizeSave(finished);
-    assert.ok(reloaded.flags[done], `${chain} post-rc24 stays done`);
-    assert.equal(L.activeStoryScene(reloaded)?.scene, next, `${chain} post-rc24 advances to ${next}`);
-    // Legacy save that finished the group's last scene: chain is done.
-    const legacyLast = L.normalizeSave(mk({ [prev]: true, [L.collapsedDoneFlag(last)]: true }));
-    assert.ok(legacyLast.flags[done], `${chain} legacy last=${last} stamps chain`);
+    // Post-rc24 finished chain (completion stamp): covered stamped, no replay.
+    const finished = L.normalizeSave(mk({ ...through(chain - 1), [done]: true, [L.collapsedCompletionFlag(chain)]: true }));
+    assert.ok(finished.flags[done] && finished.flags[L.collapsedDoneFlag(last)], `${chain} completion stamps covered`);
+    assert.equal(L.activeStoryScene(finished)?.scene, next, `${chain} completion advances to ${next}`);
+    // Legacy save that finished the group's last scene: group stamped.
+    const legacyLast = L.normalizeSave(mk({ ...through(chain - 1), [L.collapsedDoneFlag(last)]: true }));
+    assert.ok(legacyLast.flags[done], `${chain} legacy last=${last} stamps group`);
     assert.equal(L.activeStoryScene(legacyLast)?.scene, next, `${chain} legacy-last advances`);
     // Later scene done (rc24 save progressed): never replay.
-    const progressed = L.normalizeSave(mk({ [prev]: true, [done]: true, [L.collapsedDoneFlag(next)]: true }));
-    assert.ok(progressed.flags[done], `${chain} later-done stays done`);
+    const progressed = L.normalizeSave(mk({ ...through(chain - 1), [done]: true, [L.collapsedDoneFlag(next)]: true }));
+    assert.ok(progressed.flags[done] && progressed.flags[L.collapsedDoneFlag(last)], `${chain} later-done stamps covered`);
   }
-  // Mid-group probed cases: 107 / 118 / 163 done inside the group.
-  for (const [chain, mid, prev] of [[105, 107, "act4_s103_done"], [116, 118, "act4_s115_done"], [162, 163, "act5_s160_done"]]) {
-    const s = L.normalizeSave(mk({ [prev]: true, [L.collapsedDoneFlag(chain)]: true, [L.collapsedDoneFlag(mid)]: true }));
-    assert.equal(L.activeStoryScene(s)?.scene, chain, `mid ${mid} replays ${chain}`);
+  // Mid-group post-split progress resumes at first unfinished scene.
+  for (const [chain, mid, resume] of [[105, 107, 106], [116, 118, 117], [162, 163, 164]]) {
+    const flags = { ...through(chain), [L.collapsedDoneFlag(mid)]: true };
+    if (mid === 163) flags[L.collapsedDoneFlag(164)] = false, delete flags[L.collapsedDoneFlag(164)];
+    const s = L.normalizeSave(mk(flags));
+    assert.equal(L.activeStoryScene(s)?.scene, resume, `mid ${mid} resumes ${resume}`);
   }
   // Earlier shared chains were already collapsed: 189 done alone is a
-  // completion (no nightmare replay), and 208 turn-away resolves 208/209.
-  assert.ok(L.normalizeSave(mk({ act7_s189_done: true })).flags.act7_s189_done, "189 stays done");
-  const turned = L.normalizeSave(L.applyAct8TurnAway(mk({ act8_s207_done: true }), 208));
+  // completion (190 stamped, no nightmare replay), and 208 turn-away
+  // resolves 208/209.
+  const legacy189 = L.normalizeSave(mk({ ...through(188), act7_s189_done: true }));
+  assert.ok(legacy189.flags.act7_s189_done && legacy189.flags.act7_s190_done, "189 stamps 190");
+  assert.equal(L.activeStoryScene(legacy189)?.scene, 191, "189 legacy advances to 191");
+  const turned = L.normalizeSave(L.applyAct8TurnAway(mk({ ...through(207) }), 208));
   assert.ok(turned.flags.act8_s208_done && turned.flags.act8_s209_skipped, "208 turn-away kept");
   assert.equal(L.activeStoryScene(turned)?.scene, 212, "208 turn-away advances past skips");
 });
@@ -137,9 +143,11 @@ test("BT343 legacy Act IX/X resume without 189/216; not-started stays blocked; B
   assert.deepEqual(resumeIds({ act7_s189_done: true }), [], "189 only blocked");
   assert.deepEqual(resumeIds({}), [], "not started blocked");
   assert.deepEqual(resumeIds({ act8_s216_done: true }), ["act9-entry"], "216 opens entry");
-  // BT346: 191 accepts act7_s190_done as well as 189.
+  // BT346 + rc51 split: 191 opens after 190; a legacy 189-chain save
+  // stamps 190 in normalizeSave and then opens 191.
   assert.equal(L.activeStoryScene(mk({ act7_s190_done: true }))?.scene, 191, "191 via 190");
-  assert.equal(L.activeStoryScene(mk({ act7_s189_done: true }))?.scene, 191, "191 via 189");
+  assert.notEqual(L.activeStoryScene(mk({ act7_s189_done: true }))?.scene, 191, "189 alone does not open 191 (rc51)");
+  assert.ok(L.normalizeSave(mk({ act7_s189_done: true })).flags.act7_s190_done, "legacy 189 stamps 190");
 });
 
 // ---- Bug Triage 344/345: door-open-only-by-story guard + home gates ----
@@ -719,8 +727,8 @@ test("GM359 zoom-2 labels are real neighborhood names, no invented Ave/St suffix
 
 // ---- GM360: slice checks ----
 test("GM360 build tag current + README + release notes section", () => {
-  assert.equal(BUILD_TAG, "rc50-assets81-100");
-  assert.ok(read("README.md").includes("rc50-assets81-100"));
+  assert.equal(BUILD_TAG, "rc51-sigma-gap25");
+  assert.ok(read("README.md").includes("rc51-sigma-gap25"));
   const notes = read("docs/batch2-release-notes.md");
   assert.ok(notes.includes("rc24-tasks321-340"), "rc24 history kept");
   assert.ok(notes.includes("rc25-tasks341-360"), "rc25 history kept");

@@ -41,7 +41,7 @@ const WOMEN = ["riley", "amber", "lily", "anya", "jess", "sarah", "olivia"];
 const NAME = { riley: "Riley", amber: "Amber", lily: "Lily", anya: "Anya", jess: "Jess", sarah: "Sarah", olivia: "Olivia" };
 const HOME = { 83: "amber", 93: "sarah", 134: "lily", 166: "jess" };
 const GAP = [102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
-const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i).filter((n) => !GAP.includes(n));
+const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i); // rc51 GAP-25 split: all wired
 const mk = (flags = {}, aff = 0, extra = {}) => {
   const save = { ...C.freshSave(), started: true, day: 6, slot: "afternoon", journal: [],
     flags: { clock6: true, saw_computer: true, found_stone: true, mirror_dead: true, ...flags },
@@ -538,9 +538,9 @@ test("580 slice 4 record: surface checks, approvals/holds, rc44 tag/docs agree",
   assert.ok(G.GIFTS.every((g) => g.price >= 25 && g.price <= 150), "gifts $25-150");
   assert.equal(ED.TRUE_RULE.minAffinityAll, 320, "TRUE >= +320");
   assert.deepEqual({ ...ED.BANDS }, { good: 290, bad: -150 }, "Good >= +290 / Bad <= -150");
-  assert.equal(BUILD_TAG, "rc50-assets81-100");
-  assert.ok(read("README.md").includes("rc50-assets81-100"), "README tag");
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc50-assets81-100`/);
+  assert.equal(BUILD_TAG, "rc51-sigma-gap25");
+  assert.ok(read("README.md").includes("rc51-sigma-gap25"), "README tag");
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc51-sigma-gap25`/);
   const audit = read("docs/story-batch6-slice4-audit.md");
   for (const n of [561, 565, 570, 575, 580]) assert.ok(audit.includes(String(n)), `audit records task ${n}`);
   console.log("580 surfaces: log/journal/phone/bonds/gifts/map/doors/pointer/panels/a11y/ending checked; bug fixed=565");
