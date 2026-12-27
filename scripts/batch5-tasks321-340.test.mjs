@@ -75,11 +75,21 @@ test("pre-321 A1-A4 Act VIII gates: turn-away flags/skips, pass flags, 286, ADAP
     if (scene === 205) {
       // ADAPTED approved 2026-12-26: Olivia 205 lines display as canon.
       assert.ok(st.banner.includes(LOC.LOC_STRINGS.LOC_S205_OLIVIA_TURNAWAY_01), "205 ADAPTED displayed");
+    } else if (scene === 214) {
+      // Story-batch6 502: Lily 214 shows approved LOC_S214_LILY_TURNAWAY_02
+      // verbatim in banner+log; 01/03 stay hidden; invented line absent.
+      assert.equal(st.banner, LOC.LOC_STRINGS.LOC_S214_LILY_TURNAWAY_02, "214 approved line");
+      assert.equal(st.log.filter((e) => e.text === LOC.LOC_STRINGS.LOC_S214_LILY_TURNAWAY_02).length, 1, "214 one log entry");
+      assert.ok(!st.banner.includes(LOC.LOC_STRINGS.LOC_S214_LILY_TURNAWAY_01), "214 _01 hidden");
+      assert.ok(!st.banner.includes(LOC.LOC_STRINGS.LOC_S214_ALEX_TURNAWAY_03), "214 _03 hidden");
     } else {
-      assert.match(st.banner, /turned Alex away/, `${scene} neutral banner`);
+      // Story-batch6 503/504: flags/skips only, no invented banner/log line.
+      assert.equal(st.banner, null, `${scene} no invented banner`);
+      assert.ok(!st.log.some((e) => /turned Alex away\. \(Scene/.test(e.text ?? "")), `${scene} no invented log line`);
       for (const key of Object.keys(LOC.LOC_STRINGS).filter((k) => k.includes(`S${pad(scene)}`) && k.includes("TURNAWAY")))
-        assert.ok(!st.banner.includes(LOC.LOC_STRINGS[key]), `${scene} ADAPTED line not in banner`);
+        assert.ok(!(st.banner ?? "").includes(LOC.LOC_STRINGS[key]), `${scene} ADAPTED line not in banner`);
     }
+    assert.ok(!/turned Alex away\. \(Scene/.test(st.banner ?? ""), `${scene} invented line absent`);
     assert.ok(st.save.flags[`${who}_${kind}_done`] && st.save.flags[`${who}_${kind}_turnaway`], `${scene} turnaway flags`);
     assert.ok(st.save.flags[`act8_s${pad(scene)}_done`], `${scene} gate scene resolved`);
     for (const n of skip) assert.ok(st.save.flags[`act8_s${pad(n)}_skipped`], `${n} skipped`);
@@ -351,8 +361,8 @@ test("302/GM304 full walk from newGame 1-216 + Act IX/X chain; log session-only 
 });
 
 test("340 build tag + docs counts", () => {
-  assert.equal(BUILD_TAG, "rc37-tasks581-600");
-  assert.ok(read("README.md").includes("rc37-tasks581-600"));
+  assert.equal(BUILD_TAG, "rc38-story501-520");
+  assert.ok(read("README.md").includes("rc38-story501-520"));
   const notes = read("docs/batch2-release-notes.md");
   assert.ok(notes.includes("463 pass /\n4 skip / 0 fail") || notes.includes("463 pass / 4 skip / 0 fail"), "rc23 bot counts");
   assert.ok(notes.includes("rc24-tasks321-340"));

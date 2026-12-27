@@ -23,7 +23,7 @@ export function interactNearest(): boolean {
   }
   unlockAudio();
   if (hit.run === "talk" && hit.node) st.openTalk(hit.node);
-  else if (hit.run === "travel" && hit.scene) st.travel(hit.scene);
+  else if (hit.run === "travel" && hit.scene) st.travel(hit.scene, hit.door);
   else if (hit.run === "map") st.setMode("map");
   return true;
 }

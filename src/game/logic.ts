@@ -458,6 +458,8 @@ export function normalizeSave(save: Save): Save {
     soulGate: Boolean(save.soulGate),
     // Bug524: unknown/corrupt ward resets to the south spawn ward.
     ward: WARDS.some((w) => w.id === save.ward) ? save.ward : "south",
+    // Story-batch6 510: only a known city door id survives load.
+    enteredDoor: DOORS.some((d) => d.id === save.enteredDoor) ? save.enteredDoor : null,
     // Bug524: avoidCount is a finite integer >= 0 (sleep increments it).
     avoidCount: Math.max(0, Math.floor(finiteOr(save.avoidCount, 0))),
     // Pre-541: drive is a CharacterId or null; anything else is no ride.
@@ -766,6 +768,7 @@ export function objective(save: Save): string {
   // night/moth/mirror/date/rank fallbacks below (earlier specific
   // objectives above still win). Canon title + scene number only.
   const active = activeStoryScene(save);
+  if (active?.triggerId === "act9-hold-on-resume") return "Hold On.";
   if (active) return `${active.title} (Scene ${active.scene}).`;
   if (
     (save.slot === "night" || save.slot === "late") &&
@@ -1438,13 +1441,16 @@ export function spawnPose(
   from: SceneId | null,
   ward?: string,
   mark?: { x: number; z: number } | null,
+  doorId?: string | null,
 ): Pose {
   if (scene === "city" && mark) return { x: mark.x, z: mark.z, yaw: 0 };
   if (scene === "city" && from) {
-    // GM444: leaving an interior returns Alex to its matching city door
-    // approach (ward picks cafe-vs-loft / edgewater-vs-Beverly), not the
-    // ward spawn. Approach sits 1.5 m street-side of the door prompt.
-    const door = DOORS.find((d) => d.scene === from && d.ward === ward)
+    // GM444 + story-batch6 510: leaving an interior returns Alex to the
+    // door he entered (enteredDoor), never inferred from the first DOORS
+    // row for the scene; ward match is only the old-save fallback.
+    // Approach sits 1.5 m street-side of the door prompt.
+    const door = DOORS.find((d) => d.scene === from && d.id === doorId)
+      ?? DOORS.find((d) => d.scene === from && d.ward === ward)
       ?? DOORS.find((d) => d.scene === from && !d.rank);
     if (door) return { x: door.x, z: door.z + 1.5, yaw: Math.PI };
   }
@@ -1673,6 +1679,8 @@ export type Interact = {
   run: "talk" | "travel" | "map" | "phone";
   node?: string;
   scene?: SceneId;
+  /** Story-batch6 510: city door id for travel pads (entered-door record). */
+  door?: string;
   /** If set, the line is chosen from the schedule and any story override. */
   cast?: CharacterId;
   /** Prompt reach in metres; default 1.85. */
@@ -1753,7 +1761,8 @@ export const collapsedCompletionFlag = (n: number) => `collapsed_s${String(n).pa
 // Turn-away resolves the gate scene, stamps explicit skip flags for the
 // follow-on set, scores 0, and the story continues at the next live scene.
 // ADAPTED lines approved by Gabriel 2026-12-26: Olivia scene 205 displays
-// the Olivia 205 lines in store.ts; other gates keep the neutral status banner. Pass sets <who>_<kind>_played/_done via
+// the Olivia 205 / Lily 214 approved lines in store.ts; other Act VIII gates
+// resolve flags/skips only (story-batch6 502/503). Pass sets <who>_<kind>_played/_done via
 // applyEffects when the chain's terminal Continue lands.
 export type Act8Gate = { who: CharacterId; kind: "repair" | "home"; skip: readonly number[] };
 export const ACT8_GATES: Readonly<Record<number, Act8Gate>> = {
@@ -1969,11 +1978,13 @@ export function activeStoryScene(save: Save): ActiveStoryScene | null {
     });
   }
   if (holdOnResumeWhen(save)) {
-    // Bug448: first unfinished is the Hold On chain, not 256 (255 skipped).
+    // Bug448 + story-batch6 513: first unfinished is the Hold On passage
+    // (255 skipped); the label names it (neutral system label, no invented
+    // prose), not scene 256's title.
     candidates.push({
       scene: 256, node: "act9_hold_on_1", triggerId: "act9-hold-on-resume",
-      title: ACT9_10_SCENES.find((r) => r.scene === 256)?.title ?? "Scene 256",
-      label: `${ACT9_10_SCENES.find((r) => r.scene === 256)?.title ?? "Scene 256"} (Scene 256)`,
+      title: "Hold On",
+      label: "Hold On",
       place: "basement", playableScene: "basement", x: -1.2, z: 0.6,
     });
   }
@@ -2384,6 +2395,7 @@ export function interacts(scene: SceneId): Interact[] {
         when: (s) => open(s),
         run: "travel",
         scene: door.scene,
+        door: door.id,
       });
       pads.push({
         id: `shut-${door.id}`,

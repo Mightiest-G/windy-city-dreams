@@ -532,3 +532,30 @@ as open below; see `docs/gabriel-approvals-20261226.md`.
   (`act1_v42b_build`, zero affinity change, `riley_cold` kept).
   Gabriel/Story decide whether the pack migration still applies;
   until then the marker stands and no thread is reopened.
+
+## Story Batch 6 slice 1 records (rc38-story501-520)
+
+- **rc24 collapsed-chain trade-off (506, Gabriel decision entry):** the
+  eight pre-rc24 collapsed groups (101, 103, 105, 110, 116, 126, 160,
+  162) keep collapsed-chain replay unchanged. A pre-rc24 save that
+  finished only a group's first scene cannot be told apart from an rc24
+  save that finished the whole chain (both carry only the chain-start
+  done flag, no post-rc24 completion stamp), so stopping replay would
+  drop the covered prose on those legacy saves. Replay therefore stays;
+  changing it needs Gabriel's ruling. Post-rc24 completions carry the
+  `collapsed_sNNN_done` stamp and never replay.
+- **Journal turn-away note (516, system status text):** the journal body
+  "<Name> turned Alex away at the door. That door stays closed."
+  (`src/game/journal-notes.ts`) is system status text, not canon prose.
+  It is listed here for audit, is not rewritten, and never replaces an
+  approved turn-away line in the banner or Conversation Log (Olivia 205
+  `LOC_S205_*`, Lily 214 `LOC_S214_LILY_TURNAWAY_02`).
+- **Lily 26 (512/539):** the flirt line "You're a cute mess, though." is
+  restored in both places in `src/game/content.ts`; the unapproved
+  "You're a mess I don't mind, though." reword and its lock test are
+  removed. Any future "Alex never calls a woman cute" reword needs
+  Gabriel's approval first.
+- **Act VIII turn-aways (502/503):** Lily 214 shows approved
+  `LOC_S214_LILY_TURNAWAY_02` in banner + Conversation Log (`_01`/`_03`
+  stay hidden); 192, 193, 195, 197, 201, 208 resolve with flags/skips
+  only, no invented banner or log line. Olivia 205 keeps `LOC_S205_*`.

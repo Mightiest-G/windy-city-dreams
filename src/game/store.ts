@@ -190,7 +190,7 @@ function place(
   }
   const saved = useGame.getState().save;
   const spot = mark !== undefined ? mark : scene === "city" ? saved.mark : null;
-  const p = spawnPose(scene, from, ward ?? saved.ward, spot);
+  const p = spawnPose(scene, from, ward ?? saved.ward, spot, saved.enteredDoor);
   sim.x = p.x;
   sim.z = p.z;
   sim.yaw = p.yaw;
@@ -396,7 +396,7 @@ type State = {
   phoneReply: (beatId: string, choiceId: string) => void;
   /** GM333: opening a thread marks its ready beats read (persisted). */
   markPhoneRead: (who: string) => void;
-  travel: (scene: SceneId) => void;
+  travel: (scene: SceneId, doorId?: string) => void;
   arrive: (ward: string, ride: boolean) => void;
   goHood: (id: string, how: "walk" | "ride" | "bus" | "taxi") => void;
   rest: () => void;
@@ -649,16 +649,19 @@ export const useGame = create<State>()(
         const turned = gateTurnAway(get().save, id, who);
         if (turned && who) {
           if (act8Gate && sceneNo != null && (turned.gate === "actVIIIRepair" || turned.gate === "home")) {
-            // Pre-321 A2-A4: Act VIII repair/home turn-away — flags/skip
-            // set. ADAPTED lines approved by Gabriel 2026-12-26: Olivia's
-            // scene 205 home turn-away displays LOC_S205_OLIVIA_TURNAWAY_01/02
-            // + LOC_S205_ALEX_TURNAWAY_03 as canon/display text in banner+log.
-            // Other Act VIII gates keep the neutral status line.
+            // Pre-321 A2-A4 + story-batch6 502/503: Act VIII repair/home
+            // turn-away — flags/skip set. Approved display lines only:
+            // Olivia 205 LOC_S205_* and Lily 214 LOC_S214_LILY_TURNAWAY_02
+            // (01/03 stay hidden) in banner+log. The other Act VIII gates
+            // (192/193/195/197/201/208) resolve with flags/skips only —
+            // no invented banner or log line.
             const text = sceneNo === 205 && who === "olivia"
               ? `${loc("LOC_S205_OLIVIA_TURNAWAY_01")} ${loc("LOC_S205_OLIVIA_TURNAWAY_02")} ${loc("LOC_S205_ALEX_TURNAWAY_03")}`
-              : `${personName(who)} turned Alex away. (Scene ${sceneNo})`;
+              : sceneNo === 214 && who === "lily"
+                ? loc("LOC_S214_LILY_TURNAWAY_02")
+                : null;
             set({ save: applyAct8TurnAway(get().save, sceneNo), mode: "play", node: null, banner: text,
-              log: appendLog(get().log, { kind: "line", speaker: personName(who), text, scene: sceneNo, place: get().save.scene }) });
+              ...(text ? { log: appendLog(get().log, { kind: "line", speaker: personName(who), text, scene: sceneNo, place: get().save.scene }) } : {}) });
           } else if (turned.gate === "home") {
             // GM5: the turn-away banner is also a Conversation Log line (scene-tagged),
             // so the gate outcome is in the log, not only a transient banner.
@@ -951,7 +954,7 @@ export const useGame = create<State>()(
           hop: sceneChanged || shifted ? get().hop + 1 : get().hop,
         });
       },
-      travel: (scene) => {
+      travel: (scene, doorId) => {
         const from = get().save.scene;
         if (from === scene) {
           set({ mode: "play" });
@@ -968,10 +971,17 @@ export const useGame = create<State>()(
           return;
         }
         playSfx(from === "train" ? "train-door-chime" : scene === "train" ? "l-train-doors-closing" : "elevator-ding", 0.35, 2);
-        const door = DOORS.find((d) => d.scene === from);
+        // Story-batch6 510: exit returns to the entered door (loft vs
+        // cafe, Beverly vs Edgewater); ward match only as old-save
+        // fallback, never the first DOORS row for the scene.
+        const entered = DOORS.find((d) => d.id === get().save.enteredDoor && d.scene === from)
+          ?? DOORS.find((d) => d.scene === from && d.ward === get().save.ward)
+          ?? DOORS.find((d) => d.scene === from && !d.rank);
+        const entryDoor = doorId ? DOORS.find((d) => d.id === doorId && d.scene === scene) : undefined;
         let ward = get().save.ward;
         if (scene === "city" && from === "bronzeville") ward = "south";
-        else if (scene === "city" && door) ward = get().save.ward === "beverly" && door.who === "olivia" ? get().save.ward : door.ward;
+        else if (scene === "city" && entered) ward = entered.ward;
+        else if (entryDoor) ward = entryDoor.ward;
         const clearMark = scene === "city" && from !== "train";
         place(scene, from, ward, undefined, clearMark ? null : undefined);
         set((s) => {
@@ -989,7 +999,8 @@ export const useGame = create<State>()(
             ? HOODS.find((h) => Math.hypot(h.x - landed.x, h.z - landed.z) < 1)
             : undefined;
           return {
-            save: { ...s.save, scene, ward, flags, mark: clearMark ? null : s.save.mark },
+            save: { ...s.save, scene, ward, flags, mark: clearMark ? null : s.save.mark,
+              enteredDoor: entryDoor ? entryDoor.id : scene === "city" || scene === "bronzeville" ? null : s.save.enteredDoor },
             mode: "play" as const,
             entryFrom: from,
             hop: s.hop + 1,

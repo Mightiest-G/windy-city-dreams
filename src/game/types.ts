@@ -233,6 +233,10 @@ export type Save = {
   dreamRun: DreamRun | null;
   soulGate: boolean;
   ward: string;
+  /** Story-batch6 510: city door id Alex entered the current interior
+   * through (loft vs cafe, Beverly vs Edgewater); exit returns there.
+   * Absent/null on old saves = ward-based fallback. */
+  enteredDoor?: string | null;
   drive: CharacterId | null;
   journal: JournalEntry[];
   phoneChoices: Record<string, string>;

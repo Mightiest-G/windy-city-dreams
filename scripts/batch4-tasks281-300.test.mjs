@@ -217,7 +217,7 @@ test("298/299 release-check steps, build tag, release notes GAP list", () => {
     ["typecheck", "check:auth", "npm test", "build (cloudflare_pages)", "publish smoke", "Anya BT", "Riley BT", "lock regression"]);
   assert.deepEqual(RC.outputStats(".output-does-not-exist"),
     { bytes: 0, glbs: 0, mp3s: 0, wavs: 0, oggs: 0, audio: 0, exists: false }); // BT347
-  assert.equal(BUILD_TAG, "rc37-tasks581-600");
+  assert.equal(BUILD_TAG, "rc38-story501-520");
   const notes = readFileSync(new URL("../docs/batch2-release-notes.md", import.meta.url), "utf8");
   assert.ok(notes.includes("rc24-tasks321-340"));
   assert.ok(notes.includes("89, 90, 151, 154, 171, 172, 179, 183,"));

@@ -95,11 +95,12 @@ test("436 generous finish-by +21; mandatory never expire by day",()=>{
  assert.match(src,/finishBy \+ FINISH_BY_GRACE_DAYS/);
  assert.match(src,/mandatory/i);
 });
-test("437/438 Olivia205 approved lines banner+log; other ActVIII neutral",()=>{
+test("437/438 Olivia205 + Lily214 approved lines banner+log; other ActVIII flags/skips only (story-batch6 502-504)",()=>{
  const src=read("src/game/store.ts");
- for(const k of ["LOC_S205_OLIVIA_TURNAWAY_01","LOC_S205_OLIVIA_TURNAWAY_02","LOC_S205_ALEX_TURNAWAY_03"])
+ for(const k of ["LOC_S205_OLIVIA_TURNAWAY_01","LOC_S205_OLIVIA_TURNAWAY_02","LOC_S205_ALEX_TURNAWAY_03","LOC_S214_LILY_TURNAWAY_02"])
   assert.ok(src.includes(k),k);
- assert.match(src,/turned Alex away\. \(Scene \$\{sceneNo\}\)/);
+ assert.ok(!src.includes("turned Alex away. (Scene"),"invented Act VIII line removed");
+ assert.ok(!src.includes("LOC_S214_LILY_TURNAWAY_01")&&!src.includes("LOC_S214_ALEX_TURNAWAY_03"),"214 _01/_03 hidden");
  assert.match(src,/appendLog\(get\(\)\.log/);
 });
 test("bug421 gift met: legacy date/room flags + Scene78 count; fresh refused",()=>{
@@ -111,4 +112,4 @@ test("bug421 gift met: legacy date/room flags + Scene78 count; fresh refused",()
  const fresh=mk({},500); fresh.tally={...fresh.tally,firstMet:[]};
  for(const w of W) assert.equal(G.canGiveGift(fresh,w,G.giftsFor(w)[0].id).ok,false,`${w} fresh refused`);
 });
-test("440 build tag rc29",()=>{ assert.match(read("src/game/build.ts"),/rc37-tasks581-600/); });
+test("440 build tag rc29",()=>{ assert.match(read("src/game/build.ts"),/rc38-story501-520/); });

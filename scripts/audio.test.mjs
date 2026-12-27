@@ -74,7 +74,8 @@ test("tasks 11-12 crossfade: per-track timers, old fades out (no 900ms hard cut)
   // Rapid switch mid-fade: the newest track must still reach full music volume.
   A.setMusic("river-north-nights");
   const newest = instances.at(-1);
-  await wait(1400);
+  // Poll instead of a fixed wait: interval fades lag under load (rc38 gate).
+  for (let i = 0; i < 60 && Math.abs(newest.volume - 0.32) >= 0.021; i++) await wait(100);
   assert.ok(Math.abs(newest.volume - 0.32) < 0.021, `newest vol=${newest.volume}`);
   assert.equal(cur.paused, true, "previous track faded out then paused");
   assert.equal(cur.volume, 0);

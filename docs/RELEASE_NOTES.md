@@ -1,8 +1,55 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc37-tasks581-600`. Full per-batch history,
+Current build tag: `rc38-story501-520`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc38-story501-520 (Story Batch 6 slice 1, tasks 502-520)
+
+501 (CI-skip) was already done. Lily 214 turn-away now shows the
+approved `LOC_S214_LILY_TURNAWAY_02` ("Tonight it doesn't feel like a
+thank-you. It feels like a habit.") verbatim in banner + Conversation
+Log, with `_01`/`_03` hidden. The invented "<Name> turned Alex away.
+(Scene N)" banner/log line is removed for Act VIII 192, 193, 195, 197,
+201, 208: those gates resolve with flags/skips only and no replacement
+sentence; Olivia 205 keeps its approved `LOC_S205_*` display. Tests
+asserting the invented line (batch5 321-340, batch6 421-440 task 438)
+now assert the approved/silent behavior. The rc24 collapsed-chain
+trade-off (8 groups 101, 103, 105, 110, 116, 126, 160, 162: pre-rc24
+first-scene-only saves cannot be told apart from rc24 whole-chain
+saves, so stopping replay would drop prose) and the journal turn-away
+body as system status text (not canon prose, never replacing an
+approved banner/log line) are recorded in `docs/story-review-queue.md`.
+Task 366 now plays Amber 83, Sarah 93, Lily 134, Jess 166 through
+`openTalk` at low affinity (no preset turn-away flags) and reaches
+scene 217; task 370 uses named pre-ed5cd7d / pre-4abe2a1 / rc24
+collapsed-chain / pre-Act-VIII fixtures; task 374 compares wired Acts
+III-VIII lines directly against `docs/story/WCD_Story_Prose.txt` at
+each `srcLine` (speaker label stripped; curly/ellipsis/whitespace
+normalized; skips when the untracked prose file is absent on a clean
+box). Loft exit fix: the entered city door is recorded
+(`enteredDoor`, persisted in the save) and exit returns to that door's
+approach — loft (-130.68, -26.22) vs Loop cafe (27.72, 45.06),
+Beverly vs Edgewater — including after save/reload inside the loft.
+Lily 26 "You're a cute mess, though." is restored in both places and
+the cute-mess lock test is removed (revert of the unapproved reword;
+any reword needs Gabriel's approval). While the Hold On passage is the
+first unfinished step, the objective/pointer label names "Hold On"
+instead of scene 256's title; 255 stays skipped. Owed slice-4 checks
+470 (no NaN/Infinity in combat math) and 471 (Guard/item HP/DE
+bounds) are added, with a 515 coverage record citing existing tests
+for 461-469/472-479 (470/471 were the only gaps). Gift-met timing is
+recorded: first owned-scene met points are Amber 50, Anya 52, Jess 60,
+Sarah 64, Riley 65, Lily 66, Olivia 95, each an in-person scene, so no
+gift reaches a woman before meeting her; rule unchanged. A turn-away
+banner sweep covers Anya 52, Riley 65, home gates 83/93/134/166, and
+Act VIII 192-214. Holds unchanged: gifts $25-$150 variety, 1 per woman
+per 5 days, +5; TRUE >= +320, Good >= +290, Bad <= -150;
+PARKS_SAMPLE_ON=false; WCD-2780 held unplaced; pending Gabriel
+decisions untouched; no R2 upload; scenes 89/90 stay wired; zero
+invented canon prose. New suite `scripts/story-batch6-slice1.test.mjs`.
+Measured rc38: tsc clean; new suite 12/12; npm test local 773 pass / 0 skip / 0 fail script tests + 55/55 TS (clean-box derived 766 pass / 7 skip / 0 fail + 55/55: local minus the 4 GLB-present, bug466 CI-absent, server .output-absent, and 374 prose-absent skip tests); Cloudflare dist 8,243,201 bytes, .output 8,293,432 bytes, 0 GLB/audio in either, rc38 tag baked in; Anya BT 54 pass / 0 fail / 2 todo; Riley BT 37/37; dec19 locks 9/9; release-check --run exit 0 (check:auth exit 2 reported). Browser QA not run; live site not
+re-verified.
 
 ## rc37-tasks581-600 (batch 7 slice 5, tasks 581-600)
 

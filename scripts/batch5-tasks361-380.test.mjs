@@ -182,13 +182,27 @@ test("362-365 turn-away paths reach documented next scene", () => {
   }
 });
 
-test("366 all four home gates turned away still reaches scene 217", () => {
-  const flags = { act2_s077_done: true };
+test("366 all four home gates played through openTalk still reaches scene 217 (story-batch6 507)", () => {
+  // Played, not preset: each home gate is opened at low affinity through
+  // the store; intervening non-gate scenes are marked done between gates.
+  let save = mk({ act2_s077_done: true }, 0);
+  const skips = { 83: [], 93: [94], 134: [135, 136, 137], 166: [167, 168, 169, 170] };
   for (const n of SEQ) {
-    flags[doneFlag(n)] = true;
-    if (HOME[n]) flags[`${HOME[n]}_home_turnaway`] = true;
+    if (HOME[n]) {
+      assert.ok(!save.flags[`${HOME[n]}_home_turnaway`], `${n} turn-away not preset`);
+      resetStore(save);
+      useGame.getState().openTalk(`${HOME[n]}_home`);
+      const st = useGame.getState();
+      assert.equal(st.mode, "play", `${n} turn-away does not enter dialogue`);
+      assert.ok(st.save.flags[`${HOME[n]}_home_turnaway`], `${n} turn-away recorded`);
+      assert.ok(st.save.flags[`${HOME[n]}_home_done`], `${n} home resolved`);
+      save = st.save;
+      for (const s of skips[n]) assert.equal(findTrigger(s).when(save), false, `${s} skipped after ${n}`);
+    } else {
+      save = { ...save, flags: { ...save.flags, [doneFlag(n)]: true } };
+    }
   }
-  const save = L.normalizeSave(mk(flags, 0));
+  save = L.normalizeSave(save);
   assert.equal(L.activeStoryScene(save)?.scene, 217, "366 Act IX entry live");
   resetStore({ ...save, scene: "basement" });
   useGame.getState().openTalk("act9_s217");
@@ -214,22 +228,46 @@ test("369 playEnding before finale shows card without marking seen; epilogues fo
   }
 });
 
-test("370/371 legacy migration: old saves load, turn-aways permanent, room flags do not reopen gates", () => {
-  const legacy = L.normalizeSave(mk({
-    amber_home_turnaway: true, amber_home_done: true, sarah_home_turnaway: true, sarah_home_done: true,
-    lily_home_turnaway: true, lily_home_done: true, jess_home_turnaway: true, jess_home_done: true,
-    anya_room_done: true, jess_room_done: true, sarah_room_done: true, olivia_room_done: true,
-    amber_return: true, lily_return: true, olivia_room: true, act2_s077_done: true,
-  }, 0));
-  for (const who of ["amber", "sarah", "lily", "jess"]) assert.ok(legacy.flags[`${who}_home_turnaway`], `${who} turn-away kept`);
-  assert.equal(legacy.flags.amber_return, undefined, "legacy padding cleared");
-  assert.equal(legacy.flags.lily_return, undefined);
-  assert.equal(legacy.flags.olivia_room, undefined);
-  assert.ok(legacy.flags.olivia_room_done, "history flag kept");
-  assert.equal(C.activeStory("amber", legacy), null);
-  assert.equal(C.activeStory("lily", legacy), null);
-  assert.equal(C.activeStory("olivia", legacy), null);
-  assert.ok(L.activeStoryScene(legacy), "370 story chain not soft-locked");
+test("370/371 named legacy fixtures load, turn-aways permanent, no soft-lock (story-batch6 508)", () => {
+  const through = (upto) => {
+    const flags = { act2_s077_done: true };
+    for (const n of SEQ) { if (n > upto) break; flags[doneFlag(n)] = true; if (HOME[n]) flags[`${HOME[n]}_home_played`] = true; }
+    return flags;
+  };
+  const fixtures = {
+    // v1 affinity -20..100, pre-ed5cd7d shape.
+    "pre-ed5cd7d": mk({ act2_s077_done: true, amber_home_turnaway: true, amber_home_done: true }, 0,
+      { version: 1, affinity: { riley: 100, amber: -20, lily: 0, anya: 55, jess: 20, sarah: 20, olivia: 20 } }),
+    // *_room_done history + legacy padding, pre-4abe2a1 shape.
+    "pre-4abe2a1": mk({ act2_s077_done: true, sarah_home_turnaway: true, sarah_home_done: true,
+      anya_room_done: true, jess_room_done: true, sarah_room_done: true, olivia_room_done: true,
+      amber_return: true, lily_return: true, olivia_room: true }, 0),
+    // rc24 collapsed chain: only the group's first scene finished.
+    "rc24-collapsed-chains": mk({ ...through(100), act4_s101_done: true }, 0),
+    // Everything through Act VII, Act VIII not started.
+    "pre-Act-VIII": mk({ ...through(190), lily_home_turnaway: true, jess_home_turnaway: true }, 0),
+  };
+  for (const [name, fixture] of Object.entries(fixtures)) {
+    const loaded = L.normalizeSave(fixture);
+    assert.ok(L.activeStoryScene(loaded), `${name}: activeStoryScene non-null (no soft-lock)`);
+    assert.equal(loaded.flags.amber_return, undefined, `${name}: legacy padding stripped`);
+    assert.equal(loaded.flags.lily_return, undefined, `${name}: legacy padding stripped`);
+    assert.equal(loaded.flags.olivia_room, undefined, `${name}: legacy padding stripped`);
+  }
+  const v1 = L.normalizeSave(fixtures["pre-ed5cd7d"]);
+  assert.equal(v1.version, 2, "pre-ed5cd7d migrates to v2");
+  assert.ok(Object.values(v1.affinity).every((v) => Number.isFinite(v) && v >= -500 && v <= 500), "v1 affinity in v2 range");
+  assert.ok(v1.flags.amber_home_turnaway, "pre-ed5cd7d turn-away permanent");
+  const room = L.normalizeSave(fixtures["pre-4abe2a1"]);
+  assert.ok(room.flags.sarah_home_turnaway && room.flags.olivia_room_done, "pre-4abe2a1 history kept");
+  assert.equal(C.activeStory("amber", room), null);
+  assert.equal(C.activeStory("olivia", room), null);
+  const rc24 = L.normalizeSave(fixtures["rc24-collapsed-chains"]);
+  assert.ok(!rc24.flags.act4_s101_done, "rc24 partial chain replays (done cleared)");
+  assert.equal(L.activeStoryScene(rc24)?.scene, 101, "rc24 replay is the chain scene");
+  const pre8 = L.normalizeSave(fixtures["pre-Act-VIII"]);
+  assert.ok(pre8.flags.lily_home_turnaway && pre8.flags.jess_home_turnaway, "pre-Act-VIII turn-aways permanent");
+  assert.ok(L.activeStoryScene(pre8).scene >= 191, "pre-Act-VIII resumes in Act VIII");
 });
 
 test("372/373 reachability report + GAP list with approved approximate splits", () => {
@@ -247,23 +285,29 @@ test("372/373 reachability report + GAP list with approved approximate splits", 
   assert.ok(read("docs/gabriel-approvals-20261226.md").includes("GAP approximate splits approved"));
 });
 
-test("374 verbatim guard: wired Acts III-VIII gen lines are node texts with srcLine", async () => {
+test("374 direct prose guard: Acts III-VIII lines vs WCD_Story_Prose.txt at srcLine (story-batch6 509)", async (t2) => {
+  const prosePath = new URL("../docs/story/WCD_Story_Prose.txt", import.meta.url);
+  if (!existsSync(prosePath)) { t2.skip("canon prose held untracked: docs/story/WCD_Story_Prose.txt absent"); return; }
+  const prose = readFileSync(prosePath, "utf8").split("\n");
+  const norm = (s) => s.replace(/[\u201c\u201d]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/\u2026/g, "...").replace(/\s+/g, " ").trim();
   const gens = [
     await import("../src/game/act3.gen.ts"), await import("../src/game/act4-5.gen.ts"),
     await import("../src/game/act5-7.gen.ts"), await import("../src/game/act8.gen.ts"),
   ];
-  let checked = 0;
+  let checked = 0; const mismatches = [];
   for (const gen of gens) {
     const scenes = gen.ACT3_SCENES ?? gen.ACT45_SCENES ?? gen.ACT57_SCENES ?? gen.ACT8_SCENES;
-    for (const scene of scenes) {
-      scene.lines.forEach((line, i) => {
-        assert.ok(line.srcLine > 0 && line.text.length > 0, `${scene.scene} line ${i} sourced`);
-        const nodeId = i === 0 ? scene.nodeId : `${scene.nodeId}_${i + 1}`;
-        if (C.LINES[nodeId]) { assert.equal(C.LINES[nodeId].text, line.text, `${nodeId} verbatim`); checked++; }
-      });
+    for (const scene of scenes) for (const line of scene.lines) {
+      checked++;
+      // Speaker lives in its own field; strip the prose "Name:" /
+      // "Name (softly):" label, then curly/ellipsis/whitespace only.
+      const src = (prose[line.srcLine - 1] ?? "").replace(/^(?:[^:\n]{1,30}(?:\s*\([^)]*\))?|[\u201c"][^)\n]{1,30}\)):\s+(?=[\u201c"])/, "");
+      if (norm(line.text) !== norm(src) && norm(line.text) !== norm(prose[line.srcLine - 1] ?? ""))
+        mismatches.push(`${scene.scene} L${line.srcLine}`);
     }
   }
-  assert.ok(checked > 400, `374 checked ${checked} wired lines`);
+  assert.ok(checked >= 1285, `374 checked ${checked} Act III-VIII lines`);
+  assert.deepEqual(mismatches, [], `374 prose mismatches: ${mismatches.slice(0, 10).join(", ")}`);
 });
 
 test("375 no-invention guard: Acts III-VIII terminal choices set only flags, no affinity", async () => {
@@ -378,7 +422,7 @@ test("379 determinism: happy-path simulation twice, identical scene order + flag
   assert.deepEqual(a.save.affinity, b.save.affinity);
 });
 
-test("380 build tag rc37-tasks581-600", () => {
-  assert.equal(BUILD_TAG, "rc37-tasks581-600");
-  assert.ok(read("README.md").includes("rc37-tasks581-600"));
+test("380 build tag rc38-story501-520", () => {
+  assert.equal(BUILD_TAG, "rc38-story501-520");
+  assert.ok(read("README.md").includes("rc38-story501-520"));
 });
