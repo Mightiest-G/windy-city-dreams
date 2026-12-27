@@ -589,7 +589,7 @@ test("GM540 holds unchanged: gifts, thresholds, PARKS/WCD-2780, pending, current
   const pending = read("docs/pending-gabriel-decisions.md");
   for (const s of ["Invite-label stubs", "Dream Floor conflicts", "Scenes 43-45", "Alex shoulder"])
     assert.ok(pending.includes(s), `pending untouched: ${s}`);
-  assert.match(read("src/game/build.ts"), /rc35-tasks541-560/);
-  assert.match(read("README.md"), /Build tag: `rc35-tasks541-560`/);
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc35-tasks541-560`/);
+  assert.match(read("src/game/build.ts"), /rc36-tasks561-580/);
+  assert.match(read("README.md"), /Build tag: `rc36-tasks561-580`/);
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc36-tasks561-580`/);
 });

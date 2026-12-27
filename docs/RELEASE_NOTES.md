@@ -1,8 +1,70 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc35-tasks541-560`. Full per-batch history,
+Current build tag: `rc36-tasks561-580`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc36-tasks561-580 (batch 7 slice 4, tasks 561-580)
+
+Save/load migration, multi-slot isolation, fuzzing, SSR smoke.
+Migration matrix: porch1 / act1 / act2 legacy shapes from existing
+tests plus rc20-rc31 era shapes (no save fixture files exist in the
+repo, so rows are constructed era shapes with later-added fields
+absent) load through `normalizeSave` with no throw, story flags kept,
+version migrated to current, and affinity migrated exactly once
+(second load identical). Pre-gate old saves keep the turn-away
+globally across Anya, Riley, Amber, Sarah, Lily, Jess, and Olivia:
+recorded turn-aways stand, stray pass flags clear, and an invite
+issued before gates were enforced does not grandfather entry below
+the home gate. `migrateRunHp` keeps HP at or below the sheet max
+(200 on a fresh save), including a corrupt hpBasis run whose HP sat
+above max (clamped; valid mid-run HP unchanged), and
+`migrateWillpower` folds wil/res into willpower losing no spent
+points. `normalizeTally` initializes a legacy partial tally and does
+not double-count on reload or slot round-trip. Slots 1/2/3/auto are
+isolated: overwriting slot 2 leaves 1/3/auto byte-identical,
+deleting the newest slot leaves the others used and Continue
+resolves to the newest remaining, and a damaged slot never becomes
+the Continue target and loading it wipes nothing. Fuzz: all 35
+top-level `Save` fields x null/string/number/array/wrong-object
+through `normalizeSave` plus later `bagQty`/`buyGear`/`waitHour`
+with no throw and finite scalars/affinity; truncated, empty, and
+non-object slot payloads read damaged or empty, never throw. Extra
+unknown keys survive `normalizeSave` and the slot round-trip with
+valid story flags set. Late-game save stays under the documented
+256 KB budget and reloads scene, flags, affinity, gear, bag, tally,
+and `giftLastDay`. Quota failure on `writeSlot` returns null and
+leaves the existing slot byte-identical. Server smoke (skips when
+`.output` is absent, e.g. clean box before build; publish smoke
+covers it after build): `node server/index.mjs` GET `/` 200 with
+the game title and no embedded GLB, `/bronzeville` / `/Bronzeville`
+/ `/BRONZEVILLE` 404 on a non-loopback Host and 200 on loopback,
+`/favicon.svg` / `/manifest.webmanifest` / `/robots.txt` 200,
+unknown route 404, no `unhandledRejection`. Save version 1 affinity
+migrates to the -500..+500 scale once; a version 2 save is not
+migrated again (clamp only). Conversation Log contents are not
+present in a written slot record. Gabriel approvals stand: gifts
+$25-$150, 1 per woman per 5 days, +5 affinity; TRUE >= +320 /
+Good >= +290 / Bad <= -150; PARKS_SAMPLE_ON=false; WCD-2780 held
+unplaced; pending Gabriel decisions untouched; Alex shoulder R2
+upload still pending, no R2 upload; scenes 89/90 stay wired at the
+approved GAP split; sellGear/equipGear pure and unwired; T2
+report-only.
+
+Measured at rc36: tsc clean; new slice 16/16 local (server test
+runs when `.output` is present); npm test clean-box 728 pass /
+6 skip / 0 fail script tests (4 GLB + bug466 CI absent + server
+`.output` absent pre-build; derived from local 734 pass / 0 skip /
+0 fail by subtracting those 6 skip-on-clean-box tests) + 55/55 TS,
+both blocks; Cloudflare dist 8,242,109 bytes, .output 8,292,340
+bytes, 0 GLB/audio in either, rc36 tag baked in; Anya BT 54 pass /
+0 fail / 2 todo; Riley BT 37/37; dec19 locks 9/9; release-check
+--run exit 0, all steps passed (check:auth indeterminate exit 2,
+no dev server — reported, not failed). Remaining GAP scenes (25):
+102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151,
+154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209.
+Documented unwired: 24, 35, 37. Browser QA not run; live site not
+re-verified.
 
 ## rc35-tasks541-560 (batch 7 slice 3, tasks 541-560 + pre-541 blockers)
 

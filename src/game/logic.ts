@@ -106,7 +106,12 @@ export function migrateRunHp(run: DreamRun | null, save: Save): DreamRun | null 
   if (!run) return run;
   const s = sheet(save);
   // Already on the rc5 scale (marker only: a mid-run level-up keeps the current HP, as before).
-  if (typeof run.hpBasis === "number") return run;
+  // Task 563: a corrupt HP above the sheet max (or non-finite) still clamps
+  // to the max; a valid mid-run HP returns the run unchanged.
+  if (typeof run.hpBasis === "number") {
+    if (typeof run.hp === "number" && Number.isFinite(run.hp) && run.hp <= s.hp) return run;
+    return { ...run, hp: s.hp };
+  }
   const oldMax = alexHpMax(s.phy, s.level, false);
   const hp = run.hp > 0 ? Math.min(s.hp, Math.max(1, Math.round((run.hp * s.hp) / Math.max(1, oldMax)))) : run.hp;
   return relayoutFactory({ ...run, hp, hpBasis: s.hp });
