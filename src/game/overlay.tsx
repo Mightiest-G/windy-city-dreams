@@ -73,7 +73,7 @@ import { listSlots, newestSlot, slotHeader, saveSlotLabel, slotActions, type Slo
 import { PANEL_TABS, panelTabKey, signedAffinity, bondPct, BOND_TICKS, bondUnlocks, nextBondGate, bondHistory, type PanelTabId } from "./bonds";
 import { journalEntries } from "./journal-notes";
 import { paginatePostWheel, pagerNext, pagerPrev, pagerState } from "./post-wheel";
-import { activeStoryScene, compassTo } from "./logic";
+import { activeStoryScene, compassTo, interiorStoryPointer } from "./logic";
 import { activeSceneMapPin } from "./city-map";
 import { cityMapPoint, districtLock, districtMapPoint, districtPins, hoodStreets, isFogged, minimapPoint, recordWalkedCollector, sideAnchor, travelOptions, withWalked, youAreHereSidePoint, zoomBack, type MapZoom } from "./city-map";
 import { gridMenu, weaveRows, itemRows, itemActionId, GRID_REGIONS, alexStatusPips, bestNet, damagePreview, enrageLine, enemyPhaseBanner, enemyPhaseInputLocked, foeCards, foeStatusPips, offScreenChip, phaseStepMs, phaseSummary, pipText, reflectApplies, reflectChip, splitPips, turnOrder, weavingReadout } from "./grid-ui";
@@ -1418,7 +1418,20 @@ function MapPanel() {
 function WakingMinimap({ hood, label, pos }: { hood: Hood | null; label: string; pos: { x: number; z: number } }) {
   const save = useGame((s) => s.save);
   const setMode = useGame((s) => s.setMode);
-  if (save.scene !== "city" && save.scene !== "bronzeville") return null;
+  if (save.scene !== "city" && save.scene !== "bronzeville") {
+    // GM401: interior/basement pointer when the active trigger is here.
+    const ip = interiorStoryPointer(save, pos);
+    if (!ip) return null;
+    return (
+      <div role="status" data-testid="interior-story-pointer"
+        aria-label={`Story scene ${ip.scene}, ${ip.title}, is ${ip.direction === "here" ? "here" : `${ip.direction}, ${ip.distance.toFixed(1)} metres away`}`}
+        className="pointer-events-auto max-w-[12rem] rounded-card border border-amber bg-ink/95 px-3 py-2 text-sm text-paper">
+        <span className="font-medium text-amber">★{ip.scene} {ip.direction}</span>
+        <span className="block truncate">{ip.title}</span>
+        <span className="block text-mute-strong">{ip.direction === "here" ? "Here" : `${ip.distance.toFixed(1)} m ${ip.direction}`}</span>
+      </div>
+    );
+  }
   const centre = hood ?? { x: pos.x, z: pos.z };
   const place = hood?.name ?? label;
   const nearby = HOODS.filter((h) => minimapPoint(h.x, h.z, centre).visible);
@@ -1692,8 +1705,8 @@ function BondsPanel() {
       </ul>
       <AffinityBreakdown who={c.id} save={save} />
       <p className="mt-3 text-sm font-medium">Give a gift · ${save.money} · +5 affinity · 1 per woman per 5 days</p>
-      <ul className="mt-1 flex flex-col gap-1">
-        {giftsFor(c.id).slice(0, 6).map((g) => {
+      <ul className="mt-1 flex max-h-96 flex-col gap-1 overflow-y-auto" data-testid="bonds-gift-list">
+        {giftsFor(c.id).map((g) => {
           const verdict = canGiveGift(save, c.id, g.id);
           return (
             <li key={g.id} className="flex items-center justify-between gap-2 rounded-chip border border-line px-3 py-2 text-sm">
@@ -1705,7 +1718,9 @@ function BondsPanel() {
           );
         })}
       </ul>
-      {(() => { const v = canGiveGift(save, c.id, giftsFor(c.id)[0]!.id); return v.ok ? null : <p className="mt-1 text-sm text-mute-strong">{v.reason}</p>; })()}
+      {(() => { const v = canGiveGift(save, c.id, giftsFor(c.id)[0]!.id);
+        const note = v.ok ? `$${save.money} available · gifts $25–$150 · buttons above the balance stay disabled.` : v.reason;
+        return <p className="mt-1 text-sm text-mute-strong" data-testid="bonds-gift-status">{note}</p>; })()}
       {romance && <p className="mt-2 text-sm">{arc.line}</p>}
       <p className="mt-2 text-sm font-medium">What happened</p>
       <ul className="mt-1 flex flex-col gap-1 text-sm text-mute-strong">

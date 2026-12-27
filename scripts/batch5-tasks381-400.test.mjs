@@ -194,10 +194,10 @@ test("389 manifest Wired column stays in sync with GROK_SCENES", () => {
     REACH.GAP_SCENES.filter((n) => n >= 78 && n <= 216), "unwired rows are exactly the GAP scenes");
 });
 
-test("390/392 README build tag + test commands; BUILD_TAG rc27-tasks381-400", () => {
-  assert.equal(BUILD_TAG, "rc27-tasks381-400");
+test("390/392 README build tag + test commands; BUILD_TAG rc28-tasks401-420", () => {
+  assert.equal(BUILD_TAG, "rc28-tasks401-420");
   const readme = read("README.md");
-  assert.ok(readme.includes("Build tag: `rc27-tasks381-400`"));
+  assert.ok(readme.includes("Build tag: `rc28-tasks401-420`"));
   for (const cmd of ["npm test", "node scripts/release-check.mjs --run", "node scripts/perf-baseline.mjs",
     "node scripts/reachability-report.mjs", "npm run smoke", "npm run typecheck"])
     assert.ok(readme.includes(cmd), `README lists ${cmd}`);

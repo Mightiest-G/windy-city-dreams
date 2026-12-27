@@ -60,13 +60,36 @@ export function giftNextDay(save: Pick<Save, "giftLastDay">, who: CharacterId): 
 
 export type GiftVerdict = { ok: boolean; reason: string; nextDay?: number };
 
+export const GIFT_WOMEN: readonly CharacterId[] = ["riley", "amber", "lily", "anya", "jess", "sarah", "olivia"];
+const GIFT_NAMES: Record<CharacterId, string> = {
+  riley: "Riley", amber: "Amber", lily: "Lily", anya: "Anya",
+  jess: "Jess", sarah: "Sarah", olivia: "Olivia",
+};
+
+/** Met = talked in person (tally.firstMet), an explicit met_<id> flag, or a
+ * legacy save that already recorded a gift to her. Phone-only contact and
+ * affinity alone do not count (story-batch5 A7 / bug-406 dedupe). */
+export function hasMetWoman(
+  save: Partial<Pick<Save, "tally" | "flags">>,
+  who: CharacterId,
+): boolean {
+  return Boolean(
+    save.tally?.firstMet?.includes(who) ||
+    save.flags?.[`met_${who}`] ||
+    save.flags?.[`gift_given_${who}`],
+  );
+}
+
 export function canGiveGift(
-  save: Pick<Save, "day" | "money" | "giftLastDay">,
+  save: Pick<Save, "day" | "money" | "giftLastDay"> & Partial<Pick<Save, "tally" | "flags">>,
   who: CharacterId,
   giftId: string,
 ): GiftVerdict {
+  if (!GIFT_WOMEN.includes(who)) return { ok: false, reason: "That woman is not in the catalogue." };
   const gift = giftById(giftId);
   if (!gift) return { ok: false, reason: "That gift is not in the catalogue." };
+  if (!hasMetWoman(save, who))
+    return { ok: false, reason: `Meet ${GIFT_NAMES[who]} first before giving a gift.` };
   const nextDay = giftNextDay(save, who);
   if (nextDay != null && save.day < nextDay)
     return { ok: false, reason: `One gift per ${GIFT_COOLDOWN_DAYS} days — next one on day ${nextDay}.`, nextDay };
@@ -104,7 +127,7 @@ export function giveGift(save: Save, who: CharacterId, giftId: string): { save: 
 /** Normalize-safe read of the cooldown record (old/corrupt saves -> {}). */
 export function normalizeGiftLastDay(raw: unknown): Partial<Record<CharacterId, number>> {
   if (!raw || typeof raw !== "object") return {};
-  const women: CharacterId[] = ["riley", "amber", "lily", "anya", "jess", "sarah", "olivia"];
+  const women = GIFT_WOMEN;
   const out: Partial<Record<CharacterId, number>> = {};
   for (const w of women) {
     const v = (raw as Record<string, unknown>)[w];

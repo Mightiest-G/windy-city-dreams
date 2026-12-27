@@ -37,27 +37,85 @@ const triggerId = (n) => HOME[n] ? `${HOME[n]}-home` : `act${n <= 100 ? 3 : n <=
 const findTrigger = (n) => SCENE_IDS.flatMap((scene) => L.interacts(scene).filter((i) => i.id === triggerId(n)).map((i) => ({ scene, ...i })))[0];
 const doneFlag = (n) => HOME[n] ? `${HOME[n]}_home_done` : `act${n <= 100 ? 3 : n <= 119 ? 4 : n <= 164 ? 5 : n <= 172 ? 6 : n <= 190 ? 7 : 8}_s${pad(n)}_done`;
 const resetStore = (save) => useGame.setState({ save, mode: "play", node: null, popup: null, toast: null, postWheel: null, banner: null, log: [], logOpen: false, ending: null, results: null, phaseInputLocked: false });
-function walkDialogue(branchLabel = null) {
+function walkDialogue(branchLabel = null, stopScene = null) {
   const visited = [];
   let steps = 0;
-  while (useGame.getState().mode === "dialogue" && steps++ < 3000) {
+  while (steps++ < 3000) {
     const st = useGame.getState();
+    if (st.popup) {
+      if (!st.popup.ready) { useGame.getState().clearToast(); continue; }
+      const opt = st.popup.options.find((o) => o !== "leave") ?? st.popup.options[0];
+      useGame.getState().popupChoose(opt); continue;
+    }
+    if (st.postWheel) { useGame.getState().advanceLine(); continue; }
+    if (st.mode !== "dialogue" || !st.node) break;
+    // GM406: a chain may cross into the next numbered scene (39->40);
+    // stop there so each scene is opened and asserted on its own.
+    const gs = SC.grokScene(st.node);
+    if (stopScene != null && visited.length && gs != null && gs !== stopScene) break;
     const line = C.resolveLine(st.node, st.save);
     assert.ok(line?.text, `line at ${st.node}`);
     visited.push(st.node);
+    if (line.wheel) { useGame.getState().pickFlavor("empathetic"); continue; }
     if (line.choices?.length) {
       const pick = (branchLabel && line.choices.find((c) => c.label === branchLabel))
-        ?? line.choices.find((c) => c.label === "Continue") ?? line.choices[0];
+        ?? line.choices.find((c) => ["Continue", "Stay with it", "Help", "Take the piece", "Back up"].includes(c.label))
+        ?? line.choices[0];
       useGame.getState().pickChoice(pick.label);
     } else useGame.getState().advanceLine();
   }
   assert.ok(steps < 3000, "dialogue walk terminates");
   return visited;
 }
+// GM406: wired Acts I-II entry nodes, played in scene order from newGame().
+// Documented unwired 24/35/37 have no entry; scene 65 plays the approved
+// riley_home_2..4 pass chain (Gabriel approval 1).
+const ACT12_ENTRY = { 1: "computer", 2: "riley_date", 3: "lily_date", 4: "anya_gig", 5: "jess_room",
+  6: "riley_wings", 7: "amber_date", 8: "lily_romcom", 9: "anya_lake", 10: "sarah_room",
+  11: "riley_rooftop", 12: "amber_dinner", 13: "lily_visit", 14: "anya_art", 15: "jess_5k",
+  16: "riley_wrigley", 17: "amber_testing", 18: "lily_lockout", 19: "lily_inside", 20: "anya_sound",
+  21: "jess_hills", 22: "sarah_protest", 23: "riley_vip", 25: "jess_bootcamp", 26: "lily_sink",
+  27: "sarah_reform", 28: "amber_pressure", 29: "anya_mic", 30: "olivia_call", 31: "riley_helipad",
+  32: "riley_heli", 33: "riley_landing", 34: "riley_car", 36: "jess_hill", 38: "alexa_intro",
+  42: "mirror_gate", 50: "amber_lookbook", 52: "anya_room", 57: "amber_failed", 60: "jess_door",
+  64: "sarah_flyers", 65: "riley_home", 66: "lily_bench", 67: "olivia_criticism" };
+for (let n = 39; n <= 77; n++) ACT12_ENTRY[n] ??= `act2_s${pad(n)}`;
 function happyPath(branch) {
   mem.clear(); useGame.getState().newGame();
   assert.equal(useGame.getState().save.started, true, "361 New Game");
-  let save = mk({ act2_s077_done: true }, 340);
+  // GM406: play Acts I-II from the new-game save (no act2_s077_done preset).
+  // Affinity is topped to the same +340 ending-threshold setup the Act III
+  // walk always used, so gate scenes (6, 65) play their pass path; every
+  // flag below is earned by playing the scene, none are preset.
+  const fresh = useGame.getState().save;
+  assert.ok(!fresh.flags.act2_s077_done, "406 no Act II preset");
+  useGame.setState({ save: { ...fresh, affinity: Object.fromEntries(WOMEN.map((w) => [w, 340])) } });
+  const played12 = [];
+  for (let n = 1; n <= 77; n++) {
+    if ([24, 35, 37].includes(n)) {
+      assert.equal(ACT12_ENTRY[n], undefined, `406 scene ${n} documented unwired`);
+      continue;
+    }
+    const entry = ACT12_ENTRY[n];
+    assert.ok(entry && C.LINES[entry], `406 scene ${n} entry ${entry}`);
+    useGame.setState({ mode: "play", node: null, popup: null, postWheel: null, banner: null });
+    useGame.getState().openTalk(entry);
+    assert.equal(useGame.getState().mode, "dialogue", `406 scene ${n} opens (${entry}): ${useGame.getState().banner}`);
+    const nodes = walkDialogue(null, n);
+    assert.ok(nodes.includes(entry), `406 scene ${n} played ${entry}`);
+    if (n === 65) for (const id of ["riley_home_2", "riley_home_3", "riley_home_4"])
+      assert.ok(nodes.includes(id), `406 scene 65 pass chain ${id}`);
+    // 1/38/42 are intro/combat gates with no <entry>_done flag (documented).
+    if (![1, 38, 42].includes(n))
+      assert.ok(useGame.getState().save.flags[`${entry}_done`], `406 scene ${n} done flag`);
+    played12.push(n);
+  }
+  assert.deepEqual(played12, Array.from({ length: 77 }, (_, i) => i + 1).filter((n) => ![24, 35, 37].includes(n)), "406 wired 1-77 played");
+  let save = useGame.getState().save;
+  assert.ok(save.flags.act2_s077_done, "406 Act II earned, not preset");
+  // Restore the +340 floor for the TRUE-threshold Act III-X walk.
+  save = { ...save, day: 6, slot: "afternoon",
+    affinity: Object.fromEntries(WOMEN.map((w) => [w, Math.max(340, save.affinity[w])])) };
   const visitedScenes = [];
   for (const n of SEQ) {
     const hit = findTrigger(n);
@@ -77,7 +135,7 @@ function happyPath(branch) {
   return { save, visitedScenes, nodes, ending: useGame.getState().ending };
 }
 
-test("361/367 E2E happy path Act III-X, Let her go reaches playEnding + ending seen", () => {
+test("406/361/367 E2E happy path Acts I-X from newGame, Let her go reaches playEnding + ending seen", () => {
   const { save, visitedScenes, ending } = happyPath("Let her go");
   assert.deepEqual(visitedScenes, SEQ);
   assert.ok(save.flags.act10_s293_done, "finale done");
@@ -278,7 +336,7 @@ test("gifts: catalogue variety/price, per-woman 5-day cooldown, +5, store wiring
   for (const w of WOMEN) assert.ok(G.GIFTS.filter((g) => g.likedBy.includes(w)).length >= 2, `${w} has favorites`);
   assert.equal(G.GIFT_AFFINITY, 5);
   assert.equal(G.GIFT_COOLDOWN_DAYS, 5);
-  const save = { ...mk({}, 10), day: 10, money: 500 };
+  const save = { ...mk({}, 10), day: 10, money: 500, tally: { ...mk({}, 10).tally, firstMet: [...WOMEN] } };
   const r1 = G.giveGift(save, "riley", "camera-strap");
   assert.ok(r1.ok); assert.equal(r1.save.money, 455); assert.equal(r1.save.affinity.riley, 15);
   assert.equal(r1.save.giftLastDay.riley, 10);
@@ -292,7 +350,7 @@ test("gifts: catalogue variety/price, per-woman 5-day cooldown, +5, store wiring
   assert.equal(G.giveGift({ ...save, money: 10 }, "lily", "chocolate-box").ok, false, "cannot afford refused");
   assert.equal(G.giveGift(save, "lily", "nope").ok, false, "unknown gift refused");
   // Store wiring + normalize.
-  resetStore({ ...mk({}, 0), day: 3, money: 200 });
+  resetStore({ ...mk({}, 0), day: 3, money: 200, tally: { ...mk({}, 0).tally, firstMet: ["lily"] } });
   useGame.getState().giveGift("lily", "chocolate-box");
   assert.equal(useGame.getState().save.affinity.lily, 5);
   assert.equal(useGame.getState().save.giftLastDay.lily, 3);
@@ -320,7 +378,7 @@ test("379 determinism: happy-path simulation twice, identical scene order + flag
   assert.deepEqual(a.save.affinity, b.save.affinity);
 });
 
-test("380 build tag rc27-tasks381-400", () => {
-  assert.equal(BUILD_TAG, "rc27-tasks381-400");
-  assert.ok(read("README.md").includes("rc27-tasks381-400"));
+test("380 build tag rc28-tasks401-420", () => {
+  assert.equal(BUILD_TAG, "rc28-tasks401-420");
+  assert.ok(read("README.md").includes("rc28-tasks401-420"));
 });

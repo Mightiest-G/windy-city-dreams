@@ -106,9 +106,9 @@ Log headers/cap; act titles incl. GAP-covered chains; Bonds/Journal
 ordering; no trigger live in two locations. GAP scenes now: 89, 90,
 102, 104, 106–109, 111, 112, 117–119, 127, 151, 154, 161, 163, 164,
 171, 172, 179, 183, 186, 188, 190, 209.
-Measured at rc24: tsc clean; npm test 481 pass / 0 skip / 0 fail script
-tests + 55/55 TS tests on this VM (local GLBs present; bot environment
-expected 477 pass / 4 skip / 0 fail + 55/55); cloudflare_pages build
+Measured at rc24: tsc clean; npm test 477 pass / 4 skip / 0 fail script
+tests + 55/55 TS tests (clean-box count; with local GLBs present the
+4 GLB tests also pass, 481 pass / 0 skip); cloudflare_pages build
 `dist` 8,190,393 bytes, 0 GLBs, rc24 tag baked in; publish smoke all
 checks pass; Anya BT 54 pass / 0 fail / 2 todo; Riley BT 37/37;
 dec19 locks 9/9. Browser/FPS/screenshot QA not run (VM Chromium).
@@ -155,9 +155,9 @@ audio error/concurrency/visibility/fade, gamepad scope, constant
 dedupe, /bronzeville 404) deferred except overlaps covered above.
 Gabriel-gated items untouched: Gift price, Scene 65, Hold On prose,
 epilogues, Dreamstone heal/exitMidFight, ADAPTED lines, GAP scenes.
-Measured at rc25: tsc clean; new slice file 27/27; npm test 508 pass /
-0 skip / 0 fail script tests + 55/55 TS tests on this VM (local GLBs
-present; bot environment expected 504 pass / 4 skip / 0 fail + 55/55);
+Measured at rc25: tsc clean; new slice file 27/27; npm test 504 pass /
+4 skip / 0 fail script tests + 55/55 TS tests (clean-box count; with
+local GLBs present the 4 GLB tests also pass, 508 pass / 0 skip);
 cloudflare_pages build `dist` 8,194,409 bytes, 0 GLBs, 0 mp3/wav/ogg,
 rc25 tag baked in; publish smoke all checks pass; Anya BT 54 pass /
 0 fail / 2 todo; Riley BT 37/37; dec19 locks 9/9. `npm run check:auth`
@@ -187,8 +187,9 @@ exist). E2E suite `scripts/batch5-tasks361-380.test.mjs` covers happy
 path, four turn-aways, all-turned-away to 217, Let her go / Hold on
 finales, pre-finale playEnding, legacy migration, reachability/GAP,
 verbatim/no-invention guards, ADAPTED display, dec19 locks, owner
-decisions, gifts, check:auth, determinism. Measured at rc26: tsc clean; new slice file 16/16; npm test 524 pass /
-0 skip / 0 fail script tests + 55/55 TS tests; cloudflare_pages build
+decisions, gifts, check:auth, determinism. Measured at rc26: tsc clean; new slice file 16/16; npm test 520 pass /
+4 skip / 0 fail script tests + 55/55 TS tests (clean-box count; with
+local GLBs present the 4 GLB tests also pass, 524 pass / 0 skip); cloudflare_pages build
 `dist` 8,213,613 bytes, 0 GLBs, rc26 tag baked in; default build +
 publish smoke all checks pass; check:auth exit 0 against the dev server
 (/__app-env served), exit 2 indeterminate with no dev server. Browser/FPS/screenshot QA not run (no live browser in
@@ -219,8 +220,9 @@ story trigger labels carry canon location titles, never generic
 without changing story flags (GM397), ending tally inputs survive
 save/load through the finale (GM398). Gift cooldown tests from rc26
 verified present (1 gift per woman per 5 days, $25-$150, +5).
-Measured at rc27: tsc clean; new slice file 18/18; npm test 542 pass /
-0 skip / 0 fail script tests + 55/55 TS tests; cloudflare_pages build
+Measured at rc27: tsc clean; new slice file 18/18; npm test 538 pass /
+4 skip / 0 fail script tests + 55/55 TS tests (clean-box count; with
+local GLBs present the 4 GLB tests also pass, 542 pass / 0 skip); cloudflare_pages build
 `dist` 8,214,224 bytes and `.output` 8,264,905 bytes, 0 GLBs, 0 mp3/wav/ogg in either, rc27 tag baked in both;
 publish smoke all checks pass; Anya BT 54 pass / 0 fail / 2 todo;
 Riley BT 37/37; dec19 locks 9/9; release-check --run all steps passed
@@ -241,3 +243,41 @@ preview, parents' house interior, Alex shoulder R2 upload, diner-mall
 layout / taxi fare / L station / zoom-1 hub / travel slots — see
 `docs/pending-gabriel-decisions.md` and the GM388 index in
 `docs/story-review-queue.md`.
+
+## Batch #6 tasks 401–420 (rc28-tasks401-420)
+
+Build tag `rc28-tasks401-420`. Slice 1 of batch6 (GM401-500), deduped
+against story-batch5 Section A and bug-401-500 overlaps (story A6-A9 =
+GM404/405/407 + unmet-woman guard; bug #404 = GM404/405, #406 = GM407 +
+unmet guard, #424 = GM409/410/412 gift unit tests — each done once).
+GM401: interior/basement story pointer (`interiorStoryPointer` in
+`logic.ts`, chip in `overlay.tsx` WakingMinimap) when the active trigger
+is in the current interior — cafe/wells/laundry/track/basement tested,
+same `activeStoryScene` resolver as objective/map/Journal. GM402-405:
+rc24-rc27 headlines corrected to clean-box counts (477/4, 504/4, 520/4,
+538/4 pass/skip, 0 fail, + 55/55 TS), with-GLB counts kept secondary.
+GM406: happy-path simulation now plays wired Acts I-II scenes 1-77 from
+`newGame()` (documented unwired 24/35/37 excluded; scene 65 plays the
+approved `riley_home_2..4` pass chain) before Act III scene 78; no
+`act2_s077_done` preset. GM407-419: Bonds shows all 16 gifts (scrollable,
+favorites first); gifts refused to unmet women (`tally.firstMet` /
+`met_<id>` / legacy `gift_given_<id>`), unknown gift/woman refused
+without mutation; cooldown day+4 refused / day+5 allowed, per woman
+never global (Gabriel approval: $25+ variety catalogue $25-$150, 1 per
+woman per 5 days, +5 affinity, favorites display/sort only, no favorite
+bonus); wallet exact-price/one-short, normalize/legacy/round-trip,
+button disabled-with-reason, order and price-label tests in
+`scripts/batch6-tasks401-420.test.mjs` (10/10).
+Measured at rc28: tsc clean; new slice file 10/10; npm test 548 pass /
+4 skip / 0 fail script tests + 55/55 TS tests (clean-box count; with
+local GLBs present the 4 GLB tests also pass, 552 pass / 0 skip);
+build exit 0, `.output` 8,269,311 bytes and `dist` 8,218,630 bytes,
+0 GLBs, 0 mp3/wav/ogg in either, rc28 tag baked in; Anya BT 54 pass /
+0 fail / 2 todo; Riley BT 37/37; dec19 locks 9/9;
+`release-check.mjs --run` all steps passed with exact counts
+(check:auth indeterminate exit 2 with no dev server, reported not
+failed). Browser/FPS/screenshot QA not run (no live browser in this
+environment); interior pointer verified by unit tests + source, not
+screenshot. Alex shoulder R2 upload still pending (approval 15, no
+upload route in repo); GAP/unwired scenes and remaining owner decisions
+unchanged from rc27.

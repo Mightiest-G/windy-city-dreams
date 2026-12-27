@@ -1823,6 +1823,30 @@ export function activeStoryScene(save: Save): ActiveStoryScene | null {
   return candidates[0] ?? null;
 }
 /** GM324: compass bearing (deg, 0 = north/-z, clockwise) + distance to a point. */
+/** GM401: interior/basement story pointer. The waking minimap only covers
+ * city/bronzeville; inside a playable interior the HUD shows this pointer
+ * instead when the active trigger lives in the current scene. Reads the
+ * same activeStoryScene resolver as objective/map/Journal (GM321-326). */
+export const INTERIOR_POINTER_SCENES: readonly SceneId[] = [
+  "basement", "store", "theater", "laundry", "cafe", "argyle", "track", "wells", "edgewater",
+];
+export type InteriorStoryPointer = {
+  scene: number; title: string; label: string; playableScene: SceneId;
+  bearing: number; distance: number; direction: string;
+};
+export function interiorStoryPointer(
+  save: Save, pos: { x: number; z: number },
+): InteriorStoryPointer | null {
+  if (!INTERIOR_POINTER_SCENES.includes(save.scene)) return null;
+  const active = activeStoryScene(save);
+  if (!active || active.playableScene !== save.scene) return null;
+  const c = compassTo(pos, active);
+  return {
+    scene: active.scene, title: active.title, label: active.label,
+    playableScene: active.playableScene,
+    bearing: c.bearing, distance: c.distance, direction: c.label,
+  };
+}
 export function compassTo(from: { x: number; z: number }, to: { x: number; z: number }): { bearing: number; distance: number; label: string } {
   const dx = to.x - from.x;
   const dz = to.z - from.z;
