@@ -1,2 +1,2 @@
 /** Shown small on the title screen so a preview can be matched to a batch. Bump per upload batch. */
-export const BUILD_TAG = "rc45-story581-600";
+export const BUILD_TAG = "rc46-assets1-20";

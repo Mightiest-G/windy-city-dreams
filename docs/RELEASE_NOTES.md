@@ -1,8 +1,12 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc45-story581-600`. Full per-batch history,
+Current build tag: `rc46-assets1-20`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc46-assets1-20 (Assets Batch 1 slice 1, tasks 1-20)
+
+Meshopt+WebP instead of KTX2 (no KTX2Loader in the game; drei useGLTF enables Meshopt by default; Alex precedent, no simplification). peds/alex, anya/jess/lily/olivia/riley/amber/alex_late/sarah with byte-identical chars mirrors, and diner WCD-1967..1976 optimized and re-uploaded to R2: 19 primary files 109,435,496 -> 16,055,496 bytes (93,380,000 saved; 169,051,620 counting mirrors). Validator clean; nodes/meshes/verts/tris/skins/joints/clips preserved; HEAD 200 + CORS * + download MD5 verified on all 29 keys. Task 10 Alex pair already optimized — parity verified, not re-uploaded. WCD-2780 absolutely held (slot url/sha256 null, R2 404); PARKS_SAMPLE_ON=false. Audit: docs/assets-batch1-slice1.md; suite scripts/assets-batch1-slice1.test.mjs (7 tests).
 
 ## rc45-story581-600 (Story Batch 6 slice 5, tasks 581-600)
 
