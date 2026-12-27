@@ -95,8 +95,8 @@ export const GROK_SCENES: Readonly<Record<string, number>> = {
   act2_s061: 61, act2_s062: 62, act2_s063: 63, act2_s068: 68, act2_s069: 69, act2_s070: 70,
   act2_s071: 71, act2_s072: 72, act2_s073: 73, act2_s074: 74, act2_s075: 75, act2_s076: 76, act2_s077: 77,
   act3_s078: 78, act3_s079: 79, act3_s080: 80, act3_s081: 81, act3_s082: 82, act3_s084: 84,
-  act3_s085: 85, act3_s086: 86, act3_s087: 87, act3_s088: 88, act3_s091: 91, act3_s092: 92,
-  act3_s094: 94, act3_s095: 95, act3_s096: 96, act3_s097: 97, act3_s098: 98, act3_s099: 99, act3_s100: 100, // 89/90 unsplit GAP, no nodes
+  act3_s085: 85, act3_s086: 86, act3_s087: 87, act3_s088: 88, act3_s089: 89, act3_s090: 90, act3_s091: 91, act3_s092: 92,
+  act3_s094: 94, act3_s095: 95, act3_s096: 96, act3_s097: 97, act3_s098: 98, act3_s099: 99, act3_s100: 100, // 89/90 wired batch7 509-511 (approved split ~L3752)
   act4_s101: 101, act4_s103: 103, act4_s105: 105, act4_s110: 110, act4_s113: 113, act4_s114: 114, act4_s115: 115, act4_s116: 116,
   act5_s120: 120, act5_s121: 121, act5_s122: 122, act5_s123: 123, act5_s124: 124, act5_s125: 125, act5_s126: 126, act5_s128: 128, act5_s129: 129, act5_s130: 130, act5_s131: 131, act5_s132: 132, act5_s133: 133, act5_s135: 135, // 134 lily_home gate below
   // GM 261-280: Act V 136-164, Act VI 165/167-170, Act VII 173-189.

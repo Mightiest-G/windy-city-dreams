@@ -38,7 +38,7 @@ const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const mk = (flags = {}, aff = 100) => ({ ...C.freshSave(), started: true, day: 6, slot: "afternoon", flags,
   affinity: Object.fromEntries(Object.keys(C.freshSave().affinity).map((w) => [w, aff])) });
 const pad = (n) => String(n).padStart(3, "0");
-const GAP = [89, 90, 102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
+const GAP = [102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
 const HOME = { 83: ["amber", "cafe"], 93: ["sarah", "wells"], 134: ["lily", "laundry"], 166: ["jess", "track"] };
 const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i).filter((n) => !GAP.includes(n));
 const SCENE_IDS = ["bronzeville", "basement", "store", "theater", "laundry", "cafe", "argyle", "track", "wells", "edgewater", "crossroads", "factory", "city", "train", "dungeon"];
@@ -69,13 +69,13 @@ test("307-309 inventory + scene-places: wired 78-216, canon titles, counts", () 
   assert.equal(places.filter((p) => p === "basement-fallback").length, 12, "fallback count post-collapse");
   assert.equal(places.filter((p) => p === "basement").length, 18, "canon basement count");
   const generic = SEQ.filter((n) => !HOME[n]);
-  assert.equal(generic.length, 108);
-  assert.equal(generic.filter((n) => SP.triggerScene(n) !== "basement").length, 78, "moved count post-collapse");
+  assert.equal(generic.length, 110); // +89/90 wired batch7
+  assert.equal(generic.filter((n) => SP.triggerScene(n) !== "basement").length, 80, "moved count post-collapse +89/90 laundry");
   for (const n of [101, 110, 116, 178, 184, 189]) assert.equal(SP.triggerScene(n), "crossroads", `${n} dream-side`);
   assert.equal(SP.triggerScene(94), "wells"); assert.equal(SP.triggerScene(135), "laundry");
   const inv = read("docs/scene-trigger-inventory.md");
   for (const n of generic) assert.ok(inv.includes(`| ${n} | ${triggerId(n)} |`), `inventory lists ${n}`);
-  assert.ok(inv.includes("78 moved"), "inventory post-move counts");
+  assert.ok(inv.includes("80 moved"), "inventory post-move counts");
 });
 
 test("310-318 every moved trigger: exactly one scene, canon label, no generic Scene N", () => {
@@ -228,7 +228,7 @@ test("story A5/A7/A8 speaker fixes + A11 skip flags; A6 removed logged", () => {
   assert.ok(queue.includes("caller is unnamed"), "A7 GAP logged");
 });
 
-test("320 build tag rc32-tasks481-500", () => {
-  assert.equal(BUILD_TAG, "rc32-tasks481-500");
-  assert.ok(read("README.md").includes("rc32-tasks481-500"));
+test("320 build tag rc33-tasks501-520", () => {
+  assert.equal(BUILD_TAG, "rc33-tasks501-520");
+  assert.ok(read("README.md").includes("rc33-tasks501-520"));
 });

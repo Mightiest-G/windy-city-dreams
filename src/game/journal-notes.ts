@@ -69,7 +69,7 @@ export const SCENE_WHO: Record<number, CharacterId[]> = {
   67: ["olivia"],
   75: ["lily"],
   78: ["amber"], 79: ["sarah"], 80: ["jess"], 84: ["sarah"], 85: ["anya"],
-  87: ["riley"], 88: ["amber"], 91: ["jess"], 92: ["jess"], 94: ["sarah"],
+  87: ["riley"], 88: ["amber"], 89: ["lily"], 90: ["lily"], 91: ["jess"], 92: ["jess"], 94: ["sarah"],
   95: ["olivia"], 96: ["olivia"], 98: ["amber"], 99: ["riley"], 100: ["lily"],
   // Act V focus (241-260); Act IV dream scenes have no bond owner.
   120: ["anya"], 121: ["anya"], 122: ["anya"], 123: ["olivia"], 124: ["olivia"],
@@ -94,15 +94,15 @@ export const SCENE_WHO: Record<number, CharacterId[]> = {
 
 export const JOURNAL_NOTE_SCENES: readonly number[] = [...new Set([
   ...Array.from({ length: 77 - 39 + 1 }, (_, i) => 39 + i),
-  // Act III 78-100 (tasks 237-238); 89/90 unsplit GAP have no nodes/flags.
-  ...Array.from({ length: 100 - 78 + 1 }, (_, i) => 78 + i).filter((n) => n !== 89 && n !== 90),
+  // Act III 78-100 (tasks 237-238); 89/90 wired batch7 509-511.
+  ...Array.from({ length: 100 - 78 + 1 }, (_, i) => 78 + i),
   // Act IV 101-119 + Act V 120-135 (GM 241-260; 134 home gate via HOME_GATE).
   // Pre-321 A9 collapsed GAP: 102/104/106-109/111/112/117-119/127 no node.
   ...Array.from({ length: 135 - 101 + 1 }, (_, i) => 101 + i)
     .filter((n) => ![102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127].includes(n)),
   // Act V 136-164 + Act VI 165-170 + Act VII 173-189 (GM 261-280); shared
   // unmarked GAP scenes 151/154/171/172/179/183/186/188/190 have no
-  // node/flag, like 89/90; 166 home gate via HOME_GATE.
+  // node/flag; 166 home gate via HOME_GATE.
   ...Array.from({ length: 189 - 136 + 1 }, (_, i) => 136 + i)
     .filter((n) => ![151, 154, 161, 163, 164, 166, 171, 172, 179, 183, 186, 188, 190].includes(n)),
   // Act VIII 191-216 (GM 281-300); 209 shared with 208 GAP, no node/flag.

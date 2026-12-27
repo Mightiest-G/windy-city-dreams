@@ -1,8 +1,35 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc32-tasks481-500`. Full per-batch history,
+Current build tag: `rc33-tasks501-520`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc33-tasks501-520 (batch 7 slice 1, tasks 501-520)
+
+CI test (`bug466`) skips only when `.github/workflows/ci.yml` is
+absent ("workflow held: no workflows permission") and asserts its
+contents when present; docs no longer claim the CI workflow shipped
+and rc30/rc31/rc32 headlines carry the clean-box counts (597/4/0,
+622/4/1, 642/4/1 script tests; TS direct 55/55). `/bronzeville`
+server 404 is case-insensitive (loopback still allowed).
+`normalizeSave` drops corrupt `bag` rows and coerces non-finite
+`dreamCoins`/`dreamStones`/`energy` (plus day/money/xp/stones/scene);
+`buyGear` refuses a non-finite wallet without mutating. Scenes 89/90
+wired verbatim from canon prose L3737-L3767 at the Gabriel-approved
+approximate split ~L3752 (89: L3737-L3751, 90: L3752-L3767), play
+order 88 -> 89 -> 90 -> 91, GAP records moved for 89/90 only (25 GAP
+remain, unwired 24/35/37 unchanged; legacy past-91 saves stamp
+89/90 done and never replay them). Played-state tests 513-517 cover
+89/90 through the store, Olivia 205 turn-away banner+log, fogged
+minimap pointer, slot Continue/load (1-3 + autosave, finale does not
+replay), and Journal/HUD consistency. Deduped with story-batch6
+501/519 and bug-501-600 501-506. Gabriel approvals stand: gifts
+$25-$150, 1 per woman per 5 days, +5 affinity; TRUE >= +320 /
+Good >= +290 / Bad <= -150; PARKS_SAMPLE_ON=false; WCD-2780 held
+unplaced; pending Gabriel decisions untouched; Alex shoulder R2
+upload still pending, no R2 upload.
+
+Measured at rc33: tsc clean; new slice 14/14; npm test clean-box 656 pass / 5 skip / 0 fail script tests (4 GLB + bug466 CI absent) + 55/55 TS, both blocks (local with GLBs + CI file present: 661 pass / 0 skip / 0 fail + 55/55); Cloudflare dist 8,237,470 bytes, .output 8,287,701 bytes, 0 GLB/audio in either, rc33 tag baked in; Anya BT 54 pass / 0 fail / 2 todo; Riley BT 37/37; dec19 locks 9/9; release-check --run exit 0, all steps passed (check:auth indeterminate exit 2, no dev server — reported, not failed). Scenes 89/90 wired; remaining GAP scenes (25): 102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209. Documented unwired: 24, 35, 37. Pending Gabriel decisions, WCD-2780, and PARKS_SAMPLE_ON unchanged. Committed locally only, not pushed by this slice.
 
 ## rc32-tasks481-500 (tasks 481-500)
 
@@ -23,12 +50,13 @@ decisions listed undecided. Gabriel approvals stand: gifts $25-$150,
 Bad <= -150; PARKS_SAMPLE_ON=false; WCD-2780 held; Alex shoulder R2
 upload still pending.
 
-Measured at rc32: tsc clean; new slice 20/20; npm test 647 pass /
-0 skip / 0 fail + 55/55 TS (local GLBs; clean-box 643 pass / 4 skip
-expected); Cloudflare dist 8,232,431 bytes, .output 8,283,090
+Measured at rc32 (clean-box at 41e5092, corrected task 505): tsc
+clean; new slice 20/20; npm test 642 pass / 4 skip / 1 fail script
+tests (bug466 CI workflow ENOENT; TS block not run under npm test,
+direct 55/55); Cloudflare dist 8,236,713 bytes, .output 8,291,468
 bytes, 0 GLB/audio in either, rc32 tag baked in; Anya BT 54 pass /
 0 fail / 2 todo; Riley BT 37/37; dec19 locks 9/9; release-check --run
-all steps passed (check:auth indeterminate exit 2, no dev server);
+exit 1 (CI failure; check:auth indeterminate exit 2, no dev server);
 online publish smoke all checks pass (109 BGM/SFX R2 HEAD 200).
 Full detail: rc32 section of `docs/batch2-release-notes.md`.
 
@@ -43,7 +71,7 @@ on non-loopback hosts (request middleware in `src/start.ts`;
 loopback dev unchanged), Act I v4.2b migration conflict recorded
 for Gabriel/Story and NOT applied (lockout replies and `riley_cold`
 still live; marker kept), Dreamage gear shop `buyGear` pure and
-unwired, CI workflow (`.github/workflows/ci.yml`), corrupt-save
+unwired, CI workflow held: no workflows permission (`.github/workflows/ci.yml` absent on clean-box export; bug466 skips only when absent), corrupt-save
 recovery in `normalizeSave` (flags/affinity/journal/spent/gear/
 dreamRun), and verification sweeps for gifts (±500 clamp, exact
 money, per-woman 5-day limit), furthestScene/actTitle and save
@@ -57,8 +85,8 @@ phrases are absent from the tracked code. Gabriel approvals stand:
 gifts $25-$150, 1 per woman per 5 days, +5 affinity; TRUE >= +320 /
 Good >= +290 / Bad <= -150; PARKS_SAMPLE_ON=false; WCD-2780 held.
 
-Measured at rc31: tsc clean; new slice 26/26; npm test 627 pass /
-0 skip / 0 fail + 55/55 TS (local GLBs; clean-box 623 pass / 4 skip
-expected); Cloudflare dist 8,232,431 bytes, .output 8,283,090
-bytes, 0 GLB/audio in either; release-check --run all steps passed.
+Measured at rc31 (clean-box at 343677a, corrected task 504): tsc
+clean; new slice 26/26; npm test 622 pass / 4 skip / 1 fail script
+tests (bug466 CI ENOENT; TS block not run under npm test, direct
+55/55); release-check --run did not pass while the CI test failed.
 Full detail: rc31 section of `docs/batch2-release-notes.md`.

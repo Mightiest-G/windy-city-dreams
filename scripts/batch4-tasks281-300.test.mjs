@@ -158,7 +158,7 @@ test("293/294/300 manifest wired column, journal/bonds/actTitle, GAP list", () =
   const manifest = readFileSync(new URL("../docs/act3-8-manifest.md", import.meta.url), "utf8");
   assert.match(manifest, /GDD act ranges differ.*discrepancy flagged, not resolved/s);
   for (const n of ORDER) assert.match(manifest, new RegExp(`^\\| ${n} \\|[^|]+\\| (yes|no) \\| yes \\|`, "m"), `${n} wired`);
-  const GAP = [89, 90, 102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
+  const GAP = [102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
   for (const n of GAP) {
     assert.match(manifest, new RegExp(`^\\| ${n} \\|[^|]+\\| (yes|no) \\| no \\|`, "m"), `${n} GAP unwired`);
     assert.ok(!JN.JOURNAL_NOTE_SCENES.includes(n), `${n} no journal note`);
@@ -217,7 +217,7 @@ test("298/299 release-check steps, build tag, release notes GAP list", () => {
     ["typecheck", "check:auth", "npm test", "build (cloudflare_pages)", "publish smoke", "Anya BT", "Riley BT", "lock regression"]);
   assert.deepEqual(RC.outputStats(".output-does-not-exist"),
     { bytes: 0, glbs: 0, mp3s: 0, wavs: 0, oggs: 0, audio: 0, exists: false }); // BT347
-  assert.equal(BUILD_TAG, "rc32-tasks481-500");
+  assert.equal(BUILD_TAG, "rc33-tasks501-520");
   const notes = readFileSync(new URL("../docs/batch2-release-notes.md", import.meta.url), "utf8");
   assert.ok(notes.includes("rc24-tasks321-340"));
   assert.ok(notes.includes("89, 90, 151, 154, 171, 172, 179, 183,"));

@@ -35,7 +35,7 @@ export function ownsGear(save: Pick<Save, "gear" | "bag">, id: string): boolean 
   const def = gearById(id);
   if (!def) return false;
   if (save.gear?.[def.slot] === id) return true;
-  return (save.bag ?? []).some((row) => row.id === id && row.qty > 0);
+  return (save.bag ?? []).some((row) => Boolean(row) && row.id === id && row.qty > 0);
 }
 
 export type BuyGearResult = { save: Save; ok: boolean; reason: string };
@@ -51,13 +51,15 @@ export function buyGear(save: Save, id: string): BuyGearResult {
   if (ownsGear(save, id))
     return { save, ok: false, reason: `Alex already owns the ${item.name}.` };
   const coins = save.dreamCoins ?? 0;
+  if (typeof coins !== "number" || !Number.isFinite(coins))
+    return { save, ok: false, reason: `Not enough ${CURRENCY}: ${item.name} costs ${item.price}.` };
   if (coins < item.price)
     return {
       save,
       ok: false,
       reason: `Not enough ${CURRENCY}: ${item.name} costs ${item.price}, Alex has ${coins}.`,
     };
-  const bag = (save.bag ?? []).map((row) => ({ ...row }));
+  const bag = (save.bag ?? []).filter((row) => Boolean(row) && typeof row.id === "string").map((row) => ({ ...row }));
   const row = bag.find((r) => r.id === id);
   if (row) row.qty += 1;
   else bag.push({ id, qty: 1 });

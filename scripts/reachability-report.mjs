@@ -18,7 +18,7 @@ const L = await import("../src/game/logic.ts");
 
 /** Scenes with no node of their own: prose covered by a collapsed chain. */
 export const GAP_SCENES = [
-  89, 90, 102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127,
+  102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127,
   151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209,
 ];
 /** Documented unwired (no dialogue node exists in the build). */
@@ -28,12 +28,10 @@ export const HOME_GATES = { 52: "anya", 65: "riley", 83: "amber", 93: "sarah", 1
 
 /**
  * Approved approximate GAP splits (2026-12-26): GAP scene -> chain scene
- * whose collapsed prose covers it. 89/90 share prose L3737-L3767 (split
- * approximately at the midpoint, ~L3752) and stay unwired in this slice;
- * every other GAP scene's prose plays inside its chain.
+ * whose collapsed prose covers it. 89/90 were wired batch7 tasks 509-511
+ * at the approved approximate split ~L3752 and are no longer GAP.
  */
 export function gapCoveredBy(n) {
-  if (n === 89 || n === 90) return null; // shared range, approx split ~L3752, unwired
   for (const [chain, last] of Object.entries(L.COLLAPSED_LAST)) {
     if (n > Number(chain) && n <= last) return Number(chain);
   }

@@ -19,8 +19,8 @@ Pre-321: shared Act IV-V sections collapsed to one chain each (Wired=no for cove
 | 86 | Alex's bedroom — Falling asleep | no | yes |  |
 | 87 | Riley's place — Reviewing her vlog | no | yes |  |
 | 88 | Amber's place — Product review | no | yes |  |
-| 89 | Lily's apartment — Movie night | no | no | GAP (covered by collapsed chain, no node) |
-| 90 | Lily's apartment — Growing emotional closeness | no | no | GAP (covered by collapsed chain, no node) |
+| 89 | Lily's apartment — Movie night | no | yes | wired batch7 509-511, verbatim L3737-L3751 (approved split ~L3752) |
+| 90 | Lily's apartment — Growing emotional closeness | no | yes | wired batch7 509-511, verbatim L3752-L3767 |
 | 91 | Jess's Olympic tryout venue — Jess competes | no | yes |  |
 | 92 | Outside the arena — Jess celebrates | no | yes |  |
 | 93 | Sarah's house — Celebration | no | yes |  |

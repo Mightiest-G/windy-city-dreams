@@ -1,6 +1,6 @@
 # Windy City Dreams
 
-Build tag: `rc32-tasks481-500` (GM batch 6 slice 5 hygiene/save-resilience/docs/gold-master gate: unused-export + duplicate-string audits, corrupt/missing slot isolation, normalizeSave empty/partial/extra-key, late-game save budget, bundle/R2-base checks, release-check exact counts/auth/warning gates, perf/GAP/manifest alignment, panel open/close flag safety, owner decisions listed undecided; on top of rc31 tasks 461-480).
+Build tag: `rc33-tasks501-520` (batch 7 slice 1 tasks 501-520: CI test skips only when the workflow file is absent, rc30/rc31/rc32 doc counts corrected to clean-box measurements, /bronzeville server 404 case-insensitive, normalizeSave drops corrupt bag rows and coerces non-finite scalars, scenes 89/90 wired verbatim at the approved split ~L3752 with play order 88->89->90->91, played-state checks for 89/90, Olivia 205 turn-away, fogged minimap pointer, slot Continue/load and Journal/HUD; on top of rc32 tasks 481-500). Measured rc33: tsc clean; npm test clean-box 656 pass / 5 skip / 0 fail script tests + 55/55 TS (local 661/0/0 + 55/55); dist 8,237,470 bytes, .output 8,287,701 bytes, 0 GLB/audio; Anya BT 54 pass / 2 todo, Riley BT 37/37, dec19 locks 9/9; release-check --run exit 0 (check:auth exit 2 reported).
 
 Game code (`src/`, `package.json`). Assets (models/audio/art) live on Cloudflare R2
 bucket `windy-city-dreams-assets` and load at runtime — not in this repo. See `docs/`

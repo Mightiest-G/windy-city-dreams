@@ -339,7 +339,15 @@ export function normalizeSave(save: Save): Save {
         ]),
       ) as Save["gear"])
     : emptyGear();
-  const bag = Array.isArray(save.bag) ? save.bag : [];
+  // Tasks 507/508 + bug502: drop corrupt bag rows (null/string/numeric-id/
+  // non-finite or non-positive qty) in order; valid rows unchanged.
+  const bag = Array.isArray(save.bag)
+    ? save.bag.filter(
+        (row) => plainRecord(row) && typeof row.id === "string" && typeof row.qty === "number" && Number.isFinite(row.qty) && row.qty > 0,
+      )
+    : [];
+  // Legacy saves already past scene 91 never replay newly wired 89/90.
+  if (flags.act3_s091_done) { flags.act3_s089_done = true; flags.act3_s090_done = true; }
   const dreamPool = "dreamPool" in save ? save.dreamPool : null;
   let dreamRun = migrateRun(save.dreamRun);
   // Affinity -500..+500 (save v2): a Grok save (v1, -20..100) moves over once (affinity.ts migrateAffinity).
@@ -370,8 +378,15 @@ export function normalizeSave(save: Save): Save {
           (j) => plainRecord(j) && typeof j.id === "string" && typeof j.title === "string" && typeof j.body === "string",
         )
       : [],
-    dreamCoins: save.dreamCoins ?? 0,
-    dreamStones: save.dreamStones ?? 0,
+    // Tasks 508/bug502: non-finite scalars coerce to fresh-save defaults.
+    day: Math.max(1, Math.floor(finiteOr(save.day, 1))),
+    money: Math.max(0, finiteOr(save.money, 42)),
+    xp: Math.max(0, finiteOr(save.xp, 0)),
+    stones: Math.max(0, finiteOr(save.stones, 0)),
+    energy: Math.max(0, Math.min(100, finiteOr(save.energy, 100))),
+    scene: (["bronzeville","basement","store","theater","laundry","cafe","argyle","track","wells","edgewater","crossroads","factory","city","train","dungeon"] as const).includes(save.scene) ? save.scene : "basement",
+    dreamCoins: Math.max(0, finiteOr(save.dreamCoins, 0)),
+    dreamStones: Math.max(0, finiteOr(save.dreamStones, 0)),
     mark: save.mark ?? null,
     dreamRun,
     soulGate: Boolean(save.soulGate),
@@ -380,7 +395,7 @@ export function normalizeSave(save: Save): Save {
     gear,
     bag,
     dreamPool,
-    play_seconds: Math.max(0, Math.floor(save.play_seconds ?? 0)),
+    play_seconds: Math.max(0, Math.floor(finiteOr(save.play_seconds, 0))),
     walkedCollectors: Array.isArray(save.walkedCollectors) && save.walkedCollectors.length ? save.walkedCollectors.filter((x) => typeof x === "string") : ["south-0"],
     giftLastDay: normalizeGiftLastDay(save.giftLastDay),
     phoneRead: save.phoneRead && typeof save.phoneRead === "object"
@@ -1747,10 +1762,10 @@ const homeWhen = (node: string, prereq: (s: Save) => boolean) => (s: Save) =>
 type StoryTriggerDef = { n: number; id: string; node: string; when: (s: Save) => boolean };
 const pad3 = (n: number) => String(n).padStart(3, "0");
 const act3When = (n: number) => (s: Save) =>
-  Boolean(s.flags[n === 78 ? "act2_s077_done" : n === 85 ? "act3_s084_done" : n === 91 ? "act3_s088_done" : `act3_s${pad3(n - 1)}_done`]) &&
+  Boolean(s.flags[n === 78 ? "act2_s077_done" : n === 85 ? "act3_s084_done" : `act3_s${pad3(n - 1)}_done`]) && // 88->89->90->91 (batch7 511)
   (n !== 85 || Boolean(s.flags.act3_s082_done)) && !s.flags[`act3_s${pad3(n)}_done`];
 const STORY_TRIGGERS: StoryTriggerDef[] = [
-  ...([78, 79, 80, 81, 82, 85, 86, 87, 88, 91, 92, 96, 97, 98, 99, 100] as const).map((n) => ({
+  ...([78, 79, 80, 81, 82, 85, 86, 87, 88, 89, 90, 91, 92, 96, 97, 98, 99, 100] as const).map((n) => ({
     n, id: `act3-s${pad3(n)}`, node: `act3_s${pad3(n)}`, when: act3When(n),
   })),
   { n: 84, id: "act3-s084", node: "act3_s084", when: (s: Save) => Boolean(s.flags.act3_s082_done) && homeResolved(s, "amber_home") && !s.flags.act3_s084_done },

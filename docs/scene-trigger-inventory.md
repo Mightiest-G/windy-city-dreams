@@ -13,8 +13,9 @@ exists. Labels are canon title + scene number.
 
 Pre-321 A9/A10: shared Act IV–V sections collapsed to one chain each, so
 covered GAP scenes (102, 104, 106–109, 111, 112, 117–119, 127, 161, 163,
-164) no longer have triggers. Counts: 108 triggers;
-78 moved out of the basement, 18 canon-basement,
+164) no longer have triggers. Batch7 tasks 509-511 wired 89/90
+(laundry). Counts: 110 triggers;
+80 moved out of the basement, 18 canon-basement,
 12 basement-fallback (30 stay in the basement).
 
 | Scene | Trigger id | Pre-move scene | Pre-move coords | Post-move place | Post-move coords | Canon title |
@@ -29,6 +30,8 @@ covered GAP scenes (102, 104, 106–109, 111, 112, 117–119, 127, 161, 163,
 | 86 | act3-s086 | basement | (0, 0.6) | basement | (0, 0.6) | Alex's bedroom — Falling asleep |
 | 87 | act3-s087 | basement | (0, 0.6) | theater | (1.8, -0.6) | Riley's place — Reviewing her vlog |
 | 88 | act3-s088 | basement | (0, 0.6) | cafe | (-1.8, -0.6) | Amber's place — Product review |
+| 89 | act3-s089 | basement | (0, 0.6) | laundry | (-2.2, -0.4) | Lily's apartment — Movie night |
+| 90 | act3-s090 | basement | (0, 0.6) | laundry | (-2.2, -0.4) | Lily's apartment — Growing emotional closeness |
 | 91 | act3-s091 | basement | (0, 0.6) | track | (-1.8, -0.6) | Jess's Olympic tryout venue — Jess competes |
 | 92 | act3-s092 | basement | (0, 0.6) | track | (-1.8, -0.6) | Outside the arena — Jess celebrates |
 | 94 | act3-s094 | wells | (1.8, -0.6) | wells | (1.8, -0.6) | Sarah's bedroom — Sarah reveals her past |

@@ -97,21 +97,23 @@ From `docs/pending-gabriel-decisions.md`, still open after this slice:
 ## 500 — Final slice record
 
 - Build tag: `rc32-tasks481-500`.
-- Suites: gold-master gate green — tsc clean; new slice
-  `scripts/batch6-tasks481-500.test.mjs` 20/20; npm test 647 pass /
-  0 skip / 0 fail script tests + 55/55 TS (local GLBs present;
-  clean-box 643 pass / 4 skip expected); Anya BT 54 pass / 0 fail /
-  2 todo (todo reported separately); Riley BT 37/37; dec19 locks 9/9;
-  `node scripts/release-check.mjs --run` all steps passed
-  (check:auth indeterminate exit 2, no dev server — reported, not
-  failed); Cloudflare dist 8,232,431 bytes, .output 8,283,090 bytes,
-  0 GLBs and 0 mp3/wav/ogg in either, rc32 tag baked in; online
-  publish smoke all checks pass (109 BGM/SFX R2 HEAD 200).
-- Remaining GAP scenes (27, `scripts/reachability-report.mjs`
-  `GAP_SCENES`, aligned with the GM388 open index in
-  `docs/story-review-queue.md`): 89, 90, 102, 104, 106, 107, 108, 109,
-  111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179,
-  183, 186, 188, 190, 209. Documented unwired (no node): 24, 35, 37.
+- Suites (corrected task 505, clean-box at 41e5092): tsc clean; new
+  slice `scripts/batch6-tasks481-500.test.mjs` 20/20; npm test 642
+  pass / 4 skip / 1 fail script tests (bug466 CI workflow ENOENT;
+  TS block did not run under npm test, direct run 55/55); Anya BT
+  54 pass / 0 fail / 2 todo (todo reported separately); Riley BT
+  37/37; dec19 locks 9/9; `node scripts/release-check.mjs --run`
+  exit 1 at the npm test step (CI failure recorded; check:auth
+  indeterminate exit 2, no dev server — reported, not failed);
+  Cloudflare dist 8,236,713 bytes, .output 8,291,468 bytes, 0 GLBs
+  and 0 mp3/wav/ogg in either, rc32 tag baked in; online publish
+  smoke all checks pass (109 BGM/SFX R2 HEAD 200).
+- Remaining GAP scenes (25 after 89/90 wired batch7 509-511,
+  `scripts/reachability-report.mjs` `GAP_SCENES`, aligned with the
+  GM388 open index in `docs/story-review-queue.md`): 102, 104, 106,
+  107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163,
+  164, 171, 172, 179, 183, 186, 188, 190, 209. Documented unwired
+  (no node): 24, 35, 37.
 - Owner decisions still open: the 498 list above, undecided.
 - Held items unchanged: `PARKS_SAMPLE_ON=false`, WCD-2780 unplaced,
   Alex shoulder R2 upload pending, gift economy and ending thresholds

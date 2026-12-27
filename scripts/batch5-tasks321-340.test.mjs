@@ -35,7 +35,7 @@ const { BUILD_TAG } = await import("../src/game/build.ts");
 const { useGame } = await import("../src/game/store.ts");
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const pad = (n) => String(n).padStart(3, "0");
-const GAP = [89, 90, 102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
+const GAP = [102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209];
 const HOME = { 83: "amber", 93: "sarah", 134: "lily", 166: "jess" };
 const SEQ = Array.from({ length: 216 - 78 + 1 }, (_, i) => 78 + i).filter((n) => !GAP.includes(n));
 const actOfN = (n) => n <= 100 ? 3 : n <= 119 ? 4 : n <= 164 ? 5 : n <= 172 ? 6 : n <= 190 ? 7 : 8;
@@ -351,10 +351,10 @@ test("302/GM304 full walk from newGame 1-216 + Act IX/X chain; log session-only 
 });
 
 test("340 build tag + docs counts", () => {
-  assert.equal(BUILD_TAG, "rc32-tasks481-500");
-  assert.ok(read("README.md").includes("rc32-tasks481-500"));
+  assert.equal(BUILD_TAG, "rc33-tasks501-520");
+  assert.ok(read("README.md").includes("rc33-tasks501-520"));
   const notes = read("docs/batch2-release-notes.md");
   assert.ok(notes.includes("463 pass /\n4 skip / 0 fail") || notes.includes("463 pass / 4 skip / 0 fail"), "rc23 bot counts");
   assert.ok(notes.includes("rc24-tasks321-340"));
-  assert.ok(read("docs/scene-trigger-inventory.md").includes("108 triggers"));
+  assert.ok(read("docs/scene-trigger-inventory.md").includes("110 triggers"));
 });

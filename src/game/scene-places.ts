@@ -2,7 +2,7 @@
 // Part 3, scenes 78-216) -> existing playable SceneId, or "basement-fallback"
 // where no matching place exists (trigger stays in the basement, relabelled).
 // No new prose: titles are copied from the Part 3 table. GAP scenes
-// (89, 90, 102, 104, 106-109, 111, 112, 117-119, 127, 151, 154, 161, 163,
+// (102, 104, 106-109, 111, 112, 117-119, 127, 151, 154, 161, 163,
 // 164, 171, 172, 179, 183, 186, 188, 190, 209) have no entry.
 // Home gates keep their existing places: 83 cafe, 93 wells, 134 laundry,
 // 166 track. Act IV 101-119 and nightmares 178-189 are dream-side
@@ -24,6 +24,8 @@ export const SCENE_PLACES: Readonly<Record<number, ScenePlaceRow>> = {
   86: { title: "Alex's bedroom — Falling asleep", place: "basement" },
   87: { title: "Riley's place — Reviewing her vlog", place: "theater" },
   88: { title: "Amber's place — Product review", place: "cafe" },
+  89: { title: "Lily's apartment — Movie night", place: "laundry" },
+  90: { title: "Lily's apartment — Growing emotional closeness", place: "laundry" },
   91: { title: "Jess's Olympic tryout venue — Jess competes", place: "track" },
   92: { title: "Outside the arena — Jess celebrates", place: "track" },
   93: { title: "Sarah's house — Celebration", place: "wells" },

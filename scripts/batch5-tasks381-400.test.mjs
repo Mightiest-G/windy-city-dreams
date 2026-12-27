@@ -178,7 +178,7 @@ test("388 story review queue: consolidated open GAP + pending index with scene n
   const index = queue.slice(queue.indexOf("## Open index (GM388")).replace(/\s+/g, " ");
   assert.ok(index.includes(REACH.GAP_SCENES.join(", ")), "full GAP list in index");
   for (const s of ["89, 90", "24, 35, 37", "219, 220, 221", "283, 284, 285", "43, 44, 45",
-    "263 wired / 25 GAP-covered /", "0 unreachable", "Dreamstones", "difficulty",
+    "265 wired / 25 GAP-covered /", "0 unreachable", "Dreamstones", "difficulty",
     "Alex shoulder", "PARKS_SAMPLE_ON", "WCD-2780"])
     assert.ok(index.includes(s), `index lists ${s}`);
 });
@@ -194,10 +194,10 @@ test("389 manifest Wired column stays in sync with GROK_SCENES", () => {
     REACH.GAP_SCENES.filter((n) => n >= 78 && n <= 216), "unwired rows are exactly the GAP scenes");
 });
 
-test("390/392 README build tag + test commands; BUILD_TAG rc32-tasks481-500", () => {
-  assert.equal(BUILD_TAG, "rc32-tasks481-500");
+test("390/392 README build tag + test commands; BUILD_TAG rc33-tasks501-520", () => {
+  assert.equal(BUILD_TAG, "rc33-tasks501-520");
   const readme = read("README.md");
-  assert.ok(readme.includes("Build tag: `rc32-tasks481-500`"));
+  assert.ok(readme.includes("Build tag: `rc33-tasks501-520`"));
   for (const cmd of ["npm test", "node scripts/release-check.mjs --run", "node scripts/perf-baseline.mjs",
     "node scripts/reachability-report.mjs", "npm run smoke", "npm run typecheck"])
     assert.ok(readme.includes(cmd), `README lists ${cmd}`);

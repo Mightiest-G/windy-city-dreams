@@ -95,7 +95,7 @@ export function bronzevilleAllowed(hostname: string): boolean {
  */
 export function bronzevilleServer404(pathname: string, hostname: string): boolean {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  return path === "/bronzeville" && !bronzevilleAllowed(hostname);
+  return path.toLowerCase() === "/bronzeville" && !bronzevilleAllowed(hostname); // task 506: case-insensitive
 }
 
 export type StageQuery = {

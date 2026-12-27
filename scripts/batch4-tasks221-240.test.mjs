@@ -15,10 +15,10 @@ const JN = await import("../src/game/journal-notes.ts");
 const SLOTS = await import("../src/game/save-slots.ts");
 const { useGame } = await import("../src/game/store.ts");
 const mk = (flags = {}) => ({ ...C.freshSave(), started: true, day: 6, slot: "afternoon", flags });
-const WIRED = [78,79,80,81,82,84,85,86,87,88,91,92,94,95,96,97,98,99,100];
+const WIRED = [78,79,80,81,82,84,85,86,87,88,89,90,91,92,94,95,96,97,98,99,100];
 const pad = (n) => String(n).padStart(3, "0");
 
-test("221-233 Act III 85-100 wired verbatim; 89/90 unsplit GAP, no nodes", () => {
+test("221-233 Act III 85-100 wired verbatim; 89/90 wired batch7 509-511", () => {
   assert.deepEqual(A.ACT3_SCENES.map((s) => s.scene), WIRED);
   for (const s of A.ACT3_SCENES) {
     M.assertVerbatim(s.scene, s.lines);
@@ -26,7 +26,7 @@ test("221-233 Act III 85-100 wired verbatim; 89/90 unsplit GAP, no nodes", () =>
     assert.equal(s.terminalFlag, `act3_s${pad(s.scene)}_done`);
     assert.ok(s.lines.length > 0 && s.lines.every((l) => l.text.trim()), `scene ${s.scene}`);
   }
-  assert.equal(C.LINES.act3_s089, undefined); assert.equal(C.LINES.act3_s090, undefined);
+  assert.ok(C.LINES.act3_s089 && C.LINES.act3_s090, "89/90 nodes wired");
   // 88 stops at its assigned range; 89/90 prose not duplicated into it.
   const s88 = A.ACT3_SCENES.find((s) => s.scene === 88);
   assert.ok(s88.lines.every((l) => l.srcLine <= 3734));
@@ -49,7 +49,9 @@ test("235/240 triggers in story order; 84 needs 82+83; 94 pass-only; 95 after tu
   assert.ok(!live("basement", { amber_home_done: true }).includes("act3-s084"), "bug223: 84 before 82");
   assert.ok(live("basement", { amber_home_done: true, act3_s082_done: true }).includes("act3-s084"));
   assert.ok(live("basement", { amber_home_turnaway: true, act3_s082_done: true }).includes("act3-s084"), "83 turn-away still opens 84");
-  assert.ok(live("track", { act3_s088_done: true }).includes("act3-s091"), "91 follows 88 (89/90 GAP)");
+  assert.ok(live("laundry", { act3_s088_done: true }).includes("act3-s089"), "89 follows 88");
+  assert.ok(!live("track", { act3_s088_done: true }).includes("act3-s091"), "91 waits for 89/90");
+  assert.ok(live("track", { act3_s088_done: true, act3_s089_done: true, act3_s090_done: true }).includes("act3-s091"), "91 follows 90");
   assert.ok(!live("wells", { act3_s091_done: true }).includes("sarah-home"));
   assert.ok(live("wells", { act3_s092_done: true }).includes("sarah-home"));
   assert.ok(!live("wells", { sarah_home_turnaway: true, sarah_home_done: true }).includes("act3-s094"), "94 skipped on turn-away");

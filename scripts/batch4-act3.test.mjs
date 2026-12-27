@@ -69,7 +69,7 @@ test("213: verbatim checker accepts quote-normalized canon, rejects invention", 
 });
 
 test("214-219: ACT3_SCENES data is verbatim, complete, and integration-ready", () => {
-  assert.deepEqual(A.ACT3_SCENES.map((s) => s.scene), [78,79,80,81,82,84,85,86,87,88,91,92,94,95,96,97,98,99,100]); // 89/90 GAP
+  assert.deepEqual(A.ACT3_SCENES.map((s) => s.scene), [78,79,80,81,82,84,85,86,87,88,89,90,91,92,94,95,96,97,98,99,100]); // 89/90 wired batch7 509-511
   // Exact GROK_SCENES mapping for the parent to add in scenes.ts.
   assert.deepEqual(
     Object.fromEntries(A.ACT3_SCENES.map((s) => [s.nodeId, s.scene])),
@@ -95,7 +95,7 @@ test("214-219: ACT3_SCENES data is verbatim, complete, and integration-ready", (
 
 test("220: buildAct3Lines chains walk to terminal Continue + done flag only", () => {
   const lines = A.buildAct3Lines();
-  assert.equal(Object.keys(lines).length, 143);
+  assert.equal(Object.keys(lines).length, 154); // +11 nodes for 89/90 (batch7 509-510)
   for (const scene of A.ACT3_SCENES) {
     const walked = [];
     for (let id = scene.nodeId; id; id = lines[id].next) {

@@ -237,11 +237,11 @@ test("372/373 reachability report + GAP list with approved approximate splits", 
   assert.equal(rows.length, 293);
   const summary = REACH.reachabilitySummary(rows);
   assert.equal(summary.unreachable, 0, JSON.stringify(summary));
-  assert.equal(summary.wired, 263);
+  assert.equal(summary.wired, 265); // 89/90 wired batch7 509-511
   assert.equal(summary.gapCovered + summary.gapUnwired, GAP.length);
-  assert.deepEqual(GAP, [89, 90, 102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209]);
-  for (const n of GAP.filter((x) => x !== 89 && x !== 90)) assert.ok(REACH.gapCoveredBy(n), `${n} covered by a chain`);
-  assert.equal(REACH.gapCoveredBy(89), null, "89/90 shared range documented unwired");
+  assert.deepEqual(GAP, [102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209]);
+  for (const n of GAP) assert.ok(REACH.gapCoveredBy(n), `${n} covered by a chain`);
+  assert.ok(!GAP.includes(89) && !GAP.includes(90), "89/90 wired, no longer GAP");
   const out = execFileSync("node", ["scripts/reachability-report.mjs"], { encoding: "utf8" });
   assert.ok(out.includes("summary") && out.includes('"total":293'), "372 script prints report");
   assert.ok(read("docs/gabriel-approvals-20261226.md").includes("GAP approximate splits approved"));
@@ -378,7 +378,7 @@ test("379 determinism: happy-path simulation twice, identical scene order + flag
   assert.deepEqual(a.save.affinity, b.save.affinity);
 });
 
-test("380 build tag rc32-tasks481-500", () => {
-  assert.equal(BUILD_TAG, "rc32-tasks481-500");
-  assert.ok(read("README.md").includes("rc32-tasks481-500"));
+test("380 build tag rc33-tasks501-520", () => {
+  assert.equal(BUILD_TAG, "rc33-tasks501-520");
+  assert.ok(read("README.md").includes("rc33-tasks501-520"));
 });

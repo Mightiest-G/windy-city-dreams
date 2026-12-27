@@ -443,14 +443,15 @@ as open below; see `docs/gabriel-approvals-20261226.md`.
   2026-12-26 (prose plays inside the chain; split point is the review
   item): 102, 104, 106, 107, 108, 109, 111, 112, 117, 118, 119, 127,
   151, 154, 161, 163, 164, 171, 172, 179, 183, 186, 188, 190, 209.
-- GAP shared prose, unwired (89/90 Lily movie night / growing closeness
-  share L3737-L3767, approximate split ~L3752 approved, still unwired):
-  89, 90.
+- Scenes 89, 90 (Lily movie night / growing closeness, shared prose
+  L3737-L3767) wired batch7 tasks 509-511 at the approved approximate
+  split ~L3752 (89: L3737-L3751, 90: L3752-L3767), verbatim, play
+  order 88 -> 89 -> 90 -> 91; no longer GAP.
 - Documented unwired, no dialogue node exists: 24, 35, 37.
-- Full GAP list (27): 89, 90, 102, 104, 106, 107, 108, 109, 111, 112,
+- Full GAP list (25): 102, 104, 106, 107, 108, 109, 111, 112,
   117, 118, 119, 127, 151, 154, 161, 163, 164, 171, 172, 179, 183, 186,
-  188, 190, 209. Reachability at rc27: 263 wired / 25 GAP-covered /
-  2 GAP shared-prose unwired / 3 documented unwired / 0 unreachable
+  188, 190, 209. Reachability at rc33: 265 wired / 25 GAP-covered /
+  3 documented unwired / 0 unreachable
   of 293 (`node scripts/reachability-report.mjs`).
 
 ### Pending story entries by scene
