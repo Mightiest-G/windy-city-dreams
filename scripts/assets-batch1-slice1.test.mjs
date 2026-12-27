@@ -1,4 +1,4 @@
-// Assets Batch 1 slice 1 (tasks 1-20, rc48-assets41-60): meshopt+WebP
+// Assets Batch 1 slice 1 (tasks 1-20, rc49-assets61-80): meshopt+WebP
 // instead of KTX2 (no KTX2Loader in the game; drei useGLTF enables Meshopt
 // by default — Alex precedent). Guards the holds this slice must not break:
 // WCD-2780 absolutely held (slot url/sha256 null, absent from the asset
@@ -16,8 +16,8 @@ const RC = await import("./release-check.mjs");
 const root = new URL("../", import.meta.url).pathname;
 const read = (p) => readFileSync(join(root, p), "utf8");
 
-test("build tag is rc48-assets41-60", () => {
-  assert.equal(BUILD_TAG, "rc48-assets41-60");
+test("build tag is rc49-assets61-80", () => {
+  assert.equal(BUILD_TAG, "rc49-assets61-80");
 });
 
 test("WCD-2780 held: slot url/sha256 null, absent from catalogue and parks sample", () => {
