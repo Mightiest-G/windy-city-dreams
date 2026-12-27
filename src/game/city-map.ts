@@ -1,10 +1,11 @@
 /** City map data (tasks 41-45, city-map.md): zooms, locks, pins, fog, travel. */
 import { DISTRICTS } from "./content";
-import { HOODS, NINE, taxiFare, type DistrictId, type Hood } from "./neighborhoods";
+import { HOODS, NINE, busFare, taxiFare, trainFare, type DistrictId, type Hood } from "./neighborhoods";
 import type { Save } from "./types";
 
 export type MapZoom = 0 | 1 | 2;
 export const HOME_STATIONS = ["Sox-35th", "35th-Bronzeville-IIT"] as const;
+/** Bus base fare; the charged fare scales with distance (neighborhoods.ts busFare). */
 export const BUS_FARE = 3;
 
 export function districtLock(id: DistrictId, save: Save): { locked: boolean; reason: string } {
@@ -36,14 +37,17 @@ export function withWalked(save: Save, hoodId: string): Save {
   return { ...save, walkedCollectors: [...set, hoodId] };
 }
 export type TravelOption = { how: "walk" | "ride" | "bus" | "taxi"; label: string; cost: number; disabled: boolean; station?: string };
+/** Paid tiers cheapest-first: bus < L train < Uber/taxi, all distance-scaled. Walk stays free. */
 export function travelOptions(save: Save, hood: Hood, origin: { x: number; z: number }): TravelOption[] {
-  const fare = taxiFare(origin.x, origin.z, hood);
+  const bus = busFare(origin.x, origin.z, hood);
+  const train = trainFare(origin.x, origin.z, hood);
+  const taxi = taxiFare(origin.x, origin.z, hood);
   const opts: TravelOption[] = [{ how: "walk", label: "Walk · free", cost: 0, disabled: false }];
+  opts.push({ how: "bus", label: `Bus $${bus}`, cost: bus, disabled: save.money < bus });
   if (hood.district === "south") {
-    for (const st of HOME_STATIONS) opts.push({ how: "ride", label: `L · ${st} · free`, cost: 0, disabled: false, station: st });
-  } else opts.push({ how: "ride", label: "L · free", cost: 0, disabled: false });
-  opts.push({ how: "bus", label: `Bus $${BUS_FARE}`, cost: BUS_FARE, disabled: save.money < BUS_FARE });
-  opts.push({ how: "taxi", label: `Taxi $${fare}`, cost: fare, disabled: save.money < fare });
+    for (const st of HOME_STATIONS) opts.push({ how: "ride", label: `L · ${st} · $${train}`, cost: train, disabled: save.money < train, station: st });
+  } else opts.push({ how: "ride", label: `L train $${train}`, cost: train, disabled: save.money < train });
+  opts.push({ how: "taxi", label: `Uber/taxi $${taxi}`, cost: taxi, disabled: save.money < taxi });
   return opts;
 }
 export const districtCard = (id: DistrictId) => NINE.find((d) => d.id === id)!;

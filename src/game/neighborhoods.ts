@@ -234,10 +234,29 @@ export function hoodsIn(district: DistrictId): Hood[] {
   return HOODS.filter((h) => h.district === district);
 }
 
+/**
+ * Transport tiers (Gabriel, 2026-12-27): bus cheapest, L train mid-tier,
+ * Uber/taxi most. Every paid fare scales with trip distance, and the
+ * ordering bus < train < Uber/taxi holds at every distance:
+ * bus $3 + $1/20 units, train $6 + $1/10 units,
+ * Uber/taxi $30 + $5/5 units.
+ */
+export type TransportHow = "bus" | "ride" | "taxi";
+export function travelDistance(x: number, z: number, hood: Hood): number {
+  return Math.hypot(hood.x - x, hood.z - z);
+}
+export function busFare(x: number, z: number, hood: Hood): number {
+  return 3 + Math.floor(travelDistance(x, z, hood) / 20);
+}
+export function trainFare(x: number, z: number, hood: Hood): number {
+  return 6 + Math.floor(travelDistance(x, z, hood) / 10);
+}
 /** Thirty dollars, then five more for every short stretch of the compressed city. */
 export function taxiFare(x: number, z: number, hood: Hood): number {
-  const dist = Math.hypot(hood.x - x, hood.z - z);
-  return 30 + Math.floor(dist / 5) * 5;
+  return 30 + Math.floor(travelDistance(x, z, hood) / 5) * 5;
+}
+export function transportFare(how: TransportHow, x: number, z: number, hood: Hood): number {
+  return how === "bus" ? busFare(x, z, hood) : how === "ride" ? trainFare(x, z, hood) : taxiFare(x, z, hood);
 }
 
 export function busOk(hood: Hood): boolean {
@@ -329,7 +348,7 @@ export function hoodLine(id: string, save: Save): Line {
   if (id === "far-north-0" && (save.flags.riley_date || save.flags.riley_date_done)) {
     text = "Uptown theater. Riley wants you in the shot. The door is open.";
   }
-  if (hood.event) text = `${text} Something is already happening. The five-dollar bus stops here.`;
+  if (hood.event) text = `${text} Something is already happening. The bus stops here.`;
   if (job && job.slots.includes(save.slot) && !save.flags[`job_${job.district}_${save.day}`] && (!job.needFlag || save.flags[job.needFlag])) {
     text = `${job.title}. ${job.body}`;
     choices.push({ label: `Take the ${job.title.toLowerCase()}`, effects: jobEffects(job, save.day) });
@@ -358,32 +377,35 @@ export function openDistrictQuests(save: Save): DistrictQuest[] {
   return DISTRICT_QUESTS.filter((quest) => !save.flags[quest.id] && !save.flags[`${quest.id}_done`]);
 }
 
-/** Kept so a taxi receipt can move Amber and Olivia without importing the store. */
+/**
+ * Uber/taxi event arrival (Gabriel, 2026-12-27): arriving by Uber/taxi at
+ * her block/event only moves the women who value luxury/status — Olivia,
+ * Amber, Sarah — and only the woman whose event it is. No global receipt
+ * bump, no bump for plain/event hoods or the other women. Once per woman
+ * per day, through the repeatable-free-source cap (affinity.ts freeGain).
+ */
+export const LUXURY_ARRIVAL_WOMEN: readonly CharacterId[] = ["olivia", "amber", "sarah"];
+export const UBER_ARRIVAL_AFFINITY = 1; // through freeGain, whose per-day cap is also 1
 export function taxiBump(
   save: Save,
-  who?: CharacterId,
+  hood?: Hood,
 ): { affinity: Save["affinity"]; flags: Save["flags"]; freeAffinity: Save["freeAffinity"]; note: string | null } {
   const flags = { ...save.flags };
   const affinity = { ...save.affinity };
   let free = save.freeAffinity;
-  // The taxi gains count as a repeatable free source: capped per woman per day together with tone talk
-  // (Proposal (Bug Triage), pending user; affinity.ts freeGain).
-  const bump = (w: CharacterId, n: number) => {
-    const g = freeGain({ day: save.day, freeAffinity: free }, w, n);
-    free = g.freeAffinity;
-    affinity[w] = clampAffinity(affinity[w] + g.n);
-  };
   let note: string | null = null;
-  if (!flags[`taxi_${save.day}`]) {
-    flags[`taxi_${save.day}`] = true;
-    bump("amber", 2);
-    bump("olivia", 2);
-    note = "The receipt is loud. Amber and Olivia both hear money when it moves.";
-  }
-  if ((who === "amber" || who === "olivia") && !flags[`taxi_${who}_${save.day}`]) {
+  const who = hood?.who;
+  if (who && LUXURY_ARRIVAL_WOMEN.includes(who) && !flags[`taxi_${who}_${save.day}`]) {
     flags[`taxi_${who}_${save.day}`] = true;
-    bump(who, 2);
-    note = who === "amber" ? "Amber clocks the taxi before she clocks you. The fare did some of the talking." : "Olivia notices you did not arrive cheap. She files it. She does not thank you.";
+    const g = freeGain({ day: save.day, freeAffinity: free }, who, UBER_ARRIVAL_AFFINITY);
+    free = g.freeAffinity;
+    affinity[who] = clampAffinity(affinity[who] + g.n);
+    note =
+      who === "amber"
+        ? "Amber clocks the Uber before she clocks you. The fare did some of the talking."
+        : who === "olivia"
+          ? "Olivia notices you did not arrive cheap. She files it. She does not thank you."
+          : "Sarah clocks the Uber at the curb. Arriving like it matters counts with her.";
   }
   return { affinity, flags, freeAffinity: free, note };
 }

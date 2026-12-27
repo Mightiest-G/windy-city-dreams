@@ -392,9 +392,9 @@ test("595-596 pending decisions undecided, PARKS/WCD-2780 held, gifts approved r
 
 // ---------- 597-600: tag, docs, gate composition ----------
 test("597-600 BUILD_TAG/README/release notes agree rc38; gold-master gate composition", () => {
-  assert.equal(BUILD_TAG, "rc40-approvals8-12");
-  assert.match(read("README.md"), /Build tag: `rc40-approvals8-12`/);
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc40-approvals8-12`/);
+  assert.equal(BUILD_TAG, "rc41-transport");
+  assert.match(read("README.md"), /Build tag: `rc41-transport`/);
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc41-transport`/);
   assert.match(read("docs/RELEASE_NOTES.md"), /581-600/);
   assert.match(read("docs/batch2-release-notes.md"), /tasks 581–600 \(rc37-tasks581-600\)/);
   const names = RC.RELEASE_STEPS.map((s) => s.name);
@@ -526,12 +526,18 @@ test("bug587-588 hoodById/hoodsIn/isDreamScene, openJobs/quests/jobEffects/taxiB
     assert.ok(Number.isFinite(money.n) && money.n > 0, `${job.title} pay finite`);
     assert.ok(Number.isFinite(energy.n) && energy.n < 0, `${job.title} energy cost finite`);
   }
-  const bumped = NB.taxiBump(save);
-  assert.ok(bumped.affinity.amber > save.affinity.amber && bumped.affinity.olivia > save.affinity.olivia,
-    "taxi bump moves Amber/Olivia");
+  // 2026-12-27 transport tiers: Uber arrival bump only at a luxury/status
+  // woman's block (Olivia/Amber/Sarah), only her, once per day. No hood = none.
+  const none = NB.taxiBump(save);
+  assert.equal(none.note, null, "no destination, no bump");
+  assert.deepEqual(none.affinity, save.affinity);
+  const amberHood = NB.HOODS.find((h) => h.who === "amber");
+  const bumped = NB.taxiBump(save, amberHood);
+  assert.ok(bumped.affinity.amber > save.affinity.amber, "Uber arrival moves Amber");
+  assert.equal(bumped.affinity.olivia, save.affinity.olivia, "only the destination woman moves");
   assert.ok(bumped.note && !bumped.note.includes("undefined"));
-  const bumpedTwice = NB.taxiBump({ ...save, affinity: bumped.affinity, flags: bumped.flags, freeAffinity: bumped.freeAffinity });
-  assert.equal(bumpedTwice.note, null, "same-day taxi bump does not repeat");
+  const bumpedTwice = NB.taxiBump({ ...save, affinity: bumped.affinity, flags: bumped.flags, freeAffinity: bumped.freeAffinity }, amberHood);
+  assert.equal(bumpedTwice.note, null, "same-day Uber bump does not repeat");
   assert.deepEqual(bumpedTwice.affinity, bumped.affinity);
 });
 

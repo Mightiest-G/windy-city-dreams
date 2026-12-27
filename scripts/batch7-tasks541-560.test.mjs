@@ -247,10 +247,12 @@ test("545 money never below 0: gift, shop buy, bus fare refusals", () => {
   assert.equal(gift.ok, false); assert.equal(gift.save.money, 10);
   assert.equal(SH.buyGear(poor, SH.DREAMAGE_SHOP[0].id).save.dreamCoins, 0);
   const hood = NB.HOODS.find((h) => !h.home);
-  resetStore(mk({}, { money: 2, scene: "bronzeville" }));
+  const home = NB.HOODS.find((h) => h.id === "south-0");
+  const fare = NB.busFare(home.x, home.z, hood); // distance-scaled (2026-12-27 transport tiers)
+  resetStore(mk({}, { money: fare - 1, scene: "bronzeville" }));
   useGame.getState().goHood(hood.id, "bus");
-  assert.equal(useGame.getState().save.money, 2, "short fare refused, money unchanged");
-  resetStore(mk({}, { money: 3, scene: "bronzeville" }));
+  assert.equal(useGame.getState().save.money, fare - 1, "short fare refused, money unchanged");
+  resetStore(mk({}, { money: fare, scene: "bronzeville" }));
   useGame.getState().goHood(hood.id, "bus");
   assert.equal(useGame.getState().save.money, 0, "exact fare lands at 0, never negative");
   const floored = L.applyEffects(mk({}, { money: 5 }), [{ op: "money", n: -99 }]).save;

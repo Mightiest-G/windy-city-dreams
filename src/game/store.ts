@@ -12,7 +12,7 @@ import {
   hoodById,
   isDreamScene,
   taxiBump,
-  taxiFare,
+  transportFare,
   busOk,
 } from "./neighborhoods";
 import {
@@ -1060,23 +1060,27 @@ export const useGame = create<State>()(
           }));
           return;
         }
+        const origin = save.scene === "city" ? { x: sim.x, z: sim.z } : save.scene === "bronzeville" ? (HOODS.find((h) => h.id === "south-0") ?? wardById(save.ward)) : wardById(save.ward);
+        // Transport tiers: bus cheapest, L train mid, Uber/taxi most; all fares scale with distance.
+        const fare = how === "walk" ? 0 : transportFare(how, origin.x, origin.z, hood);
+        if (fare > 0 && save.money < fare) {
+          set({ banner: `Not enough money. That trip costs $${fare}.` });
+          return;
+        }
         if (how === "ride") {
           playSfx("l-train-doors-closing", 0.35, 2);
           place("train", from, ward);
           set((s) => ({
-            save: travelSlotAdvance({ ...save, scene: "train", ward, mark, drive: null }),
+            save: travelSlotAdvance({ ...save, money: save.money - fare, scene: "train", ward, mark, drive: null }),
             mode: "play" as const,
             node: null,
-            banner: `The L toward ${hood.name}. Step off when the doors open.`,
+            banner: `The L toward ${hood.name}. $${fare}. Step off when the doors open.`,
             entryFrom: from,
             hop: s.hop + 1,
           }));
           return;
         }
-        const origin = save.scene === "city" ? { x: sim.x, z: sim.z } : save.scene === "bronzeville" ? (HOODS.find((h) => h.id === "south-0") ?? wardById(save.ward)) : wardById(save.ward);
-        const fare = how === "bus" ? 3 : how === "taxi" ? taxiFare(origin.x, origin.z, hood) : 0;
-        if (fare > 0 && save.money < fare) return;
-        const bump = how === "taxi" ? taxiBump(save, hood.who) : null;
+        const bump = how === "taxi" ? taxiBump(save, hood) : null;
         const next = travelSlotAdvance({
           ...save,
           money: save.money - fare,
@@ -1094,9 +1098,9 @@ export const useGame = create<State>()(
         const banner =
           bump?.note ??
           (how === "bus"
-            ? `The three-dollar bus. ${hood.name}.`
+            ? `Bus to ${hood.name}. $${fare}.`
             : how === "taxi"
-              ? `Taxi to ${hood.name}. $${fare}.`
+              ? `Uber/taxi to ${hood.name}. $${fare}.`
               : `${hood.name}.`);
         set((s) => ({
           save: next,

@@ -1,8 +1,19 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc40-approvals8-12`. Full per-batch history,
+Current build tag: `rc41-transport`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc41-transport (2026-12-27)
+
+Transport tiers (Gabriel): bus cheapest ($3 + $1 per 20 distance units),
+L train mid-tier ($6 + $1 per 10), Uber/taxi most ($30 + $5 per 5); every
+paid fare scales with trip distance, map quote equals charge, each trip
+uses 1 time slot, short fares refused without moving Alex. Arriving by
+Uber/taxi at her block/event gives +1 affinity only to Olivia, Amber, or
+Sarah (luxury/status), only the destination woman, once per woman per
+day; bus/train arrivals and other women get no bump. Approval 14 still
+pending.
 
 ## rc40-approvals8-12 (2026-12-27)
 

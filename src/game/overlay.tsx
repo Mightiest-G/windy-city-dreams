@@ -1283,7 +1283,7 @@ function MapPanel() {
               <p className="mt-2 font-display text-2xl">{picked.name} · {picked.area}</p>
               <p className="mt-1 text-sm text-mute-strong">{picked.blurb}</p>
               <p className="mt-1 text-sm text-mute-strong">{picked.hours} {picked.ground}</p>
-              <p className="mt-1 text-sm">Bus $3 · L free · Taxi by distance from $30 · Every trip uses 1 time slot</p>
+              <p className="mt-1 text-sm">Bus cheapest · L train mid-tier · Uber/taxi most · fares scale with distance · Every trip uses 1 time slot</p>
               <ul className="mt-2 flex flex-col gap-1 text-sm">
                 {storyPin && <li className="font-medium text-amber">{storyPin.label}</li>}
                 {districtPins(selected).map((pin) => <li key={pin.label}>{pin.icon} {pin.label}</li>)}
