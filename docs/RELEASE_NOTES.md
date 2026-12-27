@@ -1,8 +1,12 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc46-assets1-20`. Full per-batch history,
+Current build tag: `rc47-assets21-40`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc47-assets21-40 (Assets Batch 1 slice 2, tasks 21-40)
+
+Meshopt+WebP q80 instead of KTX2 (no KTX2Loader in the game). Diner WCD-1977..1985 + storefronts WCD-2756..2766 optimized and re-uploaded to R2: 20 files 5,316,452 -> 2,812,864 bytes (2,503,588 saved). Validator clean; nodes/meshes/verts/tris/textures preserved, bounds drift <=0.000362m; HEAD 200 + CORS * + download MD5 verified on all 20 keys. WCD-2780 absolutely held (slot url/sha256 null, R2 404); PARKS_SAMPLE_ON=false. Audit: docs/assets-batch1-slice2.md; suite scripts/assets-batch1-slice2.test.mjs.
 
 ## rc46-assets1-20 (Assets Batch 1 slice 1, tasks 1-20)
 

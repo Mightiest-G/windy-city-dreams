@@ -719,8 +719,8 @@ test("GM359 zoom-2 labels are real neighborhood names, no invented Ave/St suffix
 
 // ---- GM360: slice checks ----
 test("GM360 build tag current + README + release notes section", () => {
-  assert.equal(BUILD_TAG, "rc46-assets1-20");
-  assert.ok(read("README.md").includes("rc46-assets1-20"));
+  assert.equal(BUILD_TAG, "rc47-assets21-40");
+  assert.ok(read("README.md").includes("rc47-assets21-40"));
   const notes = read("docs/batch2-release-notes.md");
   assert.ok(notes.includes("rc24-tasks321-340"), "rc24 history kept");
   assert.ok(notes.includes("rc25-tasks341-360"), "rc25 history kept");
