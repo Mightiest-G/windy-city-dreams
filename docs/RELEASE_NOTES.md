@@ -1,8 +1,56 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc42-story521-540`. Full per-batch history,
+Current build tag: `rc43-story541-560`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc43-story541-560 (Story Batch 6 slice 3, tasks 541-560)
+
+Route graph, reachability, soft-locks, turn-away & sleep-expiry and
+endings; full per-task record in `docs/story-batch6-slice3-audit.md`,
+suite `scripts/story-batch6-slice3.test.mjs` (20 tests, one per task).
+No real bug was found and no story line was added or changed (zero
+invented canon prose); the only code change is the build tag. Graph:
+308 wired scene entries, 2,428 reachable nodes of 2,454, 0 broken
+next/choice targets; 26 orphan nodes all documented (16 ambient, 7
+`*_later`, 3 stripped padding), stripped Riley beats absent.
+Reachability over all 293 rows: 265 wired, 25 GAP covered by collapsed
+chains, 3 documented unwired (24/35/37), 0 unreachable, 290 reachable,
+7 home gates. Active scene is unique with its trigger live in exactly
+one place at act boundaries 78/101/120/165/173/191/217/256. Played
+runs through `openTalk`: all-turn-away (Anya 52, Riley 65, home gates
+83/93/134/166, Act VIII 192-214) plays 94 of 114 wired Acts III-VIII
+scenes, skips exactly the 20 documented pass-only follow-ons, and
+reaches Act IX entry and an ending with no soft-lock; all-pass plays
+114/114 including every gate follow-up with no skip or turn-away flag;
+each woman turned away alone leaves the other six women's gates,
+scenes and flags unaffected. Act VIII cascade matrix exact (192 skips
+none -> 193; 193/195/197/201/205/208/214 skip their documented sets ->
+195/197/200/205/207/212/217). Home gates stay closed after reload,
+later scenes and raised affinity; pre-gate old saves are not
+grandfathered. Riley pre-65 optional scenes expire on sleep at
+authored finish-by + 21 grace; mandatory Anya 4 and Riley 31/32/33
+never expire. Sleep, burnout and zero energy at act boundaries clear
+no story flag and advance no scene. Scene 66 (`lily_bench`) does not
+open through Act II or `*_home_done` shortcuts. Act IX/X resume opens
+only the first unfinished scene (217-293 swept), Hold On skips 255 and
+resumes its passage, legacy started Act IX saves resume while
+unstarted ones wait for Act VIII. Scene 286 softened line only when
+both Olivia 197 and 205 turned away. Ending thresholds exact at
+one-below/exact/one-above (TRUE all >= +320, Good >= +290, Bad
+<= -150; SIGMA/LONER/LOSER unchanged); equal-affinity ties pick the
+first-met woman deterministically across reloads. Alexa matrix played
+both branches: Let her go plays 255 and keeps the journal; Hold On
+skips 255, plays the passage, toll once (340 -> 289), journal wiped.
+`playEnding` before the finale marks nothing seen, the gallery lists
+only reached endings, Continue after an ending does not replay the
+finale, and all 25 ending cards show their exact epilogue with no GAP
+notice. All-pass and all-turn-away simulations are deterministic
+across two runs each. Holds unchanged: gifts $25-$150 variety, 1 per
+woman per 5 days, +5; TRUE >= +320, Good >= +290, Bad <= -150;
+PARKS_SAMPLE_ON=false; WCD-2780 held unplaced; pending Gabriel
+decisions untouched; approvals 8-13 as implemented; Alex R2 already
+swapped; approval 14B untouched. Measured rc43: tsc clean; new suite 20/20; npm test local 828 pass / 0 skip / 0 fail script tests + 55/55 TS (clean-box derived 814 pass / 14 skip / 0 fail + 55/55: local minus the 4 GLB-present, bug466 CI-absent, server .output-absent, task 374 prose-absent, and 8 slice-2 prose/pack-absent tests); Cloudflare dist 8,251,692 bytes, .output 8,301,923 bytes, 0 GLB/audio in either, rc43 tag baked in; Anya BT 54 pass / 0 fail / 2 todo; Riley BT 37/37; dec19 locks 9/9; release-check --run exit 0 (check:auth exit 2 reported). Browser QA not run; live site verification follows the push.
 
 ## rc42-story521-540 (Story Batch 6 slice 2, tasks 521-540)
 

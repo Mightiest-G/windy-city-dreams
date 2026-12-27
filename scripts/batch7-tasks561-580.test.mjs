@@ -434,8 +434,8 @@ test("580 slice record + holds: thresholds, PARKS_SAMPLE_ON, WCD-2780, build tag
   assert.equal(SA.PARKS_SAMPLE_ON, false);
   assert.equal(SA.HOTDOG_2780_SLOT.url, null);
   assert.equal(SA.HOTDOG_2780_SLOT.sha256, null);
-  assert.match(read("src/game/build.ts"), /rc42-story521-540/);
-  assert.match(read("README.md"), /Build tag: `rc42-story521-540`/);
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc42-story521-540`/);
+  assert.match(read("src/game/build.ts"), /rc43-story541-560/);
+  assert.match(read("README.md"), /Build tag: `rc43-story541-560`/);
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc43-story541-560`/);
   assert.match(read("docs/RELEASE_NOTES.md"), /561-580/);
 });
