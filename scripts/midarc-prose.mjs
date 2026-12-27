@@ -90,19 +90,20 @@ export const SPEAKER_OVERRIDES = {
   // names the speaker (Lily/Olivia/man/Mom in 139-145, guards, Stefan, coach,
   // receptionist, message senders in 177, Alexa interjections in nightmares).
   138: { 5273: "Lily" },
-  139: { 5420: "Lily", 5429: "Lily", 5435: "Lily", 5441: "Alex", 5450: "Alexa" },
+  139: { 5420: "Lily", 5429: "Lily", 5435: "Lily", 5441: "Alex", 5450: "Alexa", 5456: "Alexa" },
   141: { 5489: "Lily", 5498: "Alex", 5513: "Man", 5516: "Olivia" },
-  142: { 5519: "Alex", 5525: "Olivia", 5528: "Alex", 5531: "Olivia", 5543: "Man", 5552: "Lily", 5558: "Lily", 5564: "Lily", 5570: "Lily", 5576: "Lily", 5582: "Lily", 5591: "Lily", 5597: "Mom", 5603: "Mom", 5609: "Lily" },
+  142: { 5519: "Alex", 5525: "Olivia", 5528: "Alex", 5531: "Olivia", 5543: "Man", 5552: "Lily", 5558: "Lily", 5564: "Lily", 5570: "Lily", 5576: "Lily", 5582: "Lily", 5591: "Lily", 5597: "Mom", 5600: "Lily", 5603: "Mom", 5609: "Lily" },
   143: { 5624: "Alex", 5636: "Lily" },
-  145: { 5687: "Amber" },
+  145: { 5654: "Amber", 5657: "Amber", 5660: "Amber", 5687: "Amber" },
   146: { 5828: "Guard", 5834: "Alex", 5846: "Riley" },
   147: { 5861: "Guard" },
   149: { 5888: "Riley", 5894: "Riley" },
   150: { 5912: "Riley", 5921: "Alex", 5924: "Riley", 5930: "Alex", 5951: "Riley", 5963: "Riley" },
   152: { 5984: "Riley", 5987: "Alex", 5990: "Riley", 5996: "Riley", 6014: "Mom", 6020: "Mom" },
   153: { 6038: "Riley", 6050: "Riley", 6056: "Riley", 6059: "Alex", 6062: "Riley", 6068: "Riley", 6074: "Riley", 6080: "Alex", 6083: "Riley" },
-  155: { 6122: "Riley" },
-  156: { 5690: "Amber", 5696: "Amber", 5702: "Amber", 5705: "Alex", 5711: "Amber", 5714: "Alex", 5717: "Amber", 5729: "Amber", 5741: "Amber", 5747: "Amber", 5753: "Amber", 5765: "Amber", 5771: "Riley", 5777: "Amber" },
+  155: { 6113: "Riley", 6119: "Riley", 6122: "Riley" },
+  156: { 5690: "Amber", 5696: "Amber", 5702: "Amber", 5705: "Alex", 5711: "Amber", 5714: "Alex", 5717: "Amber", 5723: "Amber", 5726: "Alex", 5729: "Amber", 5741: "Amber", 5747: "Amber", 5753: "Amber", 5759: "Amber", 5765: "Amber", 5771: "Riley", 5777: "Amber" },
+  157: { 5792: "Riley", 5804: "Riley" },
   158: { 6140: "Anya", 6146: "Anya" },
   159: { 6158: "Anya", 6167: "Anya", 6170: "Alex", 6173: "Anya", 6182: "Stefan", 6188: "Stefan", 6191: "Anya", 6197: "Stefan" },
   160: { 6215: "Anya", 6221: "Anya", 6224: "Alex" },
@@ -116,15 +117,37 @@ export const SPEAKER_OVERRIDES = {
   170: { 6566: "Jess" },
   173: { 6596: "Sarah", 6602: "Sarah", 6605: "Sarah", 6611: "Sarah", 6614: "Sarah", 6620: "Sarah", 6626: "Sarah", 6632: "Sarah" },
   175: { 6662: "Sarah", 6668: "Sarah" },
-  176: { 6683: "Sarah", 6692: "Alex", 6695: "Sarah", 6701: "Sarah", 6713: "Sarah" },
+  176: { 6683: "Sarah", 6689: "Sarah", 6692: "Alex", 6695: "Sarah", 6701: "Sarah", 6713: "Sarah" },
   177: { 6740: "Riley", 6749: "Anya", 6758: "Sarah" },
-  178: { 6785: "Alexa" },
+  178: { 6785: "Alexa", 6791: "Alexa" },
   180: { 6806: "Alexa", 6824: "Riley", 6836: "Riley", 6842: "Alexa" },
   181: { 6857: "Anya", 6866: "Anya", 6872: "Alexa", 6881: "Alexa" },
   182: { 6893: "Amber", 6896: "Amber", 6902: "Amber", 6911: "Amber", 6917: "Alexa", 6923: "Amber", 6929: "Amber", 6938: "Amber" },
   184: { 6953: "Lily", 6959: "Lily", 6965: "Lily", 6971: "Lily", 6977: "Lily" },
   185: { 6992: "Jess", 6998: "Jess", 7004: "Jess", 7016: "Alexa", 7025: "Jess", 7034: "Jess", 7040: "Jess" },
   187: { 7052: "Sarah", 7061: "Sarah", 7067: "Sarah", 7070: "Alex", 7073: "Sarah", 7082: "Sarah", 7085: "Alex", 7088: "Sarah", 7094: "Sarah", 7097: "Alex", 7106: "Sarah" },
+  // GM 281-300 Act VIII context pins: narration+quote paragraphs whose
+  // dialogue tag / named subject decides the speaker (Riley/Sarah/Olivia/
+  // Amber/Anya/Lily beats, Alexa in 201, the benefactor in 199, Olivia in
+  // 207 where the focus column is blank).
+  194: { 7211: "Riley", 7217: "Riley", 7226: "Riley", 7232: "Riley", 7244: "Riley" },
+  195: { 7265: "Sarah", 7271: "Sarah", 7277: "Sarah", 7283: "Sarah", 7289: "Sarah", 7292: "Alex", 7295: "Sarah" },
+  196: { 7304: "Sarah", 7310: "Sarah", 7316: "Sarah", 7322: "Sarah" },
+  197: { 7343: "Olivia", 7355: "Olivia" },
+  198: { 7361: "Olivia", 7367: "Olivia", 7376: "Olivia" },
+  199: { 7385: "Alex", 7388: "Man", 7391: "Olivia", 7403: "Olivia" },
+  201: { 7421: "Alexa", 7439: "Amber", 7451: "Amber", 7457: "Amber", 7463: "Amber" },
+  202: { 7472: "Amber", 7478: "Amber", 7481: "Alex", 7487: "Amber" },
+  203: { 7606: "Riley" },
+  204: { 7786: "Amber", 7798: "Riley", 7807: "Alex", 7810: "Amber", 7816: "Riley", 7819: "Amber", 7825: "Riley", 7828: "Amber" },
+  205: { 7849: "Olivia", 7864: "Olivia", 7870: "Olivia" },
+  206: { 7876: "Olivia" },
+  207: { 7894: "Olivia", 7900: "Olivia", 7903: "Olivia" },
+  208: { 7921: "Anya" },
+  211: { 7942: "Amber", 7948: "Riley", 7954: "Amber", 7957: "Anya", 7960: "Riley", 7963: "Anya", 7966: "Amber" },
+  212: { 7984: "Alexa" },
+  214: { 8008: "Lily", 8014: "Lily", 8020: "Alex", 8029: "Lily", 8035: "Lily", 8047: "Lily", 8053: "Lily", 8059: "Lily" },
+  216: { 8086: "Lily", 8092: "Lily" },
   189: { 7118: "Alexa", 7124: "Olivia", 7130: "Olivia", 7133: "Alex", 7136: "Olivia", 7145: "Olivia", 7148: "Alex", 7151: "Olivia", 7154: "Alex", 7157: "Olivia", 7160: "Alex", 7163: "Olivia", 7169: "Alex", 7175: "Olivia", 7181: "Alexa" },
 };
 
@@ -197,6 +220,10 @@ export function rowsForScene(scene, opts = {}) {
   return proseForScene(scene).map(({ srcLine, text }) => {
     const explicit = text.match(EXPLICIT_RE);
     if (explicit) return { speaker: explicit[1], text: explicit[2], srcLine };
+    // Context pin wins even without quotation marks (e.g. scene 145 text
+    // messages "Amber: Please, Alex..." L5654-L5660, bug283).
+    if (overrides[srcLine] && !QUOTE_RE.test(text))
+      return { speaker: overrides[srcLine], text, srcLine };
     if (!QUOTE_RE.test(text)) return { speaker: "Alex", text, srcLine };
     // Narration paragraph that merely quotes a label/word (nameplate "CEO",
     // the word "Love") is Alex narrating, not a dialogue turn (241-260).

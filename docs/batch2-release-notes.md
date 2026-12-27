@@ -36,3 +36,33 @@ See docs/pending-gabriel-decisions.md + docs/story-review-queue.md:
 Hold On prose, per-woman epilogues, scene 65, ADAPTED lines, finish-by days,
 special-ending thresholds, dream floor counts, 43–45 IDs, Gift price
 ($25 proposal, not wired), home-gate wheels/pop-ups, Acts III–VIII wiring.
+
+## Batch #4 tasks 201–300 (rc22-tasks281-300)
+
+Build tag `rc22-tasks281-300`. Slices: 201-220 turn-away/home-pass fixes +
+Act III 78-84; 221-240 Act III remainder (89/90 GAP); 241-260 Act IV +
+Act V 120-135; 261-280 Act V remainder + Acts VI-VII, legacy home-pass
+guard; 281-300 bug281-286 gate/speaker fixes + Act VIII 191-216 wired
+verbatim (`act8.gen.ts`, 25 chains / 217 lines; 208/209 shared, 209 GAP;
+192 placed in scene-number order), Act IX entry moved to after scene 216
+(legacy bridge is re-entry only for saves that already started Act IX —
+no Act VIII skip for new saves), journal/bonds for Act VIII,
+conversation-log headers, save round-trip, mandatory-chain graph test,
+`scripts/release-check.mjs` (GM298; `--run` executes tsc, npm test,
+cloudflare_pages build, publish smoke, Anya BT, Riley BT, lock
+regression, then checks .output < 10 MB and 0 GLBs), manifest wired
+column regenerated from GROK_SCENES (GDD vs batch3 act-range discrepancy
+flagged in `docs/act3-8-manifest.md`, not resolved).
+
+GAP scenes left unwired (shared unmarked prose sections, one chain on the
+first scene, no duplicated lines): 89, 90, 151, 154, 171, 172, 179, 183,
+186, 188, 190, 209. Olivia 205/206 turn-away text does not exist and was
+not invented; both scenes play verbatim in order until Story Editor
+rules. Unassigned prose L7499-L7576, L7621, L7627-L7765 stays unwired.
+Detail: `docs/story-review-queue.md` Act VIII section.
+
+Measured at rc22 (GM298 `node scripts/release-check.mjs --run`, all steps
+passed): tsc clean; npm test 457 pass / 0 fail / 0 skip script tests +
+55/55 TS tests; cloudflare_pages build `.output` 8.11 MB, 0 GLBs;
+publish smoke pass; Anya BT 54 pass / 0 fail / 2 todo; Riley BT 37/37;
+lock regression 9/9.

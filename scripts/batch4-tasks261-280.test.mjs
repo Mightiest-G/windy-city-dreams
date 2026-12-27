@@ -25,11 +25,11 @@ const GAP = [151, 154, 171, 172, 179, 183, 186, 188, 190];
 
 test("261 legacy pass: done && !turnaway opens 94/135 without _home_played; migration stamps it", () => {
   // Behavioral guard on un-normalized saves.
-  assert.equal(live("wells", mk({ sarah_home_done: true }), "act3-s094"), true);
-  assert.equal(live("wells", mk({ sarah_home_done: true, sarah_home_turnaway: true }), "act3-s094"), false);
-  assert.equal(live("laundry", mk({ lily_home_done: true }), "act5-s135"), true);
-  assert.equal(live("laundry", mk({ lily_home_done: true, lily_home_turnaway: true }), "act5-s135"), false);
-  assert.equal(live("laundry", mk({ lily_home_played: true }), "act5-s135"), true);
+  assert.equal(live("wells", mk({ sarah_home_done: true, act3_s092_done: true }), "act3-s094"), true); // bug285: +92
+  assert.equal(live("wells", mk({ sarah_home_done: true, sarah_home_turnaway: true, act3_s092_done: true }), "act3-s094"), false);
+  assert.equal(live("laundry", mk({ lily_home_done: true, act5_s133_done: true }), "act5-s135"), true); // bug284: +133
+  assert.equal(live("laundry", mk({ lily_home_done: true, lily_home_turnaway: true, act5_s133_done: true }), "act5-s135"), false);
+  assert.equal(live("laundry", mk({ lily_home_played: true, act5_s133_done: true }), "act5-s135"), true);
   // 95 still waits for 94 on the legacy pass path, opens on turn-away.
   assert.equal(live("basement", mk({ act3_s092_done: true, sarah_home_done: true }), "act3-s095"), false);
   assert.equal(live("basement", mk({ act3_s092_done: true, sarah_home_turnaway: true }), "act3-s095"), true);
@@ -98,7 +98,7 @@ test("261 scene 138 bridge on turn-away, verbatim on pass; both branches reach 1
   assert.equal(live("basement", mk({ lily_home_turnaway: true }), "act5-s136"), false);
   assert.equal(live("basement", mk({ act5_s136_done: true }), "act5-s137"), true);
   assert.equal(live("basement", mk({ act5_s137_done: true }), "act5-s138"), true);
-  assert.equal(live("basement", mk({ lily_home_turnaway: true, lily_home_done: true }), "act5-s138"), true);
+  assert.equal(live("basement", mk({ lily_home_turnaway: true, lily_home_done: true, act5_s133_done: true }), "act5-s138"), true); // bug281: +133
   assert.equal(live("basement", mk({ lily_home_done: true }), "act5-s138"), false, "legacy pass goes through 135-137 first");
   assert.equal(live("basement", mk({ act5_s138_done: true, lily_home_turnaway: true }), "act5-s138"), false);
 });
@@ -130,9 +130,9 @@ test("273-274 scene 165 separate from Jess 166; 167-172 pass-only; 173 both bran
   assert.equal(live("track", mk({ lily_home_done: true }), "jess-home"), false, "no direct-after-Lily");
   assert.equal(live("track", mk({ act6_s165_done: true }), "jess-home"), true);
   assert.equal(live("track", mk({ act6_s165_done: true, jess_home_done: true }), "jess-home"), false);
-  assert.equal(live("basement", mk({ jess_home_played: true }), "act6-s167"), true);
-  assert.equal(live("basement", mk({ jess_home_done: true }), "act6-s167"), true, "legacy Jess pass");
-  assert.equal(live("basement", mk({ jess_home_done: true, jess_home_turnaway: true }), "act6-s167"), false, "turn-away skips 167-172");
+  assert.equal(live("basement", mk({ jess_home_played: true, act6_s165_done: true }), "act6-s167"), true); // bug282: +165
+  assert.equal(live("basement", mk({ jess_home_done: true, act6_s165_done: true }), "act6-s167"), true, "legacy Jess pass");
+  assert.equal(live("basement", mk({ jess_home_done: true, jess_home_turnaway: true, act6_s165_done: true }), "act6-s167"), false, "turn-away skips 167-172");
   assert.equal(live("basement", mk({ act6_s170_done: true }), "act7-s173"), true);
   assert.equal(live("basement", mk({ act6_s165_done: true, jess_home_turnaway: true }), "act7-s173"), true);
   assert.equal(live("basement", mk({ jess_home_turnaway: true }), "act7-s173"), false, "173 waits for 165 on legacy turn-away");
@@ -149,8 +149,9 @@ test("279 nightmare order 178 -> 180 -> 181 -> 182 -> 184 Lily -> 185 -> 187 -> 
   assert.match(s184.title, /Lily/);
   assert.ok(s184.lines.some((l) => l.speaker === "Lily"));
   assert.equal(live("basement", mk({ jess_home_done: true, jess_home_played: true }), "act9-entry"), false);
-  assert.equal(live("basement", mk({ act7_s189_done: true }), "act9-entry"), true);
-  assert.equal(live("basement", mk({ act7_s189_done: true, act9_s217_done: true }), "act9-entry"), false);
+  assert.equal(live("basement", mk({ act7_s189_done: true }), "act9-entry"), false, "GM292: Act VIII 191-216 first");
+  assert.equal(live("basement", mk({ act8_s216_done: true }), "act9-entry"), true);
+  assert.equal(live("basement", mk({ act8_s216_done: true, act9_s217_done: true }), "act9-entry"), false);
 });
 
 test("280 journal/bonds/actTitle for Acts V-VII, spoiler-safe GAP exclusion", () => {

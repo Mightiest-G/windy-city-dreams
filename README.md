@@ -1,6 +1,6 @@
 # Windy City Dreams
 
-Build tag: `rc21-tasks261-280` (batch 4 tasks 261–280 Act V remainder + Acts VI–VII, legacy home-pass guard, approximate-split review log).
+Build tag: `rc22-tasks281-300` (batch 4 tasks 281–300 Act VIII + bug281-286 gate/speaker fixes, Act IX entry after scene 216).
 
 Game code (`src/`, `package.json`). Assets (models/audio/art) live on Cloudflare R2
 bucket `windy-city-dreams-assets` and load at runtime — not in this repo. See `docs/`

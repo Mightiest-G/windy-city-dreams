@@ -1523,14 +1523,38 @@ const act57When = (n: number) => (s: Save) => {
   if (s.flags[`${act57Node(n)}_done`]) return false;
   // 138 plays after 137 on a Lily pass, or straight after a 134 turn-away
   // (135-137 skipped; bridge line via content.ts resolveLine).
-  if (n === 138) return Boolean(s.flags.act5_s137_done || s.flags.lily_home_turnaway);
+  // Bug281: the turn-away shortcut also requires 133 done (the gate was
+  // actually reached); the pass path (137 done) is unchanged.
+  if (n === 138) return Boolean(s.flags.act5_s137_done || (s.flags.lily_home_turnaway && s.flags.act5_s133_done));
   // 167-172 are Jess 166 pass-only follow-ons (v4.3.3 skip set); 173 then
   // opens after 170 (170-172 chain) or after a Jess turn-away past 165.
-  if (n === 167) return homePass(s, "jess");
+  // Bug282: 167 also requires 165 done, not a Jess home pass alone.
+  if (n === 167) return homePass(s, "jess") && Boolean(s.flags.act6_s165_done);
   if (n === 173) return Boolean(s.flags.act6_s170_done || (s.flags.jess_home_turnaway && s.flags.act6_s165_done));
   const prev = n === 136 ? "act5_s135_done" : `${act57Node(ACT57_ORDER[ACT57_ORDER.indexOf(n as never) - 1])}_done`;
   return Boolean(s.flags[prev]);
 };
+// GM 281-300 basement chain, Act VIII in scene-number order (192 Jess call
+// placed here even though the prose puts it inside L7499-L7621; 208 chain
+// covers shared 208/209, so 209 has no trigger and 210 follows 208; 205/206
+// Olivia gate wired verbatim both chains, 206 after 205 done, no invented
+// turn-away — pending in docs/story-review-queue.md).
+const ACT8_ORDER = [191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,210,211,212,213,214,215,216] as const;
+const act8Node = (n: number) => `act8_s${String(n).padStart(3, "0")}`;
+const act8When = (n: number) => (s: Save) => {
+  if (s.flags[`${act8Node(n)}_done`]) return false;
+  const prev = n === 191 ? "act7_s189_done" : `${act8Node(ACT8_ORDER[ACT8_ORDER.indexOf(n as never) - 1])}_done`;
+  return Boolean(s.flags[prev]);
+};
+// GM292 Act IX entry: scene 216 done for saves playing through Act VIII.
+// Legacy bridge (re-entry only, no skip for new saves): a save that predates
+// the Act VIII wiring and already started Act IX (any act9_s2xx_done) may
+// re-enter 217 without 216; a save with only 189/Jess resolved must now
+// play 191-216 first. See docs/story-review-queue.md.
+const act9Started = (s: Save) => Object.entries(s.flags).some(([k, v]) => v && /^act9_s2\d\d_done$/.test(k));
+const act9EntryWhen = (s: Save) =>
+  !s.flags.act9_s217_done &&
+  Boolean(s.flags.act8_s216_done || (s.flags.act7_s189_done && act9Started(s)));
 const homeWhen = (node: string, prereq: (s: Save) => boolean) => (s: Save) =>
   (prereq(s) || Boolean(s.flags[node])) && !homeResolved(s, node);
 
@@ -1673,7 +1697,7 @@ export function interacts(scene: SceneId): Interact[] {
       // 83 amber_home resolved (bug223); 89/90 unsplit GAP (no nodes, 91
       // follows 88); 93 sarah_home is the wells trigger; 94 pass-only, so 95
       // follows 94 done OR a 93 turn-away.
-      ...([78,79,80,81,82,85,86,87,88,91,92,96,97,98,99,100] as const).map((n) => ({ id: `act3-s${String(n).padStart(3,"0")}`, x: 0, z: 0.6, label: `Scene ${n}`, when: (s: Save) => Boolean(s.flags[n===78?"act2_s077_done":n===85?"act3_s084_done":n===91?"act3_s088_done":`act3_s${String(n-1).padStart(3,"0")}_done`]) && !s.flags[`act3_s${String(n).padStart(3,"0")}_done`], run: "talk" as const, node: `act3_s${String(n).padStart(3,"0")}` })),
+      ...([78,79,80,81,82,85,86,87,88,91,92,96,97,98,99,100] as const).map((n) => ({ id: `act3-s${String(n).padStart(3,"0")}`, x: 0, z: 0.6, label: `Scene ${n}`, when: (s: Save) => Boolean(s.flags[n===78?"act2_s077_done":n===85?"act3_s084_done":n===91?"act3_s088_done":`act3_s${String(n-1).padStart(3,"0")}_done`]) && (n!==85 || Boolean(s.flags.act3_s082_done)) && !s.flags[`act3_s${String(n).padStart(3,"0")}_done`], run: "talk" as const, node: `act3_s${String(n).padStart(3,"0")}` })),
       { id: "act3-s084", x: 0, z: 0.6, label: "Scene 84", when: (s: Save) => Boolean(s.flags.act3_s082_done) && homeResolved(s, "amber_home") && !s.flags.act3_s084_done, run: "talk" as const, node: "act3_s084" },
       { id: "act3-s095", x: 0, z: 0.6, label: "Scene 95", when: (s: Save) => Boolean(s.flags.act3_s094_done || s.flags.sarah_home_turnaway) && Boolean(s.flags.act3_s092_done) && !s.flags.act3_s095_done, run: "talk" as const, node: "act3_s095" },
       // GM 241-260: Act IV 101-119 (dream labyrinth) + Act V 120-133 in story
@@ -1683,10 +1707,11 @@ export function interacts(scene: SceneId): Interact[] {
       // GM 261-280: Act V remainder + Acts VI-VII in scene-number order;
       // 165 chains into the track jess_home gate, 167-172 Jess pass-only.
       ...ACT57_ORDER.map((n) => ({ id: act57Node(n).replace("_s", "-s"), x: 0, z: 0.6, label: `Scene ${n}`, when: act57When(n), run: "talk" as const, node: act57Node(n) })),
-      // GM 261-280: Act IX entry moved past Jess to after the nightmare
-      // block (189 chain covers 189-190; act7_s190_done accepted if a
-      // future split sets it). Acts VIII 191-216 still unwired (slice 5).
-      { id: "act9-entry", x: -1.2, z: 0.6, label: "The crack — deeper", when: (s) => Boolean(s.flags.act7_s189_done || s.flags.act7_s190_done) && !s.flags.act9_s217_done, run: "talk", node: "act9_s217" },
+      // GM 281-300: Act VIII 191-216 in scene-number order (209 GAP).
+      ...ACT8_ORDER.map((n) => ({ id: act8Node(n).replace("_s", "-s"), x: 0, z: 0.6, label: `Scene ${n}`, when: act8When(n), run: "talk" as const, node: act8Node(n) })),
+      // GM292: Act IX entry after scene 216 (legacy Act-IX-started bridge
+      // in act9EntryWhen above; no Act VIII skip for new saves).
+      { id: "act9-entry", x: -1.2, z: 0.6, label: "The crack — deeper", when: act9EntryWhen, run: "talk", node: "act9_s217" },
       {
         id: "up",
         x: 0,
@@ -1738,7 +1763,7 @@ export function interacts(scene: SceneId): Interact[] {
     return [
       { id: "lily", x: -1.2, z: -1.4, label: "Lily", when: () => true, run: "talk", cast: "lily" },
       { id: "lily-home", x: 1.6, z: -1.4, label: "Lily's apartment", when: (s) => Boolean(s.flags.act5_s133_done) && !homeResolved(s, "lily_home"), run: "talk", node: "lily_home" },
-      { id: "act5-s135", x: 1.6, z: -0.4, label: "Scene 135", when: (s) => homePass(s, "lily") && !s.flags.act5_s135_done, run: "talk", node: "act5_s135" },
+      { id: "act5-s135", x: 1.6, z: -0.4, label: "Scene 135", when: (s) => homePass(s, "lily") && Boolean(s.flags.act5_s133_done) && !s.flags.act5_s135_done, run: "talk", node: "act5_s135" },
       {
         id: "out",
         x: 0,
@@ -1795,7 +1820,7 @@ export function interacts(scene: SceneId): Interact[] {
       },
       ...(scene === "wells"
         ? [{ id: "sarah-home", x: 1.8, z: -1.6, label: "Sarah's house", when: homeWhen("sarah_home", (s: Save) => Boolean(s.flags.act3_s092_done)), run: "talk" as const, node: "sarah_home" },
-           { id: "act3-s094", x: 1.8, z: -0.6, label: "Scene 94", when: (s: Save) => homePass(s, "sarah") && !s.flags.act3_s094_done, run: "talk" as const, node: "act3_s094" }]
+           { id: "act3-s094", x: 1.8, z: -0.6, label: "Scene 94", when: (s: Save) => homePass(s, "sarah") && Boolean(s.flags.act3_s092_done) && !s.flags.act3_s094_done, run: "talk" as const, node: "act3_s094" }]
         : scene === "track"
           ? [{ id: "jess-home", x: 1.8, z: -1.6, label: "Jess's apartment", when: (s: Save) => Boolean(s.flags.act6_s165_done) && !homeResolved(s, "jess_home"), run: "talk" as const, node: "jess_home" }]
           : []),

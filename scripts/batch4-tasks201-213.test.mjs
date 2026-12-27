@@ -224,13 +224,15 @@ test("208 pacing lock: normal/fast lock, instant/skip/close unlock; store + UI w
 });
 
 // ---- 209: Act IX entry reachability ----
-test("209 Act IX scene 217 reachable after nightmare 189/190 (GM261 moved entry past Jess), not before/after", () => {
+test("209 Act IX scene 217 reachable after scene 216 (GM292; legacy Act-IX-started bridge), not before/after", () => {
   const live = (flags) => L.interacts("basement").find((i) => i.id === "act9-entry")?.when(mk(flags));
   assert.equal(live({}), false, "not before Jess 166 resolves");
   assert.equal(live({ jess_home_done: true, jess_home_played: true }), false, "not after Jess pass alone");
   assert.equal(live({ jess_home_done: true, jess_home_turnaway: true }), false, "not after Jess turn-away alone");
-  assert.equal(live({ act7_s189_done: true }), true, "after 189/190 nightmare chain");
-  assert.equal(live({ act7_s189_done: true, act9_s217_done: true }), false, "not after 217 done");
+  assert.equal(live({ act7_s189_done: true }), false, "189 alone no longer opens Act IX (Act VIII first)");
+  assert.equal(live({ act8_s216_done: true }), true, "after scene 216");
+  assert.equal(live({ act7_s189_done: true, act9_s218_done: true }), true, "legacy re-entry: Act IX already started");
+  assert.equal(live({ act8_s216_done: true, act9_s217_done: true }), false, "not after 217 done");
   const st = open(mk({ jess_home_done: true, jess_home_turnaway: true }), "act9_s217");
   assert.equal(st.mode, "dialogue"); assert.equal(st.node, "act9_s217");
 });

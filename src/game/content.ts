@@ -9,6 +9,7 @@ import { ACT2_SCENES } from "./act2.gen";
 import { buildAct3Lines } from "./act3.gen";
 import { buildAct45Lines } from "./act4-5.gen";
 import { buildAct57Lines } from "./act5-7.gen";
+import { buildAct8Lines } from "./act8.gen";
 import { ACT9_10_LINES, resolveAct910Line } from "./act9-10-nodes";
 import { SAVE_VERSION, START_AFFINITY } from "./endings.data";
 import type {
@@ -577,6 +578,9 @@ export const LINES: Record<string, Line> = {
   // Act V 136-164 + Act VI 165,167-170 + Act VII 173-189 verbatim chains,
   // GM 261-280 (act5-7.gen.ts; 166 is the jess_home gate below).
   ...buildAct57Lines(),
+  // Act VIII 191-216 verbatim chains, GM 281-300 (act8.gen.ts; 209 shared
+  // with 208 GAP, 190 already covered by the 189 chain).
+  ...buildAct8Lines(),
   // Acts IX-X verbatim chains, tasks 163-171 (act9-10-nodes.ts): 217 -> 293,
   // Alexa branch at 254, finale 288-293 feeding playEnding via store.ts.
   ...ACT9_10_LINES,

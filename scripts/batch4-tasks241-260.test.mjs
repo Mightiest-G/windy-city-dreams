@@ -76,7 +76,7 @@ test("241-260 triggers in story order; lily gate held until 133; 135 pass-only",
   assert.equal(live("laundry", mk({ act5_s133_done: true }), "lily-home"), true);
   assert.equal(live("laundry", mk({ act5_s133_done: true, lily_home_done: true }), "lily-home"), false);
   assert.equal(live("laundry", mk({ lily_home_turnaway: true, lily_home_done: true }), "act5-s135"), false);
-  assert.equal(live("laundry", mk({ lily_home_played: true }), "act5-s135"), true);
+  assert.equal(live("laundry", mk({ lily_home_played: true, act5_s133_done: true }), "act5-s135"), true); // bug284
 });
 
 test("241-260 journal/bonds/index/actTitle for Act IV/V + Act III labels", () => {

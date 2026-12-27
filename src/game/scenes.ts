@@ -108,6 +108,13 @@ export const GROK_SCENES: Readonly<Record<string, number>> = {
   act5_s162: 162, act5_s163: 163, act5_s164: 164, act6_s165: 165, act6_s167: 167, act6_s168: 168, act6_s169: 169, act6_s170: 170,
   act7_s173: 173, act7_s174: 174, act7_s175: 175, act7_s176: 176, act7_s177: 177, act7_s178: 178, act7_s180: 180, act7_s181: 181,
   act7_s182: 182, act7_s184: 184, act7_s185: 185, act7_s187: 187, act7_s189: 189,
+  // GM 281-300: Act VIII 191-216; 208/209 share one range, chain on 208
+  // only (209 GAP, no node); 190 stays covered by the 189 chain above.
+  act8_s191: 191, act8_s192: 192, act8_s193: 193, act8_s194: 194, act8_s195: 195, act8_s196: 196,
+  act8_s197: 197, act8_s198: 198, act8_s199: 199, act8_s200: 200, act8_s201: 201, act8_s202: 202,
+  act8_s203: 203, act8_s204: 204, act8_s205: 205, act8_s206: 206, act8_s207: 207, act8_s208: 208,
+  act8_s210: 210, act8_s211: 211, act8_s212: 212, act8_s213: 213, act8_s214: 214, act8_s215: 215,
+  act8_s216: 216,
   amber_home: 83, sarah_home: 93, lily_home: 134, jess_home: 166,
   act2_s053_flirt: 53, act2_s053_sigma: 53, act2_s053_direct: 53, act2_s053_deflect: 53,
   act2_s053_witty: 53, act2_s053_aggressive: 53, act2_s053_empathetic: 53,

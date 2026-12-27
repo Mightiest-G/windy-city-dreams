@@ -85,6 +85,11 @@ const SCENE_WHO: Record<number, CharacterId[]> = {
   165: ["jess"], 167: ["jess"], 168: ["jess"], 169: ["jess"], 170: ["jess"],
   173: ["sarah"], 175: ["sarah"], 180: ["riley"], 181: ["anya"], 182: ["amber"],
   184: ["lily"], 185: ["jess"], 187: ["sarah"], 189: ["olivia"],
+  // Act VIII focus (GM 281-300); 191/200/207/212/213 have no bond owner.
+  192: ["jess"], 193: ["riley"], 194: ["riley"], 195: ["sarah"], 196: ["sarah"],
+  197: ["olivia"], 198: ["olivia"], 199: ["olivia"], 201: ["amber"], 202: ["amber"],
+  203: ["riley"], 204: ["amber"], 205: ["olivia"], 206: ["olivia"], 208: ["anya"],
+  210: ["riley"], 211: ["riley"], 214: ["lily"], 215: ["lily"], 216: ["lily"],
 };
 
 export const JOURNAL_NOTE_SCENES: readonly number[] = [...new Set([
@@ -98,6 +103,8 @@ export const JOURNAL_NOTE_SCENES: readonly number[] = [...new Set([
   // node/flag, like 89/90; 166 home gate via HOME_GATE.
   ...Array.from({ length: 189 - 136 + 1 }, (_, i) => 136 + i)
     .filter((n) => ![151, 154, 166, 171, 172, 179, 183, 186, 188, 190].includes(n)),
+  // Act VIII 191-216 (GM 281-300); 209 shared with 208 GAP, no node/flag.
+  ...Array.from({ length: 216 - 191 + 1 }, (_, i) => 191 + i).filter((n) => n !== 209),
   ...Object.keys(HOME_GATE).map(Number),
 ])];
 
@@ -137,7 +144,7 @@ export function sceneResolution(save: Save, n: number): SceneResolution | null {
     if (f[`${existing}_missed`]) return "missed";
     return null;
   }
-  const base = `${n >= 173 ? "act7" : n >= 165 ? "act6" : n >= 120 ? "act5" : n >= 101 ? "act4" : n >= 78 ? "act3" : "act2"}_s${String(n).padStart(3, "0")}`;
+  const base = `${n >= 256 ? "act10" : n >= 217 ? "act9" : n >= 191 ? "act8" : n >= 173 ? "act7" : n >= 165 ? "act6" : n >= 120 ? "act5" : n >= 101 ? "act4" : n >= 78 ? "act3" : "act2"}_s${String(n).padStart(3, "0")}`;
   if (f[`${base}_done`]) return "done";
   if (f[`${base}_skipped`]) return "skipped";
   if (f[`${base}_missed`]) return "missed";
