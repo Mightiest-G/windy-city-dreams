@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -37,6 +38,18 @@ export default defineConfig({
   // scripts/preview.mjs owns :8081 and expects strictPort.
   preview: { host: "127.0.0.1", port: 8081, strictPort: true },
   plugins: [
+    // Playtest-4: PWA PNG icons are generated (binary cannot ride the UTF-8
+    // snapshot push). Hook buildStart so EVERY vite build emits them into
+    // public/ before the public-assets copy — Cloudflare Pages' build does
+    // not run the npm `build` chain, which is how they 404'd live in rc52.
+    {
+      name: "wcd-gen-icons",
+      buildStart() {
+        execFileSync(process.execPath, [new URL("./scripts/gen-icons.mjs", import.meta.url).pathname], {
+          stdio: "inherit",
+        });
+      },
+    },
     appEnvPlugin(),
     tanstackStart(),
     nitro({
