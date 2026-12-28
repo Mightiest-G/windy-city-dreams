@@ -1,21 +1,77 @@
-import { Component, useEffect, type ReactNode } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import { attachInput, setProbeKeys, sim } from "./input";
 import { Overlay } from "./overlay";
 import { useGame } from "./store";
-import { SOFT_GL } from "./perf";
-import { Experience } from "./world";
+import { webglSupported } from "./perf";
+import { downloadSaveExport } from "./save-slots";
 
-class Boundary extends Component<{ children: ReactNode }, { message: string | null }> {
-  state = { message: null as string | null };
+// Playtest-4: three.js/world in a lazy chunk (world-canvas.tsx), mounted after
+// first paint so the title is interactive before the 3D code arrives.
+const WorldCanvas = lazy(() => import("./world-canvas"));
+
+/**
+ * Whole-UI error boundary (playtest-4). Any render crash anywhere — canvas,
+ * overlay, panels — lands here with a way back (Retry remounts the game,
+ * Reload restarts the page) and a way out for the save (Export downloads the
+ * save file), instead of a dead message. The save itself lives in
+ * localStorage slots, untouched by a render crash.
+ */
+class Boundary extends Component<{ children: ReactNode }, { message: string | null; note: string | null }> {
+  state = { message: null as string | null, note: null as string | null };
   static getDerivedStateFromError(error: Error) {
     return { message: error.message || "The city failed to draw." };
   }
   render() {
     if (this.state.message) {
       return (
-        <main className="grid h-dvh place-items-center bg-ink px-6 text-center text-paper">
-          <p>{this.state.message}</p>
+        <main
+          className="grid h-dvh place-items-center bg-ink px-6 text-paper"
+          role="alert"
+          aria-label="Windy City Dreams hit an error"
+        >
+          <section className="w-full max-w-md rounded-card border border-line bg-ink-2 p-6 text-center">
+            <h1 className="font-display text-3xl">Something broke</h1>
+            <p className="mt-3 text-sm leading-relaxed text-mute">
+              The game hit an error and stopped drawing. Your saves are kept in this browser and
+              were not touched.
+            </p>
+            <p className="mt-2 text-sm text-mute">{this.state.message}</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                autoFocus
+                className="min-h-11 rounded-pill bg-amber px-5 font-medium text-ink"
+                onClick={() => this.setState({ message: null, note: null })}
+              >
+                Retry
+              </button>
+              <button
+                type="button"
+                className="min-h-11 rounded-pill border border-line px-5 text-paper"
+                onClick={() => window.location.reload()}
+              >
+                Reload page
+              </button>
+              <button
+                type="button"
+                className="min-h-11 rounded-pill border border-line px-5 text-paper"
+                onClick={() =>
+                  this.setState({
+                    note: downloadSaveExport()
+                      ? "Save file downloaded. Keep it somewhere safe."
+                      : "No saves found to export.",
+                  })
+                }
+              >
+                Export saves
+              </button>
+            </div>
+            {this.state.note && (
+              <p className="mt-3 text-sm text-mute" role="status">
+                {this.state.note}
+              </p>
+            )}
+          </section>
         </main>
       );
     }
@@ -23,7 +79,19 @@ class Boundary extends Component<{ children: ReactNode }, { message: string | nu
   }
 }
 
+/** Offline shell (playtest-4): register the service worker in production only. */
+function registerServiceWorker() {
+  if (!import.meta.env.PROD) return;
+  if (!("serviceWorker" in navigator)) return;
+  if (window.location.protocol !== "https:" && window.location.hostname !== "localhost") return;
+  navigator.serviceWorker.register("/sw.js").catch(() => {
+    /* offline shell is best-effort; the game runs the same without it */
+  });
+}
+
 export function GameApp() {
+  const [canvasOn, setCanvasOn] = useState(false);
+  const webgl = webglSupported();
   useEffect(() => {
     const detach = attachInput();
     if (import.meta.env.DEV) {
@@ -37,7 +105,11 @@ export function GameApp() {
     }
     // Load the save once per page. A remount must not reload it over a game in progress.
     if (!useGame.persist.hasHydrated()) void useGame.persist.rehydrate();
+    registerServiceWorker();
+    // Mount the 3D chunk after first paint (title first on mobile data).
+    const idle = window.setTimeout(() => setCanvasOn(true), 60);
     return () => {
+      window.clearTimeout(idle);
       detach();
       if (import.meta.env.DEV) delete window.__controlsTest;
     };
@@ -46,25 +118,34 @@ export function GameApp() {
   return (
     <Boundary>
       <div className="game-root relative h-dvh w-full overflow-hidden bg-ink font-sans text-paper">
-        <Canvas
-          style={{ position: "absolute", inset: 0, zIndex: 0 }}
-          // "percentage" = PCFShadowMap. `true` asks for PCFSoftShadowMap, which three r18x has removed
-          // (it warned and used PCFShadowMap anyway), so the look is unchanged and the warning is gone.
-          shadows={SOFT_GL ? false : "percentage"}
-          dpr={SOFT_GL ? 0.75 : [1, 1.6]}
-          camera={{ fov: 46, position: [8, 4.4, 15], near: 0.12, far: 480 }}
-          gl={{
-            antialias: !SOFT_GL,
-            powerPreference: "high-performance",
-            preserveDrawingBuffer: false,
-          }}
-          onCreated={({ gl }) => {
-            // DEV-only profiling handle (renderer.info, render timing); stripped from prod.
-            if (import.meta.env.DEV) window.__wcdGL = gl;
-          }}
-        >
-          <Experience />
-        </Canvas>
+        {webgl ? (
+          canvasOn && (
+            <Suspense fallback={null}>
+              <WorldCanvas />
+            </Suspense>
+          )
+        ) : (
+          // WebGL-less fallback (playtest-4): text / screen-reader mode. The
+          // overlay — title, dialogue, phone, map travel, panels — is DOM and
+          // keeps working by button and keyboard; only the 3D view is absent.
+          <div
+            className="absolute inset-x-0 top-0 z-30 bg-ink-2 px-4 py-3 text-center text-sm text-paper"
+            role="alert"
+          >
+            <p>
+              3D view unavailable — this browser or device could not start WebGL. Text mode is on:
+              story, dialogue, phone, map travel and panels still work with buttons and keyboard.
+              Walking between places uses the map's travel options.
+            </p>
+            <button
+              type="button"
+              className="mt-2 min-h-11 rounded-pill border border-line px-5 text-paper"
+              onClick={() => downloadSaveExport()}
+            >
+              Export saves
+            </button>
+          </div>
+        )}
         <Overlay />
       </div>
     </Boundary>

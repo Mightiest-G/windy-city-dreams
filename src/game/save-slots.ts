@@ -8,7 +8,7 @@
 import { GROK_SCENES, SCENE_COUNT } from "./scenes";
 import type { Save } from "./types";
 
-export type SlotId = 1 | 2 | 3 | "auto";
+export type SlotId = 1 | 2 | 3 | "auto" | "backup";
 const SCENE_IDS = new Set([
   "bronzeville", "basement", "store", "theater", "laundry", "cafe", "argyle", "track",
   "wells", "edgewater", "crossroads", "factory", "city", "train", "dungeon",
@@ -16,7 +16,8 @@ const SCENE_IDS = new Set([
 export const MANUAL_SLOTS: readonly SlotId[] = [1, 2, 3];
 export const ALL_SLOTS: readonly SlotId[] = [1, 2, 3, "auto"];
 export const slotKey = (id: SlotId) => `wcd-slot-${id}-v1`;
-export const saveSlotLabel = (id: SlotId) => (id === "auto" ? "Autosave" : `Slot ${id}`);
+export const saveSlotLabel = (id: SlotId) =>
+  id === "auto" ? "Autosave" : id === "backup" ? "Backup (last overwritten)" : `Slot ${id}`;
 
 export type SlotRecord = {
   v: 1;
@@ -130,6 +131,15 @@ export function writeSlot(
     save: { ...save, play_seconds },
   };
   try {
+    // Rotating backup slot (playtest-4): whatever this write replaces is kept
+    // under the backup key first, so an overwrite/autosave/import is undoable
+    // from the Load panel. Writing the backup itself never recurses.
+    if (id !== "backup") {
+      const prev = readSlot(id, storage);
+      if (prev.state === "used") {
+        try { storage.setItem(slotKey("backup"), JSON.stringify(prev.record)); } catch { /* backup is best-effort */ }
+      }
+    }
     storage.setItem(slotKey(id), JSON.stringify(record));
   } catch {
     return null;
@@ -168,7 +178,7 @@ const SLOT_LABEL: Record<string,string> = {early:"Early",morning:"Morning",after
 export function slotLocation(save: Save): string { return SCENE_LABEL[save.scene] ?? save.scene; }
 /** Slot action policy (task 17): autosave is read-only (no delete/overwrite confirm bypass). */
 export function slotActions(slot: SlotState, kind: "save"|"load") {
-  const auto = slot.id === "auto";
+  const auto = slot.id === "auto" || slot.id === "backup";
   return {
     canSave: kind==="save" && !auto,
     canLoad: kind==="load" && slot.state==="used",
@@ -186,4 +196,105 @@ export function slotHeader(record: SlotRecord): string {
     minute: "2-digit",
   });
   return `${slotLocation(record.save)} · Day ${record.save.day} ${SLOT_LABEL[record.save.slot] ?? record.save.slot} · ${when} · ${formatPlayTime(record.play_seconds)} · Scene ${record.sceneIndex}/${SCENE_COUNT}`;
+}
+
+/** All slots plus the rotating backup, for the Load panel. */
+export function listSlotsWithBackup(storage: SlotStorage | null = defaultStorage()): SlotState[] {
+  return [...listSlots(storage), readSlot("backup", storage)];
+}
+
+/**
+ * Save export/import (playtest-4): localStorage is the only save home, so a
+ * cleared browser profile used to mean a lost game. Export bundles every used
+ * slot (manual + autosave + backup) into one JSON file; import validates each
+ * record with the same isRecord gate as a slot read before writing anything,
+ * and each overwritten slot lands in the backup slot first (writeSlot rule,
+ * applied here to the raw records so timestamps survive the round trip).
+ */
+export const SAVE_EXPORT_KIND = "wcd-save-export";
+export type SaveExport = {
+  app: "windy-city-dreams";
+  kind: typeof SAVE_EXPORT_KIND;
+  v: 1;
+  exportedAt: string;
+  slots: Partial<Record<string, SlotRecord>>;
+};
+
+export function buildSaveExport(
+  storage: SlotStorage | null = defaultStorage(),
+  now: Date = new Date(),
+): SaveExport {
+  const slots: SaveExport["slots"] = {};
+  for (const slot of listSlotsWithBackup(storage)) {
+    if (slot.state === "used") slots[String(slot.id)] = slot.record;
+  }
+  return { app: "windy-city-dreams", kind: SAVE_EXPORT_KIND, v: 1, exportedAt: now.toISOString(), slots };
+}
+
+export function parseSaveExport(text: string): SaveExport | null {
+  if (!text || text.length > 2_000_000) return null;
+  try {
+    const parsed = JSON.parse(text) as Partial<SaveExport>;
+    if (parsed?.kind !== SAVE_EXPORT_KIND || parsed.v !== 1 || !parsed.slots || typeof parsed.slots !== "object")
+      return null;
+    const slots: SaveExport["slots"] = {};
+    for (const [id, record] of Object.entries(parsed.slots)) {
+      if (!["1", "2", "3", "auto", "backup"].includes(id)) return null;
+      if (!isRecord(record)) return null;
+      slots[id] = record;
+    }
+    if (!Object.keys(slots).length) return null;
+    return {
+      app: "windy-city-dreams",
+      kind: SAVE_EXPORT_KIND,
+      v: 1,
+      exportedAt: typeof parsed.exportedAt === "string" ? parsed.exportedAt : "",
+      slots,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Writes a validated export into storage. Returns the slot ids written. */
+export function importSaveExport(
+  data: SaveExport,
+  storage: SlotStorage | null = defaultStorage(),
+): SlotId[] {
+  if (!storage) return [];
+  const written: SlotId[] = [];
+  for (const [rawId, record] of Object.entries(data.slots)) {
+    if (!record) continue;
+    const id = (rawId === "auto" || rawId === "backup" ? rawId : Number(rawId)) as SlotId;
+    if (id !== "backup") {
+      const prev = readSlot(id, storage);
+      if (prev.state === "used") {
+        try { storage.setItem(slotKey("backup"), JSON.stringify(prev.record)); } catch { /* best-effort */ }
+      }
+    }
+    try {
+      storage.setItem(slotKey(id), JSON.stringify(record));
+      written.push(id);
+    } catch {
+      /* quota: keep going, report what landed */
+    }
+  }
+  return written;
+}
+
+/** Browser download of the export file. Returns false when there is nothing to export. */
+export function downloadSaveExport(): boolean {
+  if (typeof document === "undefined") return false;
+  const data = buildSaveExport();
+  if (!Object.keys(data.slots).length) return false;
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `windy-city-dreams-save-${data.exportedAt.slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+  return true;
 }

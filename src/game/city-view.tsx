@@ -417,13 +417,18 @@ function Pedestrians() {
   );
 }
 
-/** Every city kit and pedestrian model, in the order they are warmed. */
-export const CITY_PRELOAD_URLS: string[] = [
+/** City kit models, in warm order. Playtest-4: warmed ahead of entering the city. */
+export const CITY_KIT_URLS: string[] = [
   ...LOTS.map((l) => l.url),
   ...COVER.groups.map((l) => l.url),
   ...SKY.map((l) => l.url),
   ...ROADS.map((l) => l.url),
   ...DRESS.map((l) => l.url),
   "/models/kit/lamp.glb",
-  ...PED_IDS.map((id) => `/models/peds/${id}.glb`),
 ].filter((u, i, all) => all.indexOf(u) === i);
+
+/** Pedestrian models (~14 MB): warmed only once Alex is in the city (world.tsx). */
+export const CITY_PED_URLS: string[] = PED_IDS.map((id) => `/models/peds/${id}.glb`);
+
+/** Every city kit and pedestrian model (kept for audits/tests). */
+export const CITY_PRELOAD_URLS: string[] = [...CITY_KIT_URLS, ...CITY_PED_URLS];

@@ -69,7 +69,7 @@ import { BUILD_TAG } from "./build";
 import { canGiveGift, giftsFor } from "./gifts";
 import { padBackAction, padNavAction, padScopeSelector, pressedEdges, focusNextIndex } from "./gamepad-nav";
 import { uiTransitionMs } from "./reduce-motion";
-import { listSlots, newestSlot, slotHeader, saveSlotLabel, slotActions, type SlotId, type SlotState } from "./save-slots";
+import { listSlots, listSlotsWithBackup, newestSlot, slotHeader, saveSlotLabel, slotActions, downloadSaveExport, parseSaveExport, importSaveExport, type SlotId, type SlotState } from "./save-slots";
 import { PANEL_TABS, confirmDialogOpen, panelTabKey, signedAffinity, bondPct, BOND_TICKS, bondUnlocks, nextBondGate, bondHistory, type PanelTabId } from "./bonds";
 import { journalEntries } from "./journal-notes";
 import { paginatePostWheel, pagerNext, pagerPrev, pagerState } from "./post-wheel";
@@ -80,8 +80,7 @@ import { gridMenu, weaveRows, itemRows, itemActionId, GRID_REGIONS, alexStatusPi
 import type { GridAct } from "./dungeon";
 import { BIND_ACTIONS, DEFAULT_BINDS, TEXT_SCALES, applySettings, bindLabel, isBindableCode, panelKeyAction, rebind, scaledPt, type BindAction } from "./settings";
 import { journalBadge, levelUpLines } from "./results";
-import { useProgress } from "@react-three/drei";
-import { LOAD_STALL_MS, cityLoading, loadPercent, loadStalled, useCityLoading } from "./loading";
+import { LOAD_STALL_MS, cityLoading, loadPercent, loadStalled, useCityLoading, useLoadProgress } from "./loading";
 import { PRELOAD_ART, escapeKey, interactNearest, trainStopName } from "./interact";
 import { SLEEP_HINT, atBed, sleepHour } from "./sleep";
 import type { CharacterId, Choice, DungeonId, Line, Save, SceneId } from "./types";
@@ -513,8 +512,9 @@ function Title({ started }: { started: boolean }) {
             <h2 className="font-display text-2xl text-paper">Credits</h2>
             <p>Windy City Dreams — {actTitle(save)}.</p>
             <p>Story, design and direction: Gabriel Wright.</p>
-            <p>Music: the six district themes. City sound: 103 field recordings of a city that never quite sleeps.</p>
-            <p>Built with Muse. Placeholder roll — full credits land with Act II.</p>
+            <p>Music: six district themes. City sound: 103 recordings of a city that never quite sleeps.</p>
+            <p>Chicago blocks, L trains and Bronzeville streets modeled after the real city.</p>
+            <p>Built with Muse, in Chicago. Thanks for walking it with Alex.</p>
             <Btn onClick={() => setView("menu")}>Back</Btn>
           </div>
         )}
@@ -529,9 +529,9 @@ function Title({ started }: { started: boolean }) {
  * title card; opaque so the empty scene behind it never shows. Its only input is the stall fallback (fix12 #2).
  */
 function LoadingScreen({ place }: { place: string }) {
-  const loaded = useProgress((s) => s.loaded);
-  const total = useProgress((s) => s.total);
-  const errors = useProgress((s) => s.errors.length);
+  const loaded = useLoadProgress((s) => s.loaded);
+  const total = useLoadProgress((s) => s.total);
+  const errors = useLoadProgress((s) => s.errors);
   const pct = loadPercent(loaded, total);
   const toTitle = useGame((s) => s.toTitle);
   // Stall fallback (fix12 #2): a city GLB that hangs or fails used to keep this screen up forever.
@@ -2299,9 +2299,23 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
   const saveToSlot = useGame((s) => s.saveToSlot);
   const loadFromSlot = useGame((s) => s.loadFromSlot);
   const deleteSlot = useGame((s) => s.deleteSlot);
-  const [slots, setSlots] = useState<SlotState[]>(() => listSlots());
+  const [slots, setSlots] = useState<SlotState[]>(() => listSlotsWithBackup());
   const [confirm, setConfirm] = useState<{ action: "overwrite" | "delete" | "load"; id: SlotId } | null>(null);
-  const refresh = () => setSlots(listSlots());
+  const [fileNote, setFileNote] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const refresh = () => setSlots(listSlotsWithBackup());
+  // Playtest-4: export/import the whole save set as a file (localStorage alone
+  // loses the game when a browser profile is cleared).
+  const onImportFile = async (file: File | undefined) => {
+    if (!file) return;
+    const data = parseSaveExport(await file.text().catch(() => ""));
+    if (!data) { setFileNote("That file is not a Windy City Dreams save export."); return; }
+    const written = importSaveExport(data);
+    refresh();
+    setFileNote(written.length
+      ? `Imported ${written.map((id) => saveSlotLabel(id)).join(", ")}. Anything replaced is in the backup slot.`
+      : "Import failed — browser storage is full or blocked.");
+  };
   useEffect(() => {
     if (!confirm) return;
     const onKey = (e: KeyboardEvent) => { if (e.code === "Escape") { e.preventDefault(); e.stopPropagation(); setConfirm(null); } };
@@ -2330,7 +2344,7 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
             {slot.state === "used" && slotHeader(slot.record)}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {kind === "save" && slot.id !== "auto" && (
+            {kind === "save" && slot.id !== "auto" && slot.id !== "backup" && (
               <Btn tone="solid" onClick={() => act(slot)}>{slot.state === "used" ? "Overwrite" : "Save here"}</Btn>
             )}
             {kind === "load" && (
@@ -2340,6 +2354,7 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
               <Btn tone="danger" onClick={() => setConfirm({ action: "delete", id: slot.id })}>Delete</Btn>
             )}
             {slot.id === "auto" && <span className="text-sm text-mute-strong">Autosave · read-only</span>}
+            {slot.id === "backup" && <span className="text-sm text-mute-strong">Kept automatically when a save is overwritten · read-only</span>}
           </div>
         </div>
       ))}
@@ -2367,6 +2382,21 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
           </div>
         </div>
       )}
+      <div className="flex flex-wrap gap-2">
+        <Btn onClick={() => setFileNote(downloadSaveExport() ? "Save file downloaded. Keep it somewhere safe." : "No saves to export yet.")}>
+          Export saves to file
+        </Btn>
+        <Btn onClick={() => fileRef.current?.click()}>Import saves from file</Btn>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          aria-label="Import saves from file"
+          onChange={(e) => { void onImportFile(e.target.files?.[0]); e.target.value = ""; }}
+        />
+      </div>
+      {fileNote && <p className="text-sm text-mute-strong" role="status">{fileNote}</p>}
       <Btn onClick={back}>Back</Btn>
     </section>
   );

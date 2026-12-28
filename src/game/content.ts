@@ -1270,11 +1270,12 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
         ],
       },
       // Task 76 invites: canon text lines where the script has them (18/26); 8/13/19 have no canon invite
-      // text in the doc — title stub remains, PENDING Gabriel (do not invent). Chain via INVITE_PREV done||missed.
-      inviteBeat("lily_romcom","lily_date","Lily's apartment — Rom-com night","I'm in.","Not this time."),
-      inviteBeat("lily_visit","lily_romcom","Lily's apartment — Another chaotic visit","I'm in.","Not this time."),
+      // text in the doc — playtest-4: invite written from the scene title's facts only (place + event),
+      // no new story facts; Gabriel can swap in canon wording any time. Chain via INVITE_PREV done||missed.
+      inviteBeat("lily_romcom","lily_date","Rom-com night at my place. I'm picking the movie, you're bringing the popcorn.","I'm in.","Not this time."),
+      inviteBeat("lily_visit","lily_romcom","Come over? No big plans. Just us, doing nothing, properly.","I'm in.","Not this time."),
       inviteBeat("lily_lockout","lily_visit","I need help with something. I locked myself out of my apartment again. Can you come over and help?","I'm in.","Not this time."),
-      inviteBeat("lily_inside","lily_lockout","Inside Lily's apartment — After the lockout","I'm in.","Not this time."),
+      inviteBeat("lily_inside","lily_lockout","Since you saved me from my own front door, come inside a while?","I'm in.","Not this time."),
       inviteBeat("lily_sink","lily_inside","Can you come over? I think I broke my sink.","I'm in.","Not this time."),
     ],
   },
@@ -1314,11 +1315,11 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
         ],
       },
       // Task 74 invites: canon incoming/accept/decline from pack 04. amber_lookbook_invite (scene 50) has
-      // NO canon invite text in pack 04 or the prose doc — title stub remains, PENDING Gabriel (do not invent).
+      // NO canon invite text in pack 04 or the prose doc — playtest-4 invite from the scene title's facts only.
       inviteBeat("amber_dinner","amber_date","I need you to come with me to this dinner. It’s important. I need someone to back me up.","What exactly am I supposed to say? I don’t know much about lingerie or business.","I can't make the dinner."),
       inviteBeat("amber_testing","amber_dinner","I need you to test this for me. Wear it for a day and let me know how it feels.","I'll wear it.","I'll pass on the shirt."),
       inviteBeat("amber_pressure","amber_testing","Investor meeting at noon. Don’t be late.","I'll be there.","I can't make noon."),
-      inviteBeat("amber_lookbook","amber_pressure","Downtown café — Amber's meeting","I'm in.","Not this time."),
+      inviteBeat("amber_lookbook","amber_pressure","Downtown café. I need you at this meeting — look like you belong there.","I'm in.","Not this time."),
       inviteBeat("amber_failed","amber_lookbook","Update: I need your help tomorrow. Investor follow-up meeting, 3 p.m. BE THERE.","I'll be there.","Not this time."),
     ],
   },
@@ -1473,12 +1474,12 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
           },
         ],
       },
-      // Task 77 invites: canon lines for 15/21/25; 36/60 have no canon invite text — title stub PENDING Gabriel.
+      // Task 77 invites: canon lines for 15/21/25; 36/60 playtest-4 invites from the scene titles' facts only.
       inviteBeat("jess_5k","jess_room","We’re doing a 5K this weekend. You better be ready.","I'm in.","Not this time."),
       inviteBeat("jess_hills","jess_5k","We’re doing hill sprints today. Get ready.","I'm in.","Not this time."),
       inviteBeat("jess_bootcamp","jess_hills","There’s a military-style boot camp this weekend. You’re coming.","I'm in.","Not this time."),
-      inviteBeat("jess_hill","jess_bootcamp","Park — Jess's hill workout","I'm in.","Not this time."),
-      inviteBeat("jess_door","jess_hill","Upstairs/front door — Jess arrives","I'm in.","Not this time."),
+      inviteBeat("jess_hill","jess_bootcamp","Park. Hill workout. Bring water and don't be late.","I'm in.","Not this time."),
+      inviteBeat("jess_door","jess_hill","I'm at your door. Open up, we're not done.","I'm in.","Not this time."),
     ],
   },
   {
@@ -1568,13 +1569,13 @@ export const THREADS: { id: CharacterId; beats: PhoneBeat[] }[] = [
           },
         ],
       },
-      // Task 75 invites: canon message/call for 22/27; 64 has no canon invite text — title stub PENDING Gabriel.
+      // Task 75 invites: canon message/call for 22/27; 64 playtest-4 invite from the scene title's facts only.
       // Task 109: WCD_Act1_script.v4_2b.md scenes 22/27 carry no canon invite reply labels
       // (checked: script opens on narration + Sarah's line, no accept/decline text), so the
       // generic "I'm in." / "Not this time." labels stay, flagged PENDING Gabriel — not canon.
       inviteBeat("sarah_protest","sarah_room","Alex, I need you tomorrow. We’re organizing a protest downtown for police reform. No excuses. Meet me at City Hall at 8 a.m. sharp. Bring coffee.","I'm in.","Not this time."),
       inviteBeat("sarah_reform","sarah_protest","Alex, I need you down at the station. They’re having a meeting about police reform, and I need backup.","I'm in.","Not this time."),
-      inviteBeat("sarah_flyers","sarah_reform","Sarah's campaign office — Unfinished flyers","I'm in.","Not this time."),
+      inviteBeat("sarah_flyers","sarah_reform","Campaign office. The flyers aren't going to finish themselves, Alex.","I'm in.","Not this time."),
     ],
   },
   {

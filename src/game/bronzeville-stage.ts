@@ -8,6 +8,16 @@
 export type SetId = "kit" | "facades" | "stations" | "street";
 export const SET_IDS: readonly SetId[] = ["kit", "facades", "stations", "street"];
 
+/**
+ * Playtest-4 staging guard: the four library GLBs are NOT on R2 yet (HEAD 404,
+ * checked 2026-12-28) and public/models is publish-trimmed, so the viewer used
+ * to fire a guaranteed-404 fetch on localhost. Until Assets Dev uploads them,
+ * this stays false and the viewer shows a staging note without any request.
+ * Flip to true in the same change that uploads the GLBs. Production never
+ * reaches the viewer at all (server 404 + client gate below).
+ */
+export const BRONZEVILLE_GLBS_STAGED = false;
+
 export const SET_URL: Record<SetId, string> = {
   kit: "/models/bronzeville/street_library.glb",
   facades: "/models/bronzeville/facade_library.glb",

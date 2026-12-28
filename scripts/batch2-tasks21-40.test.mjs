@@ -118,7 +118,8 @@ test("tasks 25-28 title press-start, menu, load disabled state, credits, no cont
   }
   assert.ok(!title.includes("W walks"), "controls paragraph dropped");
   assert.ok(title.includes("Overwrite and start"), "overwrite confirm (task 27)");
-  assert.ok(title.includes("Placeholder roll"), "credits placeholder (task 28)");
+  assert.ok(title.includes("Built with Muse, in Chicago"), "credits roll (task 28, placeholder removed playtest-4)");
+  assert.ok(!title.includes("Placeholder roll"), "no placeholder credits");
 });
 
 test("task 26-27 Continue loads newest slot; New game writes only the chosen slot", () => {

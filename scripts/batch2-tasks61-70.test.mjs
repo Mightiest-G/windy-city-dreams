@@ -149,7 +149,11 @@ test("67 mechanics locks: 200 HP, floor enemies, spear/gloves Body, fear shield,
   assert.equal(gridStats(save).hp, 200);
 });
 
-test("70 TODO(pending user) items untouched and listed", () => {
-  assert.match(src("dungeon.ts"), /TODO\(pending user\): timing of a lethal reflect/);
-  assert.match(src("status.ts"), /TODO\(pending user\): defeat rule/);
+test("70 TODO(pending user) items decided and documented (playtest-4)", () => {
+  // Gabriel "Fix all errors" playtest-4: lethal-reflect timing and the defeat/
+  // item-steal rule are decided in code comments, behavior unchanged.
+  assert.match(src("dungeon.ts"), /Decided \(playtest-4\): a lethal reflect/);
+  assert.match(src("status.ts"), /Decided rules \(playtest-4/);
+  assert.doesNotMatch(src("dungeon.ts"), /TODO\(pending user\)/);
+  assert.doesNotMatch(src("status.ts"), /TODO\(pending user\)/);
 });

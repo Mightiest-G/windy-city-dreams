@@ -33,9 +33,9 @@ import {
 } from "./logic";
 import { carsAt, hitCar } from "./city";
 import { hallEpilogue, shownPressLog, stepBanner, stepDream, syncSim, driverColor } from "./dungeon";
-import { CITY_PRELOAD_URLS, CityStreets } from "./city-view";
+import { CITY_KIT_URLS, CITY_PED_URLS, CityStreets } from "./city-view";
 import { assetPlan, createWarmer, releaseTracked, trackGltf } from "./assets";
-import { cityLoading, useCityLoading } from "./loading";
+import { cityLoading, registerLoadProgress, useCityLoading } from "./loading";
 import { cityGroundY } from "./city-ground";
 import { DungeonFloor } from "./dungeon-view";
 import { npcVisible } from "./content";
@@ -1498,17 +1498,41 @@ function ReadyProvider({ children }: { children: ReactNode }) {
   return <ReadyCtx.Provider value={ids}>{children}</ReadyCtx.Provider>;
 }
 
-const cityWarmer = createWarmer(CITY_PRELOAD_URLS, (u) => useGLTF.preload(assetUrl(u)));
+registerLoadProgress(THREE.DefaultLoadingManager);
+// Playtest-4 mobile data split: kits warm gently in walkable scenes (they are
+// the city Alex is about to enter), but the pedestrian models (~14 MB) only
+// warm once Alex is actually in the city — spawning in Bronzeville or sitting
+// on the title no longer downloads the whole crowd. Data-saver / 2G
+// connections skip warming entirely; the city loading screen covers the wait.
+const kitWarmer = createWarmer(CITY_KIT_URLS, (u) => useGLTF.preload(assetUrl(u)));
+const pedWarmer = createWarmer(CITY_PED_URLS, (u) => useGLTF.preload(assetUrl(u)), {
+  batch: 2,
+  every: 900,
+  delay: 1500,
+});
+export function warmingAllowed(): boolean {
+  if (typeof navigator === "undefined") return true;
+  const conn = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (!conn) return true;
+  return !conn.saveData && !/^(slow-)?2g$/.test(conn.effectiveType ?? "");
+}
 
 /** rc5-bal8c: warm the city kits only while a non-dream scene is up; a dream scene releases them (see assets.ts). */
 function AssetBudget() {
   const scene = useGame((s) => s.save.scene);
   useEffect(() => {
     if (assetPlan(scene) === "warm") {
-      cityWarmer.start();
-      return () => cityWarmer.stop();
+      if (warmingAllowed()) {
+        kitWarmer.start();
+        if (scene === "city") pedWarmer.start();
+      }
+      return () => {
+        kitWarmer.stop();
+        pedWarmer.stop();
+      };
     }
-    cityWarmer.reset();
+    kitWarmer.reset();
+    pedWarmer.reset();
     releaseTracked((u) => useGLTF.clear(u));
     return undefined;
   }, [scene]);

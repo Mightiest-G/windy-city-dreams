@@ -54,7 +54,8 @@ test("public basics + server entry + vercel.json", () => {
   }
   const manifest = JSON.parse(read("public/manifest.webmanifest"));
   assert.equal(manifest.name, "Windy City Dreams");
-  assert.equal(manifest.icons[0].src, "/favicon.svg");
+  assert.equal(manifest.icons[0].src, "/icon-192.png"); // PNG first (playtest-4), SVG kept
+  assert.ok(manifest.icons.some((i) => i.src === "/favicon.svg"));
   assert.match(read("public/favicon.svg"), /<svg/);
   const vercel = JSON.parse(read("vercel.json"));
   assert.equal(vercel.buildCommand, "npm run build");

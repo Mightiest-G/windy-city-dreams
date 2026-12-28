@@ -551,7 +551,7 @@ export const useGame = create<State>()(
         set({ settings });
       },
       saveToSlot: (id) => {
-        if (id === "auto" || !get().save.started) return false;
+        if (id === "auto" || id === "backup" || !get().save.started) return false;
         const folded = foldPlayTime(get().save);
         if (!writeSlot(id, folded)) return false;
         markSaved(folded);
@@ -571,7 +571,7 @@ export const useGame = create<State>()(
           save,
           mode: (save.combat ? "combat" : "play") as Mode,
           node: null,
-          banner: `Loaded ${id === "auto" ? "autosave" : `Slot ${id}`}.`,
+          banner: `Loaded ${id === "auto" ? "autosave" : id === "backup" ? "backup save" : `Slot ${id}`}.`,
           entryFrom: null,
           hop: get().hop + 1,
         };
@@ -595,7 +595,7 @@ export const useGame = create<State>()(
         writeLedger(null);
         sessionStartedAt = Date.now();
         const save: Save = { ...freshSave(), started: true, scene: "bronzeville" };
-        if (slot && slot !== "auto") writeSlot(slot, save);
+        if (slot && slot !== "auto" && slot !== "backup") writeSlot(slot, save);
         markSaved(save);
         place("bronzeville", null);
         const next = { save, mode: "play" as const, node: null, banner: null, entryFrom: null, hop: 1 };

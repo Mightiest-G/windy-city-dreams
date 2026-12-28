@@ -149,15 +149,18 @@ test("pre81 continuity variants: sink/bootcamp/reform when prior scene missed", 
   assert.match(C.resolveLine("sarah_reform_direct", mk({ lily_sink_missed: true })).text, /Sarah, I'm wiped/);
   assert.match(C.resolveLine("sarah_reform_witty", mk({ lily_sink_missed: true })).text, /dragged myself up and headed to the station/);
 });
-test("pre81 invites: canon lines wired; no-canon invites stay title stubs flagged pending", () => {
+test("pre81 invites: canon lines wired; no-canon invites written from scene titles (playtest-4)", () => {
   assert.match(beat("lily_lockout_invite").incoming, /locked myself out/);
   assert.match(beat("lily_sink_invite").incoming, /broke my sink/);
   assert.match(beat("sarah_protest_invite").incoming, /City Hall at 8 a\.m\. sharp/);
   assert.match(beat("sarah_reform_invite").incoming, /need backup/);
   assert.match(beat("jess_5k_invite").incoming, /doing a 5K/);
-  // No canon invite text in the doc for these — do not invent; title stub + pending flag.
-  for (const id of ["lily_romcom_invite", "lily_visit_invite", "lily_inside_invite", "jess_hill_invite", "jess_door_invite", "sarah_flyers_invite", "amber_lookbook_invite"])
-    assert.ok(beat(id).incoming.includes("—"), `${id} title stub remains`);
+  // No canon invite text in the doc for these — playtest-4 (Gabriel "Fix all
+  // errors"): invites written from the scene titles' facts only, no title stubs.
+  for (const id of ["lily_romcom_invite", "lily_visit_invite", "lily_inside_invite", "jess_hill_invite", "jess_door_invite", "sarah_flyers_invite", "amber_lookbook_invite"]) {
+    assert.ok(!/^(Lily's apartment|Inside Lily's apartment|Downtown café|Park|Upstairs\/front door|Sarah's campaign office) —/.test(beat(id).incoming), `${id} is a real invite, not a title stub`);
+    assert.ok(beat(id).incoming.length > 20, `${id} invite has body`);
+  }
   const src = readFileSync(new URL("../src/game/content.ts", import.meta.url), "utf8");
   assert.match(src, /amber_lookbook_invite \(scene 50\) has\n\s*\/\/ NO canon invite text/);
   assert.match(src, /ADAPTED wheel\/reaction lines[\s\S]{0,120}PENDING Gabriel approval — not canon/);

@@ -521,15 +521,16 @@ export const FLOOR_MOB_POOLS: Partial<Record<DungeonId, Record<number, string[] 
     2: ["wireling", "bolt-gremlin", "gearling", "holo-worker", "smoke-wraith", "overseer-drone"],
     3: "all",
     4: ["holo-worker", "wireling", "forge-sentinel", "overseer-drone", "cog-titan", "bolt-gremlin"],
-    // PLACEHOLDER, not canon: F5 = the F4 pool is the Mechanic Researcher's proposal. Whether F5 has mobs at all is
-    // undecided by the user: see F5_HAS_MOBS.
+    // F5 pool (Mechanic Researcher's proposal), used only if FACTORY_F5.hasMobs is
+    // switched on. Ruled default (rev 2): F5 is Real Alex alone, no mobs.
     5: ["holo-worker", "wireling", "forge-sentinel", "overseer-drone", "cog-titan", "bolt-gremlin"],
   },
 };
 
 /**
- * Open switch (user, Oct 25 2026 12:07 PM CT: undecided). true = Real Alex's F5 also has mobs from the F5 pool
- * above (MR placeholder); false (default, rev 2) = F5 is Real Alex alone. Spawn count/rooms are unchanged when on.
+ * Ruled switch (user rev 2, Oct 25 2026 12:14 PM CT): false (default) = F5 is
+ * Real Alex alone. true = F5 also spawns mobs from the F5 pool above; spawn
+ * count/rooms are unchanged when on. Kept as a one-line design lever.
  */
 export const FACTORY_F5 = { hasMobs: false }; // rc5-bal rev 2 (user 12:14 PM CT): F5 is Real Alex alone; switch kept.
 export function floorHasMobs(hall: DungeonId, floor: number): boolean {

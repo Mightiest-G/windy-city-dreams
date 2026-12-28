@@ -5,8 +5,11 @@
  *
  * Willpower = RES points (user, 11:00 AM CT), Reject R3 (11:01 AM CT) and the fear land chance come from the F1 diff;
  * in rc4-full the status resist rolls call F1's willpowerResist / resistChance (see landChance below).
- * TODO(pending user): defeat rule (Item Steal return-on-kill only covers a thief beaten on the same floor).
- * TODO(pending: dark element): Attack Power Up / SPD Gain (Dark) triggers; the game has no dark element.
+ * Decided rules (playtest-4, behavior unchanged): Item Steal returns stolen
+ * goods only when the thief is beaten on the same floor — on defeat or leaving
+ * the floor they are gone. Attack Power Up / SPD Gain (Dark) stack only when
+ * hit by a dark attack; the game has no dark element, so the ramp is dormant
+ * by design and its math (foeEffective/DARK_MAX) is unit-tested ready.
  */
 
 import { assertScaledInt, resistChance, willpowerResist, type ScaledInt } from "./dream";

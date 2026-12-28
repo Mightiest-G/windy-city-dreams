@@ -367,8 +367,8 @@ test("302/GM304 full walk from newGame 1-216 + Act IX/X chain; log session-only 
 });
 
 test("340 build tag + docs counts", () => {
-  assert.equal(BUILD_TAG, "rc51-sigma-gap25");
-  assert.ok(read("README.md").includes("rc51-sigma-gap25"));
+  assert.equal(BUILD_TAG, "rc52-playtest4");
+  assert.ok(read("README.md").includes("rc52-playtest4"));
   const notes = read("docs/batch2-release-notes.md");
   assert.ok(notes.includes("463 pass /\n4 skip / 0 fail") || notes.includes("463 pass / 4 skip / 0 fail"), "rc23 bot counts");
   assert.ok(notes.includes("rc24-tasks321-340"));

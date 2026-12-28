@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "node scripts/with-app-env.mjs vite dev --host 0.0.0.0 --port 8080",
-    "build": "node scripts/with-app-env.mjs vite build && npm run db:migrate",
+    "build": "node scripts/gen-icons.mjs && node scripts/with-app-env.mjs vite build && npm run db:migrate",
     "db:migrate": "node scripts/migrate.mjs",
     "build:dev": "node scripts/with-app-env.mjs vite build --mode development",
     "preview": "node scripts/with-app-env.mjs vite preview",
@@ -22,7 +22,9 @@
     "smoke": "node scripts/publish-smoke.mjs",
     "start": "node server/index.mjs",
     "test:game": "node --test scripts/wcd-rc7-diner-mall.test.mjs scripts/story-packs.test.mjs scripts/story-packs-ported.test.mjs scripts/story-packs-bt.test.mjs scripts/conversation-log.test.mjs scripts/audio.test.mjs scripts/batch2-tasks81-100.test.mjs",
-    "smoke:headless": "node scripts/headless-smoke.mjs"
+    "smoke:headless": "node scripts/headless-smoke.mjs",
+    "smoke:rendered": "node scripts/rendered-pass.mjs",
+    "gen:icons": "node scripts/gen-icons.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",

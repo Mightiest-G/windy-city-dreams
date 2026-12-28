@@ -1085,7 +1085,8 @@ function strikeFoe(
     // Damage Reflect (GDD §9.4 #15; user decision Oct 25 2026 11:23 AM CT): 25% of the hit, typed like the attack
     // that triggered it. A physical Strike comes back physical, reduced by Alex's DEF; Focus / Weave (dream/INT)
     // comes back as dream damage, reduced by Alex's Willpower. Replaces the old fixed per-enemy physical/mental split.
-    // TODO(pending user): timing of a lethal reflect on Alex's own turn (today it is checked right after the hit; the defeat itself goes through dreamDefeat). The spec defeat section (L59-64) does not rule on this timing.
+    // Decided (playtest-4): a lethal reflect on Alex's own turn defeats him
+    // immediately after the hit, through dreamDefeat like any other defeat.
     const eff = fx.alexEffective(stats, run.status);
     const back = fx.reflectDamage(n, mental ? "dream" : "physical", { def: eff.def, mentalResist: eff.willpower });
     run.hp = Math.max(0, run.hp - back);
@@ -1622,9 +1623,10 @@ function enemyPhase(save: Save, stats: GridStats): GridResult {
             pushRunLog(run, `${book.name} takes something from the pack.`);
           }
         }
-        // TODO(dark element, pending): Attack Power Up / SPD Gain (Dark) stack when Shadow Beast / Void Serpent ARE
-        // HIT by a dark attack (sheet L34-35, L39-40). The game has no dark element, so the ramp stays dormant; the
-        // stacking math is ready in status.ts (foeEffective / DARK_MAX).
+        // Dark ramp (sheet L34-35, L39-40): Attack Power Up / SPD Gain (Dark)
+        // stack when Shadow Beast / Void Serpent are hit by a dark attack.
+        // No dark element exists in the game, so this stays dormant by design;
+        // stacking math is ready and tested in status.ts (foeEffective/DARK_MAX).
         pushRunLog(run, `${book.name} hits for ${n}.`);
         banner = `${book.name} hits for ${n}.`;
       };

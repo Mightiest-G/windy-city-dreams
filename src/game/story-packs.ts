@@ -92,10 +92,10 @@ export const DINER_MALL = {
   sixCorners: { id: "WCD-2777", at: [-118.5, -297] },
   catalogue: { diner: 19, storefronts: 39, parks: 25 }, // 83 GLBs, R2 verified
 } as const;
-// Sky/WAV gap: sky_equi_fiend.jpg + fiend WAVs exist nowhere; placeholder generated
-// needs wiring once exact code references are confirmed (no repo code requests them).
-export const SKY_PLACEHOLDER = "https://pub-a669fd60237044f5adcf7d75c30f8eb2.r2.dev/art/sky_equi_fiend.jpg"; // seamless equirect, seam-blended edges
-export const SKY_PATH = SKY_PLACEHOLDER;
+// Sky: seamless equirect environment texture on R2, wired in world.tsx
+// (scene environment/reflections). Playtest-4: this is the shipped sky, not a
+// placeholder — swap the file on R2 to change it, no code change needed.
+export const SKY_PATH = "https://pub-a669fd60237044f5adcf7d75c30f8eb2.r2.dev/art/sky_equi_fiend.jpg";
 
 export const ANYA_PRE52_BUILD_FLAG="anya_pre52_build", RILEY_PRE65_BUILD_FLAG="riley_pre65_build";
 export type PackSave={day:number;flags:Record<string,any>;affinity:Record<string,number>;tally?:any};

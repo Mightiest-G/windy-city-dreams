@@ -54,3 +54,38 @@ export function loadPercent(loaded: number, total: number): number {
   if (!(total > 0)) return 0;
   return Math.max(0, Math.min(99, Math.floor((loaded / total) * 100)));
 }
+
+/**
+ * Playtest-4 mobile split: load progress without drei. The overlay used to
+ * import useProgress from @react-three/drei, which dragged three.js into the
+ * first-paint bundle. This store is fed by registerLoadProgress() from the
+ * lazy 3D chunk (world.tsx), chaining whatever handlers three/drei set.
+ */
+type LoadProgress = { loaded: number; total: number; errors: number };
+export const useLoadProgress = create<LoadProgress>(() => ({ loaded: 0, total: 0, errors: 0 }));
+
+type LoadingManagerLike = {
+  onStart?: ((url: string, loaded: number, total: number) => void) | null;
+  onProgress?: ((url: string, loaded: number, total: number) => void) | null;
+  onError?: ((url: string) => void) | null;
+};
+let progressRegistered = false;
+export function registerLoadProgress(manager: LoadingManagerLike): void {
+  if (progressRegistered) return;
+  progressRegistered = true;
+  const prevStart = manager.onStart;
+  const prevProgress = manager.onProgress;
+  const prevError = manager.onError;
+  manager.onStart = (url, loaded, total) => {
+    prevStart?.(url, loaded, total);
+    useLoadProgress.setState({ loaded, total });
+  };
+  manager.onProgress = (url, loaded, total) => {
+    prevProgress?.(url, loaded, total);
+    useLoadProgress.setState({ loaded, total });
+  };
+  manager.onError = (url) => {
+    prevError?.(url);
+    useLoadProgress.setState((s) => ({ errors: s.errors + 1 }));
+  };
+}

@@ -1,8 +1,33 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc51-sigma-gap25`. Full per-batch history,
+Current build tag: `rc52-playtest4`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc52-playtest4 (playtest-4 fix-all)
+
+Gabriel "Fix all errors" incl. WCD. Rendered WebGL pass attempted with
+SwiftShader flags: standalone Chromium on the Muse VM is blocked by the Hatch
+WebGL domain policy (exit 13) — scripts/rendered-pass.mjs now runs the full
+390x844 walk/screenshots/FPS/console pass wherever Chromium launches, and a
+camera occlusion sweep (Bronzeville + city, >700 poses) code-verifies the boom
+never ends inside a collider. Mobile: first-paint JS 2.65MB -> 1.62MB
+(three/world lazy chunk deferred past title, overlay drei-free), pedestrian
+models (~14MB) warm only once Alex is in the city, data-saver/2G skips
+warming; service-worker offline shell (network-first navigation, cached
+assets/R2 with cap). Saves: export/import JSON file + rotating backup slot
+(last overwritten save, loadable). Whole-UI error boundary: Retry / Reload /
+Export saves; WebGL-less text/screen-reader mode with banner + export
+(?webgl=0 forces it). Bronzeville library GLBs (4) are not on R2: guarded, no
+request fires, staging note shown; production route stays 404. Placeholders
+resolved: real credits roll, 8 invite labels written from scene-title facts,
+shipped sky renamed, F5 ruled design, dark/defeat rules decided in comments
+(no balance change). PNG icons 192/512 + apple-touch-icon; Fraunces/Outfit
+self-hosted woff2 (Google Fonts dependency removed); CSP + security headers
+via public/_headers and SSR middleware (no frame-ancestors, embeds keep
+working). Approvals 1-13+15 constants unchanged; WCD-2780 held,
+PARKS_SAMPLE_ON=false. Bungalow-vs-greystone parents' house: left as-is,
+Gabriel's call.
 
 ## rc51-sigma-gap25 (SIGMA reachable + GAP-25 split)
 

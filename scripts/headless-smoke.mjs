@@ -56,8 +56,8 @@ try {
 
   let browser = null;
   if (chromium) {
-    try { browser = await chromium.launch(executablePath ? { executablePath, args: ["--no-sandbox"] } : {}); }
-    catch (e) { note(`Chromium launch failed (${String(e).split("\n")[0]}) — fetch fallback; dialogue/log UNVERIFIED`); chromium = null; }
+    try { browser = await chromium.launch(executablePath ? { executablePath, args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } : { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }); }
+    catch (e) { const msg = String(e); note(`Chromium launch failed (${msg.includes("Hatch WebGL domain policy") ? "Hatch WebGL domain policy blocks standalone Chromium on this VM — rendered pass needs Gabriel\u2019s browser or CI; see scripts/rendered-pass.mjs" : msg.split("\n")[0]}) — fetch fallback; dialogue/log UNVERIFIED`); chromium = null; }
   }
   if (!chromium) {
     note("No Chromium binary (Playwright download blocked, no system chrome) — fetch-based fallback; dialogue/log steps UNVERIFIED");

@@ -9,6 +9,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import {
   ALEX_HEIGHT,
+  BRONZEVILLE_GLBS_STAGED,
   ROOTS,
   SET_BYTES,
   SET_URL,
@@ -302,6 +303,31 @@ export function BronzevilleStageView() {
       sharedClones: true,
     };
     window.__bronzeville = { ...base };
+    if (!BRONZEVILLE_GLBS_STAGED) {
+      // Staging guard (bronzeville-stage.ts): no request, clear note instead.
+      const p = {
+        ...base,
+        error:
+          "staging: library GLB not uploaded yet (Assets Dev batch) — nothing is broken in the game",
+      };
+      window.__bronzeville = p;
+      setProbe(p);
+      tick();
+      const onResize0 = () => {
+        renderer.setSize(el.clientWidth, el.clientHeight);
+        cam.aspect = el.clientWidth / el.clientHeight;
+        cam.updateProjectionMatrix();
+      };
+      window.addEventListener("resize", onResize0);
+      return () => {
+        alive = false;
+        cancelAnimationFrame(raf);
+        window.removeEventListener("resize", onResize0);
+        controls.dispose();
+        renderer.dispose();
+        renderer.domElement.remove();
+      };
+    }
     let tFetched = 0;
     fetch(assetUrl(SET_URL[s.set]))
       .then((r) => {
@@ -404,7 +430,7 @@ export function BronzevilleStageView() {
           {ALEX_HEIGHT} m
           {probe?.ready &&
             ` · ${(probe.bytes / 1e6).toFixed(1)} MB · ${probe.firstFrameMs} ms · tex ${probe.textureMiB} MiB · ${probe.drawCalls} draws`}
-          {probe?.error && ` · load error: ${probe.error}`}
+          {probe?.error && ` · ${probe.error}`}
         </div>
       )}
     </div>
