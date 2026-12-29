@@ -1,4 +1,4 @@
-/* Windy City Dreams offline shell (playtest-10).
+/* Windy City Dreams offline shell (playtest-12).
  * Truthful scope: this is a REPEAT-VISIT shell. A first visit needs the
  * network; after that, the page shell and the small assets the player has
  * actually fetched are cached, so a return visit — or a train tunnel —
@@ -228,9 +228,20 @@ self.addEventListener("activate", (event) => {
         }
         await trimRuntime(target).catch(() => {});
       }
+      // Playtest-12 origin safety: delete ONLY our own wcd-* caches.
+      // The old filter deleted every cache on the origin that was not
+      // ours — another app/tool sharing the origin (preview host,
+      // local dev, a future sibling game) lost its offline storage
+      // on every WCD deploy.
       await Promise.all(
         keys
-          .filter((key) => key !== SHELL_CACHE && key !== RUNTIME_CACHE && key !== META_CACHE)
+          .filter(
+            (key) =>
+              key.startsWith("wcd-") &&
+              key !== SHELL_CACHE &&
+              key !== RUNTIME_CACHE &&
+              key !== META_CACHE,
+          )
           .map((key) => caches.delete(key)),
       );
       await self.clients.claim();

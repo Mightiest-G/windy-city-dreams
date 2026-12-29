@@ -24,6 +24,23 @@ export const Route = createRootRoute({
       { rel: "manifest", href: "/manifest.webmanifest" },
       // Fonts are same-origin (public/fonts, fetched from R2 at build time
       // by the vite plugin; @font-face in styles.css) — no third-party font request.
+      // Playtest-12: preload the latin font subsets the title/body
+      // actually paint with (font-display swap otherwise FOUTs the
+      // title); latin-ext stays on-demand via unicode-range.
+      {
+        rel: "preload",
+        href: "/fonts/fraunces-560-latin.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: "/fonts/outfit-400-latin.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "icon", type: "image/png", sizes: "192x192", href: "/icon-192.png" },
       { rel: "icon", type: "image/png", sizes: "512x512", href: "/icon-512.png" },

@@ -242,10 +242,10 @@ test("lint config exists and the conditional-hooks bugs it found are fixed", () 
     "ResultsPanel hooks above early return");
 });
 
-test("build tag rc59-playtest11; approvals / Bronzeville guard / 2780 / parks unchanged", async () => {
-  assert.match(read("src/game/build.ts"), /rc59-playtest11/);
-  assert.ok(read("README.md").includes("Build tag: `rc59-playtest11`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc59-playtest11`/);
+test("build tag rc60-playtest12; approvals / Bronzeville guard / 2780 / parks unchanged", async () => {
+  assert.match(read("src/game/build.ts"), /rc60-playtest12/);
+  assert.ok(read("README.md").includes("Build tag: `rc60-playtest12`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc60-playtest12`/);
   assert.match(read("docs/RELEASE_NOTES.md"), /Approvals 1-13\+15 unchanged, WCD-2780 held, PARKS_SAMPLE_ON=false/);
   const assets = await import("../src/game/storefront-assets.ts");
   assert.equal(assets.PARKS_SAMPLE_ON, false);

@@ -1,0 +1,50 @@
+# Bug466: CI gate on push/PR — typecheck, full test suite with exact
+# pass/fail/skip counts printed, and the production build.
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - name: npm test (exact counts)
+        shell: bash
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee /tmp/npm-test.log
+          echo "--- exact test counts ---"
+          grep -E '^# (tests|pass|fail|skipped|todo|cancelled) ' /tmp/npm-test.log || true
+          grep -E '^ℹ (tests|pass|fail|skipped|todo|cancelled) ' /tmp/npm-test.log || true
+      - run: npm run build
+  # Playtest-12: rendered WebGL pass in CI (SwiftShader software GL).
+  # The Muse VM's Chromium refuses standalone startup (Hatch WebGL
+  # domain policy), so the rendered verdict lives here: title -> New
+  # game -> spawn/walk/dialogue/panels at a phone viewport, with
+  # screenshots kept as an artifact either way.
+  rendered:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: rendered pass (SwiftShader)
+        run: npm run smoke:rendered
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rendered-screenshots
+          path: docs/screenshots/rendered/
+          if-no-files-found: ignore

@@ -127,6 +127,19 @@ function registerServiceWorker() {
 
 export function GameApp() {
   const [canvasOn, setCanvasOn] = useState(false);
+  // Playtest-12: WebGL context loss (GPU reset / long background)
+  // shows a banner with exits instead of a frozen black canvas.
+  const [contextLost, setContextLost] = useState(false);
+  useEffect(() => {
+    const lost = () => setContextLost(true);
+    const restored = () => setContextLost(false);
+    window.addEventListener("wcd-context-lost", lost);
+    window.addEventListener("wcd-context-restored", restored);
+    return () => {
+      window.removeEventListener("wcd-context-lost", lost);
+      window.removeEventListener("wcd-context-restored", restored);
+    };
+  }, []);
   const webgl = webglSupported();
   useEffect(() => {
     const detach = attachInput();
@@ -154,6 +167,32 @@ export function GameApp() {
   return (
     <Boundary>
       <div className={`game-root relative h-dvh w-full overflow-hidden bg-ink font-sans text-paper ${webgl ? "" : "flex flex-col"}`}>
+        {contextLost && (
+          <div
+            className="absolute inset-x-0 top-0 z-40 bg-ink-2 px-4 py-3 text-center text-sm text-paper"
+            role="alert"
+          >
+            <p>
+              The 3D view reset (graphics context lost). Trying to restore it — your save is kept
+              in this browser and was not touched.
+            </p>
+            <div className="mt-2 flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                className="min-h-11 rounded-pill bg-amber px-5 font-medium text-ink"
+                onClick={() => window.location.reload()}
+              >
+                Reload page
+              </button>
+              <a
+                className="inline-flex min-h-11 items-center rounded-pill border border-line px-5 text-paper"
+                href="?text=1"
+              >
+                Continue in text mode
+              </a>
+            </div>
+          </div>
+        )}
         {webgl ? (
           canvasOn && (
             <Suspense fallback={null}>

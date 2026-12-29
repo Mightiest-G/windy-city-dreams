@@ -38,7 +38,7 @@ test("SW: cache-first hit creates no fetch; media cache stable + byte-capped", (
   assert.match(sw, /const RUNTIME_CACHE = "wcd-runtime-media-v1";/);
   assert.ok(!sw.includes("wcd-runtime-${BUILD}"), "runtime cache not versioned by build");
   assert.match(sw, /legacy.*wcd-runtime-/s);
-  assert.match(sw, /key !== RUNTIME_CACHE && key !== META_CACHE/);
+  assert.match(sw, /key\.startsWith\("wcd-"\)[\s\S]*key !== RUNTIME_CACHE[\s\S]*key !== META_CACHE/);
   // Byte cap as well as count cap.
   assert.match(sw, /RUNTIME_MAX_BYTES = 48 \* 1024 \* 1024/);
   assert.match(sw, /total <= RUNTIME_MAX_BYTES/);
@@ -118,11 +118,11 @@ test("save/load panel scrolls itself and its confirm into view", () => {
   assert.match(overlay, /confirmRef\.current\?\.scrollIntoView/);
 });
 
-test("build tag rc59-playtest11", async () => {
+test("build tag rc60-playtest12", async () => {
   const { BUILD_TAG } = await import("../src/game/build.ts");
-  assert.equal(BUILD_TAG, "rc59-playtest11");
-  assert.ok(read("README.md").includes("Build tag: `rc59-playtest11`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc59-playtest11`/);
+  assert.equal(BUILD_TAG, "rc60-playtest12");
+  assert.ok(read("README.md").includes("Build tag: `rc60-playtest12`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc60-playtest12`/);
 });
 
 test("approvals constants unchanged: transport, gifts, thresholds, 2780/parks", async () => {

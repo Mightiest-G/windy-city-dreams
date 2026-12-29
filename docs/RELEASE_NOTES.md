@@ -1,8 +1,28 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc59-playtest11`. Full per-batch history,
+Current build tag: `rc60-playtest12`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc60-playtest12 (playtest-12 fix-all)
+
+Playtest-12 fix-all: WebGL context-loss recovery (canvas guard
+preventDefault + restore attempt, banner with Reload / text-mode
+exits, save untouched — was a frozen black canvas); SW activate
+deletes only wcd-* caches (origin safety: foreign caches on the
+same origin survive deploys); GameApp lazy-loaded after the title
+shell paints (the ~1.2MB routes chunk no longer blocks first
+paint; 3D canvas chunk was already lazy); latin Fraunces/Outfit
+preloaded (latin-ext on demand via unicode-range); R2 game assets
+(models/audio/art/fonts) get explicit Cache-Control
+max-age=86400 + stale-while-revalidate=604800 via
+scripts/r2-cache-headers.py (was none/heuristic; not immutable —
+assets are replaced in place); CI gains a rendered job
+(Playwright SwiftShader phone pass + screenshots artifact) since
+the Muse VM Chromium cannot start standalone. Approvals 1-13+15
+unchanged, Bronzeville intact, WCD-2780 held, PARKS_SAMPLE_ON=
+false, bungalow-vs-greystone still Gabriel's call.
+Suite scripts/playtest12-fixes.test.mjs.
 
 ## rc59-playtest11 (playtest-11 fix-all)
 
