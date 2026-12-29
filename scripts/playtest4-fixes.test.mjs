@@ -34,14 +34,16 @@ test("backup slot keeps the record an overwrite replaces", () => {
   SS.writeSlot(1, save(9), { storage: st });
   assert.equal(SS.readSlot(1, st).record.save.day, 9);
   assert.equal(SS.readSlot("backup", st).record.save.day, 3);
-  // Autosave rotation too, and backup itself is read-only in the panel policy.
+  // Autosave rotates its own chain (playtest-6 split) and never touches the
+  // manual undo backup; backup itself is read-only in the panel policy.
   SS.writeSlot("auto", save(10), { storage: st });
   SS.writeSlot("auto", save(11), { storage: st });
-  assert.equal(SS.readSlot("backup", st).record.save.day, 10);
+  assert.equal(SS.readSlot("backup", st).record.save.day, 3);
+  assert.equal(SS.readSlot("auto2", st).record.save.day, 10);
   const backup = SS.readSlot("backup", st);
   assert.equal(SS.slotActions(backup, "save").canSave, false);
   assert.equal(SS.slotActions(backup, "load").canLoad, true);
-  assert.equal(SS.listSlotsWithBackup(st).length, 7); // playtest-5: 3 rotating backups
+  assert.equal(SS.listSlotsWithBackup(st).length, 9); // playtest-6: + auto2/auto3 + 3 rotating backups
 });
 
 test("save export/import round-trips and validates", () => {

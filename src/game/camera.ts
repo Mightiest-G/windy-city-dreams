@@ -4,10 +4,10 @@ import type { SceneId } from "./types";
 /**
  * Follow-camera wall clamp (ported from the approved WCD fixes: base clamp + Game Master round gm1).
  *
- * Scope on Grok's build: only the scenes the approved fix covered. Bronzeville (street blocks, the
- * two-flat wall behind the paper box) and the fixed rooms. The dream grid and the dream rooms keep Grok's
- * own camera: `clampCamera` returns the point unchanged there. The 224 m city gets a pull-in only
- * (playtest bug fix, see `pullCityCamera`).
+ * Scope: Bronzeville (street blocks, the two-flat wall behind the paper box), the fixed rooms
+ * (CLAMPED_ROOMS), and the 224 m city (pull-in/swing, see `pullCityCamera`). Talks clamp the same
+ * way in those scenes since playtest-5; only the dream scenes (crossroads/factory/dungeon, no wall
+ * colliders on the boom) and the dream grid keep the raw boom.
  */
 export const CLAMPED_ROOMS: readonly SceneId[] = [
   "basement",
@@ -206,8 +206,9 @@ function swingRoom(scene: SceneId, x: number, z: number, from: { x: number; z: n
 
 /**
  * Free orbit and tilt (fix12 #1). Allowed in play and on the affinity popup, both of which use the wall
- * clamp. Locked in dialogue: Grok's talk framing is a fixed 5.8 m boom (clamped indoors since rc4, unclamped
- * outdoors), so a free 360° orbit or tilt could push the camera through a wall or past the bounds.
+ * clamp. Locked in dialogue: talk framing is a fixed boom (5.8 m indoors, scene boom outdoors) that
+ * clamps indoors since rc4 and in Bronzeville/city since playtest-5, so a free 360° orbit or tilt
+ * could push the camera through a wall or past the bounds.
  */
 /**
  * rc5-bal8c (PF: "Up to the street": the camera sat above Alex looking into his torso, orange-brown void, for ~1.5 s
@@ -233,13 +234,14 @@ export function talkOpened(prev: string | null, mode: string): boolean {
  * Grok's talk framing is a 5.8 m boom at 1.65 m, which is longer than most rooms are deep, and since door2 it
  * skipped the wall clamp. Now it goes through the same clamp as the walk camera in the approved rooms, and
  * through the room's own bounds (clampScene) in every other indoor scene. Inside the room it is unchanged.
- * Indoor scenes only: callers go through rigCamera, which never sends an outdoor talk here.
+ * Indoor scenes only: rigCamera sends outdoor talks to clampCamera (Bronzeville/city) or the raw boom.
  */
 export function talkCamera(scene: SceneId, x: number, z: number, from: { x: number; z: number }) {
   return CLAMPED_ROOMS.includes(scene) ? clampCamera(scene, x, z, from) : clampScene(scene, x, z);
 }
 
-/** Outdoor scenes (same list as world.tsx isIndoor). Their talk framing is never clamped. */
+/** Outdoor scenes (same list as world.tsx isIndoor). Bronzeville/city talks clamp like walks
+ * (playtest-5); the dream scenes keep the raw boom (no wall colliders on it). */
 export const OUTDOOR_SCENES: readonly SceneId[] = ["bronzeville", "crossroads", "factory", "city", "dungeon"];
 
 /**

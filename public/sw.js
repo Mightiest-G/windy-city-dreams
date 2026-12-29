@@ -1,37 +1,63 @@
-/* Windy City Dreams offline shell (playtest-5).
+/* Windy City Dreams offline shell (playtest-6).
  * Truthful scope: this is a REPEAT-VISIT shell. A first visit needs the
- * network; after that, the page shell and the assets/models/audio the
- * player has actually fetched are cached, so a return visit — or a train
- * tunnel — reopens the game and the places already visited. It does not
- * pre-download the whole city, and unvisited R2 models still need network.
+ * network; after that, the page shell and the small assets the player has
+ * actually fetched are cached, so a return visit — or a train tunnel —
+ * reopens the game. It does not pre-download the whole city, and unvisited
+ * R2 models still need network.
  *
  * Versioning: BUILD is stamped at build time (vite plugin: Cloudflare
  * commit SHA, else the build tag), so every deploy gets fresh cache names
  * and activate() evicts the previous build's caches — no stale shell.
  * Navigations: network-first, cached page as offline fallback.
  * Hashed /assets/*: cache-first (immutable by name), shell cache trimmed.
- * Fonts/icons/manifest + R2 models/art/audio: stale-while-revalidate —
- * served from cache at once, refreshed in the background, so an R2 file
- * replaced under the same URL heals on the next visit instead of being
- * pinned forever (playtest-4 was cache-first with no revalidation).
- * Runtime cache is count-capped with oldest-first eviction.
+ * Fonts/icons/manifest + small R2 art/json: stale-while-revalidate.
+ * R2 models/audio (.glb/.mp3, playtest-6): cache-first with NO background
+ * revalidation — SWR re-downloaded the full GLB/MP3 on every repeat visit,
+ * burning data for files that only change on a re-upload under a new build.
+ * Entries over MEDIA_MAX_BYTES are never stored (served from network each
+ * time), so a few huge models cannot evict the whole runtime cache or fill
+ * the device. Runtime cache is count-capped with oldest-first eviction.
+ * Install (playtest-6): shell files are added one by one — cache add-all is
+ * all-or-nothing, so one 404 used to fail the whole install silently and
+ * the player got no offline shell at all. Failures are recorded, logged,
+ * and reported to any open page (postMessage "wcd-sw-install") and on
+ * request (message "wcd-sw-status"), instead of being swallowed.
  * Saves live in localStorage and are never touched here.
  */
 const BUILD = "__WCD_BUILD__";
 const SHELL_CACHE = `wcd-shell-${BUILD}`;
 const RUNTIME_CACHE = `wcd-runtime-${BUILD}`;
-const RUNTIME_MAX = 120;
+const RUNTIME_MAX = 80;
 const SHELL_MAX = 90;
+const MEDIA_MAX_BYTES = 6 * 1024 * 1024;
 const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"];
+let installFailures = [];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(SHELL_CACHE)
-      .then((cache) => cache.addAll(SHELL))
-      .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting()),
+      .then(async (cache) => {
+        const results = await Promise.allSettled(SHELL.map((path) => cache.add(path)));
+        installFailures = SHELL.filter((_, i) => results[i].status === "rejected");
+        if (installFailures.length) {
+          console.warn("[wcd-sw] shell install incomplete, missing:", installFailures.join(", "));
+          const clients = await self.clients.matchAll({ includeUncontrolled: true });
+          for (const client of clients)
+            client.postMessage({ type: "wcd-sw-install", build: BUILD, failures: installFailures });
+        }
+      })
+      .catch((err) => {
+        installFailures = [...SHELL];
+        console.warn("[wcd-sw] shell cache unavailable:", err);
+      })
+      .then(() => self.skipWaiting()),
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "wcd-sw-status" && event.source)
+    event.source.postMessage({ type: "wcd-sw-install", build: BUILD, failures: installFailures });
 });
 
 self.addEventListener("activate", (event) => {
@@ -86,28 +112,36 @@ self.addEventListener("fetch", (event) => {
   const shellFile =
     sameOrigin &&
     (url.pathname.startsWith("/fonts/") || /\.(?:png|svg|webmanifest|woff2)$/.test(url.pathname));
-  const r2Asset =
-    url.hostname.endsWith(".r2.dev") && /\.(?:glb|mp3|jpg|png|json|woff2)$/.test(url.pathname);
-  if (!hashedAsset && !shellFile && !r2Asset) return;
+  const r2Media = url.hostname.endsWith(".r2.dev") && /\.(?:glb|mp3)$/.test(url.pathname);
+  const r2Small = url.hostname.endsWith(".r2.dev") && /\.(?:jpg|png|json|woff2)$/.test(url.pathname);
+  if (!hashedAsset && !shellFile && !r2Media && !r2Small) return;
 
-  const cacheName = r2Asset ? RUNTIME_CACHE : SHELL_CACHE;
-  const max = r2Asset ? RUNTIME_MAX : SHELL_MAX;
+  const cacheName = r2Media || r2Small ? RUNTIME_CACHE : SHELL_CACHE;
+  const max = r2Media || r2Small ? RUNTIME_MAX : SHELL_MAX;
+  // Cache-first (no revalidation download) for hashed assets and for R2
+  // models/audio; stale-while-revalidate only for small files.
+  const revalidate = !hashedAsset && !r2Media;
   event.respondWith(
     caches.open(cacheName).then(async (cache) => {
       const hit = await cache.match(request, { ignoreSearch: hashedAsset || shellFile });
       const refresh = fetch(request)
         .then(async (response) => {
           if (response.ok) {
-            await cache.put(request, response.clone());
-            await trim(cache, max);
+            const len = Number(response.headers.get("content-length") || 0);
+            // Never store huge media; unknown length on media is treated
+            // as huge (chunked R2 responses still carry content-length,
+            // so this only bites when the size truly is unknowable).
+            const tooBig = r2Media && !(len > 0 && len <= MEDIA_MAX_BYTES);
+            if (!tooBig) {
+              await cache.put(request, response.clone()).catch(() => {});
+              await trim(cache, max);
+            }
           }
           return response;
         })
         .catch(() => null);
       if (hit) {
-        // Stale-while-revalidate for everything not content-hashed; hashed
-        // assets are immutable, so no background refresh for them.
-        if (!hashedAsset) event.waitUntil(refresh);
+        if (revalidate) event.waitUntil(refresh);
         return hit;
       }
       const response = await refresh;

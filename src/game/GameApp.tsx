@@ -79,14 +79,25 @@ class Boundary extends Component<{ children: ReactNode }, { message: string | nu
   }
 }
 
-/** Offline shell (playtest-4): register the service worker in production only. */
+/**
+ * Offline shell (playtest-4, reporting playtest-6): register the service
+ * worker in production only. Registration/install failures are logged and
+ * kept on window.__wcdSwFailures instead of swallowed, so a broken offline
+ * shell is diagnosable; the game itself runs the same without it.
+ */
 function registerServiceWorker() {
   if (!import.meta.env.PROD) return;
   if (!("serviceWorker" in navigator)) return;
   if (window.location.protocol !== "https:" && window.location.hostname !== "localhost") return;
-  navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {
-    /* repeat-visit offline shell is best-effort; the game runs the same without it */
+  navigator.serviceWorker.addEventListener("message", (e) => {
+    if (e.data?.type === "wcd-sw-install" && Array.isArray(e.data.failures) && e.data.failures.length) {
+      (window as unknown as { __wcdSwFailures?: string[] }).__wcdSwFailures = e.data.failures;
+      console.warn("[wcd] offline shell incomplete, missing:", e.data.failures.join(", "));
+    }
   });
+  navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" })
+    .then((reg) => reg.active?.postMessage({ type: "wcd-sw-status" }))
+    .catch((err) => console.warn("[wcd] offline shell registration failed:", err));
 }
 
 export function GameApp() {

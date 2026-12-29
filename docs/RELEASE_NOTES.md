@@ -1,8 +1,20 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc53-playtest5`. Full per-batch history,
+Current build tag: `rc54-playtest6`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc54-playtest6 (playtest-6 fix-all)
+
+Playtest-6 fix-all: undo backups separated from autosave rotation (manual
+overwrites rotate Backup 1-3; autosaves rotate Autosave 1-3, so 3 sleeps no
+longer flush manual undo copies); backup2/backup3 and auto2/auto3 guards in
+save-to-slot/new-game/load banner; service worker install per-file with
+failure reporting (was all-or-nothing cache.addAll, silent), R2 .glb/.mp3
+cache-first without full-file revalidation downloads + 6MB store cap, small
+R2 art/json still stale-while-revalidate; stale camera comments corrected.
+Approvals 1-13+15 unchanged, WCD-2780 held, PARKS_SAMPLE_ON=false.
+Suite scripts/playtest6-fixes.test.mjs.
 
 ## rc53-playtest5 (playtest-5 fix-all)
 

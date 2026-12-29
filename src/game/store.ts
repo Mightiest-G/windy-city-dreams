@@ -69,7 +69,7 @@ import { applyAnyaRoomPopupResolution } from "./act2-v11a";
 import { ACT9_10_ENDING_NODE, ALEXA_CHOICE_NODE } from "./act9-10-nodes";
 import { playSfx } from "./audio";
 import { giveGift as applyGift } from "./gifts";
-import { newestSlot, readSlot, writeSlot, deleteSlot as deleteSlotRecord, type SlotId } from "./save-slots";
+import { newestSlot, readSlot, writeSlot, deleteSlot as deleteSlotRecord, isAutoSlot, isBackupSlot, saveSlotLabel, type SlotId } from "./save-slots";
 import { defeatResults, victoryResults, type ResultsData } from "./results";
 import { applySettings, loadSettings, saveSettings, type Settings } from "./settings";
 
@@ -551,7 +551,9 @@ export const useGame = create<State>()(
         set({ settings });
       },
       saveToSlot: (id) => {
-        if (id === "auto" || id === "backup" || !get().save.started) return false;
+        // Playtest-6: backup2/backup3 (and auto2/auto3) were missing here,
+        // so a manual save could be written straight into a backup slot.
+        if (isAutoSlot(id) || isBackupSlot(id) || !get().save.started) return false;
         const folded = foldPlayTime(get().save);
         if (!writeSlot(id, folded)) return false;
         markSaved(folded);
@@ -571,7 +573,7 @@ export const useGame = create<State>()(
           save,
           mode: (save.combat ? "combat" : "play") as Mode,
           node: null,
-          banner: `Loaded ${id === "auto" ? "autosave" : id === "backup" ? "backup save" : `Slot ${id}`}.`,
+          banner: `Loaded ${isAutoSlot(id) ? saveSlotLabel(id).toLowerCase() : isBackupSlot(id) ? `${saveSlotLabel(id).toLowerCase()} save` : `Slot ${id}`}.`,
           entryFrom: null,
           hop: get().hop + 1,
         };
@@ -595,7 +597,7 @@ export const useGame = create<State>()(
         writeLedger(null);
         sessionStartedAt = Date.now();
         const save: Save = { ...freshSave(), started: true, scene: "bronzeville" };
-        if (slot && slot !== "auto" && slot !== "backup") writeSlot(slot, save);
+        if (slot && !isAutoSlot(slot) && !isBackupSlot(slot)) writeSlot(slot, save);
         markSaved(save);
         place("bronzeville", null);
         const next = { save, mode: "play" as const, node: null, banner: null, entryFrom: null, hop: 1 };

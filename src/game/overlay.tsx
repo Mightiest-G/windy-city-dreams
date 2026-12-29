@@ -69,7 +69,7 @@ import { BUILD_TAG } from "./build";
 import { canGiveGift, giftsFor } from "./gifts";
 import { padBackAction, padNavAction, padScopeSelector, pressedEdges, focusNextIndex } from "./gamepad-nav";
 import { uiTransitionMs } from "./reduce-motion";
-import { listSlots, listSlotsWithBackup, newestSlot, slotHeader, saveSlotLabel, slotActions, downloadSaveExport, parseSaveExport, importSaveExport, isBackupSlot, type SlotId, type SlotState } from "./save-slots";
+import { listSlots, listSlotsWithBackup, newestSlot, slotHeader, saveSlotLabel, slotActions, downloadSaveExport, parseSaveExport, importSaveExport, isBackupSlot, isAutoSlot, type SlotId, type SlotState } from "./save-slots";
 import { PANEL_TABS, confirmDialogOpen, panelTabKey, signedAffinity, bondPct, BOND_TICKS, bondUnlocks, nextBondGate, bondHistory, type PanelTabId } from "./bonds";
 import { journalEntries } from "./journal-notes";
 import { paginatePostWheel, pagerNext, pagerPrev, pagerState } from "./post-wheel";
@@ -2344,7 +2344,7 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
             {slot.state === "used" && slotHeader(slot.record)}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {kind === "save" && slot.id !== "auto" && !isBackupSlot(slot.id) && (
+            {kind === "save" && !isAutoSlot(slot.id) && !isBackupSlot(slot.id) && (
               <Btn tone="solid" onClick={() => act(slot)}>{slot.state === "used" ? "Overwrite" : "Save here"}</Btn>
             )}
             {kind === "load" && (
@@ -2353,8 +2353,8 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
             {slotActions(slot, kind).canDelete && (
               <Btn tone="danger" onClick={() => setConfirm({ action: "delete", id: slot.id })}>Delete</Btn>
             )}
-            {slot.id === "auto" && <span className="text-sm text-mute-strong">Autosave · read-only</span>}
-            {isBackupSlot(slot.id) && <span className="text-sm text-mute-strong">Kept automatically when a save is overwritten (3 rotating) · read-only</span>}
+            {isAutoSlot(slot.id) && <span className="text-sm text-mute-strong">Autosave (rotates on sleep/checkpoint) · read-only</span>}
+            {isBackupSlot(slot.id) && <span className="text-sm text-mute-strong">Kept when a manual save is overwritten (3 rotating; autosaves never flush these) · read-only</span>}
           </div>
         </div>
       ))}

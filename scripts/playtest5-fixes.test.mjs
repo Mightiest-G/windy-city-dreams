@@ -45,7 +45,7 @@ test("rotating backups: 3-deep chain survives repeated overwrites", () => {
     assert.equal(SS.slotActions(slot, "load").canLoad, true, id);
     assert.equal(SS.slotActions(slot, "load").canDelete, false, id);
   }
-  assert.equal(SS.listSlotsWithBackup(st).length, 7);
+  assert.equal(SS.listSlotsWithBackup(st).length, 9);
   // Export/import carries the whole chain; importing slots must not clobber it.
   const data = SS.buildSaveExport(st);
   assert.deepEqual(Object.keys(data.slots).sort(), ["1", "backup", "backup2", "backup3"]);
@@ -148,7 +148,7 @@ test("SW: build-versioned caches, SWR R2, eviction caps, truthful offline", () =
   const sw = read("public/sw.js");
   assert.match(sw, /__WCD_BUILD__/);
   assert.match(sw, /wcd-shell-\$\{BUILD\}/);
-  assert.match(sw, /RUNTIME_MAX = 120/);
+  assert.match(sw, /RUNTIME_MAX = 80/); // playtest-6: media cap + lower count
   assert.match(sw, /SHELL_MAX = 90/);
   assert.match(sw, /stale-while-revalidate/i);
   assert.match(sw, /REPEAT-VISIT/);
@@ -222,5 +222,5 @@ test("approvals constants unchanged: transport, gifts, thresholds, 2780/parks", 
   assert.equal(SA.HOTDOG_2780_SLOT.url, null);
   assert.equal(SA.HOTDOG_2780_SLOT.sha256, null);
   const { BUILD_TAG } = await import("../src/game/build.ts");
-  assert.equal(BUILD_TAG, "rc53-playtest5");
+  assert.equal(BUILD_TAG, "rc54-playtest6");
 });

@@ -8,10 +8,18 @@
 import { GROK_SCENES, SCENE_COUNT } from "./scenes";
 import type { Save } from "./types";
 
-export type SlotId = 1 | 2 | 3 | "auto" | "backup" | "backup2" | "backup3";
-/** Rotating backups (playtest-5): newest first. Every overwrite shifts the chain. */
+export type SlotId = 1 | 2 | 3 | "auto" | "auto2" | "auto3" | "backup" | "backup2" | "backup3";
+/**
+ * Rotating undo backups (playtest-5, separated playtest-6): newest first.
+ * Only a MANUAL slot overwrite shifts this chain. Autosaves rotate their
+ * own chain (auto -> auto2 -> auto3) and never touch it — before the split,
+ * three sleeps in a row flushed every manual undo copy out of Backup 1-3.
+ */
 export const BACKUP_SLOTS: readonly SlotId[] = ["backup", "backup2", "backup3"];
 export const isBackupSlot = (id: SlotId) => BACKUP_SLOTS.includes(id);
+/** Autosave rotation (playtest-6): previous autosaves, newest first. */
+export const AUTO_SLOTS: readonly SlotId[] = ["auto", "auto2", "auto3"];
+export const isAutoSlot = (id: SlotId) => AUTO_SLOTS.includes(id);
 const SCENE_IDS = new Set([
   "bronzeville", "basement", "parents", "store", "theater", "laundry", "cafe", "argyle", "track",
   "wells", "edgewater", "crossroads", "factory", "city", "train", "dungeon",
@@ -22,6 +30,10 @@ export const slotKey = (id: SlotId) => `wcd-slot-${id}-v1`;
 export const saveSlotLabel = (id: SlotId) =>
   id === "auto"
     ? "Autosave"
+    : id === "auto2"
+      ? "Autosave 2 (previous)"
+      : id === "auto3"
+        ? "Autosave 3 (older)"
     : id === "backup"
       ? "Backup 1 (newest overwritten)"
       : id === "backup2"
@@ -174,10 +186,15 @@ export function writeSlot(
     save: { ...save, play_seconds },
   };
   try {
-    // Rotating backups (playtest-5): whatever this write replaces shifts the
-    // 3-deep chain (backup -> backup2 -> backup3), so three overwrites in a
-    // row no longer destroy the only undo copy. Writing a backup never recurses.
-    if (!isBackupSlot(id)) {
+    // Playtest-6 split: a manual overwrite shifts the undo chain
+    // (backup -> backup2 -> backup3); an autosave shifts only the autosave
+    // chain (auto -> auto2 -> auto3), so sleep/checkpoint autosaves can
+    // never flush the player's manual undo copies. Writing a backup or a
+    // previous-autosave slot directly never recurses.
+    if (id === "auto") {
+      const prev = readSlot("auto", storage);
+      if (prev.state === "used") pushChain(prev.record, AUTO_SLOTS.slice(1), storage);
+    } else if (!isBackupSlot(id) && !isAutoSlot(id)) {
       const prev = readSlot(id, storage);
       if (prev.state === "used") pushBackup(prev.record, storage);
     }
@@ -188,16 +205,21 @@ export function writeSlot(
   return record;
 }
 
-/** Shift the backup chain and park `record` as the newest backup. Best-effort. */
-export function pushBackup(record: SlotRecord, storage: SlotStorage): void {
+/** Shift `chain` (newest first) and park `record` at its head. Best-effort. */
+export function pushChain(record: SlotRecord, chain: readonly SlotId[], storage: SlotStorage): void {
   try {
-    for (let i = BACKUP_SLOTS.length - 1; i > 0; i -= 1) {
-      const older = readSlot(BACKUP_SLOTS[i - 1]!, storage);
-      if (older.state === "used") storage.setItem(slotKey(BACKUP_SLOTS[i]!), JSON.stringify(older.record));
-      else storage.removeItem(slotKey(BACKUP_SLOTS[i]!));
+    for (let i = chain.length - 1; i > 0; i -= 1) {
+      const older = readSlot(chain[i - 1]!, storage);
+      if (older.state === "used") storage.setItem(slotKey(chain[i]!), JSON.stringify(older.record));
+      else storage.removeItem(slotKey(chain[i]!));
     }
-    storage.setItem(slotKey("backup"), JSON.stringify(record));
-  } catch { /* backup is best-effort; the real write still proceeds */ }
+    if (chain.length) storage.setItem(slotKey(chain[0]!), JSON.stringify(record));
+  } catch { /* rotation is best-effort; the real write still proceeds */ }
+}
+
+/** Shift the undo chain and park `record` as the newest backup. Best-effort. */
+export function pushBackup(record: SlotRecord, storage: SlotStorage): void {
+  pushChain(record, BACKUP_SLOTS, storage);
 }
 
 export function deleteSlot(id: SlotId, storage: SlotStorage | null = defaultStorage()): boolean {
@@ -231,7 +253,7 @@ const SLOT_LABEL: Record<string,string> = {early:"Early",morning:"Morning",after
 export function slotLocation(save: Save): string { return SCENE_LABEL[save.scene] ?? save.scene; }
 /** Slot action policy (task 17): autosave is read-only (no delete/overwrite confirm bypass). */
 export function slotActions(slot: SlotState, kind: "save"|"load") {
-  const auto = slot.id === "auto" || isBackupSlot(slot.id);
+  const auto = isAutoSlot(slot.id) || isBackupSlot(slot.id);
   return {
     canSave: kind==="save" && !auto,
     canLoad: kind==="load" && slot.state==="used",
@@ -251,9 +273,13 @@ export function slotHeader(record: SlotRecord): string {
   return `${slotLocation(record.save)} · Day ${record.save.day} ${SLOT_LABEL[record.save.slot] ?? record.save.slot} · ${when} · ${formatPlayTime(record.play_seconds)} · Scene ${record.sceneIndex}/${SCENE_COUNT}`;
 }
 
-/** All slots plus the rotating backup, for the Load panel. */
+/** All slots plus previous autosaves and the rotating backups, for the Load panel. */
 export function listSlotsWithBackup(storage: SlotStorage | null = defaultStorage()): SlotState[] {
-  return [...listSlots(storage), ...BACKUP_SLOTS.map((id) => readSlot(id, storage))];
+  return [
+    ...listSlots(storage),
+    ...AUTO_SLOTS.slice(1).map((id) => readSlot(id, storage)),
+    ...BACKUP_SLOTS.map((id) => readSlot(id, storage)),
+  ];
 }
 
 /**
@@ -323,7 +349,7 @@ export function parseSaveExport(text: string): SaveExport | null {
       return null;
     const slots: SaveExport["slots"] = {};
     for (const [id, record] of Object.entries(parsed.slots)) {
-      if (!["1", "2", "3", "auto", "backup", "backup2", "backup3"].includes(id)) return null;
+      if (!["1", "2", "3", "auto", "auto2", "auto3", "backup", "backup2", "backup3"].includes(id)) return null;
       if (!isRecord(record)) return null;
       slots[id] = record;
     }
@@ -347,16 +373,19 @@ export function importSaveExport(
 ): SlotId[] {
   if (!storage) return [];
   const written: SlotId[] = [];
-  // Real slots first (each replaced record shifts the backup chain), then the
-  // exported backup chain itself, which is authoritative and must not be
-  // clobbered by the shifts above.
-  const entries = Object.entries(data.slots).sort(
-    ([a], [b]) => Number(a.startsWith("backup")) - Number(b.startsWith("backup")),
-  );
+  // Real slots first (a replaced manual record shifts the undo chain; a
+  // replaced autosave shifts only the autosave chain), then the exported
+  // chains themselves, which are authoritative and must not be clobbered
+  // by the shifts above.
+  const chainRank = (id: string) => (id.startsWith("backup") || id === "auto2" || id === "auto3" ? 1 : 0);
+  const entries = Object.entries(data.slots).sort(([a], [b]) => chainRank(a) - chainRank(b));
   for (const [rawId, record] of entries) {
     if (!record) continue;
     const id = (/^\d+$/.test(rawId) ? Number(rawId) : rawId) as SlotId;
-    if (!isBackupSlot(id)) {
+    if (id === "auto") {
+      const prev = readSlot("auto", storage);
+      if (prev.state === "used") pushChain(prev.record, AUTO_SLOTS.slice(1), storage);
+    } else if (!isBackupSlot(id) && !isAutoSlot(id)) {
       const prev = readSlot(id, storage);
       if (prev.state === "used") pushBackup(prev.record, storage);
     }
