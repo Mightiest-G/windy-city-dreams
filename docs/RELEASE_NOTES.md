@@ -1,8 +1,27 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc54-playtest6`. Full per-batch history,
+Current build tag: `rc55-playtest7`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc55-playtest7 (playtest-7 fix-all)
+
+Playtest-7 fix-all: SW fetch no longer creates an unconditional refresh
+fetch before the cache-hit check (every repeat visit re-downloaded each
+R2 GLB/MP3 and discarded it — now a cache-first hit fetches nothing);
+runtime media cache has a stable name that survives deploys (activate
+migrates pre-playtest-7 per-build runtime caches into it) and is capped
+by total bytes (48MB) as well as count; install failures persist in a
+meta cache across worker restarts and surface as a title-screen note,
+not only the console; only OK "/" navigations are kept as the offline
+shell and a non-OK answer falls back to the cached shell; manifest
+description no longer overclaims offline places. Saves: rotation/write
+prune oldest chain copies under quota so the player's real save lands;
+import is atomic (snapshot + rollback, lands whole or changes nothing)
+and its UI claim no longer promises backup retention the file may
+replace; save/load panel scrolls itself (88dvh) and scrolls its confirm
+into view. Approvals 1-13+15 unchanged, WCD-2780 held,
+PARKS_SAMPLE_ON=false. Suite scripts/playtest7-fixes.test.mjs.
 
 ## rc54-playtest6 (playtest-6 fix-all)
 

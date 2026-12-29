@@ -408,6 +408,15 @@ function Title({ started }: { started: boolean }) {
   const [view, setView] = useState<"press" | "menu" | "new" | "load" | "settings" | "credits">(titleCredits ? "credits" : titleAtMenu ? "menu" : "press");
   const [slots, setSlots] = useState<SlotState[]>(() => listSlots());
   const [confirmSlot, setConfirmSlot] = useState<SlotState | null>(null);
+  // Offline-shell install failures, surfaced on the title (playtest-7).
+  const [swFailures, setSwFailures] = useState<string[]>(
+    () => (window as unknown as { __wcdSwFailures?: string[] }).__wcdSwFailures ?? [],
+  );
+  useEffect(() => {
+    const onFailures = (e: Event) => setSwFailures((e as CustomEvent<string[]>).detail ?? []);
+    window.addEventListener("wcd-sw-failures", onFailures);
+    return () => window.removeEventListener("wcd-sw-failures", onFailures);
+  }, []);
   useEffect(() => { if (view !== "press") setSlots(listSlots()); }, [view]);
   // Task 27: Esc / gamepad B cancels the overwrite confirm (never starts the new game).
   useEffect(() => {
@@ -519,6 +528,12 @@ function Title({ started }: { started: boolean }) {
           </div>
         )}
       </section>
+      {swFailures.length > 0 && (
+        <p className="pointer-events-auto absolute bottom-6 left-2 max-w-xs text-sm text-amber" role="status">
+          Offline shell incomplete ({swFailures.join(", ")} did not cache) — the game still plays
+          online; reconnect and reload to retry the offline copy.
+        </p>
+      )}
       <p className="absolute right-2 bottom-1 text-sm text-mute">build {BUILD_TAG}</p>
     </div>
   );
@@ -2303,6 +2318,13 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
   const [confirm, setConfirm] = useState<{ action: "overwrite" | "delete" | "load"; id: SlotId } | null>(null);
   const [fileNote, setFileNote] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const confirmRef = useRef<HTMLDivElement>(null);
+  // Playtest-7: nine slots overflow small screens; the panel scrolls itself
+  // and the confirm (rendered below the slots) scrolls into view instead of
+  // opening off-screen under the fold.
+  useEffect(() => {
+    if (confirm) confirmRef.current?.scrollIntoView({ block: "nearest" });
+  }, [confirm]);
   const refresh = () => setSlots(listSlotsWithBackup());
   // Playtest-4: export/import the whole save set as a file (localStorage alone
   // loses the game when a browser profile is cleared).
@@ -2312,9 +2334,12 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
     if (!data) { setFileNote("That file is not a Windy City Dreams save export."); return; }
     const written = importSaveExport(data);
     refresh();
+    // Playtest-7: import is atomic — it lands whole or changes nothing —
+    // and the claim matches: no promise that replaced slots survive in the
+    // backups when the file itself carries backup slots that replace them.
     setFileNote(written.length
-      ? `Imported ${written.map((id) => saveSlotLabel(id)).join(", ")}. Anything replaced is kept in the rotating backups (Backup 1-3).`
-      : "Import failed — browser storage is full or blocked.");
+      ? `Imported ${written.map((id) => saveSlotLabel(id)).join(", ")} from the file.`
+      : "Import failed — browser storage is full or blocked. Nothing was changed; your current saves are untouched.");
   };
   useEffect(() => {
     if (!confirm) return;
@@ -2333,7 +2358,7 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
     } else if (policy.canLoad) setConfirm({ action: "load", id: slot.id });
   };
   return (
-    <section className="flex w-full max-w-md flex-col gap-2 rounded-card border border-line bg-ink-2 p-4" role="dialog" aria-label={kind === "save" ? "Save game" : "Load game"}>
+    <section className="flex max-h-[88dvh] w-full max-w-md flex-col gap-2 overflow-y-auto overscroll-contain rounded-card border border-line bg-ink-2 p-4" role="dialog" aria-label={kind === "save" ? "Save game" : "Load game"}>
       <h2 className="font-display text-2xl">{kind === "save" ? "Save" : "Load"}</h2>
       {slots.map((slot) => (
         <div key={String(slot.id)} className="rounded-card border border-line bg-panel p-3">
@@ -2359,7 +2384,7 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
         </div>
       ))}
       {confirm && (
-        <div className="rounded-card border border-amber bg-panel p-3" role="alertdialog" aria-label="Confirm">
+        <div ref={confirmRef} className="rounded-card border border-amber bg-panel p-3" role="alertdialog" aria-label="Confirm">
           <p className="text-sm text-paper">
             {confirm.action === "overwrite" && `Overwrite ${saveSlotLabel(confirm.id)}? The saved progress there will be replaced.`}
             {confirm.action === "delete" && `Delete ${saveSlotLabel(confirm.id)}? This cannot be undone.`}

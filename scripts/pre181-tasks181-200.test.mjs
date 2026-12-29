@@ -97,5 +97,5 @@ test("190 real hood names, no invented Ave/St", () => {
 });
 test("197 build tag", async () => {
   const { BUILD_TAG } = await import("../src/game/build.ts");
-  assert.equal(BUILD_TAG, "rc54-playtest6");
+  assert.equal(BUILD_TAG, "rc55-playtest7");
 });

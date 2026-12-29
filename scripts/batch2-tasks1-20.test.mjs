@@ -81,7 +81,7 @@ test("task 4/A13 post-wheel paginated in overlay (scroll cue replaced pre-321)",
 });
 
 test("task 5 BUILD_TAG is current, not stale rc7-diner-mall", () => {
-  assert.equal(BUILD_TAG, "rc54-playtest6");
+  assert.equal(BUILD_TAG, "rc55-playtest7");
 });
 
 test("task 6 server installs ProgressEvent polyfill before importing Nitro build", () => {

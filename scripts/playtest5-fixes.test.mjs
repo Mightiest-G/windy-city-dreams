@@ -158,7 +158,7 @@ test("SW: build-versioned caches, SWR R2, eviction caps, truthful offline", () =
   assert.match(read("src/game/GameApp.tsx"), /updateViaCache: "none"/);
   const manifest = JSON.parse(read("public/manifest.webmanifest"));
   assert.match(manifest.description, /fictionalized/);
-  assert.match(manifest.description, /Repeat visits reopen offline/);
+  assert.match(manifest.description, /large models may still need a connection/); // playtest-7 truthful scope
 });
 
 test("peds stream in staggered with own boundaries and grow-in", () => {
@@ -222,5 +222,5 @@ test("approvals constants unchanged: transport, gifts, thresholds, 2780/parks", 
   assert.equal(SA.HOTDOG_2780_SLOT.url, null);
   assert.equal(SA.HOTDOG_2780_SLOT.sha256, null);
   const { BUILD_TAG } = await import("../src/game/build.ts");
-  assert.equal(BUILD_TAG, "rc54-playtest6");
+  assert.equal(BUILD_TAG, "rc55-playtest7");
 });

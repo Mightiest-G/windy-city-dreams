@@ -92,6 +92,10 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener("message", (e) => {
     if (e.data?.type === "wcd-sw-install" && Array.isArray(e.data.failures) && e.data.failures.length) {
       (window as unknown as { __wcdSwFailures?: string[] }).__wcdSwFailures = e.data.failures;
+      // Playtest-7: surface it in the UI (title screen note), not only the
+      // console — a player whose offline shell is incomplete should know
+      // before the train tunnel, not after.
+      window.dispatchEvent(new CustomEvent("wcd-sw-failures", { detail: e.data.failures }));
       console.warn("[wcd] offline shell incomplete, missing:", e.data.failures.join(", "));
     }
   });

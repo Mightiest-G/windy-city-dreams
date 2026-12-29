@@ -1,9 +1,15 @@
 {
   "name": "Windy City Dreams",
   "short_name": "WCD",
-  "description": "A narrative RPG in a compressed, fictionalized Chicago. Start on Alex's Bronzeville block, answer seven matches, and fight the story the dream factory tells about you. Repeat visits reopen offline for places already visited.",
+  "id": "/",
+  "description": "A narrative RPG in a compressed, fictionalized Chicago. Start on Alex's Bronzeville block, answer seven matches, and fight the story the dream factory tells about you. After a first online visit, the shell and small visited assets are kept on the device for repeat visits; large models may still need a connection.",
+  "lang": "en",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "categories": [
+    "games"
+  ],
   "background_color": "#141820",
   "theme_color": "#141820",
   "icons": [

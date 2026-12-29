@@ -170,6 +170,39 @@ export function listSlots(storage: SlotStorage | null = defaultStorage()): SlotS
   return ALL_SLOTS.map((id) => readSlot(id, storage));
 }
 
+/** Oldest-first prune order when storage is full: deep chain copies go
+ * before anything the player can still load as a primary slot. */
+const QUOTA_PRUNE_ORDER: readonly SlotId[] = ["backup3", "auto3", "backup2", "auto2", "backup"];
+
+/**
+ * setItem with quota recovery (playtest-7): rotation used to swallow the
+ * quota error and then the real write failed too, so a full browser lost
+ * the save the player just made while keeping three stale backups. On a
+ * failed write, drop the oldest chain copies one at a time (never the
+ * target key itself, never a manual slot or the live autosave) and retry.
+ * Returns false only when even that cannot make room.
+ */
+export function setItemWithQuotaPrune(
+  storage: SlotStorage,
+  key: string,
+  value: string,
+  pruneOrder: readonly SlotId[] = QUOTA_PRUNE_ORDER,
+): boolean {
+  try {
+    storage.setItem(key, value);
+    return true;
+  } catch { /* fall through to pruning */ }
+  for (const id of pruneOrder) {
+    if (slotKey(id) === key) continue;
+    try { storage.removeItem(slotKey(id)); } catch { /* keep trying the rest */ }
+    try {
+      storage.setItem(key, value);
+      return true;
+    } catch { /* still full: prune the next-oldest copy */ }
+  }
+  return false;
+}
+
 export function writeSlot(
   id: SlotId,
   save: Save,
@@ -198,23 +231,25 @@ export function writeSlot(
       const prev = readSlot(id, storage);
       if (prev.state === "used") pushBackup(prev.record, storage);
     }
-    storage.setItem(slotKey(id), JSON.stringify(record));
-  } catch {
-    return null;
-  }
-  return record;
+  } catch { /* rotation is best-effort; the real write below is what counts */ }
+  // The player's actual save outranks every rotating copy (playtest-7).
+  return setItemWithQuotaPrune(storage, slotKey(id), JSON.stringify(record)) ? record : null;
 }
 
-/** Shift `chain` (newest first) and park `record` at its head. Best-effort. */
+/** Shift `chain` (newest first) and park `record` at its head. Best-effort,
+ * but quota-aware: a full store prunes the chain's own oldest copy and
+ * retries instead of abandoning the shift half-done (playtest-7). */
 export function pushChain(record: SlotRecord, chain: readonly SlotId[], storage: SlotStorage): void {
-  try {
-    for (let i = chain.length - 1; i > 0; i -= 1) {
-      const older = readSlot(chain[i - 1]!, storage);
-      if (older.state === "used") storage.setItem(slotKey(chain[i]!), JSON.stringify(older.record));
-      else storage.removeItem(slotKey(chain[i]!));
+  const prune = [...chain].reverse();
+  for (let i = chain.length - 1; i > 0; i -= 1) {
+    const older = readSlot(chain[i - 1]!, storage);
+    if (older.state === "used") {
+      if (!setItemWithQuotaPrune(storage, slotKey(chain[i]!), JSON.stringify(older.record), prune)) return;
+    } else {
+      try { storage.removeItem(slotKey(chain[i]!)); } catch { /* empty stays empty */ }
     }
-    if (chain.length) storage.setItem(slotKey(chain[0]!), JSON.stringify(record));
-  } catch { /* rotation is best-effort; the real write still proceeds */ }
+  }
+  if (chain.length) setItemWithQuotaPrune(storage, slotKey(chain[0]!), JSON.stringify(record), prune);
 }
 
 /** Shift the undo chain and park `record` as the newest backup. Best-effort. */
@@ -366,12 +401,27 @@ export function parseSaveExport(text: string): SaveExport | null {
   }
 }
 
-/** Writes a validated export into storage. Returns the slot ids written. */
+const IMPORT_SLOT_IDS: readonly SlotId[] = [1, 2, 3, "auto", "auto2", "auto3", "backup", "backup2", "backup3"];
+
+/**
+ * Writes a validated export into storage, atomically (playtest-7): the old
+ * import kept going past a quota failure and reported a partial import as
+ * success, leaving a Franken-save of new manual slots over old chains (or
+ * the reverse). Now every slot key is snapshotted first; if any write
+ * fails, the snapshot is restored whole and [] is returned — the import
+ * either lands completely or changes nothing. Returns the slot ids written.
+ */
 export function importSaveExport(
   data: SaveExport,
   storage: SlotStorage | null = defaultStorage(),
 ): SlotId[] {
   if (!storage) return [];
+  const snapshot = new Map<string, string | null>();
+  try {
+    for (const id of IMPORT_SLOT_IDS) snapshot.set(slotKey(id), storage.getItem(slotKey(id)));
+  } catch {
+    return []; // cannot even read current saves: change nothing
+  }
   const written: SlotId[] = [];
   // Real slots first (a replaced manual record shifts the undo chain; a
   // replaced autosave shifts only the autosave chain), then the exported
@@ -379,22 +429,31 @@ export function importSaveExport(
   // by the shifts above.
   const chainRank = (id: string) => (id.startsWith("backup") || id === "auto2" || id === "auto3" ? 1 : 0);
   const entries = Object.entries(data.slots).sort(([a], [b]) => chainRank(a) - chainRank(b));
-  for (const [rawId, record] of entries) {
-    if (!record) continue;
-    const id = (/^\d+$/.test(rawId) ? Number(rawId) : rawId) as SlotId;
-    if (id === "auto") {
-      const prev = readSlot("auto", storage);
-      if (prev.state === "used") pushChain(prev.record, AUTO_SLOTS.slice(1), storage);
-    } else if (!isBackupSlot(id) && !isAutoSlot(id)) {
-      const prev = readSlot(id, storage);
-      if (prev.state === "used") pushBackup(prev.record, storage);
-    }
-    try {
-      storage.setItem(slotKey(id), JSON.stringify(record));
+  try {
+    for (const [rawId, record] of entries) {
+      if (!record) continue;
+      const id = (/^\d+$/.test(rawId) ? Number(rawId) : rawId) as SlotId;
+      if (id === "auto") {
+        const prev = readSlot("auto", storage);
+        if (prev.state === "used") pushChain(prev.record, AUTO_SLOTS.slice(1), storage);
+      } else if (!isBackupSlot(id) && !isAutoSlot(id)) {
+        const prev = readSlot(id, storage);
+        if (prev.state === "used") pushBackup(prev.record, storage);
+      }
+      storage.setItem(slotKey(id), JSON.stringify(record)); // throws -> rollback
       written.push(id);
-    } catch {
-      /* quota: keep going, report what landed */
     }
+  } catch {
+    // Roll back to the exact pre-import state: clear every slot key first
+    // (frees whatever the partial import wrote), then restore the snapshot.
+    for (const id of IMPORT_SLOT_IDS) {
+      try { storage.removeItem(slotKey(id)); } catch { /* best effort */ }
+    }
+    for (const [key, value] of snapshot) {
+      if (value == null) continue;
+      try { storage.setItem(key, value); } catch { /* best effort */ }
+    }
+    return [];
   }
   return written;
 }
