@@ -1,5 +1,5 @@
 // Real audio wiring: 6 BGM + 103 SFX catalog, district mapping, no procedural tones.
-import { test } from "node:test"; import assert from "node:assert/strict"; import { register } from "node:module";
+import { test, mock } from "node:test"; import assert from "node:assert/strict"; import { register } from "node:module";
 import { readFileSync } from "node:fs";
 register("./ts-loader.mjs", import.meta.url);
 // Task 12: stubbed Audio + window installed before import so behavioral tests drive the real module.
@@ -12,7 +12,12 @@ class StubAudio {
 globalThis.Audio = StubAudio;
 globalThis.window = { addEventListener() {} };
 const A = await import("../src/game/audio.ts");
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Playtest-9: deterministic fake timers. The fade/SFX tests used real
+// setTimeout waits + polling (120ms/220ms/up-to-6s), so they flaked
+// under load when intervals lagged. Mock timers tick the exact fade
+// steps (50ms interval, 0.02/step) with no wall clock involved.
+mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+const tick = (ms) => mock.timers.tick(ms);
 
 test("catalog: 6 BGM tracks, 103 unique SFX, R2 paths", () => {
   assert.equal(Object.keys(A.BGM_TRACKS).length, 6);
@@ -66,30 +71,32 @@ test("task 12 track choice: unlock starts pending music, setMusic switches track
   assert.match(instances[1].src, /south-side-blues\.mp3$/);
 });
 
-test("tasks 11-12 crossfade: per-track timers, old fades out (no 900ms hard cut), rapid switch does not stall", async () => {
+test("tasks 11-12 crossfade: per-track timers, old fades out (no 900ms hard cut), rapid switch does not stall", () => {
   A.setMusic("main-theme");
   const old = instances.at(-2), cur = instances.at(-1);
-  await wait(120);
+  tick(150); // 3 fade steps of 0.02
   assert.ok(cur.volume > 0, `new track fading in, vol=${cur.volume}`);
   // Rapid switch mid-fade: the newest track must still reach full music volume.
   A.setMusic("river-north-nights");
   const newest = instances.at(-1);
-  // Poll instead of a fixed wait: interval fades lag under load (rc38 gate).
-  for (let i = 0; i < 60 && Math.abs(newest.volume - 0.32) >= 0.021; i++) await wait(100);
-  assert.ok(Math.abs(newest.volume - 0.32) < 0.021, `newest vol=${newest.volume}`);
+  tick(5000); // 100 fade steps: every fade settles deterministically
+  assert.equal(newest.volume, 0.32, `newest vol=${newest.volume}`);
   assert.equal(cur.paused, true, "previous track faded out then paused");
   assert.equal(cur.volume, 0);
   assert.equal(old.paused, true);
 });
 
-test("task 12 dur SFX slicing pauses after dur; volume/mute scale SFX + music", async () => {
+test("task 12 dur SFX slicing pauses after dur; volume/mute scale SFX + music", () => {
+
   A.setAudioVolumes({ master: 1, music: 1, sfx: 1, muted: false });
   A.playSfx("atm-beep", 0.5, 0.1);
   const sfx = instances.at(-1);
   assert.match(sfx.src, /atm-beep\.mp3$/);
   assert.equal(sfx.volume, 0.5);
   assert.equal(sfx.paused, false);
-  await wait(220);
+  tick(99);
+  assert.equal(sfx.paused, false, "not paused before dur elapses");
+  tick(1); // exactly dur=0.1s
   assert.equal(sfx.paused, true, "dur slice paused the clip");
   // Mute silences without zeroing sliders; unmute restores.
   A.setAudioVolumes({ muted: true });

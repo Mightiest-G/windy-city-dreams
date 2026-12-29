@@ -225,5 +225,5 @@ test("approvals constants unchanged: transport, gifts, thresholds, 2780/parks", 
   assert.equal(SA.HOTDOG_2780_SLOT.url, null);
   assert.equal(SA.HOTDOG_2780_SLOT.sha256, null);
   const { BUILD_TAG } = await import("../src/game/build.ts");
-  assert.equal(BUILD_TAG, "rc56-playtest8");
+  assert.equal(BUILD_TAG, "rc57-playtest9");
 });

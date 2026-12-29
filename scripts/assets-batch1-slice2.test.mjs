@@ -14,10 +14,10 @@ const RC = await import("./release-check.mjs");
 const root = new URL("../", import.meta.url).pathname;
 const read = (p) => readFileSync(join(root, p), "utf8");
 
-test("build tag is rc56-playtest8", () => {
-  assert.equal(BUILD_TAG, "rc56-playtest8");
-  assert.ok(read("README.md").includes("Build tag: `rc56-playtest8`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc56-playtest8`/);
+test("build tag is rc57-playtest9", () => {
+  assert.equal(BUILD_TAG, "rc57-playtest9");
+  assert.ok(read("README.md").includes("Build tag: `rc57-playtest9`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc57-playtest9`/);
 });
 
 test("WCD-2780 held: slot url/sha256 null, absent from catalogue and parks sample", () => {

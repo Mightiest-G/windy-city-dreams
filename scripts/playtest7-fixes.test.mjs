@@ -49,13 +49,13 @@ test("SW: install failures persist and surface; navigate caches only OK shell", 
   const sw = read("public/sw.js");
   assert.match(sw, /META_CACHE = "wcd-sw-meta-v1"/);
   assert.match(sw, /persistInstallStatus/);
-  assert.match(sw, /readInstallStatus\(\)\.then/);
+  assert.match(sw, /\.then\(readInstallStatus\)/); // playtest-9: status waits for install
   assert.match(sw, /response\.ok && url\.pathname === "\/"/);
   assert.match(sw, /if \(!response\.ok\) \{[\s\S]*?caches\.match\("\/"/);
   const app = read("src/game/GameApp.tsx");
   assert.match(app, /wcd-sw-failures/);
   const overlay = read("src/game/overlay.tsx");
-  assert.match(overlay, /Offline shell incomplete/);
+  assert.match(overlay, /Offline copy incomplete/); // playtest-9 short note
   assert.match(overlay, /__wcdSwFailures/);
 });
 
@@ -118,11 +118,11 @@ test("save/load panel scrolls itself and its confirm into view", () => {
   assert.match(overlay, /confirmRef\.current\?\.scrollIntoView/);
 });
 
-test("build tag rc56-playtest8", async () => {
+test("build tag rc57-playtest9", async () => {
   const { BUILD_TAG } = await import("../src/game/build.ts");
-  assert.equal(BUILD_TAG, "rc56-playtest8");
-  assert.ok(read("README.md").includes("Build tag: `rc56-playtest8`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc56-playtest8`/);
+  assert.equal(BUILD_TAG, "rc57-playtest9");
+  assert.ok(read("README.md").includes("Build tag: `rc57-playtest9`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc57-playtest9`/);
 });
 
 test("approvals constants unchanged: transport, gifts, thresholds, 2780/parks", async () => {

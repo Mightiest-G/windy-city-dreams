@@ -80,7 +80,7 @@ class Boundary extends Component<{ children: ReactNode }, { message: string | nu
 }
 
 /**
- * Offline shell (playtest-4, reporting playtest-6): register the service
+ * Offline shell (playtest-4, reporting playtest-6/8/9): register the service
  * worker in production only. Registration/install failures are logged and
  * kept on window.__wcdSwFailures instead of swallowed, so a broken offline
  * shell is diagnosable; the game itself runs the same without it.
@@ -104,12 +104,17 @@ function registerServiceWorker() {
   });
   navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" })
     .then((reg) => {
-      // Ask whichever worker exists, and re-ask when an update lands —
-      // reg.active alone is the OLD worker on an update visit, so its
-      // status (or silence) described the previous build (playtest-8).
+      // Ask the NEWEST worker first (playtest-9): installing/waiting is
+      // the incoming build; reg.active is the OLD worker on an update
+      // visit and its status described the previous build. The old
+      // active-first order raced — when an update was already waiting
+      // at register() time, updatefound never fired again and the stale
+      // answer stood for the session. Re-ask on controllerchange too,
+      // so a worker that takes over mid-session reports its own status.
       const ask = () =>
-        (reg.active ?? reg.waiting ?? reg.installing)?.postMessage({ type: "wcd-sw-status" });
+        (reg.installing ?? reg.waiting ?? reg.active)?.postMessage({ type: "wcd-sw-status" });
       ask();
+      navigator.serviceWorker.addEventListener("controllerchange", ask);
       reg.addEventListener("updatefound", () => {
         const worker = reg.installing;
         worker?.addEventListener("statechange", () => {

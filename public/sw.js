@@ -1,4 +1,4 @@
-/* Windy City Dreams offline shell (playtest-8).
+/* Windy City Dreams offline shell (playtest-9).
  * Truthful scope: this is a REPEAT-VISIT shell. A first visit needs the
  * network; after that, the page shell and the small assets the player has
  * actually fetched are cached, so a return visit — or a train tunnel —
@@ -22,7 +22,8 @@
  * the hit check, so every repeat visit re-downloaded the full file even
  * though the response was discarded). Entries over MEDIA_MAX_BYTES are
  * never stored; the runtime cache is capped by COUNT and by total BYTES
- * (oldest-first eviction), so 80 near-cap files cannot fill the device.
+ * (least-recently-used eviction, playtest-8), so 80 near-cap files
+ * cannot fill the device.
  * Install: shell files are added one by one — cache add-all is
  * all-or-nothing, so one 404 used to fail the whole install silently.
  * Failures are persisted in a meta cache (playtest-7: the in-memory list
@@ -41,6 +42,17 @@
  * (awaiting cache.put delayed first byte), and the size gate reads the
  * actual decoded bytes, so a missing/compressed content-length neither
  * blocks caching nor lets an oversize body in.
+ *
+ * Playtest-9: Range requests (audio seeking) are answered with a real
+ * 206 slice of the cached full file, or passed to the network; a 206
+ * partial is NEVER stored (cache.put rejects it, and keying a partial
+ * under the full URL would poison later full reads) — only status 200
+ * responses are cached. Status reporting has no race: a status request
+ * that arrives while install is still running waits for it to settle
+ * instead of answering "no failures" from the empty in-memory list, and
+ * when no persisted status matches this build (worker restart, meta
+ * cleared) the answer is probed from the shell cache itself rather
+ * than guessed clean.
  */
 const BUILD = "__WCD_BUILD__";
 const SHELL_CACHE = `wcd-shell-${BUILD}`;
@@ -54,6 +66,7 @@ const SHELL_MAX = 90;
 const MEDIA_MAX_BYTES = 6 * 1024 * 1024;
 const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"];
 let installFailures = [];
+let installSettled = null; // playtest-9: status requests wait on this
 
 async function persistInstallStatus() {
   try {
@@ -79,7 +92,18 @@ async function readInstallStatus() {
       if (data && data.build === BUILD && Array.isArray(data.failures)) return data;
     }
   } catch { /* fall through to the in-memory list */ }
-  return { build: BUILD, failures: installFailures };
+  // Playtest-9: no persisted status for this build (restart / meta
+  // cleared). Probe the shell cache — what is actually cached is the
+  // truth; the in-memory list is empty after a restart and answering
+  // from it claimed a clean shell that might not exist.
+  try {
+    const shell = await caches.open(SHELL_CACHE);
+    const missing = [];
+    for (const path of SHELL) if (!(await shell.match(path))) missing.push(path);
+    return { build: BUILD, failures: missing };
+  } catch {
+    return { build: BUILD, failures: installFailures };
+  }
 }
 
 let lruChain = Promise.resolve();
@@ -114,8 +138,7 @@ function touchRuntime(url) {
 }
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
+  installSettled = caches
       .open(SHELL_CACHE)
       .then(async (cache) => {
         const results = await Promise.allSettled(SHELL.map((path) => cache.add(path)));
@@ -134,17 +157,21 @@ self.addEventListener("install", (event) => {
         await persistInstallStatus();
         console.warn("[wcd-sw] shell cache unavailable:", err);
       })
-      .then(() => self.skipWaiting()),
-  );
+      .then(() => self.skipWaiting());
+  event.waitUntil(installSettled);
 });
 
 self.addEventListener("message", (event) => {
   if (event.data?.type === "wcd-sw-status" && event.source) {
     const source = event.source;
     event.waitUntil(
-      readInstallStatus().then((status) =>
-        source.postMessage({ type: "wcd-sw-install", build: status.build, failures: status.failures }),
-      ),
+      // Playtest-9: never answer mid-install from the empty list.
+      Promise.resolve(installSettled)
+        .catch(() => {})
+        .then(readInstallStatus)
+        .then((status) =>
+          source.postMessage({ type: "wcd-sw-install", build: status.build, failures: status.failures }),
+        ),
     );
   }
 });
@@ -277,6 +304,67 @@ self.addEventListener("fetch", (event) => {
   const r2Small = url.hostname.endsWith(".r2.dev") && /\.(?:jpg|png|json|woff2)$/.test(url.pathname);
   if (!hashedAsset && !shellFile && !r2Media && !r2Small) return;
 
+  // Playtest-9 Range (audio seeking): serve a real 206 slice from the
+  // cached full file; on a miss pass the range to the network and cache
+  // only if the server ignored the range and sent the full 200. Other
+  // range requests bypass the cache entirely — answering a range with a
+  // cached 200 breaks media seeking in some browsers.
+  const range = request.headers.get("range");
+  if (range && !r2Media) return;
+  if (range && r2Media) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(RUNTIME_CACHE);
+        const hit = await cache.match(request, { ignoreSearch: false });
+        if (hit) {
+          const blob = await hit.blob();
+          const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+          if (m && (m[1] || m[2])) {
+            let start = m[1] ? Number(m[1]) : Math.max(0, blob.size - Number(m[2]));
+            let end = m[1] && m[2] ? Math.min(Number(m[2]), blob.size - 1) : blob.size - 1;
+            if (start >= blob.size)
+              return new Response(null, {
+                status: 416,
+                headers: { "Content-Range": `bytes */${blob.size}` },
+              });
+            if (end < start) end = start;
+            const slice = blob.slice(start, end + 1);
+            const headers = new Headers(hit.headers);
+            headers.set("Content-Range", `bytes ${start}-${end}/${blob.size}`);
+            headers.set("Content-Length", String(slice.size));
+            headers.set("Accept-Ranges", "bytes");
+            event.waitUntil(touchRuntime(request.url));
+            return new Response(slice, { status: 206, headers });
+          }
+          return hit;
+        }
+        const response = await fetch(request).catch(() => null);
+        if (!response) return Response.error();
+        if (response.status === 200) {
+          // Server ignored the range: full body may be cached (size gate
+          // mirrors the normal media store path).
+          const copy = response.clone();
+          event.waitUntil(
+            (async () => {
+              try {
+                const blob = await copy.blob();
+                if (blob.size > MEDIA_MAX_BYTES) return;
+                const headers = new Headers(copy.headers);
+                headers.delete("content-encoding");
+                headers.set("content-length", String(blob.size));
+                await cache.put(new Request(request.url), new Response(blob, { status: 200, headers }));
+                await touchRuntime(request.url);
+                await trimRuntime(cache);
+              } catch { /* best-effort */ }
+            })(),
+          );
+        }
+        return response; // 206 partials are returned, never stored
+      })(),
+    );
+    return;
+  }
+
   const isRuntime = r2Media || r2Small;
   const cacheName = isRuntime ? RUNTIME_CACHE : SHELL_CACHE;
   // Cache-first (no revalidation download) for hashed assets and for R2
@@ -299,7 +387,10 @@ self.addEventListener("fetch", (event) => {
       // may be absent (chunked) or compressed, so it is only an early
       // bail-out for absurd sizes, never the verdict.
       const store = async (response) => {
-        if (!response.ok) return;
+        // Playtest-9: only a full 200 may be cached. A 206 partial keyed
+        // under the full URL would poison later reads (and cache.put
+        // rejects 206 anyway, silently, before this guard).
+        if (response.status !== 200) return;
         try {
           if (r2Media) {
             const len = Number(response.headers.get("content-length") || 0);

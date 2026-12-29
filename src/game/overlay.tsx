@@ -449,8 +449,8 @@ function Title({ started }: { started: boolean }) {
     ? `${saveSlotLabel(newest.id)} · ${slotHeader(newest.record)}`
     : started ? `Day ${save.day} · ${slotLabel(save.slot)}` : null;
   return (
-    <div data-pad-scope="title" className="pointer-events-none absolute inset-0 flex flex-col items-start justify-end gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:justify-center sm:p-8">
-      <section className="pointer-events-auto max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-card border border-line bg-ink p-5 sm:p-7">
+    <div data-pad-scope="title" className="pointer-events-none absolute inset-0 flex flex-col items-start justify-end gap-2 overflow-y-auto p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:justify-center sm:p-8">
+      <section className="pointer-events-auto max-h-[calc(100dvh-6.5rem)] w-full max-w-md shrink overflow-y-auto rounded-card border border-line bg-ink p-5 sm:max-h-[88dvh] sm:p-7">
         <p className="text-sm tracking-widest text-amber uppercase">{actTitle(save)}</p>
         <h1 className="mt-2 font-display text-4xl leading-tight text-paper sm:text-5xl">
           Windy City Dreams
@@ -528,12 +528,19 @@ function Title({ started }: { started: boolean }) {
           </div>
         )}
       </section>
-      {/* Playtest-8: note + build tag sit in flow under the card — as
-          absolutes they overlapped the card's buttons on small screens. */}
+      {/* Playtest-8/9: note + build tag sit in flow under the card (as
+          absolutes they overlapped buttons), and the note is ONE short
+          line — listing every missing path wrapped to 4+ lines and
+          pushed the card off small screens. Full list stays in the
+          aria-label / title for anyone who needs it. */}
       {swFailures.length > 0 && (
-        <p className="pointer-events-auto w-full max-w-md rounded-card border border-line bg-ink px-3 py-2 text-sm text-amber" role="status">
-          Offline shell incomplete ({swFailures.join(", ")} did not cache) — the game still plays
-          online; reconnect and reload to retry the offline copy.
+        <p
+          className="pointer-events-auto w-full max-w-md shrink-0 truncate rounded-card border border-line bg-ink px-3 py-2 text-sm text-amber"
+          role="status"
+          title={`Did not cache: ${swFailures.join(", ")}`}
+          aria-label={`Offline copy incomplete, ${swFailures.length} file${swFailures.length === 1 ? "" : "s"} did not cache: ${swFailures.join(", ")}. The game still plays online; reconnect and reload to retry.`}
+        >
+          Offline copy incomplete ({swFailures.length} missing) — reconnect + reload to retry.
         </p>
       )}
       <p className="self-end text-sm text-mute">build {BUILD_TAG}</p>

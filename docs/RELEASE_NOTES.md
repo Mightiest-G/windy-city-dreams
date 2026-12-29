@@ -1,10 +1,41 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc56-playtest8`. Full per-batch history,
+Current build tag: `rc57-playtest9`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
 
-## rc56-playtest8 (playtest-7 fix-all)
+## rc57-playtest9 (playtest-9 fix-all)
+
+Playtest-9 fix-all: SW Range requests (audio seeking) answered with a
+real 206 slice of the cached full file or passed to the network; 206
+partials never cached, only status-200 responses stored. SW status
+reporting race fixed: status requests wait for install to settle,
+restart answers are probed from the shell cache instead of guessed
+clean, and the page asks the newest (installing/waiting) worker first
+and re-asks on controllerchange. Title card capped to leave room for
+the note + build tag and the offline note is one short line (full
+missing list in aria-label/title), so small screens no longer
+overflow. Audio tests run on deterministic fake timers instead of
+wall-clock waits/polling. Stale notes corrected: this file's rc56
+heading previously carried the playtest-7 text (now under rc55) and
+the SW header said oldest-first eviction (it is LRU since playtest-8).
+Approvals 1-13+15 unchanged, WCD-2780 held, PARKS_SAMPLE_ON=false.
+Suite scripts/playtest9-fixes.test.mjs.
+
+## rc56-playtest8 (playtest-8 fix-all)
+
+Playtest-8 fix-all: SW shell trim protects "/" and the install files
+(they were evicted first); runtime eviction is least-recently-used,
+not oldest-inserted; a clean install broadcasts an empty failure list
+so the title note clears and stale-build status is ignored; import
+undo copies survive the file's own backup chain; quota pruning never
+deletes the newest undo copy; media is stored in the background with
+a decoded-byte size gate; title/loading note and build tag sit in
+flow instead of overlapping the card. Approvals 1-13+15 unchanged,
+WCD-2780 held, PARKS_SAMPLE_ON=false.
+Suite scripts/playtest8-fixes.test.mjs.
+
+## rc55-playtest7 (playtest-7 fix-all)
 
 Playtest-7 fix-all: SW fetch no longer creates an unconditional refresh
 fetch before the cache-hit check (every repeat visit re-downloaded each

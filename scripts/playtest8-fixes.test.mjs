@@ -46,7 +46,7 @@ test("SW: clean install broadcasts empty failures; stale-build status ignored", 
   const app = read("src/game/GameApp.tsx");
   assert.match(app, /Array\.isArray\(e\.data\.failures\)\) \{/);
   assert.ok(!app.includes("e.data.failures.length) {"), "empty list no longer ignored");
-  assert.match(app, /reg\.active \?\? reg\.waiting \?\? reg\.installing/);
+  assert.match(app, /reg\.installing \?\? reg\.waiting \?\? reg\.active/);
   assert.match(app, /updatefound/);
 });
 
@@ -106,11 +106,11 @@ test("title note and build tag are in flow, not overlapping the card", () => {
   assert.match(overlay, /self-end text-sm text-mute">build \{BUILD_TAG\}/);
 });
 
-test("build tag rc56-playtest8", async () => {
+test("build tag rc57-playtest9", async () => {
   const { BUILD_TAG } = await import("../src/game/build.ts");
-  assert.equal(BUILD_TAG, "rc56-playtest8");
-  assert.ok(read("README.md").includes("Build tag: `rc56-playtest8`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc56-playtest8`/);
+  assert.equal(BUILD_TAG, "rc57-playtest9");
+  assert.ok(read("README.md").includes("Build tag: `rc57-playtest9`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc57-playtest9`/);
 });
 
 test("approvals constants unchanged: transport, gifts, thresholds, 2780/parks", async () => {
