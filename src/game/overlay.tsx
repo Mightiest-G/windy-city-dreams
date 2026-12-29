@@ -42,14 +42,11 @@ import {
 import {
   HOODS,
   NINE,
-  busOk,
   hoodsIn,
   isDreamScene,
-  taxiFare,
   type DistrictId,
   type Hood,
 } from "./neighborhoods";
-import { rankOf } from "./links";
 import { GATE_LABEL, breakdown, fmtAffinity, scaleDelta } from "./affinity";
 import { AFFINITY_RANGE, BANDS, ENDINGS_CONFIG, TRUE_RULE } from "./endings.data";
 import { endingCatalog, endingChecks, selectEnding } from "./endings";
@@ -69,7 +66,7 @@ import { BUILD_TAG } from "./build";
 import { canGiveGift, giftsFor } from "./gifts";
 import { padBackAction, padNavAction, padScopeSelector, pressedEdges, focusNextIndex } from "./gamepad-nav";
 import { uiTransitionMs } from "./reduce-motion";
-import { listSlots, listSlotsWithBackup, newestSlot, slotHeader, saveSlotLabel, slotActions, downloadSaveExport, parseSaveExport, importSaveExport, isBackupSlot, isAutoSlot, type SlotId, type SlotState } from "./save-slots";
+import { listSlots, listSlotsWithBackup, newestSlot, slotHeader, saveSlotLabel, slotActions, downloadSaveExport, parseSaveExport, importSaveExport, legacySaveRecord, isBackupSlot, isAutoSlot, type SlotId, type SlotState } from "./save-slots";
 import { PANEL_TABS, confirmDialogOpen, panelTabKey, signedAffinity, bondPct, BOND_TICKS, bondUnlocks, nextBondGate, bondHistory, type PanelTabId } from "./bonds";
 import { journalEntries } from "./journal-notes";
 import { paginatePostWheel, pagerNext, pagerPrev, pagerState } from "./post-wheel";
@@ -83,7 +80,7 @@ import { journalBadge, levelUpLines } from "./results";
 import { LOAD_STALL_MS, cityLoading, loadPercent, loadStalled, useCityLoading, useLoadProgress } from "./loading";
 import { PRELOAD_ART, escapeKey, interactNearest, trainStopName } from "./interact";
 import { SLEEP_HINT, atBed, sleepHour } from "./sleep";
-import type { CharacterId, Choice, DungeonId, Line, Save, SceneId } from "./types";
+import type { CharacterId, Choice, DungeonId, Line, Save } from "./types";
 
 /** Halls past the next one stay off the dream map until their gate is met. */
 function hallVisible(id: DungeonId, save: Save): boolean {
@@ -1177,7 +1174,39 @@ function MapPanel() {
   const close = useGame((s) => s.closePanels);
   const goHood = useGame((s) => s.goHood);
   const openTalk = useGame((s) => s.openTalk);
-  const [district, setDistrict] = useState<DistrictId | null>(null);
+  // Playtest-10 (lint): hooks above the dungeon/dream early returns —
+  // a scene change while the map stayed mounted changed the hook count.
+  const [zoom, setZoom] = useState<MapZoom>(0);
+  const [selected, setSelected] = useState<DistrictId>("south");
+  const [hoodId, setHoodId] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<{ hood: Hood; how: "walk"|"ride"|"bus"|"taxi"; label: string; cost: number } | null>(null);
+  const picked = NINE.find((d) => d.id === selected)!;
+  const lock = districtLock(selected, save);
+  const back = () => { if (save.scene === "dungeon" || isDreamScene(save.scene)) close(); else if (confirm) setConfirm(null); else if (zoom > 0) setZoom(zoomBack(zoom)); else close(); };
+  // B-back steps out one zoom / cancels travel confirm, same as Esc (task 106).
+  usePadBack(() => { back(); return true; });
+  useEffect(() => {
+    if (save.scene === "dungeon" || isDreamScene(save.scene)) {
+      const onKey = (e: KeyboardEvent) => {
+        if (e.code === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+      };
+      window.addEventListener("keydown", onKey, true);
+      return () => window.removeEventListener("keydown", onKey, true);
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "Escape") { e.preventDefault(); e.stopPropagation(); back(); }
+      if (zoom === 0 && (e.code.startsWith("Arrow"))) {
+        const i = NINE.findIndex((d) => d.id === selected);
+        const step = e.code === "ArrowRight" || e.code === "ArrowDown" ? 1 : NINE.length - 1;
+        setSelected(NINE[(i + step) % NINE.length]!.id);
+      }
+      if (e.code === "Enter" && zoom === 0 && !lock.locked && !(e.target instanceof HTMLElement && e.target.closest("button,input,select,textarea,a"))) { e.preventDefault(); setZoom(1); }
+      if ((e.code === "Equal" || e.code === "NumpadAdd") && zoom < 2 && !lock.locked) setZoom((zoom + 1) as MapZoom);
+      if ((e.code === "Minus" || e.code === "NumpadSubtract") && zoom > 0) setZoom(zoomBack(zoom));
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  });
   if (save.scene === "dungeon") {
     // rc5-bal3: the header was a fixed "No way out yet"; it now reads the run (stairs shut / open and where).
     const hint = stairsHint(save);
@@ -1230,35 +1259,11 @@ function MapPanel() {
       </PanelShell>
     );
   }
-  const [zoom, setZoom] = useState<MapZoom>(0);
-  const [selected, setSelected] = useState<DistrictId>("south");
-  const [hoodId, setHoodId] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState<{ hood: Hood; how: "walk"|"ride"|"bus"|"taxi"; label: string; cost: number } | null>(null);
-  const picked = NINE.find((d) => d.id === selected)!;
-  const lock = districtLock(selected, save);
   const origin = save.scene === "city" ? { x: sim.x, z: sim.z } : save.scene === "bronzeville" ? (HOODS.find((h) => h.id === "south-0") ?? wardById(save.ward)) : wardById(save.ward);
   const hereHood = hoodAt(origin.x, origin.z);
   const hood = hoodsIn(selected).find((h) => h.id === hoodId) ?? hoodsIn(selected)[0]!;
   // GM323: active story scene pin (same resolver as objective/Journal).
   const storyPin = activeSceneMapPin(activeStoryScene(save));
-  const back = () => { if (confirm) setConfirm(null); else if (zoom > 0) setZoom(zoomBack(zoom)); else close(); };
-  // B-back steps out one zoom / cancels travel confirm, same as Esc (task 106).
-  usePadBack(() => { back(); return true; });
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code === "Escape") { e.preventDefault(); e.stopPropagation(); back(); }
-      if (zoom === 0 && (e.code.startsWith("Arrow"))) {
-        const i = NINE.findIndex((d) => d.id === selected);
-        const step = e.code === "ArrowRight" || e.code === "ArrowDown" ? 1 : NINE.length - 1;
-        setSelected(NINE[(i + step) % NINE.length]!.id);
-      }
-      if (e.code === "Enter" && zoom === 0 && !lock.locked && !(e.target instanceof HTMLElement && e.target.closest("button,input,select,textarea,a"))) { e.preventDefault(); setZoom(1); }
-      if ((e.code === "Equal" || e.code === "NumpadAdd") && zoom < 2 && !lock.locked) setZoom((zoom + 1) as MapZoom);
-      if ((e.code === "Minus" || e.code === "NumpadSubtract") && zoom > 0) setZoom(zoomBack(zoom));
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  });
   const travelBtns = (h: Hood) => (
     <div className="mt-2 flex flex-wrap gap-2">
       {travelOptions(save, h, origin).map((o) => (
@@ -1331,7 +1336,7 @@ function MapPanel() {
                 <div aria-hidden className="absolute inset-0 bg-ink/55" />
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
                   <polyline fill="none" stroke="#e2a04a" strokeWidth="1.2" strokeDasharray="3 2"
-                    points={hoodsIn(selected).map((h, pinIdx) => { const pt = districtMapPoint(h); return `${pt.left},${pt.top}`; }).join(" ")} />
+                    points={hoodsIn(selected).map((h) => { const pt = districtMapPoint(h); return `${pt.left},${pt.top}`; }).join(" ")} />
                 </svg>
                 {hoodsIn(selected).map((h, pinIdx) => {
                   const pt = districtMapPoint(h);
@@ -2344,6 +2349,11 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
     const replaced = slots.filter(
       (slot) => slot.state === "used" && data.slots[String(slot.id)] && !isBackupSlot(slot.id) && slot.id !== "auto2" && slot.id !== "auto3",
     );
+    // Playtest-10: a legacy-only Continue save replaced by an imported
+    // autosave is kept on the previous-autosave chain too.
+    const legacyReplaced = Boolean(
+      data.slots.auto && !slots.some((slot) => slot.id === "auto" && slot.state === "used") && legacySaveRecord(),
+    );
     const written = importSaveExport(data);
     refresh();
     // Playtest-7: import is atomic — it lands whole or changes nothing.
@@ -2352,7 +2362,10 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
     // when the file carries backup slots.
     setFileNote(written.length
       ? `Imported ${written.map((id) => saveSlotLabel(id)).join(", ")} from the file.` +
-        (replaced.length ? " What it replaced is kept in the rotating backups." : "")
+        (data.legacy ? " That was a legacy single save; it is now your Autosave." : "") +
+        (replaced.length || legacyReplaced
+          ? " What it replaced is kept in the rotating backups / previous autosaves."
+          : "")
       : "Import failed — browser storage is full or blocked. Nothing was changed; your current saves are untouched.");
   };
   useEffect(() => {
@@ -2583,10 +2596,10 @@ function ResultsPanel() {
   const close = useGame((s) => s.closeResults);
   const btnRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { btnRef.current?.focus(); }, []);
-  if (!results) return null;
-  const badge = results.levelUp ? journalBadge(results.levelUp.points) : null;
   const setMode = useGame((s) => s.setMode);
   const [showLog, setShowLog] = useState(false);
+  if (!results) return null;
+  const badge = results.levelUp ? journalBadge(results.levelUp.points) : null;
   return (
     <div className="pointer-events-auto absolute inset-0 z-30 flex items-end justify-center bg-ink/70 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center" data-results={results.kind}>
       <section role="dialog" aria-modal="true" aria-label={results.title} data-pad-scope="results" className="flex max-h-[92dvh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-card border border-line bg-ink-2 p-5">

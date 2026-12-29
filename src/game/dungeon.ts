@@ -1,7 +1,7 @@
 import type { CharacterId, DreamRun, DungeonId, Line, Save } from "./types";
 import * as fx from "./status";
 import { withExplored } from "./minimap";
-import { REAL_ALEX_ENRAGE, REAL_ALEX_ENRAGE_LINE, realAlexAtk, REAL_ALEX_REGEN, realAlexRegen, floorHasMobs, hallFloors, DROP_GEAR, floorMobs, bookFor, elementMod, emptyGear, floorBossIds, gearById, hallMobs, DREAMSTONE, DREAMSTONE_DREAMAGE, DREAMSTONE_HEAL, deRegen, foodHeal, scaledBook, traceLine, traceWho, chanceRoll, fearLandChance, rejectChance, REJECT_FAIL_HP, type ElementId, type ScaledInt } from "./dream";
+import { REAL_ALEX_ENRAGE, REAL_ALEX_ENRAGE_LINE, realAlexAtk, REAL_ALEX_REGEN, realAlexRegen, floorHasMobs, hallFloors, DROP_GEAR, floorMobs, bookFor, elementMod, floorBossIds, gearById, DREAMSTONE, DREAMSTONE_DREAMAGE, DREAMSTONE_HEAL, deRegen, foodHeal, scaledBook, traceLine, traceWho, chanceRoll, fearLandChance, rejectChance, REJECT_FAIL_HP, type ElementId, type ScaledInt } from "./dream";
 
 export const TILE = 2;
 const W = 34;
@@ -398,7 +398,6 @@ export function onDreamWin(save: Save, enemyId: string): Save {
   const stone = dropCoins(enemyId + "s") === 2 ? 1 : 0;
   const floor = Number(enemyId.split(":")[2]) || run.floor;
   const xp = (ent?.kind === "boss" ? 18 : 8) * Math.max(1, floor);
-  const bosses = map.ents.filter((e) => e.kind === "boss");
   const bossDown = floorOpen(map, cleared);
   let flags = bossDown && run.floor >= hallFloors(run.dungeon) ? { ...save.flags, [`dung_${run.dungeon}`]: true } : save.flags;
   if (ent?.kind === "boss") flags = markNightmareDown(flags, enemyId.split(":")[3] ?? "");
@@ -1130,7 +1129,7 @@ function enemyPhase(save: Save, stats: GridStats): GridResult {
   const map = floorOf(run, save);
   const foes = map.ents.filter((e) => (e.kind === "enemy" || e.kind === "boss") && living(run, e));
   let banner: string | null = null;
-  let gear = save.gear;
+  const gear = save.gear;
   let bag = save.bag;
   let dreamCoins = save.dreamCoins;
   // Item Steal can take waking stones / Dreamstones mid-phase; packed() writes the counts back with the bag.

@@ -4,17 +4,25 @@ import type { SceneId } from "./types";
 /**
  * Follow-camera wall clamp (ported from the approved WCD fixes: base clamp + Game Master round gm1).
  *
- * Scope: Bronzeville (street blocks, the two-flat wall behind the paper box), the fixed rooms
- * (CLAMPED_ROOMS), and the 224 m city (pull-in/swing, see `pullCityCamera`). Talks clamp the same
+ * Scope: Bronzeville (street blocks, the two-flat wall behind the paper box), EVERY indoor
+ * scene (CLAMPED_ROOMS — playtest-10: parents/argyle/track/wells/edgewater/train were
+ * missing, so the walk orbit there used the raw boom through the walls), and the 224 m
+ * city (pull-in/swing, see `pullCityCamera`). Talks clamp the same
  * way in those scenes since playtest-5; only the dream scenes (crossroads/factory/dungeon, no wall
  * colliders on the boom) and the dream grid keep the raw boom.
  */
 export const CLAMPED_ROOMS: readonly SceneId[] = [
   "basement",
+  "parents",
   "store",
   "theater",
   "laundry",
   "cafe",
+  "argyle",
+  "track",
+  "wells",
+  "edgewater",
+  "train",
 ];
 
 /**
@@ -57,6 +65,10 @@ export function keepCameraOut(scene: SceneId, x: number, z: number, from: { x: n
   // desired endpoint, so the straight lerp line cannot cut through a building corner
   // (Six Corners) or collapse into Alex's back at a pin like south-16.
   if (scene === "city") return pullCityCamera(x, z, from);
+  // Playtest-10: the lerped point is re-checked in rooms/train too — the
+  // straight lerp between two clamped endpoints can cut a furniture
+  // corner or leave the room bounds mid-swing.
+  if (CLAMPED_ROOMS.includes(scene)) return keepRoomCameraOut(scene, x, z, from);
   if (scene !== "bronzeville") return { x, z };
   const boxes = [...colliders(scene), ...cameraOnlyAround(from)];
   return marchOut(from, x, z, (cx, cz) => blocked(cx, cz, 0.3, boxes));
@@ -152,8 +164,7 @@ export function clampCamera(
   z: number,
   from?: { x: number; z: number },
 ): { x: number; z: number } {
-  if (scene === "basement" && from) return swingRoom(scene, x, z, from);
-  if (CLAMPED_ROOMS.includes(scene)) return clampScene(scene, x, z);
+  if (CLAMPED_ROOMS.includes(scene)) return from ? swingRoom(scene, x, z, from) : clampScene(scene, x, z);
   if (scene === "city" && from) return pullCityCamera(x, z, from);
   if (scene !== "bronzeville" || !from) return { x, z };
   const boxes = [...colliders(scene), ...cameraOnlyAround(from)];
@@ -185,21 +196,61 @@ export function clampCamera(
 }
 
 /**
- * Basement: clamp to the room as before, but when that leaves less than half the boom (Alex backed up to a wall,
- * so the clamp put the camera on top of him and it filmed the inside of his mesh and the wall edges), swing the
- * boom around him to the side with room, like the street camera.
+ * Indoor rooms + train (playtest-10, generalising the basement swing):
+ * clamp to the room bounds, march out from Alex so the boom stops before
+ * interior furniture (desks, counters, seat rows, laundry machines —
+ * the rectangular clamp alone put the camera inside them), and when that
+ * leaves less than half the boom or less than MIN_BOOM (Alex backed up
+ * to a wall, so the clamp put the camera on top of him and it filmed
+ * the inside of his mesh), swing the boom around him — a full circle in
+ * fine steps, nearest angle first — to the side with room. The result
+ * is always inside the room bounds and, in every room the game has,
+ * at least MIN_BOOM from Alex.
  */
+function roomFurniture(scene: SceneId): Box[] {
+  // Wall slabs span a whole side (>= 5 m on one axis); furniture does not.
+  return colliders(scene).filter((b) => b.maxX - b.minX < 5 && b.maxZ - b.minZ < 5);
+}
+
+function roomPoint(scene: SceneId, x: number, z: number, from: { x: number; z: number }) {
+  const c = clampScene(scene, x, z);
+  const furniture = roomFurniture(scene);
+  if (!furniture.length) return c;
+  return marchOut(from, c.x, c.z, (cx, cz) => blocked(cx, cz, 0.15, furniture));
+}
+
+/** Lerped-point re-check for rooms: bounds + furniture, swing only to rescue a collapsed boom. */
+function keepRoomCameraOut(scene: SceneId, x: number, z: number, from: { x: number; z: number }) {
+  const c = roomPoint(scene, x, z, from);
+  if (Math.hypot(c.x - from.x, c.z - from.z) >= MIN_BOOM) return c;
+  return swingRoom(scene, x, z, from);
+}
+
 function swingRoom(scene: SceneId, x: number, z: number, from: { x: number; z: number }) {
-  const best = clampScene(scene, x, z);
+  const best = roomPoint(scene, x, z, from);
   const dist = Math.hypot(x - from.x, z - from.z);
   const boom = (c: { x: number; z: number }) => Math.hypot(c.x - from.x, c.z - from.z);
-  if (dist < 1e-6 || boom(best) >= dist * 0.5) return best;
+  const need = Math.max(MIN_BOOM, dist * 0.5);
+  if (dist < 1e-6 || boom(best) >= need) return best;
   const base = Math.atan2(x - from.x, z - from.z);
   let longest = best;
-  for (const da of [0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4, 1.75, -1.75, 2.1, -2.1]) {
-    const c = clampScene(scene, from.x + Math.sin(base + da) * dist, from.z + Math.cos(base + da) * dist);
-    if (boom(c) >= dist * 0.5) return c;
+  // Nearest swing first, full circle: a cornered Alex (train end, room
+  // corner) may only have room behind him, past the old +-2.1 rad arc.
+  for (let k = 1; k <= 18; k += 1) {
+    for (const da of [(k * Math.PI) / 18, -(k * Math.PI) / 18]) {
+      const c = roomPoint(scene, from.x + Math.sin(base + da) * dist, from.z + Math.cos(base + da) * dist, from);
+      if (boom(c) >= need) return c;
+      if (boom(c) > boom(longest)) longest = c;
+    }
+  }
+  if (boom(longest) >= MIN_BOOM) return longest;
+  // Still collapsed (tiny pocket): any in-bounds point a full MIN_BOOM
+  // away beats filming inside Alex — search that ring directly.
+  for (let k = 0; k < 36; k += 1) {
+    const a = base + (k * Math.PI) / 18;
+    const c = roomPoint(scene, from.x + Math.sin(a) * MIN_BOOM, from.z + Math.cos(a) * MIN_BOOM, from);
     if (boom(c) > boom(longest)) longest = c;
+    if (boom(longest) >= MIN_BOOM) return longest;
   }
   return longest;
 }
@@ -232,8 +283,8 @@ export function talkOpened(prev: string | null, mode: string): boolean {
 /**
  * Indoor talk camera (playtest Oct 25, rc4: basement self-talk filmed the desk from outside against the sky).
  * Grok's talk framing is a 5.8 m boom at 1.65 m, which is longer than most rooms are deep, and since door2 it
- * skipped the wall clamp. Now it goes through the same clamp as the walk camera in the approved rooms, and
- * through the room's own bounds (clampScene) in every other indoor scene. Inside the room it is unchanged.
+ * skipped the wall clamp. Now it goes through the same clamp as the walk camera in every
+ * indoor scene (playtest-10). Inside the room it is unchanged.
  * Indoor scenes only: rigCamera sends outdoor talks to clampCamera (Bronzeville/city) or the raw boom.
  */
 export function talkCamera(scene: SceneId, x: number, z: number, from: { x: number; z: number }) {
@@ -314,13 +365,24 @@ export function followPose(a: {
     py = Math.max(0.45, height + lift);
   }
   if (!grid && Math.hypot(px - a.x, pz - a.z) < MIN_BOOM) {
-    px = a.x - fx * MIN_BOOM;
-    pz = a.z - fz * MIN_BOOM;
-    // Re-clamp the pushed-out point: the push itself must not put the camera in a wall.
-    const reclamped = rigCamera(scene, talking, px, pz, from);
-    if (reclamped && Math.hypot(reclamped.x - a.x, reclamped.z - a.z) >= Math.hypot(px - a.x, pz - a.z) * 0.5) {
-      px = reclamped.x;
-      pz = reclamped.z;
+    const pushX = a.x - fx * MIN_BOOM;
+    const pushZ = a.z - fz * MIN_BOOM;
+    // Re-clamp the pushed-out point: the push itself must not put the
+    // camera in a wall. Playtest-10: the old rule kept the raw push
+    // whenever the re-clamp came back under half of MIN_BOOM, which put
+    // the camera OUTSIDE the room in store/theater/laundry/cafe (the
+    // sweep found hundreds of out-of-bounds poses). A clamped scene
+    // keeps the clamped point — in-bounds always wins over boom length,
+    // and swingRoom already guarantees MIN_BOOM in every indoor scene.
+    const reclamped = rigCamera(scene, talking, pushX, pushZ, from);
+    if (reclamped) {
+      if (Math.hypot(reclamped.x - a.x, reclamped.z - a.z) > Math.hypot(px - a.x, pz - a.z)) {
+        px = reclamped.x;
+        pz = reclamped.z;
+      }
+    } else {
+      px = pushX;
+      pz = pushZ;
     }
   }
   const aim = talking ? 0.2 : indoor ? a.roomCam.aim : 1.2;

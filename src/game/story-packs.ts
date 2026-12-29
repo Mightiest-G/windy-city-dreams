@@ -118,7 +118,7 @@ export const invitePrevResolved=(s:PackSave,beatId:string)=>{const prev=INVITE_P
 // below second-date gate (<0): gate skip, no -15. Unaccepted: _missed, no penalty. Mandatory never.
 export function expirePackNodes<T extends PackSave>(save:T,effectiveDay=save.day,attending:string|null=null,burnoutChain=false):T{
  const flags={...save.flags}; const affinity={...save.affinity}; let changed=false; let packNoShows=0;
- const expire=(node:string,finishBy:number|undefined,mandatory:boolean,who:string)=>{
+ const expire=(node:string,finishBy:number|undefined,mandatory:boolean,_who:string)=>{
    if(mandatory||finishBy==null||effectiveDay<=effectiveFinishBy(finishBy)!||flags[node+"_done"]||flags[node+"_missed"])return;
    if(attending===node||attending?.startsWith(node+"_"))return;
    const accepted=!!flags[node]; delete flags[node]; flags[node+"_missed"]=true; changed=true;

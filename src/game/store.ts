@@ -13,7 +13,6 @@ import {
   isDreamScene,
   taxiBump,
   transportFare,
-  busOk,
 } from "./neighborhoods";
 import {
   ACT8_GATES,
@@ -34,7 +33,7 @@ import {
   type Act,
   chocolateNote,
 } from "./logic";
-import type { CharacterId, Choice, DreamRun, Effect, Line, Mode, Save, SceneId, StatId } from "./types";
+import type { CharacterId, Choice, DreamRun, Effect, Mode, Save, SceneId, StatId } from "./types";
 import {
   POPUP_DELTA,
   WHEEL,

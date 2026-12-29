@@ -1,8 +1,34 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc57-playtest9`. Full per-batch history,
+Current build tag: `rc58-playtest10`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc58-playtest10 (playtest-10 fix-all)
+
+Playtest-10 fix-all: camera clamp now covers EVERY indoor scene plus
+the train (parents/argyle/track/wells/edgewater/train were missing
+from CLAMPED_ROOMS, so the walk orbit used the raw boom through
+walls); the room camera marches out from Alex so it stops before
+interior furniture, swings a full circle when cornered, and the
+MIN_BOOM push-out can no longer leave the camera outside the room —
+orbit/pitch/talk sweep over all 11 rooms asserts in-bounds, out of
+colliders, boom >= MIN_BOOM. Legacy single-save files (raw zustand
+blob, {save}, bare Save) import as the autosave, and importing an
+autosave over a legacy-only Continue save keeps that save on the
+previous-autosave chain (panel copy now says backups / previous
+autosaves). Text-mode banner is truthful about why 3D is off
+(?text=1 chosen / ?webgl=0 forced / WebGL really unavailable). SW:
+LRU stamps throttled to one write a minute per URL and runtime
+put+stamp+trim run as one serialized job (a trim could evict a file
+whose stamp was still queued; every hit rewrote the stamp map);
+navigate 500/offline fallback reads only this build's shell cache
+and the OK shell overwrite is waitUntil'd so it lands. Lint config
+committed (npm run lint previously died: no eslint.config file);
+the conditional-hooks bugs it found in MapPanel/ResultsPanel are
+fixed, dead imports/vars removed. Approvals 1-13+15 unchanged,
+WCD-2780 held, PARKS_SAMPLE_ON=false.
+Suite scripts/playtest10-fixes.test.mjs.
 
 ## rc57-playtest9 (playtest-9 fix-all)
 

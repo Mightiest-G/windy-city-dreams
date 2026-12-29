@@ -125,7 +125,7 @@ export function newBuildWarnings(output, baseline = BUILD_WARNING_BASELINE) {
   return String(output)
     .split(/\r?\n/)
     .map((l) => l.trim())
-    .filter((l) => /warning|⚠|\(\!\)|\[MODULE_LEVEL_DIRECTIVE\]/i.test(l))
+    .filter((l) => /warning|⚠|\(!\)|\[MODULE_LEVEL_DIRECTIVE\]/i.test(l))
     .filter((l) => !baseline.some((re) => re.test(l)));
 }
 

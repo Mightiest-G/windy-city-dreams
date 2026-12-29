@@ -2,7 +2,7 @@ import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from "
 import { attachInput, setProbeKeys, sim } from "./input";
 import { Overlay } from "./overlay";
 import { useGame } from "./store";
-import { webglSupported } from "./perf";
+import { webglOffReason, webglSupported } from "./perf";
 import { downloadSaveExport } from "./save-slots";
 
 // Playtest-4: three.js/world in a lazy chunk (world-canvas.tsx), mounted after
@@ -169,8 +169,12 @@ export function GameApp() {
             role="alert"
           >
             <p>
-              3D view unavailable — this browser or device could not start WebGL. Text mode is on:
-              story, dialogue, phone, map travel and panels still work with buttons and keyboard.
+              {webglOffReason() === "text"
+                ? "Text mode is on (you chose it with ?text=1 — remove that from the address for the 3D view)."
+                : webglOffReason() === "forced"
+                  ? "3D view is off (?webgl=0 in the address). Text mode is on."
+                  : "3D view unavailable — this browser or device could not start WebGL. Text mode is on:"}{" "}
+              Story, dialogue, phone, map travel and panels still work with buttons and keyboard.
               Walking between places uses the map's travel options.
             </p>
             <button

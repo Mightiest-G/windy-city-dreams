@@ -268,9 +268,6 @@ export function normalizeSave(save: Save): Save {
   delete flags.amber_return;
   delete flags.lily_return;
   delete flags.olivia_room;
-  const stamped = Boolean(
-    flags.dung_north || flags.dung_east || flags.dung_south || flags.dung_west,
-  );
   if (flags.dung_north) {
     flags.dung_factory = true;
     delete flags.dung_north;
@@ -514,29 +511,6 @@ export function normalizeSave(save: Save): Save {
   drafted.dreamRun = dreamRun;
   const combat = migrateCombat(drafted.combat, drafted);
   drafted.combat = combat;
-  const complete =
-    slot === save.slot &&
-    Boolean(plainRecord(save.flags) && save.flags.clock6) &&
-    Boolean(save.ranks) &&
-    Boolean(save.promises) &&
-    typeof save.dreamCoins === "number" &&
-    typeof save.dreamStones === "number" &&
-    "mark" in save &&
-    typeof save.ward === "string" &&
-    typeof save.soulGate === "boolean" &&
-    "drive" in save &&
-    "dreamRun" in save &&
-    dreamRun === (save.dreamRun ?? null) &&
-    gear === save.gear &&
-    bag === save.bag &&
-    "dreamPool" in save &&
-    dreamPool === save.dreamPool &&
-    combat === save.combat &&
-    spent === save.spent &&
-    bonus === save.bonus &&
-    !legacy &&
-    tally === save.tally &&
-    !stamped;
   return migrateStoryPacks(migrateAct1V42b(drafted)) as Save;
 }
 
@@ -1858,7 +1832,6 @@ const act9Unlocked = (s: Save) =>
   // 189/216; a save that has not started Act IX and has not finished Act
   // VIII (216 or Lily 214 turn-away) stays blocked.
   Boolean(s.flags.act8_s216_done || s.flags.lily_repair_turnaway || act9Started(s));
-const act9EntryWhen = (s: Save) => !s.flags.act9_s217_done && act9Unlocked(s);
 // Pre-321: mid-Act IX/X reload resume — one trigger per scene 217-293,
 // live only for the first unfinished scene once Act IX is unlocked, so a
 // reload after 217 (dialogue node is session state) re-enters the chain
@@ -2207,7 +2180,7 @@ export function interacts(scene: SceneId): Interact[] {
       // scenes (storyInteracts / scene-places.ts), same gates.
       ...storyInteracts("basement"),
       // GM292: Act IX entry after scene 216 (legacy Act-IX-started bridge
-      // in act9EntryWhen above; no Act VIII skip for new saves).
+      // in the Act IX gate above; no Act VIII skip for new saves).
       // Pre-321: entry (217) + mid-Act IX/X resume triggers (218-293);
       // exactly one is live at a time (act9ResumeWhen).
       ...Array.from({ length: 293 - 217 + 1 }, (_, i) => 217 + i).map((n) => ({

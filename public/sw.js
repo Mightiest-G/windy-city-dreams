@@ -1,4 +1,4 @@
-/* Windy City Dreams offline shell (playtest-9).
+/* Windy City Dreams offline shell (playtest-10).
  * Truthful scope: this is a REPEAT-VISIT shell. A first visit needs the
  * network; after that, the page shell and the small assets the player has
  * actually fetched are cached, so a return visit — or a train tunnel —
@@ -42,6 +42,15 @@
  * (awaiting cache.put delayed first byte), and the size gate reads the
  * actual decoded bytes, so a missing/compressed content-length neither
  * blocks caching nor lets an oversize body in.
+ *
+ * Playtest-10: LRU stamps are throttled (a hit used to rewrite the
+ * whole stamp map in the meta cache on every model/audio fetch) and
+ * runtime put+stamp+trim run as ONE serialized job, so a trim can no
+ * longer evict a file whose stamp was still queued behind it; the
+ * trim only reads blob sizes for entries with no content-length.
+ * Navigate fallback reads only THIS build's shell cache (a waiting
+ * update's predecessor shell could answer a 500/offline navigation)
+ * and the shell overwrite is waitUntil'd so it actually lands.
  *
  * Playtest-9: Range requests (audio seeking) are answered with a real
  * 206 slice of the cached full file, or passed to the network; a 206
@@ -127,14 +136,27 @@ async function writeLru(cache, lru) {
     new Response(JSON.stringify(lru), { headers: { "Content-Type": "application/json" } }),
   ).catch(() => {});
 }
-/** Refresh a runtime entry's recency (playtest-8 LRU eviction). */
+/** Stamp a runtime entry's recency. Caller holds the LRU chain. */
+const lastTouch = new Map();
+async function stampRuntime(url) {
+  lastTouch.set(url, Date.now());
+  const cache = await caches.open(META_CACHE);
+  const lru = await readLru(cache);
+  lru[url] = lastTouch.get(url);
+  await writeLru(cache, lru);
+}
+/**
+ * Refresh a runtime entry's recency (playtest-8 LRU eviction),
+ * throttled (playtest-10): every hit used to rewrite the whole stamp
+ * map — a scene with dozens of models churned the meta cache and
+ * queued dozens of waitUntil jobs per visit. One stamp a minute per
+ * URL is plenty for eviction order.
+ */
 function touchRuntime(url) {
-  return withLru(async () => {
-    const cache = await caches.open(META_CACHE);
-    const lru = await readLru(cache);
-    lru[url] = Date.now();
-    await writeLru(cache, lru);
-  });
+  const now = Date.now();
+  if (now - (lastTouch.get(url) || 0) < 60_000) return Promise.resolve();
+  lastTouch.set(url, now);
+  return withLru(() => stampRuntime(url));
 }
 
 self.addEventListener("install", (event) => {
@@ -224,23 +246,38 @@ async function trim(cache, max) {
 /** Runtime trim: count cap AND total-byte cap, least-recently-used first
  * (playtest-8; oldest-inserted evicted daily-played models). Entries with
  * no LRU stamp (pre-playtest-8) count as oldest. */
-async function trimRuntime(cache) {
+function trimRuntime(cache) {
+  return withLru(() => trimRuntimeLocked(cache));
+}
+/** Caller holds the LRU chain (playtest-10: put+stamp+trim are one job). */
+async function trimRuntimeLocked(cache) {
   const keys = await cache.keys();
   const sizes = new Map();
   let total = 0;
+  const unknown = [];
   for (const request of keys) {
     let size = 0;
     try {
       const hit = await cache.match(request);
       size = Number(hit?.headers.get("content-length") || 0);
-      if (!(size > 0) && hit) size = (await hit.blob()).size;
+      // Playtest-10: only entries with no content-length need a blob
+      // read; reading every cached file's size on every store was the
+      // other half of the LRU churn.
+      if (!(size > 0) && hit) unknown.push([request, hit]);
     } catch { size = 0; }
     sizes.set(request.url, size);
     total += size;
   }
   let count = keys.length;
+  if (count <= RUNTIME_MAX && total <= RUNTIME_MAX_BYTES && !unknown.length) return;
+  for (const [request, hit] of unknown) {
+    let size = 0;
+    try { size = (await hit.blob()).size; } catch { size = 0; }
+    sizes.set(request.url, size);
+    total += size;
+  }
   if (count <= RUNTIME_MAX && total <= RUNTIME_MAX_BYTES) return;
-  await withLru(async () => {
+  await (async () => {
     const meta = await caches.open(META_CACHE);
     const lru = await readLru(meta);
     const order = [...keys].sort((a, b) => (lru[a.url] || 0) - (lru[b.url] || 0));
@@ -255,7 +292,7 @@ async function trimRuntime(cache) {
     const alive = new Set((await cache.keys()).map((r) => r.url));
     for (const url of Object.keys(lru)) if (!alive.has(url)) delete lru[url];
     await writeLru(meta, lru);
-  });
+  })();
 }
 
 self.addEventListener("fetch", (event) => {
@@ -263,25 +300,37 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
 
-  if (request.mode === "navigate") {
+  if (request.mode === "navigate" && url.origin === self.location.origin) {
     event.respondWith(
       (async () => {
+        // Playtest-10: fall back to THIS build's shell only — the old
+        // caches.match searched every cache, so a previous build's
+        // shell (still present while an update waits) could answer a
+        // 500/offline navigation with stale HTML.
+        const shellHit = async () => {
+          const shell = await caches.open(SHELL_CACHE);
+          return shell.match("/", { ignoreSearch: true });
+        };
         try {
           const response = await fetch(request);
           if (response.ok && url.pathname === "/") {
             const copy = response.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put("/", copy)).catch(() => {});
+            // waitUntil: the overwrite must land before the worker is
+            // terminated, or the offline shell stays a build behind.
+            event.waitUntil(
+              caches.open(SHELL_CACHE).then((cache) => cache.put("/", copy)).catch(() => {}),
+            );
             return response;
           }
           if (!response.ok) {
             // A server error must not replace (or be served over) a good
             // cached shell; only cache OK shell responses.
-            const hit = await caches.match("/", { ignoreSearch: true });
+            const hit = await shellHit();
             if (hit) return hit;
           }
           return response;
         } catch {
-          const hit = await caches.match("/", { ignoreSearch: true });
+          const hit = await shellHit();
           return (
             hit ??
             new Response(
@@ -352,9 +401,11 @@ self.addEventListener("fetch", (event) => {
                 const headers = new Headers(copy.headers);
                 headers.delete("content-encoding");
                 headers.set("content-length", String(blob.size));
-                await cache.put(new Request(request.url), new Response(blob, { status: 200, headers }));
-                await touchRuntime(request.url);
-                await trimRuntime(cache);
+                await withLru(async () => {
+                  await cache.put(new Request(request.url), new Response(blob, { status: 200, headers }));
+                  await stampRuntime(request.url);
+                  await trimRuntimeLocked(cache);
+                });
               } catch { /* best-effort */ }
             })(),
           );
@@ -400,14 +451,25 @@ self.addEventListener("fetch", (event) => {
             const headers = new Headers(response.headers);
             headers.delete("content-encoding");
             headers.set("content-length", String(blob.size));
-            await cache.put(request, new Response(blob, { status: response.status, headers }));
+            const stored = new Response(blob, { status: response.status, headers });
+            // Playtest-10: put + stamp + trim as one serialized job —
+            // split across the chain, a trim could evict this file
+            // before its stamp landed (it read as oldest).
+            await withLru(async () => {
+              await cache.put(request, stored);
+              await stampRuntime(request.url);
+              await trimRuntimeLocked(cache);
+            });
+          } else if (isRuntime) {
+            await withLru(async () => {
+              await cache.put(request, response);
+              await stampRuntime(request.url);
+              await trimRuntimeLocked(cache);
+            });
           } else {
             await cache.put(request, response);
+            await trim(cache, SHELL_MAX);
           }
-          if (isRuntime) {
-            await touchRuntime(request.url);
-            await trimRuntime(cache);
-          } else await trim(cache, SHELL_MAX);
         } catch { /* caching is best-effort; the page already has its bytes */ }
       };
       const refresh = fetch(request).catch(() => null);

@@ -16,7 +16,7 @@ import { clearPresses, consumeHeld, gridKey, held, look, sim, stick, takePress }
 import { ambienceForScene, setAmbience, setMusic, tickAudio, trackForScene } from "./audio";
 import { SOFT_GL as soft } from "./perf";
 import { capTextures } from "./textures";
-import { CAMERA_SNAP_FRAMES, boomHeight, keepCameraOut, orbitFree, rigCamera, shouldSnapCamera, talkOpened } from "./camera";
+import { CAMERA_SNAP_FRAMES, keepCameraOut, orbitFree, shouldSnapCamera, talkOpened } from "./camera";
 import {
   BASEMENT_RETURN,
   BRONZEVILLE_BOUNDS,
@@ -39,7 +39,7 @@ import { cityLoading, registerLoadProgress, useCityLoading } from "./loading";
 import { cityGroundY } from "./city-ground";
 import { DungeonFloor } from "./dungeon-view";
 import { npcVisible } from "./content";
-import { gridResults, autosaveIfFloorCheckpoint, checkpointAutosave, useGame } from "./store";
+import { gridResults, checkpointAutosave, useGame } from "./store";
 import { SKY_PATH } from "./story-packs";
 import { assetUrl } from "./asset-url";
 import type { CharacterId, SceneId } from "./types";
@@ -495,8 +495,6 @@ function Simulation() {
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.1);
     const st = useGame.getState();
-    const dream =
-      st.save.scene === "crossroads" || st.save.scene === "factory" || st.save.scene === "dungeon";
     // Task 179: story-state BGM (Act II dream floors, Act IX tension, Act X finale/endings).
     setMusic(trackForScene(st.save.scene, st.save.ward, st.mode, {
       storyScene: st.popup?.scene ?? null,

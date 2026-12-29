@@ -29,13 +29,22 @@ function probe(): boolean {
  * the client probe above runs at module load in the browser.
  */
 export function webglSupported(): boolean {
+  return webglOffReason() === null;
+}
+
+/**
+ * Why the 3D view is off (playtest-10): the banner used to claim "this
+ * browser could not start WebGL" even when the player had deliberately
+ * chosen ?text=1. "text" = player-chosen text mode, "forced" = ?webgl=0
+ * QA switch, "unavailable" = the probe really failed.
+ */
+export function webglOffReason(): "text" | "forced" | "unavailable" | null {
   if (typeof location !== "undefined") {
     const q = new URLSearchParams(location.search);
-    // ?webgl=0 forces the fallback (QA); ?text=1 is the player-facing
-    // screen-reader / low-power switch with the same text mode.
-    if (q.get("webgl") === "0" || q.get("text") === "1") return false;
+    if (q.get("text") === "1") return "text";
+    if (q.get("webgl") === "0") return "forced";
   }
-  return webglOk ?? true;
+  return (webglOk ?? true) ? null : "unavailable";
 }
 
 /** `?softgl=0|1` forces the path (QA: lets a SwiftShader box preview the GPU lighting, and vice versa). */

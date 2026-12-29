@@ -381,7 +381,7 @@ function Ped({ url, walk, height }: { url: string; walk: boolean; height: number
       }
     });
     return body;
-  }, [gltf.scene, height, url]);
+  }, [gltf.scene, height, resolved]);
   const mixer = useMemo(() => new THREE.AnimationMixer(fitted), [fitted]);
   // rc5-bal8c: a pedestrian that unmounts stops its mixer and frees its own bone textures.
   useEffect(

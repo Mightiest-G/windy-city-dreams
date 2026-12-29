@@ -180,11 +180,11 @@ test("stale notes corrected: rc56/rc55 headings, SW eviction wording", () => {
   assert.ok(!read("public/sw.js").includes("(oldest-first eviction)"));
 });
 
-test("build tag rc57-playtest9 + approvals/holds unchanged", async () => {
+test("build tag rc58-playtest10 + approvals/holds unchanged", async () => {
   const { BUILD_TAG } = await import("../src/game/build.ts").catch(() => ({}));
-  if (BUILD_TAG) assert.equal(BUILD_TAG, "rc57-playtest9");
-  assert.ok(read("README.md").includes("Build tag: `rc57-playtest9`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc57-playtest9`/);
+  if (BUILD_TAG) assert.equal(BUILD_TAG, "rc58-playtest10");
+  assert.ok(read("README.md").includes("Build tag: `rc58-playtest10`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc58-playtest10`/);
   const all = read("README.md") + read("docs/RELEASE_NOTES.md");
   assert.match(all, /WCD-2780 held/);
   assert.match(all, /PARKS_SAMPLE_ON=false/);

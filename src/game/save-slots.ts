@@ -340,6 +340,8 @@ export type SaveExport = {
   v: 1;
   exportedAt: string;
   slots: Partial<Record<string, SlotRecord>>;
+  /** Playtest-10: the file was a legacy single save, imported as the autosave. */
+  legacy?: boolean;
 };
 
 /** Legacy persisted save key (zustand `wcd-save-v1`): pre-slot players live only here. */
@@ -350,6 +352,12 @@ export const LEGACY_SAVE_KEY = "wcd-save-v1";
  * to bundle slots only, so a player who had only ever Continued (never wrote
  * a slot/autosave checkpoint) exported an empty file / "No saves to export".
  */
+function recordFromSave(save: unknown, now: Date): SlotRecord | null {
+  if (!isValidSave(save) || !save.started) return null;
+  const play_seconds = Math.max(0, Math.floor(save.play_seconds ?? 0));
+  return { v: 1, savedAt: now.toISOString(), play_seconds, sceneIndex: storySceneIndex(save), save };
+}
+
 export function legacySaveRecord(
   storage: SlotStorage | null = defaultStorage(),
   now: Date = new Date(),
@@ -360,9 +368,7 @@ export function legacySaveRecord(
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     const save = isObj(parsed) && isObj(parsed.state) ? parsed.state.save : undefined;
-    if (!isValidSave(save) || !save.started) return null;
-    const play_seconds = Math.max(0, Math.floor(save.play_seconds ?? 0));
-    return { v: 1, savedAt: now.toISOString(), play_seconds, sceneIndex: storySceneIndex(save), save };
+    return recordFromSave(save, now);
   } catch {
     return null;
   }
@@ -388,8 +394,27 @@ export function parseSaveExport(text: string): SaveExport | null {
   if (!text || text.length > 2_000_000) return null;
   try {
     const parsed = JSON.parse(text) as Partial<SaveExport>;
-    if (parsed?.kind !== SAVE_EXPORT_KIND || parsed.v !== 1 || !parsed.slots || typeof parsed.slots !== "object")
-      return null;
+    if (parsed?.kind !== SAVE_EXPORT_KIND || parsed.v !== 1 || !parsed.slots || typeof parsed.slots !== "object") {
+      // Playtest-10: a legacy single save file imports too — the raw
+      // zustand blob ({state:{save},version}), a {save} wrapper, or a
+      // bare Save. Pre-slot players who backed up wcd-save-v1 by hand
+      // used to get "not a save export" for their only copy. It lands
+      // as the autosave, validated by the same deep gate.
+      const raw = parsed as Record<string, unknown> | null;
+      const candidate =
+        isObj(raw) && isObj(raw.state) ? raw.state.save : isObj(raw) && "save" in raw ? raw.save : raw;
+      const now = new Date();
+      const record = recordFromSave(candidate, now);
+      if (!record) return null;
+      return {
+        app: "windy-city-dreams",
+        kind: SAVE_EXPORT_KIND,
+        v: 1,
+        exportedAt: now.toISOString(),
+        slots: { auto: record },
+        legacy: true,
+      };
+    }
     const slots: SaveExport["slots"] = {};
     for (const [id, record] of Object.entries(parsed.slots)) {
       if (!["1", "2", "3", "auto", "auto2", "auto3", "backup", "backup2", "backup3"].includes(id)) return null;
@@ -434,6 +459,7 @@ export function importSaveExport(
   const snapshot = new Map<string, string | null>();
   try {
     for (const id of IMPORT_SLOT_IDS) snapshot.set(slotKey(id), storage.getItem(slotKey(id)));
+    snapshot.set(LEGACY_SAVE_KEY, storage.getItem(LEGACY_SAVE_KEY));
   } catch {
     return []; // cannot even read current saves: change nothing
   }
@@ -455,6 +481,14 @@ export function importSaveExport(
     if (id === "auto") {
       const prev = readSlot("auto", storage);
       if (prev.state === "used") replacedAuto = prev.record;
+      else {
+        // Playtest-10: a legacy-only player's Continue save lives only
+        // in wcd-save-v1. Importing an autosave over it used to orphan
+        // that save with no undo copy (and the panel claimed backups
+        // were kept). It now rides the previous-autosave chain.
+        const legacy = legacySaveRecord(storage);
+        if (legacy && JSON.stringify(legacy.save) !== JSON.stringify(record.save)) replacedAuto = legacy;
+      }
     } else if (!isBackupSlot(id) && !isAutoSlot(id)) {
       const prev = readSlot(id, storage);
       if (prev.state === "used") replacedManual.push(prev.record);

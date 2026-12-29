@@ -462,10 +462,6 @@ function bandsOverlap(min: number, max: number): boolean {
   return ROAD_BANDS.some(([a, b]) => max > a && min < b);
 }
 
-function pinInRoad(x: number, z: number): boolean {
-  return ROAD_BANDS.some(([a, b]) => (x > a && x < b) || (z > a && z < b));
-}
-
 function shellsFor(district: DistrictId): string[] {
   return Object.keys(KIT_SIZE).filter((file) => {
     if (!fits(file)) return false;
