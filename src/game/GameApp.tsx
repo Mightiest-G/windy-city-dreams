@@ -90,17 +90,33 @@ function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   if (window.location.protocol !== "https:" && window.location.hostname !== "localhost") return;
   navigator.serviceWorker.addEventListener("message", (e) => {
-    if (e.data?.type === "wcd-sw-install" && Array.isArray(e.data.failures) && e.data.failures.length) {
+    if (e.data?.type === "wcd-sw-install" && Array.isArray(e.data.failures)) {
+      // Playtest-8: an empty list clears the note — a clean install after
+      // a failed one used to leave the stale warning up for the session.
       (window as unknown as { __wcdSwFailures?: string[] }).__wcdSwFailures = e.data.failures;
       // Playtest-7: surface it in the UI (title screen note), not only the
       // console — a player whose offline shell is incomplete should know
       // before the train tunnel, not after.
       window.dispatchEvent(new CustomEvent("wcd-sw-failures", { detail: e.data.failures }));
-      console.warn("[wcd] offline shell incomplete, missing:", e.data.failures.join(", "));
+      if (e.data.failures.length)
+        console.warn("[wcd] offline shell incomplete, missing:", e.data.failures.join(", "));
     }
   });
   navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" })
-    .then((reg) => reg.active?.postMessage({ type: "wcd-sw-status" }))
+    .then((reg) => {
+      // Ask whichever worker exists, and re-ask when an update lands —
+      // reg.active alone is the OLD worker on an update visit, so its
+      // status (or silence) described the previous build (playtest-8).
+      const ask = () =>
+        (reg.active ?? reg.waiting ?? reg.installing)?.postMessage({ type: "wcd-sw-status" });
+      ask();
+      reg.addEventListener("updatefound", () => {
+        const worker = reg.installing;
+        worker?.addEventListener("statechange", () => {
+          if (worker.state === "installed" || worker.state === "activated") ask();
+        });
+      });
+    })
     .catch((err) => console.warn("[wcd] offline shell registration failed:", err));
 }
 

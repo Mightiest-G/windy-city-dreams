@@ -68,10 +68,13 @@ test("export/import carries both chains without cross-clobbering", () => {
   SS.writeSlot("auto", save(98), { storage: st2 });
   SS.importSaveExport(SS.parseSaveExport(JSON.stringify(data)), st2);
   assert.equal(SS.readSlot(1, st2).record.save.day, 3);
-  assert.equal(SS.readSlot("backup", st2).record.save.day, 2); // exported chain wins
+  // Playtest-8: pre-import records are the newest undo copies; the file's
+  // chains shift down behind them (oldest exported copies fall out).
+  assert.equal(SS.readSlot("backup", st2).record.save.day, 99);
+  assert.equal(SS.readSlot("backup2", st2).record.save.day, 2);
   assert.equal(SS.readSlot("auto", st2).record.save.day, 12);
-  assert.equal(SS.readSlot("auto2", st2).record.save.day, 11);
-  assert.equal(SS.readSlot("auto3", st2).record.save.day, 10);
+  assert.equal(SS.readSlot("auto2", st2).record.save.day, 98);
+  assert.equal(SS.readSlot("auto3", st2).record.save.day, 11);
 });
 
 test("store guards cover backup2/backup3/auto2/auto3 and banner labels", () => {
@@ -102,7 +105,7 @@ test("SW: R2 GLB/MP3 cache-first, size-capped, no SWR re-download", () => {
   assert.match(sw, /r2Media.*glb\|mp3/);
   assert.match(sw, /MEDIA_MAX_BYTES = 6 \* 1024 \* 1024/);
   assert.match(sw, /const revalidate = !hashedAsset && !r2Media/);
-  assert.match(sw, /tooBig/);
+  assert.match(sw, /blob.size > MEDIA_MAX_BYTES/); // playtest-8 decoded-byte gate
   // Small R2 art/json still revalidates so replaced files heal.
   assert.match(sw, /r2Small.*jpg\|png\|json\|woff2/);
 });
@@ -114,11 +117,11 @@ test("camera comments match playtest-5 talk-clamp reality", () => {
   assert.match(cam, /Bronzeville\/city talks clamp like walks/);
 });
 
-test("build tag rc55-playtest7", async () => {
+test("build tag rc56-playtest8", async () => {
   const { BUILD_TAG } = await import("../src/game/build.ts");
-  assert.equal(BUILD_TAG, "rc55-playtest7");
-  assert.ok(read("README.md").includes("Build tag: `rc55-playtest7`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc55-playtest7`/);
+  assert.equal(BUILD_TAG, "rc56-playtest8");
+  assert.ok(read("README.md").includes("Build tag: `rc56-playtest8`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc56-playtest8`/);
 });
 
 test("approvals constants unchanged: transport, gifts, thresholds, 2780/parks", async () => {

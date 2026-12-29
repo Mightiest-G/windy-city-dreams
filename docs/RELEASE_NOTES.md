@@ -1,10 +1,10 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc55-playtest7`. Full per-batch history,
+Current build tag: `rc56-playtest8`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
 
-## rc55-playtest7 (playtest-7 fix-all)
+## rc56-playtest8 (playtest-7 fix-all)
 
 Playtest-7 fix-all: SW fetch no longer creates an unconditional refresh
 fetch before the cache-hit check (every repeat visit re-downloaded each

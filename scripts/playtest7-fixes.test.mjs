@@ -31,7 +31,7 @@ const save = (day, extra = {}) => ({ ...C.freshSave(), started: true, day, scene
 test("SW: cache-first hit creates no fetch; media cache stable + byte-capped", () => {
   const sw = read("public/sw.js");
   // Hit returns before the refresh fetch is created.
-  const hitIdx = sw.indexOf("if (hit && !revalidate) return hit;");
+  const hitIdx = sw.indexOf("if (hit && !revalidate) {");
   const fetchIdx = sw.indexOf("const refresh = fetch(request)");
   assert.ok(hitIdx > 0 && fetchIdx > hitIdx, "no unconditional fetch before hit check");
   // Stable media cache name (not per-build), legacy migration on activate.
@@ -41,7 +41,7 @@ test("SW: cache-first hit creates no fetch; media cache stable + byte-capped", (
   assert.match(sw, /key !== RUNTIME_CACHE && key !== META_CACHE/);
   // Byte cap as well as count cap.
   assert.match(sw, /RUNTIME_MAX_BYTES = 48 \* 1024 \* 1024/);
-  assert.match(sw, /total > RUNTIME_MAX_BYTES/);
+  assert.match(sw, /total <= RUNTIME_MAX_BYTES/);
   assert.match(sw, /MEDIA_MAX_BYTES = 6 \* 1024 \* 1024/);
 });
 
@@ -118,11 +118,11 @@ test("save/load panel scrolls itself and its confirm into view", () => {
   assert.match(overlay, /confirmRef\.current\?\.scrollIntoView/);
 });
 
-test("build tag rc55-playtest7", async () => {
+test("build tag rc56-playtest8", async () => {
   const { BUILD_TAG } = await import("../src/game/build.ts");
-  assert.equal(BUILD_TAG, "rc55-playtest7");
-  assert.ok(read("README.md").includes("Build tag: `rc55-playtest7`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc55-playtest7`/);
+  assert.equal(BUILD_TAG, "rc56-playtest8");
+  assert.ok(read("README.md").includes("Build tag: `rc56-playtest8`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc56-playtest8`/);
 });
 
 test("approvals constants unchanged: transport, gifts, thresholds, 2780/parks", async () => {

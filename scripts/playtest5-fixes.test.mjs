@@ -53,8 +53,11 @@ test("rotating backups: 3-deep chain survives repeated overwrites", () => {
   SS.writeSlot(1, save(9), { storage: st2 });
   SS.importSaveExport(SS.parseSaveExport(JSON.stringify(data)), st2);
   assert.equal(SS.readSlot(1, st2).record.save.day, 5);
-  assert.equal(SS.readSlot("backup", st2).record.save.day, 4);
-  assert.equal(SS.readSlot("backup3", st2).record.save.day, 2);
+  // Playtest-8: the pre-import save (day 9) is the newest undo copy; the
+  // file's chain shifts down behind it instead of overwriting it.
+  assert.equal(SS.readSlot("backup", st2).record.save.day, 9);
+  assert.equal(SS.readSlot("backup2", st2).record.save.day, 4);
+  assert.equal(SS.readSlot("backup3", st2).record.save.day, 3);
 });
 
 test("legacy-only player exports a non-empty file (wcd-save-v1 rides as autosave)", () => {
@@ -222,5 +225,5 @@ test("approvals constants unchanged: transport, gifts, thresholds, 2780/parks", 
   assert.equal(SA.HOTDOG_2780_SLOT.url, null);
   assert.equal(SA.HOTDOG_2780_SLOT.sha256, null);
   const { BUILD_TAG } = await import("../src/game/build.ts");
-  assert.equal(BUILD_TAG, "rc55-playtest7");
+  assert.equal(BUILD_TAG, "rc56-playtest8");
 });

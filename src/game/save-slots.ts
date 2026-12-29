@@ -172,7 +172,11 @@ export function listSlots(storage: SlotStorage | null = defaultStorage()): SlotS
 
 /** Oldest-first prune order when storage is full: deep chain copies go
  * before anything the player can still load as a primary slot. */
-const QUOTA_PRUNE_ORDER: readonly SlotId[] = ["backup3", "auto3", "backup2", "auto2", "backup"];
+// Playtest-8: "backup" (the newest undo copy) is never pruned for room —
+// it is exactly the copy the player needs if the write replacing their
+// save is the one they regret. Deep chain copies go first; if even that
+// cannot make room the write fails with the undo copy intact.
+const QUOTA_PRUNE_ORDER: readonly SlotId[] = ["backup3", "auto3", "backup2", "auto2"];
 
 /**
  * setItem with quota recovery (playtest-7): rotation used to swallow the
@@ -239,22 +243,26 @@ export function writeSlot(
 /** Shift `chain` (newest first) and park `record` at its head. Best-effort,
  * but quota-aware: a full store prunes the chain's own oldest copy and
  * retries instead of abandoning the shift half-done (playtest-7). */
-export function pushChain(record: SlotRecord, chain: readonly SlotId[], storage: SlotStorage): void {
-  const prune = [...chain].reverse();
+export function pushChain(record: SlotRecord, chain: readonly SlotId[], storage: SlotStorage): boolean {
   for (let i = chain.length - 1; i > 0; i -= 1) {
     const older = readSlot(chain[i - 1]!, storage);
     if (older.state === "used") {
-      if (!setItemWithQuotaPrune(storage, slotKey(chain[i]!), JSON.stringify(older.record), prune)) return;
+      // Playtest-8: quota pruning for a shift may only drop copies DEEPER
+      // than the target — pruning the whole chain could delete the newest
+      // undo copy ("backup") to make room for an older one.
+      const prune = chain.slice(i + 1).reverse();
+      if (!setItemWithQuotaPrune(storage, slotKey(chain[i]!), JSON.stringify(older.record), prune)) return false;
     } else {
       try { storage.removeItem(slotKey(chain[i]!)); } catch { /* empty stays empty */ }
     }
   }
-  if (chain.length) setItemWithQuotaPrune(storage, slotKey(chain[0]!), JSON.stringify(record), prune);
+  if (!chain.length) return false;
+  return setItemWithQuotaPrune(storage, slotKey(chain[0]!), JSON.stringify(record), chain.slice(1).reverse());
 }
 
 /** Shift the undo chain and park `record` as the newest backup. Best-effort. */
-export function pushBackup(record: SlotRecord, storage: SlotStorage): void {
-  pushChain(record, BACKUP_SLOTS, storage);
+export function pushBackup(record: SlotRecord, storage: SlotStorage): boolean {
+  return pushChain(record, BACKUP_SLOTS, storage);
 }
 
 export function deleteSlot(id: SlotId, storage: SlotStorage | null = defaultStorage()): boolean {
@@ -410,6 +418,13 @@ const IMPORT_SLOT_IDS: readonly SlotId[] = [1, 2, 3, "auto", "auto2", "auto3", "
  * the reverse). Now every slot key is snapshotted first; if any write
  * fails, the snapshot is restored whole and [] is returned — the import
  * either lands completely or changes nothing. Returns the slot ids written.
+ *
+ * Undo (playtest-8): records the import replaces are collected first and
+ * pushed onto the backup/autosave chains AFTER the file's own chain slots
+ * land, so an exported backup chain can no longer overwrite the undo
+ * copies of the saves this import just replaced (the pre-import saves end
+ * up in Backup 1-3 / previous autosaves, shifting the file's oldest chain
+ * copies out). If an undo push cannot land, the whole import rolls back.
  */
 export function importSaveExport(
   data: SaveExport,
@@ -429,20 +444,35 @@ export function importSaveExport(
   // by the shifts above.
   const chainRank = (id: string) => (id.startsWith("backup") || id === "auto2" || id === "auto3" ? 1 : 0);
   const entries = Object.entries(data.slots).sort(([a], [b]) => chainRank(a) - chainRank(b));
+  // Collect what this import replaces BEFORE writing anything, so the
+  // undo push after the file's chains land holds the true pre-import
+  // records (playtest-8).
+  const replacedManual: SlotRecord[] = [];
+  let replacedAuto: SlotRecord | null = null;
+  for (const [rawId, record] of entries) {
+    if (!record) continue;
+    const id = (/^\d+$/.test(rawId) ? Number(rawId) : rawId) as SlotId;
+    if (id === "auto") {
+      const prev = readSlot("auto", storage);
+      if (prev.state === "used") replacedAuto = prev.record;
+    } else if (!isBackupSlot(id) && !isAutoSlot(id)) {
+      const prev = readSlot(id, storage);
+      if (prev.state === "used") replacedManual.push(prev.record);
+    }
+  }
   try {
     for (const [rawId, record] of entries) {
       if (!record) continue;
       const id = (/^\d+$/.test(rawId) ? Number(rawId) : rawId) as SlotId;
-      if (id === "auto") {
-        const prev = readSlot("auto", storage);
-        if (prev.state === "used") pushChain(prev.record, AUTO_SLOTS.slice(1), storage);
-      } else if (!isBackupSlot(id) && !isAutoSlot(id)) {
-        const prev = readSlot(id, storage);
-        if (prev.state === "used") pushBackup(prev.record, storage);
-      }
       storage.setItem(slotKey(id), JSON.stringify(record)); // throws -> rollback
       written.push(id);
     }
+    // Undo last, on top of whatever chains the file carried. A failed
+    // undo push fails the import whole rather than landing without undo.
+    for (const record of replacedManual)
+      if (!pushBackup(record, storage)) throw new Error("undo backup could not land");
+    if (replacedAuto && !pushChain(replacedAuto, AUTO_SLOTS.slice(1), storage))
+      throw new Error("undo autosave could not land");
   } catch {
     // Roll back to the exact pre-import state: clear every slot key first
     // (frees whatever the partial import wrote), then restore the snapshot.

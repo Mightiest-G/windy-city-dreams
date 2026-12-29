@@ -449,8 +449,8 @@ function Title({ started }: { started: boolean }) {
     ? `${saveSlotLabel(newest.id)} · ${slotHeader(newest.record)}`
     : started ? `Day ${save.day} · ${slotLabel(save.slot)}` : null;
   return (
-    <div data-pad-scope="title" className="pointer-events-none absolute inset-0 flex items-end p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-8">
-      <section className="pointer-events-auto max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-card border border-line bg-ink p-5 sm:p-7">
+    <div data-pad-scope="title" className="pointer-events-none absolute inset-0 flex flex-col items-start justify-end gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:justify-center sm:p-8">
+      <section className="pointer-events-auto max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-card border border-line bg-ink p-5 sm:p-7">
         <p className="text-sm tracking-widest text-amber uppercase">{actTitle(save)}</p>
         <h1 className="mt-2 font-display text-4xl leading-tight text-paper sm:text-5xl">
           Windy City Dreams
@@ -528,13 +528,15 @@ function Title({ started }: { started: boolean }) {
           </div>
         )}
       </section>
+      {/* Playtest-8: note + build tag sit in flow under the card — as
+          absolutes they overlapped the card's buttons on small screens. */}
       {swFailures.length > 0 && (
-        <p className="pointer-events-auto absolute bottom-6 left-2 max-w-xs text-sm text-amber" role="status">
+        <p className="pointer-events-auto w-full max-w-md rounded-card border border-line bg-ink px-3 py-2 text-sm text-amber" role="status">
           Offline shell incomplete ({swFailures.join(", ")} did not cache) — the game still plays
           online; reconnect and reload to retry the offline copy.
         </p>
       )}
-      <p className="absolute right-2 bottom-1 text-sm text-mute">build {BUILD_TAG}</p>
+      <p className="self-end text-sm text-mute">build {BUILD_TAG}</p>
     </div>
   );
 }
@@ -595,8 +597,8 @@ function LoadingScreen({ place }: { place: string }) {
             </div>
           </div>
         )}
+        <p className="mt-2 text-right text-sm text-mute">build {BUILD_TAG}</p>
       </section>
-      <p className="absolute right-2 bottom-1 text-sm text-mute">build {BUILD_TAG}</p>
     </div>
   );
 }
@@ -2332,13 +2334,18 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
     if (!file) return;
     const data = parseSaveExport(await file.text().catch(() => ""));
     if (!data) { setFileNote("That file is not a Windy City Dreams save export."); return; }
+    const replaced = slots.filter(
+      (slot) => slot.state === "used" && data.slots[String(slot.id)] && !isBackupSlot(slot.id) && slot.id !== "auto2" && slot.id !== "auto3",
+    );
     const written = importSaveExport(data);
     refresh();
-    // Playtest-7: import is atomic — it lands whole or changes nothing —
-    // and the claim matches: no promise that replaced slots survive in the
-    // backups when the file itself carries backup slots that replace them.
+    // Playtest-7: import is atomic — it lands whole or changes nothing.
+    // Playtest-8: replaced saves are pushed onto the undo chains after
+    // the file's own chains land, so the undo claim below is true even
+    // when the file carries backup slots.
     setFileNote(written.length
-      ? `Imported ${written.map((id) => saveSlotLabel(id)).join(", ")} from the file.`
+      ? `Imported ${written.map((id) => saveSlotLabel(id)).join(", ")} from the file.` +
+        (replaced.length ? " What it replaced is kept in the rotating backups." : "")
       : "Import failed — browser storage is full or blocked. Nothing was changed; your current saves are untouched.");
   };
   useEffect(() => {
