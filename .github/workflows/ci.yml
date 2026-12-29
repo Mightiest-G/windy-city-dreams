@@ -15,6 +15,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx tsc --noEmit
+      # Build first: vite buildStart generates public/icon-*.png, which
+      # the icon tests read; a clean checkout has no icons until then.
+      - run: npm run build
       - name: npm test (exact counts)
         shell: bash
         run: |
@@ -23,7 +26,6 @@ jobs:
           echo "--- exact test counts ---"
           grep -E '^# (tests|pass|fail|skipped|todo|cancelled) ' /tmp/npm-test.log || true
           grep -E '^ℹ (tests|pass|fail|skipped|todo|cancelled) ' /tmp/npm-test.log || true
-      - run: npm run build
   # Playtest-12: rendered WebGL pass in CI (SwiftShader software GL).
   # The Muse VM's Chromium refuses standalone startup (Hatch WebGL
   # domain policy), so the rendered verdict lives here: title -> New
@@ -41,10 +43,15 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - name: rendered pass (SwiftShader)
-        run: npm run smoke:rendered
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run smoke:rendered 2>&1 | tee /tmp/rendered.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: rendered-screenshots
-          path: docs/screenshots/rendered/
+          path: |
+            docs/screenshots/rendered/
+            /tmp/rendered.log
           if-no-files-found: ignore
