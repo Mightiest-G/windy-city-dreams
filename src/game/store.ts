@@ -68,7 +68,7 @@ import { applyAnyaRoomPopupResolution } from "./act2-v11a";
 import { ACT9_10_ENDING_NODE, ALEXA_CHOICE_NODE } from "./act9-10-nodes";
 import { playSfx } from "./audio";
 import { giveGift as applyGift } from "./gifts";
-import { newestSlot, readSlot, writeSlot, deleteSlot as deleteSlotRecord, isAutoSlot, isBackupSlot, saveSlotLabel, type SlotId } from "./save-slots";
+import { continueTarget, readSlot, writeSlot, deleteSlot as deleteSlotRecord, isAutoSlot, isBackupSlot, saveSlotLabel, type SlotId } from "./save-slots";
 import { defeatResults, victoryResults, type ResultsData } from "./results";
 import { applySettings, loadSettings, saveSettings, type Settings } from "./settings";
 
@@ -85,6 +85,28 @@ function foldPlayTime(save: Save): Save {
 let lastSavedJson = "";
 function markSaved(save: Save) {
   lastSavedJson = JSON.stringify(save);
+}
+/** Playtest-11 mirror stamp: partialize runs on every state change,
+ * but the stamp only moves when the SAVE itself changed — opening
+ * settings on the title must not make the mirror "newest". */
+let mirrorStampJson = "";
+let mirrorStamp = "";
+function stampMirror(save: Save, prior: string | null, mode: Mode): string {
+  const json = JSON.stringify(save);
+  if (json !== mirrorStampJson) {
+    mirrorStampJson = json;
+    // Only live play stamps the mirror. At the title the save can be
+    // swapped (rehydrate, import, slot management) without progress;
+    // stamping then would make an untouched mirror "newest" and
+    // Continue would load it over a genuinely newer slot.
+    if (mode !== "title") mirrorStamp = new Date().toISOString();
+    else if (prior) mirrorStamp = prior;
+  } else if (mode === "title" && prior) {
+    mirrorStamp = prior;
+  } else if (!mirrorStamp && prior) {
+    mirrorStamp = prior;
+  }
+  return mirrorStamp;
 }
 /** Task 19: autosave when a floor checkpoint is reached (new floor, or hall cleared). */
 export function autosaveIfFloorCheckpoint(prev: Save, next: Save): Save {
@@ -342,6 +364,9 @@ type Scored = { save: Save; toast: Toast | null; popup: Popup | null };
 
 type State = {
   save: Save;
+  /** Playtest-11: when the legacy mirror (wcd-save-v1) last changed,
+   * stamped in partialize; Continue compares it with slot savedAt. */
+  savedAt: string | null;
   mode: Mode;
   node: string | null;
   banner: string | null;
@@ -518,6 +543,7 @@ export const useGame = create<State>()(
   persist(
     (set, get) => ({
       save: freshSave(),
+      savedAt: null,
       mode: "title",
       node: null,
       banner: null,
@@ -603,11 +629,13 @@ export const useGame = create<State>()(
         snap = next;
         set({ ...next, toast: null, popup: null, postWheel: null, log: [], logOpen: false, dirtySinceSave: false, results: null, ending: null, panelReturn: null, phaseInputLocked: false }); // GM341: load/new/continue never inherit a pacing lock
       },
-      // Task 26: Continue loads the newest save (manual or autosave); the legacy
-      // persisted save is only the fallback when no slot exists yet.
+      // Task 26 + playtest-11: Continue loads the newest DATED save.
+      // The legacy mirror is stamped on every save change, so progress
+      // past the last checkpoint (mirror newer than every slot) resumes
+      // instead of rewinding to the checkpoint slot.
       continueGame: () => {
-        const newest = newestSlot();
-        if (newest?.state === "used" && get().loadFromSlot(newest.id)) return;
+        const target = continueTarget();
+        if (target?.kind === "slot" && get().loadFromSlot(target.slot.id)) return;
         liveSession = true;
         sessionStartedAt = Date.now();
         const raw = get().save.started ? get().save : { ...freshSave(), started: true };
@@ -1373,7 +1401,7 @@ export const useGame = create<State>()(
       },
       skipHydration: true,
       storage: createJSONStorage(() => guard),
-      partialize: (s) => ({ save: s.save }),
+      partialize: (s) => ({ save: s.save, savedAt: stampMirror(s.save, s.savedAt, s.mode) }),
       onRehydrateStorage: () => (state) => {
         if (snap) {
           // Only a load that finishes after New game/Continue needs the snapshot; use it once so a late load can't rewind play.

@@ -153,7 +153,7 @@ export function GameApp() {
 
   return (
     <Boundary>
-      <div className="game-root relative h-dvh w-full overflow-hidden bg-ink font-sans text-paper">
+      <div className={`game-root relative h-dvh w-full overflow-hidden bg-ink font-sans text-paper ${webgl ? "" : "flex flex-col"}`}>
         {webgl ? (
           canvasOn && (
             <Suspense fallback={null}>
@@ -164,9 +164,12 @@ export function GameApp() {
           // WebGL-less fallback (playtest-4): text / screen-reader mode. The
           // overlay — title, dialogue, phone, map travel, panels — is DOM and
           // keeps working by button and keyboard; only the 3D view is absent.
+          // Playtest-11: the banner is IN FLOW above the overlay, not an
+          // absolute z-30 strip over the HUD top cards / title.
           <div
-            className="absolute inset-x-0 top-0 z-30 bg-ink-2 px-4 py-3 text-center text-sm text-paper"
+            className="z-30 max-h-[38dvh] shrink-0 overflow-y-auto bg-ink-2 px-4 py-3 text-center text-sm text-paper"
             role="alert"
+            data-text-banner=""
           >
             <p>
               {webglOffReason() === "text"
@@ -186,7 +189,15 @@ export function GameApp() {
             </button>
           </div>
         )}
-        <Overlay />
+        {webgl ? (
+          <Overlay />
+        ) : (
+          // Playtest-11: overlay gets the space BELOW the text banner,
+          // so HUD/title/dialogue never slide under it.
+          <div className="relative min-h-0 flex-1">
+            <Overlay />
+          </div>
+        )}
       </div>
     </Boundary>
   );

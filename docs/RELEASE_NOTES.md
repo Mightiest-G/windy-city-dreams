@@ -1,8 +1,29 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc58-playtest10`. Full per-batch history,
+Current build tag: `rc59-playtest11`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc59-playtest11 (playtest-11 fix-all)
+
+Playtest-11 fix-all: text-mode banner sits in flow above the overlay
+(was an absolute z-30 strip over the HUD top cards and title), the
+overlay gets the space below it, and the move/look joysticks no
+longer render without a 3D view (they crowded the HUD/action row
+and moved nothing). SW: small R2 art/json now has a 2MB decoded
+per-file store cap (oversize is served, never stored — it used to
+enter the runtime cache and evict models/audio), and
+stale-while-revalidate is throttled to one revalidation per 6h per
+entry via a cached-at stamp (was a full re-download on every hit);
+hashed bundles and the install shell stay cap-exempt. Legacy
+mirror (wcd-save-v1) is stamped savedAt whenever the save itself
+changes, and Continue loads the newest DATED save: progress past
+the last checkpoint resumes from the mirror instead of rewinding
+to a slot, an unstamped pre-stamp mirror never outranks a dated
+slot, and a stamped legacy import keeps its real date. Title
+Continue summary names what will actually load. Approvals 1-13+15
+unchanged, WCD-2780 held, PARKS_SAMPLE_ON=false.
+Suite scripts/playtest11-fixes.test.mjs.
 
 ## rc58-playtest10 (playtest-10 fix-all)
 

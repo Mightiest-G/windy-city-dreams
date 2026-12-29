@@ -210,6 +210,7 @@ test("566 delete one slot: others stay used, Continue resolves to newest remaini
   for (const id of [1, 3, "auto"]) assert.equal(SLOTS.readSlot(id).state, "used", `slot ${id} still used`);
   assert.equal(SLOTS.newestSlot().id, 3, "newest remaining is slot 3");
   resetStore(mk({}, { day: 1 }));
+  useGame.setState({ mode: "title", savedAt: "2026-12-19T10:00:00.000Z" }); // playtest-11: mirror older than slots
   useGame.getState().continueGame();
   assert.equal(useGame.getState().save.day, 33, "Continue loads newest remaining slot");
 });
@@ -230,6 +231,7 @@ test("567 damaged slot is not the Continue target and loading it wipes nothing",
   assert.equal(useGame.getState().loadFromSlot("auto"), false);
   assert.equal(mem.get(SLOTS.slotKey(1)), before1, "slot 1 untouched");
   assert.equal(mem.get(SLOTS.slotKey(3)), before3, "slot 3 untouched");
+  useGame.setState({ mode: "title", savedAt: "2026-12-19T10:00:00.000Z" }); // playtest-11: mirror older than slots
   useGame.getState().continueGame();
   assert.equal(useGame.getState().save.day, 33, "Continue loads newest used slot, not damaged");
 });
@@ -434,8 +436,8 @@ test("580 slice record + holds: thresholds, PARKS_SAMPLE_ON, WCD-2780, build tag
   assert.equal(SA.PARKS_SAMPLE_ON, false);
   assert.equal(SA.HOTDOG_2780_SLOT.url, null);
   assert.equal(SA.HOTDOG_2780_SLOT.sha256, null);
-  assert.match(read("src/game/build.ts"), /rc58-playtest10/);
-  assert.match(read("README.md"), /Build tag: `rc58-playtest10`/);
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc58-playtest10`/);
+  assert.match(read("src/game/build.ts"), /rc59-playtest11/);
+  assert.match(read("README.md"), /Build tag: `rc59-playtest11`/);
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc59-playtest11`/);
   assert.match(read("docs/RELEASE_NOTES.md"), /561-580/);
 });

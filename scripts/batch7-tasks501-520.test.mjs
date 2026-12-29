@@ -277,6 +277,7 @@ test("516 played: slot Continue/load restores mid-story scene, finale never repl
   }
   // Continue picks the newest slot (autosave written last).
   resetStore(mk({}, { scene: "basement" }));
+  useGame.setState({ mode: "title", savedAt: "2026-12-19T00:00:00.000Z" }); // playtest-11: mirror older than slots
   useGame.getState().continueGame();
   assert.equal(useGame.getState().save.day, 15, "Continue loads newest (autosave)");
   assert.equal(L.activeStoryScene(useGame.getState().save)?.scene, 89);
@@ -318,7 +319,7 @@ test("518-520 holds unchanged: gifts, thresholds, PARKS/WCD-2780, pending decisi
   const pending = read("docs/pending-gabriel-decisions.md");
   for (const s of ["Invite-label stubs", "Dream Floor conflicts", "Scenes 43-45", "Alex shoulder"])
     assert.ok(pending.includes(s), `pending decision untouched: ${s}`);
-  assert.match(read("src/game/build.ts"), /rc58-playtest10/);
-  assert.match(read("README.md"), /Build tag: `rc58-playtest10`/);
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc58-playtest10`/);
+  assert.match(read("src/game/build.ts"), /rc59-playtest11/);
+  assert.match(read("README.md"), /Build tag: `rc59-playtest11`/);
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc59-playtest11`/);
 });

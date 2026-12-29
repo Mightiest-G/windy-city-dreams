@@ -126,7 +126,7 @@ test("task 26-27 Continue loads newest slot; New game writes only the chosen slo
   mem.clear();
   SLOTS.writeSlot(1, started({ day: 5, money: 11 }), { now: new Date("2026-12-20T00:00:00Z") });
   SLOTS.writeSlot("auto", started({ day: 8, money: 22 }), { now: new Date("2026-12-25T00:00:00Z") });
-  useGame.setState({ save: started({ day: 1 }), mode: "title" });
+  useGame.setState({ save: started({ day: 1 }), mode: "title", savedAt: "2026-12-19T00:00:00.000Z" }); // playtest-11: mirror older than slots
   useGame.getState().continueGame();
   assert.equal(useGame.getState().save.day, 8, "newest (autosave) wins");
   assert.equal(useGame.getState().save.money, 22);

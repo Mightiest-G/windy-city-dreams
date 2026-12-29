@@ -22,6 +22,7 @@ import { CURRENCY, ELEMENT_CHART, ENEMY_BOOK, bagName, bagQty, bookFor, elementM
 import { nearestWard, wardById } from "./city";
 import { blockInteract, look, onInteract, sim, stick } from "./input";
 import { useTouchSticks } from "./touch";
+import { webglSupported } from "./perf";
 import {
   beatReady,
   checkStat,
@@ -66,7 +67,7 @@ import { BUILD_TAG } from "./build";
 import { canGiveGift, giftsFor } from "./gifts";
 import { padBackAction, padNavAction, padScopeSelector, pressedEdges, focusNextIndex } from "./gamepad-nav";
 import { uiTransitionMs } from "./reduce-motion";
-import { listSlots, listSlotsWithBackup, newestSlot, slotHeader, saveSlotLabel, slotActions, downloadSaveExport, parseSaveExport, importSaveExport, legacySaveRecord, isBackupSlot, isAutoSlot, type SlotId, type SlotState } from "./save-slots";
+import { listSlots, listSlotsWithBackup, newestSlot, continueTarget, slotHeader, saveSlotLabel, slotActions, downloadSaveExport, parseSaveExport, importSaveExport, legacySaveRecord, isBackupSlot, isAutoSlot, type SlotId, type SlotState } from "./save-slots";
 import { PANEL_TABS, confirmDialogOpen, panelTabKey, signedAffinity, bondPct, BOND_TICKS, bondUnlocks, nextBondGate, bondHistory, type PanelTabId } from "./bonds";
 import { journalEntries } from "./journal-notes";
 import { paginatePostWheel, pagerNext, pagerPrev, pagerState } from "./post-wheel";
@@ -355,7 +356,9 @@ function Analog({
 
 function Joystick() {
   // Touch only (touch.ts): a coarse pointer or a first touch, never the window width (fix11 #1).
-  if (!useTouchSticks()) return null;
+  // Playtest-11: no sticks in text mode — there is no 3D view to move
+  // or orbit, and they crowded the HUD/action row on phones.
+  if (!useTouchSticks() || !webglSupported()) return null;
   return (
     <Analog
       label="Move"
@@ -369,7 +372,7 @@ function Joystick() {
 }
 
 function LookStick() {
-  return useTouchSticks() ? <LookPad /> : null;
+  return useTouchSticks() && webglSupported() ? <LookPad /> : null;
 }
 
 function LookPad() {
@@ -440,11 +443,15 @@ function Title({ started }: { started: boolean }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [view]);
-  const newest = newestSlot();
   const hasSaves = slots.some((x) => x.state === "used");
-  const continueSummary = newest?.state === "used"
-    ? `${saveSlotLabel(newest.id)} · ${slotHeader(newest.record)}`
-    : started ? `Day ${save.day} · ${slotLabel(save.slot)}` : null;
+  // Playtest-11: the summary names what Continue will actually load —
+  // the stamped legacy mirror when it is newer than every slot.
+  const target = continueTarget();
+  const continueSummary = target?.kind === "slot"
+    ? `${saveSlotLabel(target.slot.id)} · ${slotHeader(target.slot.record)}`
+    : target?.kind === "legacy"
+      ? `Last session · ${slotHeader(target.record)}`
+      : started ? `Day ${save.day} · ${slotLabel(save.slot)}` : null;
   return (
     <div data-pad-scope="title" className="pointer-events-none absolute inset-0 flex flex-col items-start justify-end gap-2 overflow-y-auto p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:justify-center sm:p-8">
       <section className="pointer-events-auto max-h-[calc(100dvh-6.5rem)] w-full max-w-md shrink overflow-y-auto rounded-card border border-line bg-ink p-5 sm:max-h-[88dvh] sm:p-7">

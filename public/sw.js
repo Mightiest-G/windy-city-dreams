@@ -73,6 +73,14 @@ const RUNTIME_MAX = 80;
 const RUNTIME_MAX_BYTES = 48 * 1024 * 1024;
 const SHELL_MAX = 90;
 const MEDIA_MAX_BYTES = 6 * 1024 * 1024;
+// Playtest-11: "small" R2 art/json had NO per-file cap — one huge
+// png/jpg landed in the runtime cache and evicted models/audio to
+// fit the byte budget. Small means small: over this, never stored.
+// Revalidation is throttled too: stale-while-revalidate fetched the
+// full file on EVERY hit (every scene load, every visit).
+const SMALL_MAX_BYTES = 2 * 1024 * 1024;
+const REVALIDATE_MS = 6 * 60 * 60 * 1000;
+const CACHED_AT = "x-wcd-cached-at";
 const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"];
 let installFailures = [];
 let installSettled = null; // playtest-9: status requests wait on this
@@ -461,23 +469,49 @@ self.addEventListener("fetch", (event) => {
               await trimRuntimeLocked(cache);
             });
           } else if (isRuntime) {
+            // Playtest-11 small-art cap: measure decoded bytes like
+            // media; oversize art is served, never stored.
+            const len = Number(response.headers.get("content-length") || 0);
+            if (len > SMALL_MAX_BYTES * 4) return;
+            const blob = await response.blob();
+            if (blob.size > SMALL_MAX_BYTES) return;
+            const headers = new Headers(response.headers);
+            headers.delete("content-encoding");
+            headers.set("content-length", String(blob.size));
+            headers.set(CACHED_AT, String(Date.now()));
+            const stored = new Response(blob, { status: response.status, headers });
             await withLru(async () => {
-              await cache.put(request, response);
+              await cache.put(request, stored);
               await stampRuntime(request.url);
               await trimRuntimeLocked(cache);
             });
           } else {
-            await cache.put(request, response);
+            const blob = await response.blob();
+            // Hashed bundles + install shell are exempt: the offline
+            // shell must not break the day a chunk crosses the cap.
+            if (blob.size > SMALL_MAX_BYTES && !hashedAsset && !SHELL.includes(url.pathname)) return;
+            const headers = new Headers(response.headers);
+            headers.delete("content-encoding");
+            headers.set("content-length", String(blob.size));
+            headers.set(CACHED_AT, String(Date.now()));
+            await cache.put(request, new Response(blob, { status: response.status, headers }));
             await trim(cache, SHELL_MAX);
           }
         } catch { /* caching is best-effort; the page already has its bytes */ }
       };
-      const refresh = fetch(request).catch(() => null);
       if (hit) {
-        event.waitUntil(refresh.then((response) => response && store(response.clone())));
+        // Playtest-11: revalidate at most every REVALIDATE_MS per
+        // entry (stamped at store time). Fresh hits fetch nothing;
+        // legacy entries with no stamp revalidate once and gain one.
+        const cachedAt = Number(hit.headers.get(CACHED_AT) || 0);
+        if (!cachedAt || Date.now() - cachedAt > REVALIDATE_MS) {
+          const refresh = fetch(request).catch(() => null);
+          event.waitUntil(refresh.then((response) => response && store(response.clone())));
+        }
         if (isRuntime) event.waitUntil(touchRuntime(request.url));
         return hit;
       }
+      const refresh = fetch(request).catch(() => null);
       const response = await refresh;
       if (!response) return Response.error();
       event.waitUntil(store(response.clone()));

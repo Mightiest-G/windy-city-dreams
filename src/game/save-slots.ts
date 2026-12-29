@@ -358,6 +358,28 @@ function recordFromSave(save: unknown, now: Date): SlotRecord | null {
   return { v: 1, savedAt: now.toISOString(), play_seconds, sceneIndex: storySceneIndex(save), save };
 }
 
+/** The legacy mirror's own write stamp (playtest-11), or null for
+ * pre-stamp saves. The store stamps wcd-save-v1 on every save change;
+ * without a real stamp the mirror's age is unknown and it must never
+ * outrank a dated slot on Continue. */
+export function legacySavedAt(storage: SlotStorage | null = defaultStorage()): string | null {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(LEGACY_SAVE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    const stamp =
+      isObj(parsed) && isObj(parsed.state) && typeof parsed.state.savedAt === "string"
+        ? parsed.state.savedAt
+        : isObj(parsed) && typeof parsed.savedAt === "string"
+          ? parsed.savedAt
+          : null;
+    return stamp && !Number.isNaN(Date.parse(stamp)) ? stamp : null;
+  } catch {
+    return null;
+  }
+}
+
 export function legacySaveRecord(
   storage: SlotStorage | null = defaultStorage(),
   now: Date = new Date(),
@@ -368,10 +390,37 @@ export function legacySaveRecord(
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     const save = isObj(parsed) && isObj(parsed.state) ? parsed.state.save : undefined;
-    return recordFromSave(save, now);
+    // Playtest-11: a stamped mirror keeps its real savedAt (fabricating
+    // "now" made an old legacy save look newest on Continue/import).
+    const stamp = legacySavedAt(storage);
+    return recordFromSave(save, stamp ? new Date(stamp) : now);
   } catch {
     return null;
   }
+}
+
+/**
+ * What Continue should load (playtest-11): the newest DATED save.
+ * The legacy mirror is rewritten on every save change, so after
+ * progress past the last checkpoint it is newer than every slot —
+ * Continue used to ignore it whenever any slot existed and rewind
+ * the player to the checkpoint. An unstamped mirror (pre-playtest-11
+ * save) only wins when no slot exists, as before.
+ */
+export function continueTarget(
+  storage: SlotStorage | null = defaultStorage(),
+):
+  | { kind: "slot"; slot: Extract<SlotState, { state: "used" }> }
+  | { kind: "legacy"; record: SlotRecord }
+  | null {
+  const newest = newestSlot(storage);
+  const stamp = legacySavedAt(storage);
+  const legacy = legacySaveRecord(storage);
+  if (legacy && stamp && (newest?.state !== "used" || stamp > newest.record.savedAt))
+    return { kind: "legacy", record: legacy };
+  if (newest?.state === "used") return { kind: "slot", slot: newest };
+  if (legacy) return { kind: "legacy", record: legacy };
+  return null;
 }
 
 export function buildSaveExport(
@@ -404,7 +453,15 @@ export function parseSaveExport(text: string): SaveExport | null {
       const candidate =
         isObj(raw) && isObj(raw.state) ? raw.state.save : isObj(raw) && "save" in raw ? raw.save : raw;
       const now = new Date();
-      const record = recordFromSave(candidate, now);
+      // Playtest-11: a stamped legacy file keeps its real savedAt, so
+      // importing an old backup cannot outrank a newer manual slot
+      // on Continue just because the import happened today.
+      const fileStamp =
+        isObj(raw) && isObj(raw.state) && typeof raw.state.savedAt === "string" &&
+        !Number.isNaN(Date.parse(raw.state.savedAt))
+          ? new Date(raw.state.savedAt)
+          : now;
+      const record = recordFromSave(candidate, fileStamp);
       if (!record) return null;
       return {
         app: "windy-city-dreams",
