@@ -244,8 +244,8 @@ export const OUTDOOR_SCENES: readonly SceneId[] = ["bronzeville", "crossroads", 
 
 /**
  * Follow-camera position for the CameraRig. Walk: the approved wall clamp where cameraClamped(scene), else raw.
- * Talk: indoor scenes go through talkCamera (rc4); outdoor talks (Bronzeville, the street, ...) keep Grok's
- * unclamped framing exactly as before rc4, even at the bounds edge. Returns null when the raw boom is used.
+ * Talk: indoor scenes go through talkCamera (rc4); Bronzeville/city talks clamp like walks
+ * (playtest-5, wall clip); dream-scene talks keep the raw boom. Returns null when the raw boom is used.
  */
 export function rigCamera(
   scene: SceneId,
@@ -254,7 +254,13 @@ export function rigCamera(
   z: number,
   from: { x: number; z: number },
 ): { x: number; z: number } | null {
-  if (talking) return OUTDOOR_SCENES.includes(scene) ? null : talkCamera(scene, x, z, from);
+  // Playtest-5: an outdoor talk used to keep the raw boom, so talking beside
+  // a Bronzeville two-flat or a city building filmed through the wall. The
+  // clamped outdoor scenes (Bronzeville, city) now clamp talks exactly like
+  // walks; only the dream scenes (crossroads/factory/dungeon, no wall
+  // colliders on the boom) keep the raw framing.
+  if (talking && !cameraClamped(scene))
+    return OUTDOOR_SCENES.includes(scene) ? null : talkCamera(scene, x, z, from);
   return cameraClamped(scene) ? clampCamera(scene, x, z, from) : null;
 }
 

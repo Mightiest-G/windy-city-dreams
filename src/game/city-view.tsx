@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { capTextures } from "./textures";
@@ -10,7 +10,7 @@ import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 import { CAR_COUNT, carsAt, CITY_LIMIT, GRID_SCALE, LAMPS, WARDS } from "./city";
 import { cityLots, hoodCover, LAKE_SHORE, skylineLots, streetLots } from "./city-kits";
 import { cityGroundY } from "./city-ground";
-import { CityReadyMark } from "./loading";
+import { CityReadyMark, pedGrow, pedMountDelay } from "./loading";
 import { streetDress } from "./dress";
 import { DISTRICT_STREETS, uniqueMarks } from "./neighborhoods";
 import { sim } from "./input";
@@ -282,9 +282,7 @@ export function CityStreets() {
         </mesh>
       ))}
       <Traffic />
-      <Suspense fallback={null}>
-        <Pedestrians />
-      </Suspense>
+      <Pedestrians />
     </group>
   );
 }
@@ -401,17 +399,42 @@ function Ped({ url, walk, height }: { url: string; walk: boolean; height: number
     if (!clip) return;
     mixer.clipAction(clip).play();
   }, [gltf.animations, mixer, walk]);
-  useFrame((_, dt) => mixer.update(dt));
+  const born = useRef<number | null>(null);
+  const baseScale = useRef(fitted.scale.x);
+  useFrame((state, dt) => {
+    mixer.update(dt);
+    // Playtest-5: grow in over 0.6 s so a streamed ped eases onto the
+    // sidewalk instead of popping at full size.
+    born.current ??= state.clock.elapsedTime;
+    fitted.scale.setScalar(baseScale.current * pedGrow(state.clock.elapsedTime - born.current));
+  });
   return <primitive object={fitted} />;
+}
+
+function PedSpot({ spot, index }: { spot: (typeof PED_SPOTS)[number]; index: number }) {
+  const [on, setOn] = useState(index === 0);
+  useEffect(() => {
+    if (on) return;
+    const id = window.setTimeout(() => setOn(true), pedMountDelay(index));
+    return () => window.clearTimeout(id);
+  }, [index, on]);
+  if (!on) return null;
+  return (
+    <group position={[spot.x, spot.y, spot.z]} rotation={[0, spot.yaw, 0]}>
+      {/* Own boundary per ped (playtest-5): one slow model no longer holds
+          the whole crowd hostage, and each arrival grows in (Ped). */}
+      <Suspense fallback={null}>
+        <Ped url={spot.url} walk={spot.walk} height={spot.height} />
+      </Suspense>
+    </group>
+  );
 }
 
 function Pedestrians() {
   return (
     <group>
       {PED_SPOTS.map((spot, i) => (
-        <group key={i} position={[spot.x, spot.y, spot.z]} rotation={[0, spot.yaw, 0]}>
-          <Ped url={spot.url} walk={spot.walk} height={spot.height} />
-        </group>
+        <PedSpot key={i} spot={spot} index={i} />
       ))}
     </group>
   );

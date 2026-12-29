@@ -29,8 +29,12 @@ function probe(): boolean {
  * the client probe above runs at module load in the browser.
  */
 export function webglSupported(): boolean {
-  if (typeof location !== "undefined" && new URLSearchParams(location.search).get("webgl") === "0")
-    return false;
+  if (typeof location !== "undefined") {
+    const q = new URLSearchParams(location.search);
+    // ?webgl=0 forces the fallback (QA); ?text=1 is the player-facing
+    // screen-reader / low-power switch with the same text mode.
+    if (q.get("webgl") === "0" || q.get("text") === "1") return false;
+  }
   return webglOk ?? true;
 }
 

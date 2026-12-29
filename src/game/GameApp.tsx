@@ -84,8 +84,8 @@ function registerServiceWorker() {
   if (!import.meta.env.PROD) return;
   if (!("serviceWorker" in navigator)) return;
   if (window.location.protocol !== "https:" && window.location.hostname !== "localhost") return;
-  navigator.serviceWorker.register("/sw.js").catch(() => {
-    /* offline shell is best-effort; the game runs the same without it */
+  navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {
+    /* repeat-visit offline shell is best-effort; the game runs the same without it */
   });
 }
 

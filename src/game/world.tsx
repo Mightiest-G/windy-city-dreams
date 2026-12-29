@@ -747,7 +747,9 @@ function CameraRig() {
         pc.updateProjectionMatrix();
       }
     } else state.camera.position.lerp(desired, k);
-    if (st.mode === "play" && !grid) {
+    // Playtest-5: re-check the lerped point in dialogue/popup too — the talk
+    // transition eased through walls because only play mode was re-clamped.
+    if ((st.mode === "play" || st.mode === "dialogue" || st.mode === "popup") && !grid) {
       const kept = keepCameraOut(scene, state.camera.position.x, state.camera.position.z, { x: sim.x, z: sim.z });
       state.camera.position.x = kept.x;
       state.camera.position.z = kept.z;

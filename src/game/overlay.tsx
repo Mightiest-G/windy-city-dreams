@@ -69,7 +69,7 @@ import { BUILD_TAG } from "./build";
 import { canGiveGift, giftsFor } from "./gifts";
 import { padBackAction, padNavAction, padScopeSelector, pressedEdges, focusNextIndex } from "./gamepad-nav";
 import { uiTransitionMs } from "./reduce-motion";
-import { listSlots, listSlotsWithBackup, newestSlot, slotHeader, saveSlotLabel, slotActions, downloadSaveExport, parseSaveExport, importSaveExport, type SlotId, type SlotState } from "./save-slots";
+import { listSlots, listSlotsWithBackup, newestSlot, slotHeader, saveSlotLabel, slotActions, downloadSaveExport, parseSaveExport, importSaveExport, isBackupSlot, type SlotId, type SlotState } from "./save-slots";
 import { PANEL_TABS, confirmDialogOpen, panelTabKey, signedAffinity, bondPct, BOND_TICKS, bondUnlocks, nextBondGate, bondHistory, type PanelTabId } from "./bonds";
 import { journalEntries } from "./journal-notes";
 import { paginatePostWheel, pagerNext, pagerPrev, pagerState } from "./post-wheel";
@@ -513,7 +513,7 @@ function Title({ started }: { started: boolean }) {
             <p>Windy City Dreams — {actTitle(save)}.</p>
             <p>Story, design and direction: Gabriel Wright.</p>
             <p>Music: six district themes. City sound: 103 recordings of a city that never quite sleeps.</p>
-            <p>Chicago blocks, L trains and Bronzeville streets modeled after the real city.</p>
+            <p>Chicago blocks, L trains and Alex's Bronzeville block, compressed and fictionalized after the real city — a story map, not a survey. The fuller Bronzeville library set is still in staging and is not in this build.</p>
             <p>Built with Muse, in Chicago. Thanks for walking it with Alex.</p>
             <Btn onClick={() => setView("menu")}>Back</Btn>
           </div>
@@ -2313,7 +2313,7 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
     const written = importSaveExport(data);
     refresh();
     setFileNote(written.length
-      ? `Imported ${written.map((id) => saveSlotLabel(id)).join(", ")}. Anything replaced is in the backup slot.`
+      ? `Imported ${written.map((id) => saveSlotLabel(id)).join(", ")}. Anything replaced is kept in the rotating backups (Backup 1-3).`
       : "Import failed — browser storage is full or blocked.");
   };
   useEffect(() => {
@@ -2344,7 +2344,7 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
             {slot.state === "used" && slotHeader(slot.record)}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {kind === "save" && slot.id !== "auto" && slot.id !== "backup" && (
+            {kind === "save" && slot.id !== "auto" && !isBackupSlot(slot.id) && (
               <Btn tone="solid" onClick={() => act(slot)}>{slot.state === "used" ? "Overwrite" : "Save here"}</Btn>
             )}
             {kind === "load" && (
@@ -2354,7 +2354,7 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
               <Btn tone="danger" onClick={() => setConfirm({ action: "delete", id: slot.id })}>Delete</Btn>
             )}
             {slot.id === "auto" && <span className="text-sm text-mute-strong">Autosave · read-only</span>}
-            {slot.id === "backup" && <span className="text-sm text-mute-strong">Kept automatically when a save is overwritten · read-only</span>}
+            {isBackupSlot(slot.id) && <span className="text-sm text-mute-strong">Kept automatically when a save is overwritten (3 rotating) · read-only</span>}
           </div>
         </div>
       ))}

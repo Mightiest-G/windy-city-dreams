@@ -1,8 +1,12 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc52-playtest4`. Full per-batch history,
+Current build tag: `rc53-playtest5`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc53-playtest5 (playtest-5 fix-all)
+
+Playtest-5 fix-all: outdoor-talk camera wall-clamp + orbit/pitch/talk sweep (rendered pass re-attempted — Hatch WebGL domain policy blocks standalone Chromium on every flag combo incl. Xvfb, Playwright stock Chromium download blocked, apt chromium/firefox are snap stubs; rendered verdict still needs Gabriel's phone/browser or CI); build-versioned service worker (per-deploy cache names, stale-while-revalidate R2 so replaced assets heal, 120/90 eviction caps, truthful repeat-visit-only offline); saves: 3-deep rotating backups, legacy-only (wcd-save-v1) export fixed, deep save validation, parents scene no longer reads damaged; pedestrians stream in staggered per-ped with grow-in instead of crowd pop-in; ?text=1 text/screen-reader mode + no-JS fallback; CSP frame-ancestors scoped to self/Grok preview/localhost, style unsafe-inline reduced to style-src-attr, script unsafe-inline remains only for TanStack hydration; fonts same-origin /fonts (fetched from R2 at build), maskable icon with safe-zone artwork; Bronzeville copy truthful (compressed/fictionalized, library set in staging, not in build). Bungalow-vs-greystone parents' house: still Gabriel's call, not decided. Approvals 1-13+15 unchanged (transport bus<train<Uber, gifts $25-150 1/woman/5days +5, thresholds TRUE>=+320 Good>=+290 Bad<=-150, Dreamstone/grid/home-gate/interiors), WCD-2780 held, PARKS_SAMPLE_ON=false. Suite scripts/playtest5-fixes.test.mjs (9 tests).
 
 ## rc52-playtest4 (playtest-4 fix-all)
 

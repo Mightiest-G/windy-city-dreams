@@ -41,7 +41,7 @@ test("backup slot keeps the record an overwrite replaces", () => {
   const backup = SS.readSlot("backup", st);
   assert.equal(SS.slotActions(backup, "save").canSave, false);
   assert.equal(SS.slotActions(backup, "load").canLoad, true);
-  assert.equal(SS.listSlotsWithBackup(st).length, 5);
+  assert.equal(SS.listSlotsWithBackup(st).length, 7); // playtest-5: 3 rotating backups
 });
 
 test("save export/import round-trips and validates", () => {
@@ -169,10 +169,10 @@ test("PNG icons, self-hosted fonts, no Google Fonts", () => {
   assert.ok(manifest.icons.some((i) => i.sizes === "192x192" && i.type === "image/png"));
   assert.ok(manifest.icons.some((i) => i.sizes === "512x512" && i.type === "image/png"));
   assert.doesNotMatch(read("src/routes/__root.tsx"), /fonts\.googleapis|fonts\.gstatic/);
-  // Fonts live on the game's R2 bucket (binary files cannot ride the UTF-8
-  // snapshot push); icons are generated at build by scripts/gen-icons.mjs.
-  assert.match(read("src/styles.css"), /@font-face[\s\S]*r2\.dev\/fonts\/fraunces/);
-  assert.match(read("src/styles.css"), /@font-face[\s\S]*r2\.dev\/fonts\/outfit/);
+  // Playtest-5: fonts are same-origin /fonts/* (fetched from R2 at build).
+  assert.match(read("src/styles.css"), /@font-face[\s\S]*\/fonts\/fraunces/);
+  assert.match(read("src/styles.css"), /@font-face[\s\S]*\/fonts\/outfit/);
+  assert.doesNotMatch(read("src/styles.css"), /r2\.dev\/fonts/);
   assert.match(read("package.json"), /gen-icons\.mjs/);
   assert.ok(existsSync(new URL("../scripts/gen-icons.mjs", import.meta.url)));
 });
@@ -181,11 +181,11 @@ test("CSP copies identical, service worker offline shell", async () => {
   const { CSP } = await import("../src/game/csp.ts");
   assert.ok(read("public/_headers").includes(`Content-Security-Policy: ${CSP}`));
   assert.match(read("src/start.ts"), /Content-Security-Policy", CSP/);
-  assert.doesNotMatch(CSP, /frame-ancestors/); // preview embeds stay working
+  assert.match(CSP, /frame-ancestors/); // playtest-5: self + Grok preview + localhost
   const sw = read("public/sw.js");
   assert.match(sw, /addEventListener\("fetch"/);
   assert.match(sw, /navigate/);
-  assert.match(read("src/game/GameApp.tsx"), /serviceWorker\.register\("\/sw\.js"\)/);
+  assert.match(read("src/game/GameApp.tsx"), /serviceWorker\.register\("\/sw\.js"/);
   assert.ok(existsSync(new URL("../public/sw.js", import.meta.url)));
 });
 

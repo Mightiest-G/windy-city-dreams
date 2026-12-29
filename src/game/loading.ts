@@ -89,3 +89,19 @@ export function registerLoadProgress(manager: LoadingManagerLike): void {
     useLoadProgress.setState((s) => ({ errors: s.errors + 1 }));
   };
 }
+
+/**
+ * Pedestrian stream-in (playtest-5): spots mount one at a time instead of
+ * the whole crowd popping in when the last model lands. Delay grows with
+ * spot index and caps, so the far sidewalk fills in over ~4 s while the
+ * nearest peds (first spots) appear almost at once. Each ped also has its
+ * own Suspense boundary (city-view), so one slow model blocks nobody else.
+ */
+export function pedMountDelay(index: number): number {
+  return Math.min(4000, Math.max(0, index) * 350);
+}
+/** Scale-in ease for a mounting ped: 0.92 -> 1 over the first 0.6 s (no material/opacity surgery). */
+export function pedGrow(ageSeconds: number): number {
+  const t = Math.max(0, Math.min(1, ageSeconds / 0.6));
+  return 0.92 + 0.08 * (1 - (1 - t) * (1 - t));
+}

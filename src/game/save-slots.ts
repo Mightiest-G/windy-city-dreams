@@ -8,16 +8,27 @@
 import { GROK_SCENES, SCENE_COUNT } from "./scenes";
 import type { Save } from "./types";
 
-export type SlotId = 1 | 2 | 3 | "auto" | "backup";
+export type SlotId = 1 | 2 | 3 | "auto" | "backup" | "backup2" | "backup3";
+/** Rotating backups (playtest-5): newest first. Every overwrite shifts the chain. */
+export const BACKUP_SLOTS: readonly SlotId[] = ["backup", "backup2", "backup3"];
+export const isBackupSlot = (id: SlotId) => BACKUP_SLOTS.includes(id);
 const SCENE_IDS = new Set([
-  "bronzeville", "basement", "store", "theater", "laundry", "cafe", "argyle", "track",
+  "bronzeville", "basement", "parents", "store", "theater", "laundry", "cafe", "argyle", "track",
   "wells", "edgewater", "crossroads", "factory", "city", "train", "dungeon",
 ]);
 export const MANUAL_SLOTS: readonly SlotId[] = [1, 2, 3];
 export const ALL_SLOTS: readonly SlotId[] = [1, 2, 3, "auto"];
 export const slotKey = (id: SlotId) => `wcd-slot-${id}-v1`;
 export const saveSlotLabel = (id: SlotId) =>
-  id === "auto" ? "Autosave" : id === "backup" ? "Backup (last overwritten)" : `Slot ${id}`;
+  id === "auto"
+    ? "Autosave"
+    : id === "backup"
+      ? "Backup 1 (newest overwritten)"
+      : id === "backup2"
+        ? "Backup 2 (older overwritten)"
+        : id === "backup3"
+          ? "Backup 3 (oldest overwritten)"
+          : `Slot ${id}`;
 
 export type SlotRecord = {
   v: 1;
@@ -57,40 +68,72 @@ export function storySceneIndex(save: Save): number {
   return Math.max(1, Math.min(SCENE_COUNT, Math.round(best)));
 }
 
+const CHAR_IDS = ["riley", "amber", "lily", "anya", "jess", "sarah", "olivia"] as const;
+const isObj = (x: unknown): x is Record<string, unknown> =>
+  Boolean(x) && typeof x === "object" && !Array.isArray(x);
+const isNum = (x: unknown, min = -Infinity, max = Infinity): x is number =>
+  typeof x === "number" && Number.isFinite(x) && x >= min && x <= max;
+const numMap = (x: unknown, keys?: readonly string[]) =>
+  isObj(x) &&
+  Object.entries(x).every(([k, v]) => (!keys || keys.includes(k)) && isNum(v));
+const boolMap = (x: unknown) => isObj(x) && Object.values(x).every((v) => typeof v === "boolean");
+
+/**
+ * Deep save validation (playtest-5): the old gate checked day/xp/money/scene
+ * and that journal/bag/affinity/flags existed, so a record with bag:[42],
+ * affinity:{riley:"x"}, flags:{a:1} or gear:"sword" imported clean and then
+ * crashed or soft-locked on load. Every field the loader dereferences is now
+ * type/range-checked; absent optional fields (old saves) still pass, present
+ * but wrong-typed ones do not.
+ */
+export function isValidSave(save: unknown): save is Save {
+  if (!isObj(save)) return false;
+  const s = save as Record<string, unknown>;
+  if (s.version !== undefined && s.version !== 1 && s.version !== 2) return false;
+  if (typeof s.started !== "boolean") return false;
+  if (!isNum(s.day, 1, 100000)) return false; // slot is repaired to morning if unknown
+  if (!isNum(s.money) || !isNum(s.energy, 0, 100000) || !isNum(s.xp, 0)) return false;
+  if ((s.spent !== undefined && !isObj(s.spent)) || (s.bonus !== undefined && !isObj(s.bonus))) return false;
+  if (!isObj(s.affinity) || !CHAR_IDS.every((c) => isNum((s.affinity as Record<string, unknown>)[c], -500, 500))) return false;
+  if (s.ranks !== undefined && !isObj(s.ranks)) return false; // ranks coerced on load
+  if (!boolMap(s.flags)) return false;
+  if (!isNum(s.stones, 0) || !isNum(s.dreamCoins, 0) || !isNum(s.dreamStones, 0)) return false;
+  // mark/dreamPool/gear/bag-rows/dreamRun/drive are repaired by
+  // normalizeSave; only their container shape is gated here.
+  if (s.bag !== undefined && !Array.isArray(s.bag)) return false;
+  if (s.journal !== undefined && !Array.isArray(s.journal)) return false;
+  if (Array.isArray(s.journal) && !s.journal.every((j) => isObj(j) && typeof j.id === "string" && typeof j.title === "string" && typeof j.body === "string")) return false;
+  if (typeof s.scene !== "string" || !SCENE_IDS.has(s.scene)) return false;
+  // combat is repaired to null when corrupt (bug521); avoidCount coerced.
+  if (s.play_seconds !== undefined && !isNum(s.play_seconds, 0)) return false;
+  if (s.phoneRead !== undefined && !boolMap(s.phoneRead)) return false;
+  if (s.giftLastDay !== undefined && !numMap(s.giftLastDay, CHAR_IDS)) return false;
+  if (s.enteredDoor !== undefined && s.enteredDoor !== null && typeof s.enteredDoor !== "string") return false;
+  if (s.walkedCollectors !== undefined && !(Array.isArray(s.walkedCollectors) && s.walkedCollectors.every((w) => typeof w === "string"))) return false;
+  if (s.freeAffinity !== undefined && !(isObj(s.freeAffinity) && isNum(s.freeAffinity.day) && numMap(s.freeAffinity.got, CHAR_IDS))) return false;
+  if (s.tally !== undefined) {
+    // Partial tallies are completed by normalizeTally; present fields must
+    // still be the right type (a string noShows would poison ending math).
+    const t = s.tally;
+    if (!isObj(t)) return false;
+    for (const k of ["earned", "dreamDays", "leaves", "noShows"])
+      if (t[k] !== undefined && !isNum(t[k])) return false;
+    if (t.skippableAttended !== undefined && !(Array.isArray(t.skippableAttended) && t.skippableAttended.every((n) => isNum(n)))) return false;
+    if (t.firstMet !== undefined && !(Array.isArray(t.firstMet) && t.firstMet.every((c) => (CHAR_IDS as readonly string[]).includes(String(c))))) return false;
+  }
+  return true;
+}
+
 function isRecord(x: unknown): x is SlotRecord {
-  if (!x || typeof x !== "object") return false;
+  if (!isObj(x)) return false;
   const r = x as Partial<SlotRecord>;
-  const save = r.save as Partial<Save> | undefined;
   return (
     r.v === 1 &&
     typeof r.savedAt === "string" &&
     !Number.isNaN(Date.parse(r.savedAt)) &&
-    typeof r.play_seconds === "number" &&
-    Number.isFinite(r.play_seconds) &&
-    r.play_seconds >= 0 &&
-    typeof r.sceneIndex === "number" &&
-    r.sceneIndex >= 1 &&
-    r.sceneIndex <= SCENE_COUNT &&
-    Boolean(save) &&
-    typeof save === "object" &&
-    typeof save!.day === "number" &&
-    Number.isFinite(save!.day) &&
-    save!.day >= 1 &&
-    typeof save!.xp === "number" &&
-    Number.isFinite(save!.xp) &&
-    typeof save!.money === "number" &&
-    Number.isFinite(save!.money) &&
-    typeof save!.scene === "string" &&
-    SCENE_IDS.has(save!.scene) &&
-    Array.isArray(save!.journal) &&
-    Array.isArray(save!.bag) &&
-    Boolean(save!.affinity) &&
-    typeof save!.affinity === "object" &&
-    Object.values(save!.affinity as Record<string, unknown>).every(
-      (v) => typeof v === "number" && Number.isFinite(v),
-    ) &&
-    Boolean(save!.flags) &&
-    typeof save!.flags === "object"
+    isNum(r.play_seconds, 0) &&
+    isNum(r.sceneIndex, 1, SCENE_COUNT) &&
+    isValidSave(r.save)
   );
 }
 
@@ -131,20 +174,30 @@ export function writeSlot(
     save: { ...save, play_seconds },
   };
   try {
-    // Rotating backup slot (playtest-4): whatever this write replaces is kept
-    // under the backup key first, so an overwrite/autosave/import is undoable
-    // from the Load panel. Writing the backup itself never recurses.
-    if (id !== "backup") {
+    // Rotating backups (playtest-5): whatever this write replaces shifts the
+    // 3-deep chain (backup -> backup2 -> backup3), so three overwrites in a
+    // row no longer destroy the only undo copy. Writing a backup never recurses.
+    if (!isBackupSlot(id)) {
       const prev = readSlot(id, storage);
-      if (prev.state === "used") {
-        try { storage.setItem(slotKey("backup"), JSON.stringify(prev.record)); } catch { /* backup is best-effort */ }
-      }
+      if (prev.state === "used") pushBackup(prev.record, storage);
     }
     storage.setItem(slotKey(id), JSON.stringify(record));
   } catch {
     return null;
   }
   return record;
+}
+
+/** Shift the backup chain and park `record` as the newest backup. Best-effort. */
+export function pushBackup(record: SlotRecord, storage: SlotStorage): void {
+  try {
+    for (let i = BACKUP_SLOTS.length - 1; i > 0; i -= 1) {
+      const older = readSlot(BACKUP_SLOTS[i - 1]!, storage);
+      if (older.state === "used") storage.setItem(slotKey(BACKUP_SLOTS[i]!), JSON.stringify(older.record));
+      else storage.removeItem(slotKey(BACKUP_SLOTS[i]!));
+    }
+    storage.setItem(slotKey("backup"), JSON.stringify(record));
+  } catch { /* backup is best-effort; the real write still proceeds */ }
 }
 
 export function deleteSlot(id: SlotId, storage: SlotStorage | null = defaultStorage()): boolean {
@@ -173,12 +226,12 @@ export function formatPlayTime(play_seconds: number): string {
   return h > 0 ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m ${String(s % 60).padStart(2, "0")}s`;
 }
 
-const SCENE_LABEL: Record<string,string> = {bronzeville:"Bronzeville",basement:"Basement",store:"Store",theater:"Theater",laundry:"Laundromat",cafe:"Café",argyle:"Argyle",track:"Track",wells:"Wells",edgewater:"Edgewater",crossroads:"Crossroads",factory:"Dream Factory",city:"City",train:"L train",dungeon:"Dream floor"};
+const SCENE_LABEL: Record<string,string> = {bronzeville:"Bronzeville",basement:"Basement",parents:"Parents' house",store:"Store",theater:"Theater",laundry:"Laundromat",cafe:"Café",argyle:"Argyle",track:"Track",wells:"Wells",edgewater:"Edgewater",crossroads:"Crossroads",factory:"Dream Factory",city:"City",train:"L train",dungeon:"Dream floor"};
 const SLOT_LABEL: Record<string,string> = {early:"Early",morning:"Morning",afternoon:"Afternoon",evening:"Evening",night:"Night",late:"Late night"};
 export function slotLocation(save: Save): string { return SCENE_LABEL[save.scene] ?? save.scene; }
 /** Slot action policy (task 17): autosave is read-only (no delete/overwrite confirm bypass). */
 export function slotActions(slot: SlotState, kind: "save"|"load") {
-  const auto = slot.id === "auto" || slot.id === "backup";
+  const auto = slot.id === "auto" || isBackupSlot(slot.id);
   return {
     canSave: kind==="save" && !auto,
     canLoad: kind==="load" && slot.state==="used",
@@ -200,7 +253,7 @@ export function slotHeader(record: SlotRecord): string {
 
 /** All slots plus the rotating backup, for the Load panel. */
 export function listSlotsWithBackup(storage: SlotStorage | null = defaultStorage()): SlotState[] {
-  return [...listSlots(storage), readSlot("backup", storage)];
+  return [...listSlots(storage), ...BACKUP_SLOTS.map((id) => readSlot(id, storage))];
 }
 
 /**
@@ -220,6 +273,32 @@ export type SaveExport = {
   slots: Partial<Record<string, SlotRecord>>;
 };
 
+/** Legacy persisted save key (zustand `wcd-save-v1`): pre-slot players live only here. */
+export const LEGACY_SAVE_KEY = "wcd-save-v1";
+
+/**
+ * The legacy single save as a slot record, or null. Playtest-5: export used
+ * to bundle slots only, so a player who had only ever Continued (never wrote
+ * a slot/autosave checkpoint) exported an empty file / "No saves to export".
+ */
+export function legacySaveRecord(
+  storage: SlotStorage | null = defaultStorage(),
+  now: Date = new Date(),
+): SlotRecord | null {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(LEGACY_SAVE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    const save = isObj(parsed) && isObj(parsed.state) ? parsed.state.save : undefined;
+    if (!isValidSave(save) || !save.started) return null;
+    const play_seconds = Math.max(0, Math.floor(save.play_seconds ?? 0));
+    return { v: 1, savedAt: now.toISOString(), play_seconds, sceneIndex: storySceneIndex(save), save };
+  } catch {
+    return null;
+  }
+}
+
 export function buildSaveExport(
   storage: SlotStorage | null = defaultStorage(),
   now: Date = new Date(),
@@ -227,6 +306,11 @@ export function buildSaveExport(
   const slots: SaveExport["slots"] = {};
   for (const slot of listSlotsWithBackup(storage)) {
     if (slot.state === "used") slots[String(slot.id)] = slot.record;
+  }
+  // No autosave slot yet: the legacy Continue save rides along as the autosave.
+  if (!slots.auto) {
+    const legacy = legacySaveRecord(storage, now);
+    if (legacy) slots.auto = legacy;
   }
   return { app: "windy-city-dreams", kind: SAVE_EXPORT_KIND, v: 1, exportedAt: now.toISOString(), slots };
 }
@@ -239,7 +323,7 @@ export function parseSaveExport(text: string): SaveExport | null {
       return null;
     const slots: SaveExport["slots"] = {};
     for (const [id, record] of Object.entries(parsed.slots)) {
-      if (!["1", "2", "3", "auto", "backup"].includes(id)) return null;
+      if (!["1", "2", "3", "auto", "backup", "backup2", "backup3"].includes(id)) return null;
       if (!isRecord(record)) return null;
       slots[id] = record;
     }
@@ -263,14 +347,18 @@ export function importSaveExport(
 ): SlotId[] {
   if (!storage) return [];
   const written: SlotId[] = [];
-  for (const [rawId, record] of Object.entries(data.slots)) {
+  // Real slots first (each replaced record shifts the backup chain), then the
+  // exported backup chain itself, which is authoritative and must not be
+  // clobbered by the shifts above.
+  const entries = Object.entries(data.slots).sort(
+    ([a], [b]) => Number(a.startsWith("backup")) - Number(b.startsWith("backup")),
+  );
+  for (const [rawId, record] of entries) {
     if (!record) continue;
-    const id = (rawId === "auto" || rawId === "backup" ? rawId : Number(rawId)) as SlotId;
-    if (id !== "backup") {
+    const id = (/^\d+$/.test(rawId) ? Number(rawId) : rawId) as SlotId;
+    if (!isBackupSlot(id)) {
       const prev = readSlot(id, storage);
-      if (prev.state === "used") {
-        try { storage.setItem(slotKey("backup"), JSON.stringify(prev.record)); } catch { /* best-effort */ }
-      }
+      if (prev.state === "used") pushBackup(prev.record, storage);
     }
     try {
       storage.setItem(slotKey(id), JSON.stringify(record));

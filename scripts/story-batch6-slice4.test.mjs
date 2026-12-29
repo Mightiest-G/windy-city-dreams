@@ -538,9 +538,9 @@ test("580 slice 4 record: surface checks, approvals/holds, rc44 tag/docs agree",
   assert.ok(G.GIFTS.every((g) => g.price >= 25 && g.price <= 150), "gifts $25-150");
   assert.equal(ED.TRUE_RULE.minAffinityAll, 320, "TRUE >= +320");
   assert.deepEqual({ ...ED.BANDS }, { good: 290, bad: -150 }, "Good >= +290 / Bad <= -150");
-  assert.equal(BUILD_TAG, "rc52-playtest4");
-  assert.ok(read("README.md").includes("rc52-playtest4"), "README tag");
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc52-playtest4`/);
+  assert.equal(BUILD_TAG, "rc53-playtest5");
+  assert.ok(read("README.md").includes("rc53-playtest5"), "README tag");
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc53-playtest5`/);
   const audit = read("docs/story-batch6-slice4-audit.md");
   for (const n of [561, 565, 570, 575, 580]) assert.ok(audit.includes(String(n)), `audit records task ${n}`);
   console.log("580 surfaces: log/journal/phone/bonds/gifts/map/doors/pointer/panels/a11y/ending checked; bug fixed=565");

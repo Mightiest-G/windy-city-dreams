@@ -339,9 +339,9 @@ test("539/540 record + holds: Lily 26 record stands, slice audit doc present, th
   const audit = read("docs/story-batch6-slice2-audit.md");
   for (const n of [521, 522, 523, 524, 525, 526, 527, 530, 532, 533, 535, 536, 537, 538, 540])
     assert.ok(audit.includes(String(n)), `audit records task ${n}`);
-  assert.equal(BUILD_TAG, "rc52-playtest4");
-  assert.ok(read("README.md").includes("rc52-playtest4"), "README tag");
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc52-playtest4`/);
+  assert.equal(BUILD_TAG, "rc53-playtest5");
+  assert.ok(read("README.md").includes("rc53-playtest5"), "README tag");
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc53-playtest5`/);
   assert.equal(P.PARKS_SAMPLE_ON, false, "PARKS_SAMPLE_ON=false");
   assert.match(read("src/game/endings.data.ts"), /minAffinityAll: 320/, "TRUE >= +320 unchanged");
   assert.match(read("src/game/endings.data.ts"), /BANDS = \{ good: 290, bad: -150 \}/, "Good/Bad unchanged");

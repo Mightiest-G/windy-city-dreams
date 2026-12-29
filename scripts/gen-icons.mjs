@@ -74,7 +74,7 @@ function chunk(type, data) {
   crc.writeUInt32BE(crc32(body));
   return Buffer.concat([len, body, crc]);
 }
-function png(size) {
+function png(size, maskable = false) {
   const SS = 4;
   const raw = Buffer.alloc(size * (1 + size * 4));
   let o = 0;
@@ -84,9 +84,16 @@ function png(size) {
       let r = 0, g = 0, b = 0, a = 0;
       for (let sy = 0; sy < SS; sy += 1) {
         for (let sx = 0; sx < SS; sx += 1) {
-          const x = ((i + (sx + 0.5) / SS) / size) * 64;
-          const y = ((j + (sy + 0.5) / SS) / size) * 64;
-          const c = pixel(x, y);
+          let x = ((i + (sx + 0.5) / SS) / size) * 64;
+          let y = ((j + (sy + 0.5) / SS) / size) * 64;
+          // Maskable (playtest-5): artwork scaled into the central safe zone
+          // (~78%) on a full-bleed ink field, so circle/squircle launcher
+          // masks crop background, never the wind curls.
+          if (maskable) {
+            x = 32 + (x - 32) / 0.78;
+            y = 32 + (y - 32) / 0.78;
+          }
+          const c = pixel(x, y) ?? (maskable ? INK : null);
           if (c) {
             r += c[0]; g += c[1]; b += c[2]; a += 255;
           }
@@ -112,7 +119,12 @@ function png(size) {
   ]);
 }
 
-for (const [file, size] of [["icon-192.png", 192], ["icon-512.png", 512], ["apple-touch-icon.png", 180]]) {
-  writeFileSync(join(PUBLIC, file), png(size));
-  console.log(`gen-icons: public/${file} ${size}x${size}`);
+for (const [file, size, maskable] of [
+  ["icon-192.png", 192, false],
+  ["icon-512.png", 512, false],
+  ["icon-maskable-512.png", 512, true],
+  ["apple-touch-icon.png", 180, false],
+]) {
+  writeFileSync(join(PUBLIC, file), png(size, maskable));
+  console.log(`gen-icons: public/${file} ${size}x${size}${maskable ? " maskable" : ""}`);
 }
