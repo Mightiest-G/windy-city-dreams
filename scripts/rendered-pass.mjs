@@ -52,14 +52,25 @@ const port = Number(process.env.WCD_RENDERED_PORT ?? 18083);
 const base = process.env.WCD_RENDERED_URL ?? `http://127.0.0.1:${port}`;
 const results = [];
 let failures = 0;
+const annotate = (line) => {
+  // GitHub Actions parses workflow commands from stdout; job logs
+  // and artifacts need auth to read, annotations are public-API
+  // readable. Emit our own so diagnosability does not depend on
+  // the workflow file (which the connector cannot push: 403).
+  if (process.env.GITHUB_ACTIONS) {
+    console.log(`::notice title=rendered::${line.replace(/%/g, "%25")}`);
+  }
+};
 const check = (name, ok, detail = "") => {
   const line = `${ok ? "ok" : "FAIL"} - ${name}${detail ? ` (${detail})` : ""}`;
   console.log(line);
+  annotate(line);
   results.push({ name, ok: Boolean(ok), detail: String(detail) });
   if (!ok) failures += 1;
 };
 const note = (msg) => {
   console.log(`note - ${msg}`);
+  annotate(`note - ${msg}`);
   results.push({ name: msg, ok: null, detail: "" });
 };
 const writeResult = (extra = {}) => {
