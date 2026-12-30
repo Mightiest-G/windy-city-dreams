@@ -36,8 +36,8 @@ test("rendered pass covers context-loss guard and Bronzeville staging", () => {
   assert.ok(rendered.includes("WEBGL_lose_context"));
   assert.ok(rendered.includes("3D view reset"));
   assert.ok(rendered.includes("/bronzeville"));
-  assert.ok(rendered.includes("WCD-2780 never requested"));
-  assert.ok(rendered.includes("Bronzeville library GLBs never requested"));
+  assert.ok(rendered.includes("no 2780"));
+  assert.ok(rendered.includes("no Bronzeville GLB"));
 });
 
 test("rendered result lines surface as CI annotations", () => {
