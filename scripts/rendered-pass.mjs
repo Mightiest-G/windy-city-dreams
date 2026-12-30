@@ -1,22 +1,48 @@
 #!/usr/bin/env node
 /**
- * Rendered play pass (playtest-4): the machine-verified WebGL walk blocked
- * since rc13. Drives the built game in headless Chromium with SwiftShader
- * software GL at a phone viewport (390x844): title -> New game -> spawn
- * screenshot, walk + camera orbit, context-prompt dialogue, panel walk
- * (phone/map/bonds/journal), console errors, failed requests, rAF FPS.
- * Screenshots land in docs/screenshots/rendered/ (override WCD_SHOT_DIR).
+ * Rendered play pass (playtest-13 hardening of the playtest-12 CI job,
+ * which failed on GitHub with no readable log): drives the built game
+ * in headless Chromium with software GL at a phone viewport
+ * (390x844): title -> New game -> basement spawn screenshot, walk +
+ * camera orbit, context-prompt dialogue, panel walk
+ * (phone/map/bonds/journal), forced WebGL context-loss + restore
+ * (playtest-12 guard, rendered), Bronzeville staging route
+ * screenshot (localhost-only, pooled GLBs guarded — note-level),
+ * console errors, failed requests, rAF FPS.
+ * Screenshots + result.json land in docs/screenshots/rendered/
+ * (override WCD_SHOT_DIR).
  *
- * Needs `npm run build` first and a Chromium that can launch standalone
- * (Playwright's download, or WCD_CHROMIUM_PATH). On Gabriel's Muse VM the
- * system Chromium refuses: "Hatch WebGL domain policy is required for browser
- * startup" (exit 13, every flag combination) — there this script reports the
- * exact blocker and exits 2 instead of pretending. Run it on a normal dev
- * machine / CI for the rendered verdict. WCD_RENDERED_URL skips the local
+ * Playtest-13 changes vs the failing run:
+ * - GL flag sets are PROBED in order (SwiftShader ANGLE, unsafe-
+ *   SwiftShader only, Mesa llvmpipe via gl-egl, browser default);
+ *   the first set that yields a real WebGL2 context wins and is
+ *   named in the output. The old `--use-gl=angle` is dropped
+ *   (removed/deprecated in current Chrome) and
+ *   `--disable-dev-shm-usage` is added (small /dev/shm on CI
+ *   runners crashes renderers on big canvases).
+ * - deviceScaleFactor 1 (was 2): SwiftShader fill-rate at
+ *   780x1688 starved every fixed sleep in the old script.
+ * - Condition waits (title visible, spawn HUD) with generous
+ *   timeouts instead of fixed 4s/12s sleeps.
+ * - Any thrown step is caught: failure screenshot + page text +
+ *   console/network diagnostics are printed and the script exits
+ *   1 with a named FAIL line instead of an unhandled rejection.
+ * - Every check line is also written to result.json so CI can
+ *   surface it as annotations (job logs need auth to read).
+ *
+ * Needs `npm run build` first and a Chromium that can launch
+ * standalone (Playwright's download, or WCD_CHROMIUM_PATH). On
+ * Gabriel's Muse VM the system Chromium refuses: "Hatch WebGL
+ * domain policy is required for browser startup" (exit 13, every
+ * flag combination) and the Playwright browser download is blocked
+ * by the egress proxy (403 from cdn.playwright.dev, verified
+ * playtest-13) — there this script reports the exact blocker and
+ * exits 2 instead of pretending. Run it on a normal dev machine /
+ * CI for the rendered verdict. WCD_RENDERED_URL skips the local
  * server (e.g. point it at the live site).
  */
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,12 +50,26 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SHOTS = process.env.WCD_SHOT_DIR ?? join(ROOT, "docs", "screenshots", "rendered");
 const port = Number(process.env.WCD_RENDERED_PORT ?? 18083);
 const base = process.env.WCD_RENDERED_URL ?? `http://127.0.0.1:${port}`;
+const results = [];
 let failures = 0;
 const check = (name, ok, detail = "") => {
-  console.log(`${ok ? "ok" : "FAIL"} - ${name}${detail ? ` (${detail})` : ""}`);
+  const line = `${ok ? "ok" : "FAIL"} - ${name}${detail ? ` (${detail})` : ""}`;
+  console.log(line);
+  results.push({ name, ok: Boolean(ok), detail: String(detail) });
   if (!ok) failures += 1;
 };
-const note = (msg) => console.log(`note - ${msg}`);
+const note = (msg) => {
+  console.log(`note - ${msg}`);
+  results.push({ name: msg, ok: null, detail: "" });
+};
+const writeResult = (extra = {}) => {
+  try {
+    writeFileSync(
+      join(SHOTS, "result.json"),
+      JSON.stringify({ base, failures, results, ...extra }, null, 2),
+    );
+  } catch { /* screenshots dir may not exist on early exit */ }
+};
 
 if (!process.env.WCD_RENDERED_URL && !existsSync(join(ROOT, ".output", "server", "index.mjs"))) {
   console.error("rendered-pass: .output/server/index.mjs missing — run `npm run build` first");
@@ -48,19 +88,30 @@ let serverLog = "";
 child?.stdout.on("data", (d) => (serverLog += d));
 child?.stderr.on("data", (d) => (serverLog += d));
 
-const GL_ARGS = [
-  "--no-sandbox",
-  "--use-gl=angle",
-  "--use-angle=swiftshader",
-  "--enable-unsafe-swiftshader",
-  "--ignore-gpu-blocklist",
-  "--disable-gpu-sandbox",
+// Software-GL routes, best first. `--disable-dev-shm-usage` and
+// `--no-sandbox` are in every set (CI runner constraints).
+const GL_SETS = [
+  ["swiftshader-angle", ["--no-sandbox", "--disable-dev-shm-usage", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-gpu-sandbox", "--mute-audio"]],
+  ["unsafe-swiftshader", ["--no-sandbox", "--disable-dev-shm-usage", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--mute-audio"]],
+  ["mesa-llvmpipe", ["--no-sandbox", "--disable-dev-shm-usage", "--use-angle=gl-egl", "--ignore-gpu-blocklist", "--mute-audio"]],
+  ["browser-default", ["--no-sandbox", "--disable-dev-shm-usage", "--mute-audio"]],
 ];
 
+const probeGl = async (page) =>
+  page.evaluate(() => {
+    const c = document.createElement("canvas");
+    const g = c.getContext("webgl2") ?? c.getContext("webgl");
+    if (!g) return null;
+    const ext = g.getExtension("WEBGL_debug_renderer_info");
+    return ext ? g.getParameter(ext.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER);
+  }).catch(() => null);
+
+let browser = null;
+let page = null;
 try {
   if (child) {
     let up = false;
-    for (let i = 0; i < 60 && !up; i += 1) {
+    for (let i = 0; i < 90 && !up; i += 1) {
       try {
         up = (await fetch(`${base}/`, { signal: AbortSignal.timeout(2000) })).ok;
       } catch {
@@ -68,7 +119,7 @@ try {
       }
     }
     check("server up", up, up ? "" : serverLog.slice(-300));
-    if (!up) process.exit(1);
+    if (!up) { writeResult(); process.exit(1); }
   }
 
   let chromium = null;
@@ -83,28 +134,50 @@ try {
   }
   if (!chromium) {
     console.error("rendered-pass: BLOCKED — no Chromium binary (Playwright download unavailable, no system chrome)");
+    writeResult({ blocked: "no chromium binary" });
     process.exit(2);
   }
 
-  let browser;
-  try {
-    browser = await chromium.launch(executablePath ? { executablePath, args: GL_ARGS } : { args: GL_ARGS });
-  } catch (e) {
-    const msg = String(e);
+  // Probe GL flag sets: first launch that yields WebGL wins. A
+  // Hatch-policy refusal is terminal (no flag set changes it).
+  let glRenderer = null;
+  let glSet = null;
+  let launchError = "";
+  for (const [name, args] of GL_SETS) {
+    try {
+      browser = await chromium.launch(executablePath ? { executablePath, args } : { args });
+    } catch (e) {
+      launchError = String(e);
+      note(`GL set ${name}: launch failed (${launchError.split("\n")[0].slice(0, 160)})`);
+      if (launchError.includes("Hatch WebGL domain policy")) break;
+      continue;
+    }
+    const probePage = await browser.newPage().catch(() => null);
+    glRenderer = probePage ? await probeGl(probePage) : null;
+    await probePage?.close().catch(() => {});
+    note(`GL set ${name}: renderer ${glRenderer ?? "none"}`);
+    if (glRenderer) { glSet = name; break; }
+    await browser.close().catch(() => {});
+    browser = null;
+  }
+  if (!browser) {
     console.error(
-      msg.includes("Hatch WebGL domain policy")
+      launchError.includes("Hatch WebGL domain policy")
         ? "rendered-pass: BLOCKED — Hatch WebGL domain policy refuses standalone Chromium startup on this VM (exit 13). Rendered verdict needs Gabriel's browser or CI."
-        : `rendered-pass: BLOCKED — Chromium launch failed: ${msg.split("\n")[0]}`,
+        : `rendered-pass: BLOCKED — no GL flag set launched with WebGL. Last error: ${launchError.split("\n")[0]}`,
     );
+    writeResult({ blocked: launchError.slice(0, 300) });
     process.exit(2);
   }
+  check("WebGL context (probe)", Boolean(glRenderer), `${glSet}: ${glRenderer}`);
 
-  const page = await browser.newPage({
+  page = await browser.newPage({
     viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 2,
+    deviceScaleFactor: 1,
     isMobile: true,
     hasTouch: true,
   });
+  page.setDefaultTimeout(30000);
   const errors = [];
   const badNet = [];
   const reqUrls = [];
@@ -119,29 +192,35 @@ try {
   page.on("requestfailed", (r) => badNet.push(`failed ${r.url()}`));
 
   const shot = (name) => page.screenshot({ path: join(SHOTS, name) }).catch(() => {});
+  const visible = (loc) => loc.first().isVisible().catch(() => false);
   const t0 = Date.now();
   await page.goto(base, { waitUntil: "domcontentloaded", timeout: 60000 });
-  await page.waitForTimeout(4000);
-  check("Title loads", await page.getByText("Press start").first().isVisible().catch(() => false), `${Date.now() - t0}ms`);
-  const gl = await page.evaluate(() => {
-    const c = document.createElement("canvas");
-    const g = c.getContext("webgl2") ?? c.getContext("webgl");
-    if (!g) return null;
-    const ext = g.getExtension("WEBGL_debug_renderer_info");
-    return ext ? g.getParameter(ext.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER);
-  });
-  check("WebGL context", Boolean(gl), String(gl));
+  const titleUp = await page.getByText("Press start").first()
+    .waitFor({ state: "visible", timeout: 60000 }).then(() => true).catch(() => false);
+  check("Title loads", titleUp, `${Date.now() - t0}ms`);
   await shot("01-title.png");
+  if (!titleUp) throw new Error("title never showed Press start");
+
   await page.getByRole("button", { name: "Press start" }).click();
-  await page.waitForTimeout(800);
+  await page.getByRole("button", { name: "New game" })
+    .waitFor({ state: "visible", timeout: 30000 });
   await shot("02-menu.png");
   await page.getByRole("button", { name: "New game" }).click();
   await page.waitForTimeout(1200);
-  const slotBtn = page.getByRole("button", { name: /Start here|Overwrite/ }).first();
-  if (await slotBtn.isVisible().catch(() => false)) await slotBtn.click();
-  await page.waitForTimeout(12000);
+  const slotBtn = page.getByRole("button", { name: /Start here|Replace|Overwrite/ }).first();
+  if (await visible(slotBtn)) await slotBtn.click();
+  // Spawn = title gone. Software GL + lazy chunks + GLBs can take a
+  // while; wait on the condition, not a fixed sleep.
+  const spawned = await page.waitForFunction(
+    () => !document.body.innerText.includes("Press start"),
+    null,
+    { timeout: 90000 },
+  ).then(() => true).catch(() => false);
+  await page.waitForTimeout(4000);
   await shot("03-spawn.png");
-  check("spawn leaves Title", !(await page.getByText("Press start").first().isVisible().catch(() => false)));
+  check("spawn leaves Title (basement)", spawned);
+  const canvasCount = await page.evaluate(() => document.querySelectorAll("canvas").length).catch(() => 0);
+  check("3D canvas mounted", canvasCount > 0, `${canvasCount} canvas`);
 
   const fps = await page.evaluate(
     () =>
@@ -155,8 +234,8 @@ try {
         };
         requestAnimationFrame(tick);
       }),
-  );
-  note(`FPS (SwiftShader software GL, not a phone): ${fps.toFixed(1)}`);
+  ).catch(() => 0);
+  note(`FPS (software GL, not a phone): ${fps.toFixed(1)}`);
 
   await page.keyboard.down("w");
   await page.waitForTimeout(2500);
@@ -167,7 +246,7 @@ try {
   await shot("05-camera-orbit.png");
 
   const prompt = page.locator('[data-hud="context"]');
-  if (await prompt.isVisible().catch(() => false)) {
+  if (await visible(prompt)) {
     await prompt.click().catch(() => {});
     await page.waitForTimeout(1500);
     await shot("06-dialogue.png");
@@ -182,15 +261,77 @@ try {
     await page.waitForTimeout(900);
     await shot(`07-${name}.png`);
   }
+  await page.keyboard.press("Escape").catch(() => {});
+  await page.waitForTimeout(400);
+
+  // Playtest-12 context-loss guard, rendered: force the loss on the
+  // game canvas, the truthful banner must show, then the guard's
+  // restore attempt must clear it.
+  const forced = await page.evaluate(() => {
+    const canvas = document.querySelector("canvas");
+    const gl = canvas?.getContext("webgl2") ?? canvas?.getContext("webgl");
+    const ext = gl?.getExtension("WEBGL_lose_context");
+    if (!ext) return false;
+    window.__wcdLoseExt = ext;
+    ext.loseContext();
+    return true;
+  }).catch(() => false);
+  if (forced) {
+    const banner = await page.getByText(/3D view reset/).first()
+      .waitFor({ state: "visible", timeout: 5000 }).then(() => true).catch(() => false);
+    await shot("08-context-lost.png");
+    check("context-loss banner shows", banner);
+    const cleared = await page.waitForFunction(
+      () => !document.body.innerText.includes("3D view reset"),
+      null,
+      { timeout: 15000 },
+    ).then(() => true).catch(() => false);
+    await shot("09-context-restored.png");
+    check("context restore clears banner", cleared);
+  } else {
+    note("WEBGL_lose_context unavailable — context-loss guard UNVERIFIED rendered this run");
+  }
+
   note(`screenshots in ${SHOTS}`);
   note(`requests ${reqUrls.length}, GLBs ${reqUrls.filter((u) => u.includes(".glb")).length}`);
   check("0 failed/4xx/5xx requests", badNet.length === 0, badNet.slice(0, 5).join("; "));
   check("WCD-2780 never requested", !reqUrls.some((u) => u.includes("2780")));
   check("Bronzeville library GLBs never requested", !reqUrls.some((u) => u.includes("/bronzeville/")));
   check("0 console/page errors", errors.length === 0, errors.slice(0, 5).join("; "));
+
+  // Bronzeville staging route (localhost-only; pooled GLBs missing/
+  // guarded by design). Separate page, note-level only: its network
+  // must not pollute the main-flow checks above, and a guarded
+  // placeholder is the expected state, not a failure.
+  try {
+    const stage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const stageBad = [];
+    stage.on("response", (r) => { if (r.status() >= 400) stageBad.push(`${r.status()} ${r.url()}`); });
+    await stage.goto(`${base}/bronzeville`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await stage.waitForTimeout(6000);
+    await stage.screenshot({ path: join(SHOTS, "10-bronzeville-staging.png") }).catch(() => {});
+    const stageText = await stage.evaluate(() => document.body.innerText.slice(0, 200)).catch(() => "");
+    note(`Bronzeville staging: text "${stageText.replace(/\s+/g, " ").slice(0, 120)}", ${stageBad.length} failed/4xx (guarded GLBs expected)`);
+    await stage.close().catch(() => {});
+  } catch (e) {
+    note(`Bronzeville staging UNVERIFIED this run: ${String(e).split("\n")[0].slice(0, 160)}`);
+  }
+
   await browser.close();
+  browser = null;
+} catch (e) {
+  check("rendered flow completes", false, String(e).split("\n")[0].slice(0, 240));
+  if (page) {
+    await page.screenshot({ path: join(SHOTS, "99-failure.png") }).catch(() => {});
+    const text = await page.evaluate(() => document.body.innerText.slice(0, 600)).catch(() => "");
+    note(`failure page text: ${text.replace(/\s+/g, " ").slice(0, 400)}`);
+    note(`failure url: ${page.url()}`);
+  }
+  if (serverLog) note(`server log tail: ${serverLog.slice(-300).replace(/\s+/g, " ")}`);
 } finally {
+  await browser?.close().catch(() => {});
   child?.kill("SIGTERM");
 }
+writeResult();
 console.log(failures ? `rendered-pass: ${failures} failure(s)` : "rendered-pass: all checks pass");
 process.exit(failures ? 1 : 0);

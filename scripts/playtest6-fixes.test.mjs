@@ -117,11 +117,11 @@ test("camera comments match playtest-5 talk-clamp reality", () => {
   assert.match(cam, /Bronzeville\/city talks clamp like walks/);
 });
 
-test("build tag rc60-playtest12", async () => {
+test("build tag rc61-playtest13", async () => {
   const { BUILD_TAG } = await import("../src/game/build.ts");
-  assert.equal(BUILD_TAG, "rc60-playtest12");
-  assert.ok(read("README.md").includes("Build tag: `rc60-playtest12`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc60-playtest12`/);
+  assert.equal(BUILD_TAG, "rc61-playtest13");
+  assert.ok(read("README.md").includes("Build tag: `rc61-playtest13`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc61-playtest13`/);
 });
 
 test("approvals constants unchanged: transport, gifts, thresholds, 2780/parks", async () => {

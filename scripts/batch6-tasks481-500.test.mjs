@@ -287,12 +287,12 @@ test("495 act3-8 manifest Wired column in sync with GROK_SCENES", () => {
 });
 
 test("496 README lists current build tag + release-check command", () => {
-  assert.equal(BUILD_TAG, "rc60-playtest12");
+  assert.equal(BUILD_TAG, "rc61-playtest13");
   const readme = read("README.md");
-  assert.ok(readme.includes("Build tag: `rc60-playtest12`"), "README current tag");
+  assert.ok(readme.includes("Build tag: `rc61-playtest13`"), "README current tag");
   for (const cmd of ["npm test", "node scripts/release-check.mjs --run", "npm run typecheck", "npm run smoke"])
     assert.ok(readme.includes(cmd), `README lists ${cmd}`);
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc60-playtest12`/);
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc61-playtest13`/);
   assert.match(read("docs/batch2-release-notes.md"), /tasks 481–500 \(rc32-tasks481-500\)/);
 });
 
@@ -357,4 +357,4 @@ test("499 gold-master gate composition present (run standalone, not in-suite)", 
   assert.match(read("docs/batch6-tasks481-500-audit.md"), /rc32-tasks481-500/);
 });
 
-test("500 build tag rc33 (current)", () => { assert.match(read("src/game/build.ts"), /rc60-playtest12/); });
+test("500 build tag rc33 (current)", () => { assert.match(read("src/game/build.ts"), /rc61-playtest13/); });

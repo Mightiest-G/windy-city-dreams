@@ -1,12 +1,30 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc60-playtest12`. Full per-batch history,
+Current build tag: `rc61-playtest13`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
 
-## rc60-playtest12 (playtest-12 fix-all)
+## rc61-playtest13 (playtest-13 fix-all)
 
-Playtest-12 fix-all: WebGL context-loss recovery (canvas guard
+Playtest-13 fix-all: rendered verification hardening. The
+playtest-12 CI rendered job failed with no externally readable
+log; scripts/rendered-pass.mjs now probes GL flag sets
+(SwiftShader ANGLE / unsafe-SwiftShader / Mesa llvmpipe /
+browser default), drops the removed --use-gl flag, adds
+--disable-dev-shm-usage, runs DSF 1, waits on conditions
+instead of fixed sleeps, catches step failures with a failure
+screenshot + diagnostics + result.json, and forces a WebGL
+context loss/restore plus a Bronzeville staging screenshot.
+CI re-emits result lines as annotations (job logs/artifacts
+need auth; annotations are public-API readable). Round-12
+context-loss guard, lazy GameApp, and SW wcd-* cache scope
+regression-tested (scripts/playtest13-fixes.test.mjs). Local
+VM rendered run still blocked exactly at the Hatch WebGL
+domain policy (exit 13); Playwright browser download 403 via
+the egress proxy. Approvals/Bronzeville guard/WCD-2780/parks
+unchanged; bungalow-vs-greystone still Gabriel's call.
+
+Previous rc60-playtest12 (playtest-12 fix-all): WebGL context-loss recovery (canvas guard
 preventDefault + restore attempt, banner with Reload / text-mode
 exits, save untouched — was a frozen black canvas); SW activate
 deletes only wcd-* caches (origin safety: foreign caches on the

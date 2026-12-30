@@ -100,7 +100,7 @@ test("CI rendered pass job exists (SwiftShader, screenshots artifact)", () => {
 
 test("approvals/Bronzeville/2780/parks unchanged", () => {
   const all = read("src/game/content.ts") + read("src/game/logic.ts");
-  assert.match(read("src/game/build.ts"), /rc60-playtest12/);
+  assert.match(read("src/game/build.ts"), /rc61-playtest13/);
   // Held items stay held: parks sample off, 2780 not wired as a model.
   const src = read("src/game/city.ts") + read("src/game/assets.ts") + all;
   assert.doesNotMatch(src, /PARKS_SAMPLE_ON\s*=\s*true/);

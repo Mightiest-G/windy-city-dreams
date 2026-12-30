@@ -230,7 +230,7 @@ test("story A5/A7/A8 speaker fixes + A11 skip flags; A6 removed logged", () => {
   assert.ok(queue.includes("caller is unnamed"), "A7 GAP logged");
 });
 
-test("320 build tag rc60-playtest12", () => {
-  assert.equal(BUILD_TAG, "rc60-playtest12");
-  assert.ok(read("README.md").includes("rc60-playtest12"));
+test("320 build tag rc61-playtest13", () => {
+  assert.equal(BUILD_TAG, "rc61-playtest13");
+  assert.ok(read("README.md").includes("rc61-playtest13"));
 });
