@@ -73,3 +73,10 @@ test("round-12 regression: SW activate deletes only wcd-* caches", () => {
   assert.ok(sw.includes('key.startsWith("wcd-")'));
   assert.ok(!/caches\.delete\(key\)\)\s*\)/.test(sw.replace(/key\.startsWith\("wcd-"\)[\s\S]{0,200}/, "")) || sw.includes('startsWith("wcd-")'));
 });
+
+test("CSP connect-src allows same-origin blob: (CI rendered pass)", () => {
+  // three/drei fetch blob: URLs for decoded assets; without blob:
+  // in connect-src the rendered pass logged a CSP violation.
+  assert.ok(read("public/_headers").includes("connect-src 'self' blob:"));
+  assert.ok(read("src/game/csp.ts").includes("connect-src 'self' blob:"));
+});
