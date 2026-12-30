@@ -1,4 +1,5 @@
-/* Windy City Dreams offline shell (playtest-12).
+/* Windy City Dreams offline shell (playtest-14 comment accuracy;
+ * behavior last changed playtest-12).
  * Truthful scope: this is a REPEAT-VISIT shell. A first visit needs the
  * network; after that, the page shell and the small assets the player has
  * actually fetched are cached, so a return visit — or a train tunnel —
@@ -10,8 +11,9 @@
  * per-build; the R2 media cache has a STABLE name and survives deploys, so
  * a version bump no longer wipes every cached model/audio file and forces
  * a full re-download. Activate migrates entries out of the old per-build
- * runtime caches (pre-playtest-7 naming) into the stable one, then evicts
- * the previous shell/runtime generations.
+ * runtime caches (pre-playtest-7 naming) into the stable one, then deletes
+ * ONLY this game's own previous wcd-* caches (playtest-12 origin safety:
+ * foreign caches sharing the origin are never touched — see activate).
  * Navigations: network-first; only an OK response for "/" is kept as the
  * offline shell (a 404/500 used to poison the cached shell), and a non-OK
  * network answer falls back to the cached shell when one exists.
@@ -62,6 +64,17 @@
  * when no persisted status matches this build (worker restart, meta
  * cleared) the answer is probed from the shell cache itself rather
  * than guessed clean.
+ *
+ * Playtest-11: small R2 art/json has a 2MB decoded per-file store cap
+ * (oversize is served, never stored — it evicted models/audio) and
+ * stale-while-revalidate revalidates at most once per 6h per entry
+ * via a cached-at stamp; hashed bundles and the install shell are
+ * cap-exempt.
+ *
+ * Playtest-12: activate deletes ONLY wcd-* caches (the old filter
+ * deleted every non-current cache on the origin, wiping other
+ * apps/tools sharing it on every deploy). The current shell, the
+ * stable runtime media cache, and the meta cache always survive.
  */
 const BUILD = "__WCD_BUILD__";
 const SHELL_CACHE = `wcd-shell-${BUILD}`;

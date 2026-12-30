@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 /**
- * Rendered play pass (playtest-13 hardening of the playtest-12 CI job,
+ * Rendered play pass (playtest-14: notes annotate too, dialogue check
+ * verifies the dialogue card actually opens instead of asserting true,
+ * canvas size/context state is checked, panel keys report text change;
+ * playtest-13 hardening of the playtest-12 CI job,
  * which failed on GitHub with no readable log): drives the built game
  * in headless Chromium with software GL at a phone viewport
  * (390x844): title -> New game -> basement spawn screenshot, walk +
@@ -69,7 +72,14 @@ const check = (name, ok, detail = "") => {
   if (!ok) failures += 1;
 };
 const note = (msg) => {
-  console.log(`note - ${msg}`);
+  // Playtest-14: notes annotate too. Before, only check() lines became
+  // CI annotations, so note-level evidence (FPS, dialogue UNVERIFIED,
+  // Bronzeville staging, request counts) was invisible outside the
+  // auth-gated job log/artifact — a green run looked like it had
+  // verified dialogue/panels/Bronzeville when it had only noted them.
+  const line = `note - ${msg}`;
+  console.log(line);
+  annotate(line);
   results.push({ name: msg, ok: null, detail: "" });
 };
 const writeResult = (extra = {}) => {
@@ -229,8 +239,18 @@ try {
   await page.waitForTimeout(4000);
   await shot("03-spawn.png");
   check("spawn leaves Title (basement)", spawned);
-  const canvasCount = await page.evaluate(() => document.querySelectorAll("canvas").length).catch(() => 0);
-  check("3D canvas mounted", canvasCount > 0, `${canvasCount} canvas`);
+  const canvasInfo = await page.evaluate(() => {
+    const c = document.querySelector("canvas");
+    if (!c) return { count: 0, w: 0, h: 0, lost: null };
+    const gl = c.getContext("webgl2") ?? c.getContext("webgl");
+    return {
+      count: document.querySelectorAll("canvas").length,
+      w: c.width, h: c.height,
+      lost: gl ? gl.isContextLost() : null,
+    };
+  }).catch(() => ({ count: 0, w: 0, h: 0, lost: null }));
+  check("3D canvas mounted", canvasInfo.count > 0 && canvasInfo.w > 0 && canvasInfo.h > 0 && canvasInfo.lost === false,
+    `${canvasInfo.count} canvas ${canvasInfo.w}x${canvasInfo.h} contextLost=${canvasInfo.lost}`);
 
   const fps = await page.evaluate(
     () =>
@@ -258,18 +278,25 @@ try {
   const prompt = page.locator('[data-hud="context"]');
   if (await visible(prompt)) {
     await prompt.click().catch(() => {});
-    await page.waitForTimeout(1500);
+    // Playtest-14: verify the dialogue card actually opened (was an
+    // unconditional check(true) after the click — a dead prompt would
+    // still have passed rendered).
+    const dialogueUp = await page.locator('[data-pad-scope="dialogue"]').first()
+      .waitFor({ state: "visible", timeout: 10000 }).then(() => true).catch(() => false);
     await shot("06-dialogue.png");
-    check("dialogue opens from context prompt", true);
+    check("dialogue opens from context prompt", dialogueUp);
   } else {
     note("no dialogue prompt in reach at spawn — dialogue screenshot UNVERIFIED this run");
   }
   for (const [key, name] of [["p", "phone"], ["m", "map"], ["b", "bonds"], ["j", "journal"]]) {
     await page.keyboard.press("Escape").catch(() => {});
     await page.waitForTimeout(400);
+    const before = await page.evaluate(() => document.body.innerText.length).catch(() => -1);
     await page.keyboard.press(key).catch(() => {});
     await page.waitForTimeout(900);
     await shot(`07-${name}.png`);
+    const after = await page.evaluate(() => document.body.innerText.length).catch(() => -1);
+    note(`panel ${name} (${key}): page text ${before} -> ${after} chars${after !== before ? " (changed)" : " (UNCHANGED — panel may not have opened)"}`);
   }
   await page.keyboard.press("Escape").catch(() => {});
   await page.waitForTimeout(400);

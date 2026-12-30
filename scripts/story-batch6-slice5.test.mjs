@@ -389,15 +389,15 @@ test("597 pack suites exist: Anya BT + Riley BT wired into release-check, counts
   console.log("597 Anya/Riley BT present + release-gated");
 });
 
-test("598 build tag and docs: rc61-playtest13 in build/README/release notes, audit records counts and sizes", () => {
-  assert.equal(BUILD_TAG, "rc61-playtest13");
-  assert.match(read("README.md"), /Build tag: `rc61-playtest13`/, "README current tag");
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc61-playtest13`/, "release notes current tag");
+test("598 build tag and docs: rc62-playtest14 in build/README/release notes, audit records counts and sizes", () => {
+  assert.equal(BUILD_TAG, "rc62-playtest14");
+  assert.match(read("README.md"), /Build tag: `rc62-playtest14`/, "README current tag");
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc62-playtest14`/, "release notes current tag");
   assert.match(read("docs/RELEASE_NOTES.md"), /## rc45-story581-600 \(Story Batch 6 slice 5, tasks 581-600\)/, "release notes slice 5 section");
   const audit = read("docs/story-batch6-slice5-audit.md");
   assert.match(audit, /`npm test` local \d+ pass \/ 0 skip \/ 0 fail/, "audit records exact npm counts");
   assert.match(audit, /Cloudflare `dist` [\d,]+ bytes,\s+`\.output` [\d,]+ bytes/, "audit records measured bundle sizes");
-  console.log("598 tag rc61-playtest13 everywhere current");
+  console.log("598 tag rc62-playtest14 everywhere current");
 });
 
 test("599 gold-master gate composition: tsc, npm test, cloudflare build, smoke, BT, dec19 in release-check", () => {

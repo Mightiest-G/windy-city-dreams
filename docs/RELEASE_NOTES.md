@@ -1,10 +1,37 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc61-playtest13`. Full per-batch history,
+Current build tag: `rc62-playtest14`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
 
-## rc61-playtest13 (playtest-13 fix-all)
+## rc62-playtest14 (playtest-14 fix-all)
+
+Playtest-14 fix-all: rendered evidence honesty + SW comment
+accuracy. The playtest-13 CI rendered job PASSED on the live
+rc61 commit (SwiftShader ANGLE; title, spawn, canvas,
+context-loss banner + restore, network/console clean — read
+from public check-run annotations), but its note-level lines
+(FPS, dialogue UNVERIFIED, panel walk, Bronzeville staging,
+request counts) never became annotations, so a green run
+looked like it had verified dialogue/panels/Bronzeville when
+it had only noted them; and the dialogue check asserted true
+unconditionally after clicking the prompt. Now note() annotates
+like check(), the dialogue check waits for the real dialogue
+card ([data-pad-scope="dialogue"]), the canvas check asserts
+non-zero size + context not lost, and each panel key reports
+page-text change. SW header corrected: activate deletes ONLY
+wcd-* caches (foreign origin caches survive), playtest-11/12
+behavior documented in the header (was stale at playtest-10/9).
+Context-loss guard kept as-is. Date outfits: *_alt.glb canon
+rebuild still pending (DATE_ALT disabled, outfit_* flags kept,
+canon base model shows everywhere) — asset work, no code fix
+without generation credits. Local VM rendered run still
+blocked at the Hatch WebGL domain policy (exit 2/13); CI
+rendered job is the rendered evidence. Approvals/Bronzeville
+guard/WCD-2780/parks unchanged; bungalow-vs-greystone still
+Gabriel's call. Suite scripts/playtest14-fixes.test.mjs.
+
+Previous rc61-playtest13 (playtest-13 fix-all):
 
 Playtest-13 fix-all: rendered verification hardening. The
 playtest-12 CI rendered job failed with no externally readable
