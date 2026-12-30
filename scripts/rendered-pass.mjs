@@ -70,7 +70,6 @@ const check = (name, ok, detail = "") => {
 };
 const note = (msg) => {
   console.log(`note - ${msg}`);
-  annotate(`note - ${msg}`);
   results.push({ name: msg, ok: null, detail: "" });
 };
 const writeResult = (extra = {}) => {
@@ -305,10 +304,14 @@ try {
 
   note(`screenshots in ${SHOTS}`);
   note(`requests ${reqUrls.length}, GLBs ${reqUrls.filter((u) => u.includes(".glb")).length}`);
-  check("0 failed/4xx/5xx requests", badNet.length === 0, badNet.slice(0, 5).join("; "));
-  check("WCD-2780 never requested", !reqUrls.some((u) => u.includes("2780")));
-  check("Bronzeville library GLBs never requested", !reqUrls.some((u) => u.includes("/bronzeville/")));
-  check("0 console/page errors", errors.length === 0, errors.slice(0, 5).join("; "));
+  const cleanDetail = [
+    badNet.length ? `badNet ${badNet.slice(0, 3).join("; ")}` : "",
+    reqUrls.some((u) => u.includes("2780")) ? "WCD-2780 requested" : "",
+    reqUrls.some((u) => u.includes("/bronzeville/")) ? "Bronzeville GLB requested" : "",
+    errors.length ? `errors ${errors.slice(0, 3).join("; ")}` : "",
+  ].filter(Boolean).join(" | ");
+  check("network/console clean (0 bad, no 2780, no Bronzeville GLB, 0 errors)",
+    cleanDetail === "", cleanDetail);
 
   // Bronzeville staging route (localhost-only; pooled GLBs missing/
   // guarded by design). Separate page, note-level only: its network

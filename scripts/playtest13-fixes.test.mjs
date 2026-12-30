@@ -54,6 +54,10 @@ test("round-12 regression: context-loss guard still wired", () => {
   assert.ok(canvas.includes("webglcontextlost"));
   assert.ok(canvas.includes("webglcontextrestored"));
   assert.ok(canvas.includes("wcd-context-lost"));
+  // Restore extension captured before loss (CI rendered pass found
+  // getExtension on a lost context returns null -> banner stuck).
+  assert.ok(canvas.includes("const loseExt = gl.getContext()"));
+  assert.ok(canvas.includes("isContextLost()"));
   assert.ok(read("src/game/GameApp.tsx").includes("3D view reset"));
 });
 

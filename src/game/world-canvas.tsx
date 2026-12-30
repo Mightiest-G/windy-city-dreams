@@ -34,13 +34,22 @@ export default function WorldCanvas() {
         const canvas = gl.domElement;
         if (!canvas.dataset.wcdContextGuard) {
           canvas.dataset.wcdContextGuard = "1";
+          // Playtest-13 (found by the CI rendered pass): capture the
+          // lose-context extension NOW, while the context is alive.
+          // getExtension() on an already-lost context returns null,
+          // so looking it up inside the lost handler meant restore
+          // was never requested and the banner never cleared.
+          const loseExt = gl.getContext().getExtension("WEBGL_lose_context");
           canvas.addEventListener("webglcontextlost", (e) => {
             e.preventDefault();
             window.dispatchEvent(new CustomEvent("wcd-context-lost"));
-            const ext = gl.getContext().getExtension("WEBGL_lose_context");
-            window.setTimeout(() => {
-              try { ext?.restoreContext(); } catch { /* banner offers reload */ }
-            }, 800);
+            const tryRestore = () => {
+              if (!gl.getContext().isContextLost()) return;
+              try { loseExt?.restoreContext(); } catch { /* retry below */ }
+              try { gl.forceContextRestore(); } catch { /* banner offers reload */ }
+            };
+            window.setTimeout(tryRestore, 800);
+            window.setTimeout(tryRestore, 2500);
           });
           canvas.addEventListener("webglcontextrestored", () => {
             window.dispatchEvent(new CustomEvent("wcd-context-restored"));
