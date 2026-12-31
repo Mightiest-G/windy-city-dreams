@@ -106,11 +106,11 @@ test("title note and build tag are in flow, not overlapping the card", () => {
   assert.match(overlay, /self-end text-sm text-mute">build \{BUILD_TAG\}/);
 });
 
-test("build tag rc64-playtest16", async () => {
+test("build tag rc65-playtest18", async () => {
   const { BUILD_TAG } = await import("../src/game/build.ts");
-  assert.equal(BUILD_TAG, "rc64-playtest16");
-  assert.ok(read("README.md").includes("Build tag: `rc64-playtest16`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc64-playtest16`/);
+  assert.equal(BUILD_TAG, "rc65-playtest18");
+  assert.ok(read("README.md").includes("Build tag: `rc65-playtest18`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc65-playtest18`/);
 });
 
 test("approvals constants unchanged: transport, gifts, thresholds, 2780/parks", async () => {

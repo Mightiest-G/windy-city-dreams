@@ -1,8 +1,24 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc64-playtest16`. Full per-batch history,
+Current build tag: `rc65-playtest18`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc65-playtest18 (playtest-18 load/tag/dialogue-evidence)
+
+Load errors were cumulative for the whole session: one failed
+GLB made every later city load instantly show "Part of the city
+failed to load" with Retry, even while pieces were still
+arriving. Errors/progress now reset at a fresh load batch and
+an error only counts as stalled after 8s with no progress
+(25s without errors, unchanged). Rendered pass now searches
+for the dialogue context prompt at spawn and after short walks
+in four directions instead of one blind walk (dialogue was
+UNVERIFIED when the prompt was out of reach). Tag bumped from
+rc64-playtest16 (playtest-17 kept it, so live builds were
+indistinguishable). Approvals/Bronzeville guard/WCD-2780/parks
+unchanged; bungalow-vs-greystone still Gabriel's call, untouched.
+Suite scripts/playtest18-fixes.test.mjs.
 
 ## rc64-playtest16 (playtest-16 outfit evidence)
 

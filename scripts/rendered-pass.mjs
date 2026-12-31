@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Rendered play pass (playtest-17: panel-walk Escape fix (Esc in play opens Pause, panel keys need play mode — first panel failed in CI when dialogue had not opened), single summary annotation (GitHub caps notice annotations per step, per-line notes past ~10 were invisible incl. outfit/video evidence), outfit theater reach is a hard check, video context closed on failure too; playtest-16: outfit evidence — seeded theater date screenshot, no *_alt.glb requested; playtest-15 shell-failure check — entry JS
+ * Rendered play pass (playtest-18: dialogue prompt search spawn+4 directions; playtest-17: panel-walk Escape fix (Esc in play opens Pause, panel keys need play mode — first panel failed in CI when dialogue had not opened), single summary annotation (GitHub caps notice annotations per step, per-line notes past ~10 were invisible incl. outfit/video evidence), outfit theater reach is a hard check, video context closed on failure too; playtest-16: outfit evidence — seeded theater date screenshot, no *_alt.glb requested; playtest-15 shell-failure check — entry JS
  * chunks blocked, the watchdog fallback must show with Reload;
  * booted flag asserted on the healthy flow. Playtest-14: notes annotate too, dialogue check
  * verifies the dialogue card actually opens instead of asserting true,
@@ -291,6 +291,18 @@ try {
   await shot("05-camera-orbit.png");
 
   const prompt = page.locator('[data-hud="context"]');
+  // Playtest-18: one blind 2.5s walk often left the prompt out of
+  // reach (dialogue UNVERIFIED). Search: check at the current spot,
+  // then short walks in each direction, stopping when it appears.
+  if (!(await visible(prompt))) {
+    for (const dir of ["s", "a", "d", "w"]) {
+      await page.keyboard.down(dir);
+      await page.waitForTimeout(900);
+      await page.keyboard.up(dir);
+      await page.waitForTimeout(400);
+      if (await visible(prompt)) break;
+    }
+  }
   if (await visible(prompt)) {
     await prompt.click().catch(() => {});
     // Playtest-14: verify the dialogue card actually opened (was an

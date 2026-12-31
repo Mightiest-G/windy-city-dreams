@@ -45,8 +45,11 @@ export function CityReadyMark() {
 /** After this long with no load progress (or on a load error) the loading screen offers Retry and Title (fix12 #2). */
 export const LOAD_STALL_MS = 25_000;
 
+/** Playtest-18: an error alone is not a stall while other pieces still arrive. */
+export const LOAD_ERROR_GRACE_MS = 8_000;
+
 export function loadStalled(now: number, lastProgressAt: number, errors: number): boolean {
-  return errors > 0 || now - lastProgressAt >= LOAD_STALL_MS;
+  return now - lastProgressAt >= (errors > 0 ? LOAD_ERROR_GRACE_MS : LOAD_STALL_MS);
 }
 
 /** Whole-number percent for the bar; never 100 while something is still pending. */
@@ -78,7 +81,10 @@ export function registerLoadProgress(manager: LoadingManagerLike): void {
   const prevError = manager.onError;
   manager.onStart = (url, loaded, total) => {
     prevStart?.(url, loaded, total);
-    useLoadProgress.setState({ loaded, total });
+    // Playtest-18: a fresh batch (nothing loaded yet) clears the
+    // previous batch's errors — they were cumulative for the whole
+    // session, so one failed GLB poisoned every later city load.
+    useLoadProgress.setState(loaded === 0 ? { loaded, total, errors: 0 } : { loaded, total });
   };
   manager.onProgress = (url, loaded, total) => {
     prevProgress?.(url, loaded, total);
