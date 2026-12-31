@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Rendered play pass (playtest-16: outfit evidence — seeded theater date screenshot, no *_alt.glb requested; playtest-15 shell-failure check — entry JS
+ * Rendered play pass (playtest-17: panel-walk Escape fix (Esc in play opens Pause, panel keys need play mode — first panel failed in CI when dialogue had not opened), single summary annotation (GitHub caps notice annotations per step, per-line notes past ~10 were invisible incl. outfit/video evidence), outfit theater reach is a hard check, video context closed on failure too; playtest-16: outfit evidence — seeded theater date screenshot, no *_alt.glb requested; playtest-15 shell-failure check — entry JS
  * chunks blocked, the watchdog fallback must show with Reload;
  * booted flag asserted on the healthy flow. Playtest-14: notes annotate too, dialogue check
  * verifies the dialogue card actually opens instead of asserting true,
@@ -64,13 +64,16 @@ const annotate = (line) => {
   // readable. Emit our own so diagnosability does not depend on
   // the workflow file (which the connector cannot push: 403).
   if (process.env.GITHUB_ACTIONS) {
-    console.log(`::notice title=rendered::${line.replace(/%/g, "%25")}`);
+    console.log(`::notice title=rendered::${line.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A")}`);
   }
 };
 const check = (name, ok, detail = "") => {
   const line = `${ok ? "ok" : "FAIL"} - ${name}${detail ? ` (${detail})` : ""}`;
   console.log(line);
-  annotate(line);
+  // Playtest-17: no per-line annotation. GitHub caps notice
+  // annotations per step (~10), so later lines (panels, context
+  // restore, outfit, video hashes) never surfaced in CI. One
+  // summary annotation with every line is emitted at the end.
   results.push({ name, ok: Boolean(ok), detail: String(detail) });
   if (!ok) failures += 1;
 };
@@ -82,7 +85,6 @@ const note = (msg) => {
   // verified dialogue/panels/Bronzeville when it had only noted them.
   const line = `note - ${msg}`;
   console.log(line);
-  annotate(line);
   results.push({ name: msg, ok: null, detail: "" });
 };
 const writeResult = (extra = {}) => {
@@ -302,17 +304,32 @@ try {
     note("no dialogue prompt in reach at spawn — dialogue screenshot UNVERIFIED this run");
   }
   for (const [key, name] of [["p", "phone"], ["m", "map"], ["b", "bonds"], ["j", "journal"]]) {
-    await page.keyboard.press("Escape").catch(() => {});
-    await page.waitForTimeout(400);
+    // Playtest-17: Escape in play mode opens Pause (escapeKey), and
+    // panel binds only fire in play mode — the old unconditional
+    // Escape before the first panel put the game in Pause and the
+    // phone panel could never open (CI rc64: FAIL panel phone,
+    // text 301 -> 301). Only Escape when a panel/dialogue scope is
+    // actually open; assert the panel scope itself, retrying the
+    // key while the city-loading gate may still be swallowing it.
+    const scopeOpen = await page.locator("[data-pad-scope]").first().isVisible().catch(() => false);
+    if (scopeOpen) {
+      await page.keyboard.press("Escape").catch(() => {});
+      await page.waitForTimeout(400);
+    }
     const before = await page.evaluate(() => document.body.innerText.length).catch(() => -1);
-    await page.keyboard.press(key).catch(() => {});
-    await page.waitForTimeout(900);
+    let panelUp = false;
+    for (let attempt = 0; attempt < 20 && !panelUp; attempt += 1) {
+      await page.keyboard.press(key).catch(() => {});
+      panelUp = await page.locator(`[data-pad-scope="${name}"]`).first()
+        .waitFor({ state: "visible", timeout: 1000 }).then(() => true).catch(() => false);
+    }
     await shot(`07-${name}.png`);
     const after = await page.evaluate(() => document.body.innerText.length).catch(() => -1);
-    check(`panel ${name} visible (text changed)`, after !== before && after > 0,
-      `page text ${before} -> ${after} chars`);
+    check(`panel ${name} visible (scope + text changed)`, panelUp && after !== before && after > 0,
+      `scope=${panelUp} page text ${before} -> ${after} chars`);
   }
-  await page.keyboard.press("Escape").catch(() => {});
+  const lastScope = await page.locator("[data-pad-scope]").first().isVisible().catch(() => false);
+  if (lastScope) await page.keyboard.press("Escape").catch(() => {});
   await page.waitForTimeout(400);
 
   // Playtest-12 context-loss guard, rendered: force the loss on the
@@ -400,6 +417,7 @@ try {
   // reload, Continue, and screenshot it for Gabriel's eye. The
   // screenshot step is note-level (save-shape drift must not fail
   // the whole rendered verdict); the no-_alt request check is hard.
+  const reqBeforeOutfit = reqUrls.length;
   try {
     const seeded = await page.evaluate(() => {
       let touched = 0;
@@ -427,12 +445,24 @@ try {
     await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => {});
     await page.getByRole("button", { name: "Press start" }).click({ timeout: 30000 }).catch(() => {});
     await page.getByRole("button", { name: /Continue/ }).first().click({ timeout: 15000 }).catch(() => {});
-    await page.waitForTimeout(7000);
+    // Playtest-17: reaching the theater is a hard check, not a
+    // note — a screenshot of the title screen used to pass as
+    // outfit evidence. Wait for theater/Riley text after Continue.
+    const theaterUp = await page.waitForFunction(
+      () => /theater|Riley/i.test(document.body.innerText) && !document.body.innerText.includes("Press start"),
+      null,
+      { timeout: 30000 },
+    ).then(() => true).catch(() => false);
+    await page.waitForTimeout(4000);
     await shot("12-outfit-theater.png");
     const outfitText = await page.evaluate(() => document.body.innerText.slice(0, 160)).catch(() => "");
-    note(`outfit theater screenshot: seeded ${seeded} save record(s), text "${outfitText.replace(/\s+/g, " ").slice(0, 100)}"`);
+    const glbAfter = reqUrls.slice(reqBeforeOutfit).filter((u) => u.includes(".glb")).length;
+    check("outfit theater reached (seeded save, canon model loads)",
+      seeded > 0 && theaterUp && glbAfter > 0,
+      `seeded ${seeded}, theater=${theaterUp}, glbAfterReload=${glbAfter}, text "${outfitText.replace(/\s+/g, " ").slice(0, 80)}"`);
   } catch (e) {
-    note(`outfit theater screenshot UNVERIFIED this run: ${String(e).split("\n")[0].slice(0, 160)}`);
+    check("outfit theater reached (seeded save, canon model loads)", false,
+      String(e).split("\n")[0].slice(0, 160));
   }
   check("no pre-canon date-outfit (*_alt.glb) requested",
     !reqUrls.some((u) => u.includes("_alt.glb")),
@@ -451,6 +481,9 @@ try {
   }
   if (serverLog) note(`server log tail: ${serverLog.slice(-300).replace(/\s+/g, " ")}`);
 } finally {
+  // Close the recording context first so the walkthrough .webm
+  // flushes even on the failure path (was success-path only).
+  await page?.__wcdContext?.close().catch(() => {});
   await browser?.close().catch(() => {});
   child?.kill("SIGTERM");
 }
@@ -464,7 +497,7 @@ try {
       return { file: f, bytes: buf.length, sha256: createHash("sha256").update(buf).digest("hex").slice(0, 16) };
     });
   const summary = [
-    "## WCD rendered walkthrough (playtest-16)",
+    "## WCD rendered walkthrough (playtest-17, rc64)",
     "",
     ...results.map((r) => `- ${r.ok === null ? "note" : r.ok ? "ok" : "FAIL"} - ${r.name}${r.detail ? ` (${r.detail})` : ""}`),
     "",
@@ -475,6 +508,9 @@ try {
   writeFileSync(join(SHOTS, "walkthrough-summary.md"), summary);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
   writeResult({ frames });
+  // Single summary annotation: every result line + evidence hashes
+  // in one notice, under GitHub's per-step annotation cap.
+  annotate(summary.slice(0, 6000));
 } catch { writeResult(); }
 console.log(failures ? `rendered-pass: ${failures} failure(s)` : "rendered-pass: all checks pass");
 process.exit(failures ? 1 : 0);

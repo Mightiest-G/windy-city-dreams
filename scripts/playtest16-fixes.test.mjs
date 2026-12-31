@@ -16,9 +16,9 @@ test("rendered pass screenshots a seeded theater date outfit", () => {
   assert.ok(rendered.includes("12-outfit-theater.png"));
   assert.ok(rendered.includes('v.scene = "theater"'));
   assert.ok(rendered.includes("v.flags.outfit_riley = true"));
-  assert.ok(rendered.includes("outfit theater screenshot"));
-  // note-level: save-shape drift must not fail the rendered verdict
-  assert.ok(rendered.includes("outfit theater screenshot UNVERIFIED this run"));
+  assert.ok(rendered.includes("outfit theater reached"));
+  // playtest-17: theater reach is a hard check, not note-level
+  assert.ok(rendered.includes('check("outfit theater reached (seeded save, canon model loads)"'));
 });
 
 test("no pre-canon *_alt.glb may be requested; DATE_ALT stays disabled", () => {

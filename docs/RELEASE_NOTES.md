@@ -15,7 +15,21 @@ note-level so save-shape drift cannot fail the verdict), and
 hard-checks that no *_alt.glb is ever requested. Approvals/
 Bronzeville guard/WCD-2780/parks unchanged; bungalow-vs-
 greystone still Gabriel's call, untouched.
-Suite scripts/playtest16-fixes.test.mjs.
+Suite scripts/playtest16-fixes.test.mjs. Playtest-17 audit of
+that CI run (rendered job failed: panel phone 301 -> 301 chars,
+dialogue UNVERIFIED, outfit/video lines never surfaced): the
+rendered script pressed Escape before the first panel, but Esc
+in play opens Pause and panel binds need play mode, so the phone
+panel could never open when dialogue had not; per-line CI
+annotations hit GitHub's per-step cap (~10) hiding later
+evidence; the outfit screenshot was note-level even if it showed
+the title. Fixed in scripts/rendered-pass.mjs only (Escape only
+with a scope open + panel-scope assertion with key retry, one
+summary annotation with all lines + frame/video hashes, outfit
+theater reach + GLB-after-reload hard check, video context
+closed on failure too). Tag stays rc64-playtest16; holds and
+bungalow/greystone untouched. Suite
+scripts/playtest17-fixes.test.mjs.
 
 Previous rc63-playtest15 (playtest-15 fix-all):
 

@@ -15,8 +15,10 @@ const rendered = read("scripts/rendered-pass.mjs");
 const sw = read("public/sw.js");
 
 test("rendered notes annotate like checks (evidence visible outside auth-gated logs)", () => {
-  const noteFn = rendered.slice(rendered.indexOf("const note ="), rendered.indexOf("const writeResult"));
-  assert.ok(noteFn.includes("annotate(line)"), "note() must emit a CI annotation");
+  // Playtest-17: per-line annotations hit GitHub's per-step cap
+  // (~10) and hid later evidence; notes/checks now ride one
+  // summary annotation emitted at the end.
+  assert.ok(rendered.includes("annotate(summary.slice(0, 6000))"));
   assert.ok(rendered.includes("::notice title=rendered::"));
 });
 
