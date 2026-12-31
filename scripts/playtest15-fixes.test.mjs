@@ -69,10 +69,10 @@ test("rendered pass verifies shell failure + booted flag, keeps prior evidence",
   assert.ok(rendered.includes("context-loss banner shows"));
 });
 
-test("build tag rc63-playtest15; holds unchanged, bungalow untouched", () => {
-  assert.match(read("src/game/build.ts"), /rc63-playtest15/);
-  assert.ok(read("README.md").includes("Build tag: `rc63-playtest15`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc63-playtest15`/);
+test("build tag rc64-playtest16; holds unchanged, bungalow untouched", () => {
+  assert.match(read("src/game/build.ts"), /rc64-playtest16/);
+  assert.ok(read("README.md").includes("Build tag: `rc64-playtest16`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc64-playtest16`/);
   assert.ok(read("src/game/storefront-assets.ts").includes("PARKS_SAMPLE_ON = false"));
   assert.ok(rendered.includes("no 2780"));
 });

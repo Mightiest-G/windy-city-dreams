@@ -1,10 +1,23 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc63-playtest15`. Full per-batch history,
+Current build tag: `rc64-playtest16`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
 
-## rc63-playtest15 (playtest-15 fix-all)
+## rc64-playtest16 (playtest-16 outfit evidence)
+
+Rendered outfit evidence. Date outfits (*_alt.glb) are still
+pre-canon and DATE_ALT stays disabled, so the canon base model
+must show in a date scene. The rendered pass now seeds the
+existing save into the theater with outfit_riley set, reloads,
+Continues, and screenshots it (12-outfit-theater.png,
+note-level so save-shape drift cannot fail the verdict), and
+hard-checks that no *_alt.glb is ever requested. Approvals/
+Bronzeville guard/WCD-2780/parks unchanged; bungalow-vs-
+greystone still Gabriel's call, untouched.
+Suite scripts/playtest16-fixes.test.mjs.
+
+Previous rc63-playtest15 (playtest-15 fix-all):
 
 Shell JS failure hardening. If the entry JS chunk failed (stale
 cached HTML after a deploy, dropped connection), the SSR title

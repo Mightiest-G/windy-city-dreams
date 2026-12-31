@@ -16,8 +16,8 @@ const RC = await import("./release-check.mjs");
 const root = new URL("../", import.meta.url).pathname;
 const read = (p) => readFileSync(join(root, p), "utf8");
 
-test("build tag is rc63-playtest15", () => {
-  assert.equal(BUILD_TAG, "rc63-playtest15");
+test("build tag is rc64-playtest16", () => {
+  assert.equal(BUILD_TAG, "rc64-playtest16");
 });
 
 test("WCD-2780 held: slot url/sha256 null, absent from catalogue and parks sample", () => {

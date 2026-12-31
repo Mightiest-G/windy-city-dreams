@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Rendered play pass (playtest-15: shell-failure check — entry JS
+ * Rendered play pass (playtest-16: outfit evidence — seeded theater date screenshot, no *_alt.glb requested; playtest-15 shell-failure check — entry JS
  * chunks blocked, the watchdog fallback must show with Reload;
  * booted flag asserted on the healthy flow. Playtest-14: notes annotate too, dialogue check
  * verifies the dialogue card actually opens instead of asserting true,
@@ -393,6 +393,51 @@ try {
       String(e).split("\n")[0].slice(0, 160));
   }
 
+  // Playtest-16 outfit evidence: date outfits (*_alt.glb) are still
+  // pre-canon and DATE_ALT is disabled, so the canon base model must
+  // show in a date scene and no *_alt.glb may ever be requested.
+  // Seed the existing save into the theater with outfit_riley set,
+  // reload, Continue, and screenshot it for Gabriel's eye. The
+  // screenshot step is note-level (save-shape drift must not fail
+  // the whole rendered verdict); the no-_alt request check is hard.
+  try {
+    const seeded = await page.evaluate(() => {
+      let touched = 0;
+      const walk = (v) => {
+        if (!v || typeof v !== "object") return;
+        if (typeof v.scene === "string" && v.flags && typeof v.flags === "object") {
+          v.scene = "theater";
+          v.flags.outfit_riley = true;
+          touched += 1;
+        }
+        for (const x of Object.values(v)) walk(x);
+      };
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith("wcd-")) continue;
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k));
+          const before = touched;
+          walk(parsed);
+          if (touched > before) localStorage.setItem(k, JSON.stringify(parsed));
+        } catch { /* non-JSON record: leave it */ }
+      }
+      return touched;
+    }).catch(() => 0);
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => {});
+    await page.getByRole("button", { name: "Press start" }).click({ timeout: 30000 }).catch(() => {});
+    await page.getByRole("button", { name: /Continue/ }).first().click({ timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(7000);
+    await shot("12-outfit-theater.png");
+    const outfitText = await page.evaluate(() => document.body.innerText.slice(0, 160)).catch(() => "");
+    note(`outfit theater screenshot: seeded ${seeded} save record(s), text "${outfitText.replace(/\s+/g, " ").slice(0, 100)}"`);
+  } catch (e) {
+    note(`outfit theater screenshot UNVERIFIED this run: ${String(e).split("\n")[0].slice(0, 160)}`);
+  }
+  check("no pre-canon date-outfit (*_alt.glb) requested",
+    !reqUrls.some((u) => u.includes("_alt.glb")),
+    reqUrls.filter((u) => u.includes("_alt.glb")).slice(0, 2).join("; "));
+
   await page.__wcdContext?.close().catch(() => {});
   await browser.close();
   browser = null;
@@ -419,7 +464,7 @@ try {
       return { file: f, bytes: buf.length, sha256: createHash("sha256").update(buf).digest("hex").slice(0, 16) };
     });
   const summary = [
-    "## WCD rendered walkthrough (playtest-15)",
+    "## WCD rendered walkthrough (playtest-16)",
     "",
     ...results.map((r) => `- ${r.ok === null ? "note" : r.ok ? "ok" : "FAIL"} - ${r.name}${r.detail ? ` (${r.detail})` : ""}`),
     "",
