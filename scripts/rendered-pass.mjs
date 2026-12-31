@@ -231,6 +231,17 @@ try {
   const titleUp = await page.getByText("Press start").first()
     .waitFor({ state: "visible", timeout: 60000 }).then(() => true).catch(() => false);
   check("Title loads", titleUp, `${Date.now() - t0}ms`);
+  // Playtest-19 (Gabriel loop r19): the title build tag is the
+  // version surface — assert the RENDERED tag matches src/game/
+  // build.ts, so a stale live deploy (or stale CI artifact) fails
+  // here instead of passing on a screenshot nobody reads. When
+  // WCD_RENDERED_URL points at live, this proves live == this tag.
+  const expectedTag = readFileSync(join(ROOT, "src/game/build.ts"), "utf8")
+    .match(/BUILD_TAG = "([^"]+)"/)?.[1] ?? "";
+  const titleText = await page.evaluate(() => document.body.innerText).catch(() => "");
+  const shownTag = titleText.match(/build (rc\S+)/)?.[1] ?? "";
+  check("title build tag matches build.ts", shownTag === expectedTag && expectedTag !== "",
+    `shown=${shownTag || "none"} expected=${expectedTag || "unread"}`);
   const booted = await page.evaluate(() => window.__wcdBooted === true).catch(() => false);
   check("shell watchdog booted flag set", booted);
   await shot("01-title.png");
