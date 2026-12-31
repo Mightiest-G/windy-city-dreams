@@ -118,11 +118,11 @@ test("save/load panel scrolls itself and its confirm into view", () => {
   assert.match(overlay, /confirmRef\.current\?\.scrollIntoView/);
 });
 
-test("build tag rc62-playtest14", async () => {
+test("build tag rc63-playtest15", async () => {
   const { BUILD_TAG } = await import("../src/game/build.ts");
-  assert.equal(BUILD_TAG, "rc62-playtest14");
-  assert.ok(read("README.md").includes("Build tag: `rc62-playtest14`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc62-playtest14`/);
+  assert.equal(BUILD_TAG, "rc63-playtest15");
+  assert.ok(read("README.md").includes("Build tag: `rc63-playtest15`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc63-playtest15`/);
 });
 
 test("approvals constants unchanged: transport, gifts, thresholds, 2780/parks", async () => {

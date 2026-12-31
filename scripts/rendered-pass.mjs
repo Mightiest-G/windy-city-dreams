@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /**
- * Rendered play pass (playtest-14: notes annotate too, dialogue check
+ * Rendered play pass (playtest-15: shell-failure check — entry JS
+ * chunks blocked, the watchdog fallback must show with Reload;
+ * booted flag asserted on the healthy flow. Playtest-14: notes annotate too, dialogue check
  * verifies the dialogue card actually opens instead of asserting true,
  * canvas size/context state is checked, panel keys report text change;
  * playtest-13 hardening of the playtest-12 CI job,
@@ -45,7 +47,8 @@
  * server (e.g. point it at the live site).
  */
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -191,12 +194,20 @@ try {
   }
   check("WebGL context (probe)", Boolean(glRenderer), `${glSet}: ${glRenderer}`);
 
-  page = await browser.newPage({
+  // Round-15 walkthrough evidence: record the whole flow to video
+  // (title->spawn/basement->walk/dialogue/panels->context-loss).
+  // Video + screenshots ride the existing CI artifact; if Actions
+  // storage is blocked, the job summary + frame hashes below are
+  // the fallback evidence route (no new secrets, no spend).
+  const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,
     isMobile: true,
     hasTouch: true,
+    recordVideo: { dir: SHOTS, size: { width: 390, height: 844 } },
   });
+  page = await context.newPage();
+  page.__wcdContext = context;
   page.setDefaultTimeout(30000);
   const errors = [];
   const badNet = [];
@@ -218,6 +229,8 @@ try {
   const titleUp = await page.getByText("Press start").first()
     .waitFor({ state: "visible", timeout: 60000 }).then(() => true).catch(() => false);
   check("Title loads", titleUp, `${Date.now() - t0}ms`);
+  const booted = await page.evaluate(() => window.__wcdBooted === true).catch(() => false);
+  check("shell watchdog booted flag set", booted);
   await shot("01-title.png");
   if (!titleUp) throw new Error("title never showed Press start");
 
@@ -296,7 +309,8 @@ try {
     await page.waitForTimeout(900);
     await shot(`07-${name}.png`);
     const after = await page.evaluate(() => document.body.innerText.length).catch(() => -1);
-    note(`panel ${name} (${key}): page text ${before} -> ${after} chars${after !== before ? " (changed)" : " (UNCHANGED — panel may not have opened)"}`);
+    check(`panel ${name} visible (text changed)`, after !== before && after > 0,
+      `page text ${before} -> ${after} chars`);
   }
   await page.keyboard.press("Escape").catch(() => {});
   await page.waitForTimeout(400);
@@ -358,6 +372,28 @@ try {
     note(`Bronzeville staging UNVERIFIED this run: ${String(e).split("\n")[0].slice(0, 160)}`);
   }
 
+  // Playtest-15 shell failure: block every app JS chunk, the SSR
+  // title shell must not sit silent — the watchdog fallback shows
+  // with a Reload exit (truthful message, saves untouched).
+  try {
+    const shell = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await shell.route("**/assets/*.js", (r) => r.abort());
+    await shell.goto(`${base}/?shellwatch=700`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    const fbUp = await shell.locator("#wcd-shell-fallback").first()
+      .waitFor({ state: "visible", timeout: 10000 }).then(() => true).catch(() => false);
+    const fbText = await shell.evaluate(() =>
+      document.getElementById("wcd-shell-fallback")?.innerText ?? "").catch(() => "");
+    await shell.screenshot({ path: join(SHOTS, "11-shell-fallback.png") }).catch(() => {});
+    check("shell JS failure shows fallback with reload",
+      fbUp && fbText.includes("did not finish loading") && fbText.includes("Reload the game"),
+      fbText.replace(/\s+/g, " ").slice(0, 120));
+    await shell.close().catch(() => {});
+  } catch (e) {
+    check("shell JS failure shows fallback with reload", false,
+      String(e).split("\n")[0].slice(0, 160));
+  }
+
+  await page.__wcdContext?.close().catch(() => {});
   await browser.close();
   browser = null;
 } catch (e) {
@@ -373,6 +409,27 @@ try {
   await browser?.close().catch(() => {});
   child?.kill("SIGTERM");
 }
-writeResult();
+// Evidence manifest: frame hashes + video file, written to
+// result.json, a walkthrough summary file, and the GitHub job
+// summary when present (storage-blocked fallback route).
+try {
+  const frames = readdirSync(SHOTS).filter((f) => f.endsWith(".png") || f.endsWith(".webm")).sort()
+    .map((f) => {
+      const buf = readFileSync(join(SHOTS, f));
+      return { file: f, bytes: buf.length, sha256: createHash("sha256").update(buf).digest("hex").slice(0, 16) };
+    });
+  const summary = [
+    "## WCD rendered walkthrough (playtest-15)",
+    "",
+    ...results.map((r) => `- ${r.ok === null ? "note" : r.ok ? "ok" : "FAIL"} - ${r.name}${r.detail ? ` (${r.detail})` : ""}`),
+    "",
+    "### Evidence frames/video (sha256[:16])",
+    ...frames.map((f) => `- ${f.file} ${f.bytes}B ${f.sha256}`),
+    "",
+  ].join("\n");
+  writeFileSync(join(SHOTS, "walkthrough-summary.md"), summary);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+  writeResult({ frames });
+} catch { writeResult(); }
 console.log(failures ? `rendered-pass: ${failures} failure(s)` : "rendered-pass: all checks pass");
 process.exit(failures ? 1 : 0);

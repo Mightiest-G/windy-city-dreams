@@ -5,6 +5,18 @@ import appCss from "../styles.css?url";
 
 const APP_NAME = "Windy City Dreams";
 
+// Playtest-15 shell watchdog: if the entry JS chunk fails (stale
+// cached HTML pointing at a deleted hashed chunk after a deploy,
+// dropped connection, blocked script), the SSR title card used to
+// sit forever with no message and no way out. This inline script
+// needs no app chunk: after a grace period (default 15s, slow
+// networks included; ?shellwatch=<ms> overrides for tests) it
+// reveals the fallback below unless the game has marked itself
+// booted (window.__wcdBooted, set by GameApp on mount, which also
+// hides the fallback if it booted late). CSP already allows
+// inline script for TanStack hydration.
+const SHELL_WATCHDOG = `(function(){var ms=15000;try{var q=new URLSearchParams(location.search).get("shellwatch");if(q){var n=parseInt(q,10);if(n>=300&&n<=60000)ms=n;}}catch(e){}setTimeout(function(){if(window.__wcdBooted)return;var el=document.getElementById("wcd-shell-fallback");if(el){el.style.display="block";var b=document.getElementById("wcd-shell-reload");if(b){b.addEventListener("click",function(){location.reload();});}}},ms);})();`;
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -70,6 +82,58 @@ export const Route = createRootRoute({
             </p>
           </main>
         </noscript>
+        {/* Playtest-15: shell-failure fallback, revealed only by the
+            watchdog script below if the app never boots. Inline
+            styles on purpose: it must read correctly even if the
+            stylesheet chunk failed too. */}
+        <div
+          id="wcd-shell-fallback"
+          role="alert"
+          style={{
+            display: "none",
+            position: "fixed",
+            inset: 0,
+            zIndex: 60,
+            background: "#141820",
+            color: "#f2ead8",
+            fontFamily: "system-ui, sans-serif",
+            textAlign: "center",
+            padding: "18vh 24px 24px",
+          }}
+        >
+          <h1 style={{ fontSize: 28, margin: "0 0 12px" }}>Windy City Dreams</h1>
+          <p style={{ maxWidth: 480, margin: "0 auto 10px", lineHeight: 1.5 }}>
+            The game files did not finish loading, so the city cannot start yet. Your saves are
+            kept in this browser and were not touched.
+          </p>
+          <p style={{ maxWidth: 480, margin: "0 auto 20px", lineHeight: 1.5 }}>
+            Check your connection, then reload. If it keeps failing, a new version may have just
+            been published — reloading picks it up.
+          </p>
+          <button
+            id="wcd-shell-reload"
+            type="button"
+            style={{
+              minHeight: 48,
+              padding: "12px 32px",
+              borderRadius: 999,
+              border: 0,
+              background: "#e8a33d",
+              color: "#141820",
+              fontSize: 17,
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            Reload the game
+          </button>
+          <p style={{ marginTop: 18 }}>
+            <a href="/?text=1" style={{ color: "#e8a33d" }}>
+              Try text / screen-reader mode (no 3D graphics)
+            </a>
+          </p>
+        </div>
+        <script dangerouslySetInnerHTML={{ __html: SHELL_WATCHDOG }} />
         <PreviewHostBridge />
         <AuthProvider>
           <Outlet />

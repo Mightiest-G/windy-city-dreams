@@ -1,10 +1,31 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc62-playtest14`. Full per-batch history,
+Current build tag: `rc63-playtest15`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
 
-## rc62-playtest14 (playtest-14 fix-all)
+## rc63-playtest15 (playtest-15 fix-all)
+
+Shell JS failure hardening. If the entry JS chunk failed (stale
+cached HTML after a deploy, dropped connection), the SSR title
+card sat forever with no message and no exit; a failed GameApp
+chunk threw to the router's generic error page; and React.lazy
+caches rejected imports, so the in-game boundary's Retry
+re-threw the same chunk failure instantly. Now: an inline
+watchdog in __root.tsx (no app chunk needed) reveals a truthful
+fallback after 15s unless GameApp marked itself booted (saves
+untouched, Reload, text/screen-reader mode link); the GameApp
+chunk gets a boundary whose Retry builds a fresh lazy import,
+same for the 3D canvas chunk; the router error page gains
+Reload/text-mode exits. Rendered pass blocks app JS chunks and
+asserts the fallback shows (11-shell-fallback.png), asserts the
+booted flag on the healthy flow, and keeps the round-14
+canvas/dialogue/panels/Bronzeville/context-loss evidence.
+Approvals/Bronzeville guard/WCD-2780/parks unchanged;
+bungalow-vs-greystone still Gabriel's call, untouched.
+Suite scripts/playtest15-fixes.test.mjs.
+
+Previous rc62-playtest14 (playtest-14 fix-all):
 
 Playtest-14 fix-all: rendered evidence honesty + SW comment
 accuracy. The playtest-13 CI rendered job PASSED on the live

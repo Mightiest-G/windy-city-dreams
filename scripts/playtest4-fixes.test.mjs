@@ -120,7 +120,7 @@ test("camera occlusion sweep: city boom clears building boxes", () => {
 
 test("mobile split: lazy canvas, peds warm only in city, overlay has no drei", () => {
   const app = read("src/game/GameApp.tsx");
-  assert.match(app, /lazy\(\(\) => import\("\.\/world-canvas"\)\)/);
+  assert.match(app, /lazy\(loadWorldCanvas\)/); // playtest-15 fresh-lazy retry
   assert.doesNotMatch(app, /from "@react-three\/fiber"/);
   assert.doesNotMatch(read("src/game/overlay.tsx"), /@react-three\/drei/);
   const world = read("src/game/world.tsx");

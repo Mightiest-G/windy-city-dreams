@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from "react";
+import { Component, Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from "react";
 import { attachInput, setProbeKeys, sim } from "./input";
 import { Overlay } from "./overlay";
 import { useGame } from "./store";
@@ -7,7 +7,10 @@ import { downloadSaveExport } from "./save-slots";
 
 // Playtest-4: three.js/world in a lazy chunk (world-canvas.tsx), mounted after
 // first paint so the title is interactive before the 3D code arrives.
-const WorldCanvas = lazy(() => import("./world-canvas"));
+// Playtest-15: the lazy component is built per attempt inside
+// GameApp — React.lazy caches a rejected import, so the boundary's
+// Retry used to re-throw the same chunk failure forever.
+const loadWorldCanvas = () => import("./world-canvas");
 
 /**
  * Whole-UI error boundary (playtest-4). Any render crash anywhere — canvas,
@@ -16,7 +19,10 @@ const WorldCanvas = lazy(() => import("./world-canvas"));
  * save file), instead of a dead message. The save itself lives in
  * localStorage slots, untouched by a render crash.
  */
-class Boundary extends Component<{ children: ReactNode }, { message: string | null; note: string | null }> {
+class Boundary extends Component<
+  { children: ReactNode; onRetry?: () => void },
+  { message: string | null; note: string | null }
+> {
   state = { message: null as string | null, note: null as string | null };
   static getDerivedStateFromError(error: Error) {
     return { message: error.message || "The city failed to draw." };
@@ -41,7 +47,7 @@ class Boundary extends Component<{ children: ReactNode }, { message: string | nu
                 type="button"
                 autoFocus
                 className="min-h-11 rounded-pill bg-amber px-5 font-medium text-ink"
-                onClick={() => this.setState({ message: null, note: null })}
+                onClick={() => { this.setState({ message: null, note: null }); this.props.onRetry?.(); }}
               >
                 Retry
               </button>
@@ -127,6 +133,8 @@ function registerServiceWorker() {
 
 export function GameApp() {
   const [canvasOn, setCanvasOn] = useState(false);
+  const [canvasAttempt, setCanvasAttempt] = useState(0);
+  const WorldCanvas = useMemo(() => lazy(loadWorldCanvas), [canvasAttempt]);
   // Playtest-12: WebGL context loss (GPU reset / long background)
   // shows a banner with exits instead of a frozen black canvas.
   const [contextLost, setContextLost] = useState(false);
@@ -142,6 +150,12 @@ export function GameApp() {
   }, []);
   const webgl = webglSupported();
   useEffect(() => {
+    // Playtest-15 shell watchdog (__root.tsx): the game booted, so
+    // the fallback must never appear — and hide it if a slow load
+    // already revealed it before this chunk arrived.
+    (window as unknown as { __wcdBooted?: boolean }).__wcdBooted = true;
+    const fb = document.getElementById("wcd-shell-fallback");
+    if (fb) fb.style.display = "none";
     const detach = attachInput();
     if (import.meta.env.DEV) {
       window.__controlsTest = {
@@ -165,7 +179,7 @@ export function GameApp() {
   }, []);
 
   return (
-    <Boundary>
+    <Boundary onRetry={() => setCanvasAttempt((a) => a + 1)}>
       <div className={`game-root relative h-dvh w-full overflow-hidden bg-ink font-sans text-paper ${webgl ? "" : "flex flex-col"}`}>
         {contextLost && (
           <div

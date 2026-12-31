@@ -63,7 +63,7 @@ test("round-12 regression: context-loss guard still wired", () => {
 
 test("round-12 regression: GameApp lazy after title shell", () => {
   const route = read("src/routes/index.tsx");
-  assert.ok(route.includes("lazy(() =>"));
+  assert.ok(route.includes("lazy(loadGameApp)")); // playtest-15 fresh-lazy
   assert.ok(route.includes('import("@/game/GameApp")'));
   assert.ok(route.includes("Loading the city"));
 });

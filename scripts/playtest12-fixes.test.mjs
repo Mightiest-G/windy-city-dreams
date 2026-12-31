@@ -74,10 +74,11 @@ test("context loss: canvas guard + banner with reload/text exits", () => {
 
 test("JS lazy load: GameApp split after title shell, canvas still lazy", () => {
   const index = read("src/routes/index.tsx");
-  assert.match(index, /lazy\(\(\) =>\s*\n?\s*import\("@\/game\/GameApp"\)/);
+  assert.match(index, /lazy\(loadGameApp\)/); // playtest-15 fresh-lazy retry, still split
+  assert.match(index, /import\("@\/game\/GameApp"\)/);
   assert.doesNotMatch(index, /^import \{ GameApp \}/m);
   assert.match(index, /Loading the city/);
-  assert.match(read("src/game/GameApp.tsx"), /lazy\(\(\) => import\("\.\/world-canvas"\)\)/);
+  assert.match(read("src/game/GameApp.tsx"), /lazy\(loadWorldCanvas\)/);
 });
 
 test("fonts: latin subsets preloaded, latin-ext on demand", () => {
@@ -100,7 +101,7 @@ test("CI rendered pass job exists (SwiftShader, screenshots artifact)", () => {
 
 test("approvals/Bronzeville/2780/parks unchanged", () => {
   const all = read("src/game/content.ts") + read("src/game/logic.ts");
-  assert.match(read("src/game/build.ts"), /rc62-playtest14/);
+  assert.match(read("src/game/build.ts"), /rc63-playtest15/);
   // Held items stay held: parks sample off, 2780 not wired as a model.
   const src = read("src/game/city.ts") + read("src/game/assets.ts") + all;
   assert.doesNotMatch(src, /PARKS_SAMPLE_ON\s*=\s*true/);

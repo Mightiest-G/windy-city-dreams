@@ -28,11 +28,11 @@ test("dialogue check verifies the real dialogue card, never asserts true", () =>
   assert.ok(read("src/game/overlay.tsx").includes('data-pad-scope="dialogue"'));
 });
 
-test("canvas check asserts size and live context, panels report text change", () => {
+test("canvas check asserts size and live context, panels assert visible", () => {
   assert.ok(rendered.includes("canvasInfo.w > 0"));
   assert.ok(rendered.includes("canvasInfo.lost === false"));
-  assert.ok(rendered.includes("panel ${name}"));
-  assert.ok(rendered.includes("UNCHANGED"));
+  // Playtest-15: panel note upgraded to a real visible-panel check.
+  assert.ok(rendered.includes("check(`panel ${name} visible"));
 });
 
 test("SW header truthful: activate deletes only wcd-* caches", () => {
@@ -62,10 +62,10 @@ test("date outfits still pending canon rebuild; flags kept, alt disabled", () =>
   assert.ok(read("src/game/store.ts").includes("flags.outfit_riley = true"));
 });
 
-test("build tag rc62-playtest14; approvals / Bronzeville guard / 2780 / parks unchanged", () => {
-  assert.match(read("src/game/build.ts"), /rc62-playtest14/);
-  assert.ok(read("README.md").includes("Build tag: `rc62-playtest14`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc62-playtest14`/);
+test("build tag rc63-playtest15; approvals / Bronzeville guard / 2780 / parks unchanged", () => {
+  assert.match(read("src/game/build.ts"), /rc63-playtest15/);
+  assert.ok(read("README.md").includes("Build tag: `rc63-playtest15`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc63-playtest15`/);
   assert.ok(read("src/game/storefront-assets.ts").includes("PARKS_SAMPLE_ON = false"));
   assert.ok(rendered.includes("no 2780"));
   assert.ok(rendered.includes("no Bronzeville GLB"));

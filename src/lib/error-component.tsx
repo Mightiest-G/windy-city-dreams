@@ -24,6 +24,25 @@ export function AppErrorComponent({ error }: ErrorComponentProps) {
       <p className="max-w-md text-sm break-words text-zinc-500 dark:text-zinc-400">
         {errorMessage(error)}
       </p>
+      {/* Playtest-15: a router-level error (e.g. a failed JS chunk)
+          used to be a dead message. Give the same exits as the
+          in-game boundary: reload, or text mode without 3D. */}
+      <div className="mt-2 flex flex-wrap justify-center gap-2">
+        <button
+          type="button"
+          autoFocus
+          className="min-h-11 rounded-full bg-zinc-900 px-5 font-medium text-zinc-50 dark:bg-zinc-50 dark:text-zinc-900"
+          onClick={() => window.location.reload()}
+        >
+          Reload page
+        </button>
+        <a
+          className="inline-flex min-h-11 items-center rounded-full border border-zinc-300 px-5 dark:border-zinc-700"
+          href="/?text=1"
+        >
+          Text mode (no 3D)
+        </a>
+      </div>
     </main>
   );
 }
