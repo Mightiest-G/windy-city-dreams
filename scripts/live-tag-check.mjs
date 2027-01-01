@@ -33,13 +33,17 @@ export async function liveTag(base) {
   const seen = new Set();
   const queue = chunkRefs(html);
   const found = new Set(tagsIn(html));
-  while (queue.length && seen.size < 24) {
+  // Playtest-22 record hardening: crawl every reachable chunk
+  // and collect ALL tags. The old early stop (first tag found ->
+  // no lazy enqueue) could pass a live deploy whose entry chunk
+  // was new but whose lazy GameApp chunk still carried the old
+  // tag — exactly the stale-half-deploy this check exists for.
+  while (queue.length && seen.size < 64) {
     const path = queue.shift();
     if (seen.has(path)) continue;
     seen.add(path);
     const js = await get(new URL(path, base).href).catch(() => "");
     for (const t of tagsIn(js)) found.add(t);
-    if (found.size) continue; // tag chunk found; no need to crawl on
     for (const f of lazyRefs(js)) queue.push("/assets/" + f);
   }
   return { tags: [...found], chunksChecked: seen.size };

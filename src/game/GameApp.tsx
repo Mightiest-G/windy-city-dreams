@@ -1,7 +1,7 @@
 import { Component, Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 // Playtest-21: context-loss first — its capture key gate must
 // register before any overlay keydown handler exists.
-import { useContextLost } from "./context-loss";
+import { useContextLost, useContextStalled } from "./context-loss";
 import { attachInput, setProbeKeys, sim } from "./input";
 import { Overlay } from "./overlay";
 import { useGame } from "./store";
@@ -144,18 +144,41 @@ export function GameApp() {
   // everywhere; the overlay goes inert and focus moves to the
   // banner's Reload, then back to where it was on restore.
   const contextLost = useContextLost();
+  const contextStalled = useContextStalled();
+  const [exportNote, setExportNote] = useState<string | null>(null);
   const focusBeforeLoss = useRef<HTMLElement | null>(null);
+  // Playtest-22: track focus as it happens. Reading activeElement
+  // in the loss effect raced the inert commit, which had already
+  // blurred the focused control to <body> — restore never fired.
+  useEffect(() => {
+    const onIn = (e: FocusEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && t !== document.body && !t.closest?.("[data-context-banner]")) {
+        focusBeforeLoss.current = t;
+      }
+    };
+    document.addEventListener("focusin", onIn);
+    return () => document.removeEventListener("focusin", onIn);
+  }, []);
   useEffect(() => {
     if (contextLost) {
-      const cur = document.activeElement as HTMLElement | null;
-      if (cur && cur !== document.body && !cur.closest("[data-context-banner]")) {
-        focusBeforeLoss.current = cur;
-      }
+      setExportNote(null);
       document.querySelector<HTMLElement>("[data-context-reload]")?.focus();
-    } else if (focusBeforeLoss.current) {
+    } else {
+      // Restore: the pre-loss control if it is still live, else
+      // the first live overlay control — never strand on <body>
+      // when Reload unmounts under focus.
       const prev = focusBeforeLoss.current;
       focusBeforeLoss.current = null;
-      if (document.contains(prev) && !prev.closest("[inert]")) prev.focus();
+      const usable = (n: HTMLElement | null | undefined): n is HTMLElement =>
+        !!n && document.contains(n) && !n.closest("[inert]") &&
+        !(n as HTMLButtonElement).disabled && n.getClientRects().length > 0;
+      if (usable(prev)) prev.focus();
+      else if (document.activeElement === document.body || !document.contains(document.activeElement)) {
+        const fallback = [...document.querySelectorAll<HTMLElement>("button:not([disabled]), a[href]")]
+          .find((n) => usable(n) && !n.closest("[data-context-banner]"));
+        fallback?.focus();
+      }
     }
   }, [contextLost]);
   const webgl = webglSupported();
@@ -196,15 +219,30 @@ export function GameApp() {
             className="absolute inset-x-0 top-0 z-50 bg-ink-2 px-4 py-3 text-center text-sm text-paper"
             role="alert"
             data-context-banner=""
+            onKeyDown={(e) => {
+              // Playtest-22 banner Tab trap: cycle the banner exits
+              // only; the inert overlay is skipped by Tab anyway,
+              // but focus must not wander to shell/browser stops
+              // and back with no word.
+              if (e.code !== "Tab") return;
+              const list = [...e.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled]), a[href]")]
+                .filter((n) => n.getClientRects().length > 0);
+              if (!list.length) return;
+              const i = list.indexOf(document.activeElement as HTMLElement);
+              e.preventDefault();
+              list[e.shiftKey ? (i <= 0 ? list.length - 1 : i - 1) : i === list.length - 1 || i < 0 ? 0 : i + 1].focus();
+            }}
           >
-            <p>
-              The 3D view reset (graphics context lost). Trying to restore it — controls are held
-              until it returns, and your save is kept in this browser and was not touched.
+            <p id="wcd-context-reason">
+              {contextStalled
+                ? "The 3D view reset (graphics context lost) and has not come back. Controls are held — reload the page or continue in text mode. Your save is kept in this browser and was not touched; reloading restarts from your last save."
+                : "The 3D view reset (graphics context lost). Trying to restore it — controls are held until it returns, and your save is kept in this browser and was not touched. Reloading restarts from your last save."}
             </p>
             <div className="mt-2 flex flex-wrap justify-center gap-2">
               <button
                 type="button"
                 data-context-reload=""
+                aria-describedby="wcd-context-reason"
                 className="min-h-11 rounded-pill bg-amber px-5 font-medium text-ink"
                 onClick={() => window.location.reload()}
               >
@@ -216,7 +254,25 @@ export function GameApp() {
               >
                 Continue in text mode
               </a>
+              <button
+                type="button"
+                className="min-h-11 rounded-pill border border-line px-5 text-paper"
+                onClick={() =>
+                  setExportNote(
+                    downloadSaveExport()
+                      ? "Save file downloaded. Keep it somewhere safe."
+                      : "No saves found to export.",
+                  )
+                }
+              >
+                Export saves
+              </button>
             </div>
+            {exportNote && (
+              <p className="mt-2 text-sm text-mute" role="status">
+                {exportNote}
+              </p>
+            )}
           </div>
         )}
         {webgl ? (

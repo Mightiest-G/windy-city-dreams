@@ -51,6 +51,11 @@ export default function WorldCanvas() {
             };
             window.setTimeout(tryRestore, 800);
             window.setTimeout(tryRestore, 2500);
+            // Playtest-22: after the last attempt, record the stall
+            // so the banner stops claiming it is still trying.
+            window.setTimeout(() => {
+              if (gl.getContext().isContextLost()) setContextLost(true, true);
+            }, 8000);
           });
           canvas.addEventListener("webglcontextrestored", () => {
             setContextLost(false);

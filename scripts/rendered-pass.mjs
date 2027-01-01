@@ -372,6 +372,15 @@ try {
       .waitFor({ state: "visible", timeout: 5000 }).then(() => true).catch(() => false);
     await shot("08-context-lost.png");
     check("context-loss banner shows", banner);
+    // Playtest-22: banner record — held wording + Reload focused.
+    const bannerState = await page.evaluate(() => ({
+      held: document.body.innerText.includes("controls are held") || document.body.innerText.includes("Controls are held"),
+      reloadFocused: document.activeElement?.hasAttribute("data-context-reload") ?? false,
+      exportOffered: [...document.querySelectorAll("[data-context-banner] button")].some((b) => b.textContent?.includes("Export saves")),
+    })).catch(() => ({ held: false, reloadFocused: false, exportOffered: false }));
+    check("context banner held wording + Reload focused + Export offered",
+      bannerState.held && bannerState.reloadFocused && bannerState.exportOffered,
+      JSON.stringify(bannerState));
     const cleared = await page.waitForFunction(
       () => !document.body.innerText.includes("3D view reset"),
       null,

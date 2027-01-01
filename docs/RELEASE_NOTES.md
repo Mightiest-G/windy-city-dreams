@@ -1,10 +1,10 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc66-playtest21`. Full per-batch history,
+Current build tag: `rc67-playtest22`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
 
-## rc66-playtest21 (playtest-18 load/tag/dialogue-evidence)
+## rc67-playtest22 (playtest-18 load/tag/dialogue-evidence)
 
 Load errors were cumulative for the whole session: one failed
 GLB made every later city load instantly show "Part of the city

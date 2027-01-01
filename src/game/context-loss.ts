@@ -14,15 +14,31 @@ import { useSyncExternalStore } from "react";
  * handed to Reload on loss and back on restore (GameApp).
  */
 let lost = false;
+// Playtest-22: restore-stalled is part of the shared record —
+// the banner used to say "Trying to restore it" forever after
+// the last restore attempt (2.5s) had already failed.
+let stalled = false;
 const listeners = new Set<() => void>();
 
 export function isContextLost(): boolean {
   return lost;
 }
 
-export function setContextLost(next: boolean): void {
-  if (lost === next) return;
+export function isContextStalled(): boolean {
+  return lost && stalled;
+}
+
+export function setContextLost(next: boolean, nextStalled = false): void {
+  const stall = next && nextStalled;
+  if (lost === next && stalled === stall) return;
+  const wasLost = lost;
   lost = next;
+  stalled = stall;
+  if (wasLost === next) {
+    // Stall flip only: notify banner subscribers, no lost/restored event.
+    for (const fn of listeners) fn();
+    return;
+  }
   for (const fn of listeners) fn();
   if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
     window.dispatchEvent(new CustomEvent(next ? "wcd-context-lost" : "wcd-context-restored"));
@@ -36,6 +52,10 @@ export function subscribeContextLost(fn: () => void): () => void {
 
 export function useContextLost(): boolean {
   return useSyncExternalStore(subscribeContextLost, isContextLost, () => false);
+}
+
+export function useContextStalled(): boolean {
+  return useSyncExternalStore(subscribeContextLost, isContextStalled, () => false);
 }
 
 // Capture gate: registered on first import of this module (GameApp
