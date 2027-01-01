@@ -13,6 +13,7 @@ import { useGLTF } from "@react-three/drei";
 import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import { clearPresses, consumeHeld, gridKey, held, look, sim, stick, takePress } from "./input";
+import { isContextLost } from "./context-loss";
 import { ambienceForScene, setAmbience, setMusic, tickAudio, trackForScene } from "./audio";
 import { SOFT_GL as soft } from "./perf";
 import { capTextures } from "./textures";
@@ -509,7 +510,9 @@ function Simulation() {
     // Always consume, so time spent in dialogue/menus isn't replayed as movement afterwards.
     const secs = consumeHeld(performance.now(), dt);
     // Frozen while the city's models are still loading (the loading screen covers the scene).
-    if (st.mode !== "play" || cityLoading()) {
+    // Playtest-21: also frozen while the graphics context is lost —
+    // Alex/grid/traffic/wake-disc must not move blind behind the banner.
+    if (st.mode !== "play" || cityLoading() || isContextLost()) {
       sim.speed = 0;
       clearPresses(); // a key hit during a dialogue / menu must not walk Alex later
       return;
@@ -657,7 +660,7 @@ function CameraRig() {
     };
     const onMove = (e: PointerEvent) => {
       // Drag orbits only where the wall clamp holds; dialogue is locked (fix12 #1).
-      if (!down || !orbitFree(useGame.getState().mode)) return;
+      if (!down || isContextLost() || !orbitFree(useGame.getState().mode)) return; // playtest-21
       // Full circle. The old ±1.1 rad clamp stopped the boom before you could see a face from the side.
       sim.orbit = wrapPi(sim.orbit - e.movementX * 0.01);
       sim.pitch = Math.max(-0.55, Math.min(0.85, sim.pitch + e.movementY * 0.005));
@@ -695,7 +698,7 @@ function CameraRig() {
       if (grid) {
         sim.orbit = 0;
         sim.pitch = 0;
-      } else if (orbitFree(st.mode)) {
+      } else if (orbitFree(st.mode) && !isContextLost()) { // playtest-21: Q/R/look orbit held blind
         const keys = held();
         let spin = look.x;
         if (keys.has("KeyQ")) spin -= 1;

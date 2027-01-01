@@ -8,8 +8,8 @@ import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const { BUILD_TAG } = await import("../src/game/build.ts");
 
-test("build tag still rc65-playtest18 on title + loading surfaces", () => {
-  assert.equal(BUILD_TAG, "rc65-playtest18");
+test("build tag still rc66-playtest21 on title + loading surfaces", () => {
+  assert.equal(BUILD_TAG, "rc66-playtest21");
   const overlay = read("src/game/overlay.tsx");
   assert.equal((overlay.match(/build \{BUILD_TAG\}/g) ?? []).length, 2);
 });

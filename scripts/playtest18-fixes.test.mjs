@@ -7,10 +7,10 @@ import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const { BUILD_TAG } = await import("../src/game/build.ts");
 
-test("build tag rc65-playtest18 in code, README, release notes", () => {
-  assert.equal(BUILD_TAG, "rc65-playtest18");
-  assert.ok(read("README.md").includes("Build tag: `rc65-playtest18`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc65-playtest18`/);
+test("build tag rc66-playtest21 in code, README, release notes", () => {
+  assert.equal(BUILD_TAG, "rc66-playtest21");
+  assert.ok(read("README.md").includes("Build tag: `rc66-playtest21`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc66-playtest21`/);
 });
 
 test("load errors reset per batch; error stall needs 8s no progress", () => {

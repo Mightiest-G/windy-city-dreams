@@ -1,4 +1,7 @@
-import { Component, Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Component, Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+// Playtest-21: context-loss first — its capture key gate must
+// register before any overlay keydown handler exists.
+import { useContextLost } from "./context-loss";
 import { attachInput, setProbeKeys, sim } from "./input";
 import { Overlay } from "./overlay";
 import { useGame } from "./store";
@@ -137,17 +140,24 @@ export function GameApp() {
   const WorldCanvas = useMemo(() => lazy(loadWorldCanvas), [canvasAttempt]);
   // Playtest-12: WebGL context loss (GPU reset / long background)
   // shows a banner with exits instead of a frozen black canvas.
-  const [contextLost, setContextLost] = useState(false);
+  // Playtest-21: shared flag (context-loss.ts) gates input/entry
+  // everywhere; the overlay goes inert and focus moves to the
+  // banner's Reload, then back to where it was on restore.
+  const contextLost = useContextLost();
+  const focusBeforeLoss = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    const lost = () => setContextLost(true);
-    const restored = () => setContextLost(false);
-    window.addEventListener("wcd-context-lost", lost);
-    window.addEventListener("wcd-context-restored", restored);
-    return () => {
-      window.removeEventListener("wcd-context-lost", lost);
-      window.removeEventListener("wcd-context-restored", restored);
-    };
-  }, []);
+    if (contextLost) {
+      const cur = document.activeElement as HTMLElement | null;
+      if (cur && cur !== document.body && !cur.closest("[data-context-banner]")) {
+        focusBeforeLoss.current = cur;
+      }
+      document.querySelector<HTMLElement>("[data-context-reload]")?.focus();
+    } else if (focusBeforeLoss.current) {
+      const prev = focusBeforeLoss.current;
+      focusBeforeLoss.current = null;
+      if (document.contains(prev) && !prev.closest("[inert]")) prev.focus();
+    }
+  }, [contextLost]);
   const webgl = webglSupported();
   useEffect(() => {
     // Playtest-15 shell watchdog (__root.tsx): the game booted, so
@@ -183,16 +193,18 @@ export function GameApp() {
       <div className={`game-root relative h-dvh w-full overflow-hidden bg-ink font-sans text-paper ${webgl ? "" : "flex flex-col"}`}>
         {contextLost && (
           <div
-            className="absolute inset-x-0 top-0 z-40 bg-ink-2 px-4 py-3 text-center text-sm text-paper"
+            className="absolute inset-x-0 top-0 z-50 bg-ink-2 px-4 py-3 text-center text-sm text-paper"
             role="alert"
+            data-context-banner=""
           >
             <p>
-              The 3D view reset (graphics context lost). Trying to restore it — your save is kept
-              in this browser and was not touched.
+              The 3D view reset (graphics context lost). Trying to restore it — controls are held
+              until it returns, and your save is kept in this browser and was not touched.
             </p>
             <div className="mt-2 flex flex-wrap justify-center gap-2">
               <button
                 type="button"
+                data-context-reload=""
                 className="min-h-11 rounded-pill bg-amber px-5 font-medium text-ink"
                 onClick={() => window.location.reload()}
               >
@@ -243,7 +255,12 @@ export function GameApp() {
           </div>
         )}
         {webgl ? (
-          <Overlay />
+          // Playtest-21: inert while graphics lost — title/dialogue/
+          // panels cannot be entered or advanced blind; the banner
+          // exits above stay live.
+          <div inert={contextLost} className="contents">
+            <Overlay />
+          </div>
         ) : (
           // Playtest-11: overlay gets the space BELOW the text banner,
           // so HUD/title/dialogue never slide under it.

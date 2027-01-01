@@ -21,6 +21,7 @@ import { DUNGEON_BLURB, HALL_NAME, aheadName, dreamEnemy, exitBlocked, floorOf, 
 import { CURRENCY, ELEMENT_CHART, ENEMY_BOOK, bagName, bagQty, bookFor, elementMod, gearById, packCounts } from "./dream";
 import { nearestWard, wardById } from "./city";
 import { blockInteract, look, onInteract, sim, stick } from "./input";
+import { isContextLost, useContextLost } from "./context-loss";
 import { useTouchSticks } from "./touch";
 import { webglSupported } from "./perf";
 import {
@@ -751,20 +752,21 @@ function ToastView() {
   const showToasts = useGame((s) => s.settings.gameplay.showToasts);
   const clear = useGame((s) => s.clearToast);
   const logOpen = useGame((s) => s.logOpen);
+  const contextLost = useContextLost(); // playtest-21: countdown held blind
   const [paused, setPaused] = useState(false);
   const remaining = useRef(TOAST_MS);
   useEffect(() => { remaining.current = TOAST_MS; setPaused(false); }, [toast]);
   useEffect(() => {
     // Conversation Log open pauses dialogue (L1): the toast (and the pop-up it gates) waits.
     // Hover/focus pauses the countdown too (dialogue-wheel §8); remaining time is kept.
-    if (!toast || logOpen || paused) return;
+    if (!toast || logOpen || paused || contextLost) return;
     const startedAt = performance.now();
     const t = window.setTimeout(clear, remaining.current);
     return () => {
       window.clearTimeout(t);
       remaining.current = Math.max(0, remaining.current - (performance.now() - startedAt));
     };
-  }, [toast, clear, logOpen, paused]);
+  }, [toast, clear, logOpen, paused, contextLost]);
   if (!toast || !showToasts) return null;
   const rim = toast.tone === "up" ? "border-good" : toast.tone === "down" ? "border-dashed border-brick-hi" : "border-line-strong";
   const Icon = toast.tone === "up" ? TrendingUp : toast.tone === "down" ? TrendingDown : Minus;
@@ -2050,13 +2052,14 @@ function DreamBar() {
   }, [pressNo]);
   useEffect(() => { if (phaseSpeed === "instant") setPhaseInputLocked(false); }, [phaseSpeed, setPhaseInputLocked]);
   useEffect(() => () => setPhaseInputLocked(false), [setPhaseInputLocked]);
+  const contextLost = useContextLost(); // playtest-21: enemy-phase pacing held blind
   useEffect(() => {
     if (!phaseDone && pressLines.length >= 2 && phaseShown >= pressLines.length) setPhaseInputLocked(false);
-    if (phaseDone || phaseShown >= pressLines.length) return;
+    if (phaseDone || phaseShown >= pressLines.length || contextLost) return;
     const id = window.setTimeout(() => setPhaseShown((n) => n + 1), phaseStepMs(phaseSpeed, phaseFast, reduceMotion));
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phaseShown, phaseDone, phaseFast, phaseSpeed, reduceMotion, pressNo]);
+  }, [phaseShown, phaseDone, phaseFast, phaseSpeed, reduceMotion, pressNo, contextLost]);
   useEffect(() => {
     if (phaseDone) return;
     const onKey = (e: KeyboardEvent) => {
@@ -2777,6 +2780,7 @@ export function Overlay() {
 
   useEffect(() => {
     const id = window.setInterval(() => {
+      if (isContextLost()) return; // playtest-21: no prompt/collector updates blind
       const st = useGame.getState();
       const next =
         st.mode === "play" ? (nearest(st.save.scene, st.save, sim.x, sim.z)?.label ?? null) : null;
@@ -2866,6 +2870,13 @@ export function Overlay() {
       const pad = navigator.getGamepads?.().find((p) => p?.connected);
       if (!pad) {
         prev = [];
+        return;
+      }
+      // Playtest-21: pad nav held while graphics lost; keep prev
+      // current so a button held through the loss does not edge-fire
+      // as a fresh press on restore.
+      if (isContextLost()) {
+        prev = pad.buttons.map((b) => b.pressed);
         return;
       }
       const st = useGame.getState();

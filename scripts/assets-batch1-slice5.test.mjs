@@ -13,10 +13,10 @@ const B2 = await import("./bundle2-dry-run.mjs");
 const root = new URL("../", import.meta.url).pathname;
 const read = (p) => readFileSync(join(root, p), "utf8");
 
-test("build tag is rc65-playtest18", () => {
-  assert.equal(BUILD_TAG, "rc65-playtest18");
-  assert.ok(read("README.md").includes("Build tag: `rc65-playtest18`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc65-playtest18`/);
+test("build tag is rc66-playtest21", () => {
+  assert.equal(BUILD_TAG, "rc66-playtest21");
+  assert.ok(read("README.md").includes("Build tag: `rc66-playtest21`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc66-playtest21`/);
 });
 
 test("WCD-2780 held, parks OFF, parks 2928-2940 in catalogue", () => {

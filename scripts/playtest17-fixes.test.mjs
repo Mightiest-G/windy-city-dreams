@@ -2,7 +2,7 @@
 // playtest-16 rc64 CI run. Rendered job FAILED: panel phone text
 // 301 -> 301, dialogue UNVERIFIED, and no outfit/video lines ever
 // surfaced. Causes fixed in scripts/rendered-pass.mjs only; build
-// tag stays rc65-playtest18, holds/bungalow untouched.
+// tag stays rc66-playtest21, holds/bungalow untouched.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -31,7 +31,7 @@ test("outfit theater reach is a hard check; no *_alt.glb; video flushes on failu
 });
 
 test("rc65 tag (was rc64 kept in playtest-17); Bronzeville/2780/parks holds; bungalow untouched", () => {
-  assert.match(read("src/game/build.ts"), /rc65-playtest18/);
+  assert.match(read("src/game/build.ts"), /rc66-playtest21/);
   assert.ok(read("src/game/storefront-assets.ts").includes("PARKS_SAMPLE_ON = false"));
   assert.ok(rendered.includes("no 2780"));
   assert.ok(rendered.includes("no Bronzeville GLB"));

@@ -1,4 +1,5 @@
 import { Canvas } from "@react-three/fiber";
+import { setContextLost } from "./context-loss";
 import { SOFT_GL } from "./perf";
 import { Experience } from "./world";
 
@@ -42,7 +43,7 @@ export default function WorldCanvas() {
           const loseExt = gl.getContext().getExtension("WEBGL_lose_context");
           canvas.addEventListener("webglcontextlost", (e) => {
             e.preventDefault();
-            window.dispatchEvent(new CustomEvent("wcd-context-lost"));
+            setContextLost(true); // playtest-21: shared gate flag (+ event for listeners)
             const tryRestore = () => {
               if (!gl.getContext().isContextLost()) return;
               try { loseExt?.restoreContext(); } catch { /* retry below */ }
@@ -52,7 +53,7 @@ export default function WorldCanvas() {
             window.setTimeout(tryRestore, 2500);
           });
           canvas.addEventListener("webglcontextrestored", () => {
-            window.dispatchEvent(new CustomEvent("wcd-context-restored"));
+            setContextLost(false);
           });
         }
       }}

@@ -53,7 +53,9 @@ test("round-12 regression: context-loss guard still wired", () => {
   const canvas = read("src/game/world-canvas.tsx");
   assert.ok(canvas.includes("webglcontextlost"));
   assert.ok(canvas.includes("webglcontextrestored"));
-  assert.ok(canvas.includes("wcd-context-lost"));
+  // playtest-21: canvas flips the shared flag; context-loss.ts dispatches the event.
+  assert.ok(canvas.includes("setContextLost(true)"));
+  assert.ok(read("src/game/context-loss.ts").includes("wcd-context-lost"));
   // Restore extension captured before loss (CI rendered pass found
   // getExtension on a lost context returns null -> banner stuck).
   assert.ok(canvas.includes("const loseExt = gl.getContext()"));

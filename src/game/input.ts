@@ -1,3 +1,5 @@
+import { isContextLost, subscribeContextLost } from "./context-loss";
+
 const real = new Set<string>();
 let override: Set<string> | null = null;
 let interactHandler: (() => void) | null = null;
@@ -120,7 +122,22 @@ export function blockInteract(fn: (() => boolean) | null) {
 }
 
 export function attachInput() {
+  // Playtest-21: on context loss drop every latched hold/press/stick
+  // so nothing replays as movement when graphics return.
+  const offContext = subscribeContextLost(() => {
+    if (!isContextLost()) return;
+    real.clear();
+    downAt.clear();
+    pending.clear();
+    clearPresses();
+    stick.x = 0;
+    stick.y = 0;
+    look.x = 0;
+    look.y = 0;
+  });
   const down = (e: KeyboardEvent) => {
+    // Playtest-21: no movement/interact latching while graphics lost.
+    if (isContextLost()) return;
     if (e.repeat && e.code === interactCode) return;
     real.add(e.code);
     if (!e.repeat) queuePress(e.code, stamp(e));
@@ -154,6 +171,7 @@ export function attachInput() {
   };
   document.addEventListener("visibilitychange", hide);
   return () => {
+    offContext();
     window.removeEventListener("keydown", down);
     window.removeEventListener("keyup", up);
     window.removeEventListener("blur", blur);
