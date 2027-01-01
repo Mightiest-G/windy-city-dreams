@@ -108,3 +108,23 @@ test("task 12 dur SFX slicing pauses after dur; volume/mute scale SFX + music", 
   assert.equal(instances.at(-1).volume, 0.2);
   A.setAudioVolumes({ master: 1, music: 1, sfx: 1, muted: false });
 });
+
+test("playtest-26 one-shots pause on hide/context-loss and never resume stale", () => {
+  A.setAudioVolumes({ master: 1, music: 1, sfx: 1, muted: false });
+  A.playSfx("cash-register", 0.4, 5);
+  const sfx = instances.at(-1);
+  assert.equal(sfx.paused, false);
+  A.handleVisibilityChange(true);
+  assert.equal(sfx.paused, true, "one-shot paused into hidden tab");
+  A.handleVisibilityChange(false);
+  assert.equal(sfx.paused, true, "stale one-shot not resumed on return");
+  A.playSfx("cash-register", 0.4, 5);
+  assert.equal(sfx.paused, false);
+  A.handleContextLostAudio(true);
+  assert.equal(sfx.paused, true, "one-shot paused on context loss");
+  A.playSfx("atm-beep", 0.4);
+  const beep = instances.filter((i) => /atm-beep/.test(i.src)).at(-1);
+  assert.equal(beep.paused, true, "no SFX starts while context lost");
+  A.handleContextLostAudio(false);
+  assert.equal(sfx.paused, true, "stale one-shot not resumed after restore");
+});

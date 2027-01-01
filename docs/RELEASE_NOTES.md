@@ -1,8 +1,32 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc70-playtest25`. Full per-batch history,
+Current build tag: `rc71-playtest26`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc71-playtest26 (playtest-26 seq / dialogue / SFX, six-games loop round 26)
+
+- Sequence: the combat log showed every paced enemy-phase line at
+  once while the summary revealed them one by one — pacing and
+  its held-blind hold defeated. Log now slices to the shown count
+  while pacing, full once done/instant. Held Enter no longer
+  skips phase after phase; phase skip keys hold while hidden or
+  context-lost.
+- Dialogue: held-key auto-repeat committed unseen — a held digit
+  focused then committed a tone, held Enter/digit armed then
+  confirmed Leave (confirmLeave defeated by one hold), held
+  arrows paged post-wheel text, held Enter/Space clicked through
+  Continue/choices/Skip. Repeat keydowns never commit; arrow
+  focus travel may still repeat on the wheel/popup.
+- SFX: one-shots kept playing into a hidden tab and city-event
+  SFX kept starting blind during context loss. One-shots pause
+  on hide/context-loss, slice timers drop, stale hits never
+  resume out of sequence, and playSfx refuses while lost.
+- Holds unchanged: Bronzeville guarded, WCD-2780 held, parks
+  off, date outfits off, bungalow-vs-greystone still Gabriel's
+  call, Tripo-29 assets not swapped live. Rendered WebGL/CI
+  verdict still unconfirmed — not claimed.
+- Suite scripts/playtest26-fixes.test.mjs.
 
 ## rc70-playtest25 (playtest-25 hidden cue / phase / reasons, six-games loop round 25)
 

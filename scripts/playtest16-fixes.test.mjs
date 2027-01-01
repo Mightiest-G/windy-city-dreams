@@ -28,10 +28,10 @@ test("no pre-canon *_alt.glb may be requested; DATE_ALT stays disabled", () => {
   assert.ok(world.includes("TODO(canon date outfits)"));
 });
 
-test("build tag rc70-playtest25; holds unchanged, bungalow untouched", () => {
-  assert.match(read("src/game/build.ts"), /rc70-playtest25/);
-  assert.ok(read("README.md").includes("Build tag: `rc70-playtest25`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc70-playtest25`/);
+test("build tag rc71-playtest26; holds unchanged, bungalow untouched", () => {
+  assert.match(read("src/game/build.ts"), /rc71-playtest26/);
+  assert.ok(read("README.md").includes("Build tag: `rc71-playtest26`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc71-playtest26`/);
   assert.ok(read("src/game/storefront-assets.ts").includes("PARKS_SAMPLE_ON = false"));
   assert.ok(rendered.includes("no 2780"));
   assert.ok(rendered.includes("no Bronzeville GLB"));

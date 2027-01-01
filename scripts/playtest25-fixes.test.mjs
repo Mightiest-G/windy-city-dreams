@@ -4,18 +4,18 @@
 // announcers re-speak on return and banner keeps its remainder.
 // Phase: confirm bar + context/loading wording truthful while
 // held. Reasons: every disabled control names why, spoken.
-// Tag rc70-playtest25. Holds/bungalow untouched.
+// Tag rc71-playtest26. Holds/bungalow untouched.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const { BUILD_TAG } = await import("../src/game/build.ts");
 
-test("build tag rc70-playtest25 everywhere current", () => {
-  assert.equal(BUILD_TAG, "rc70-playtest25");
-  assert.ok(read("README.md").includes("Build tag: `rc70-playtest25`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc70-playtest25`/);
-  assert.match(read("docs/RELEASE_NOTES.md"), /## rc70-playtest25/);
+test("build tag rc71-playtest26 everywhere current", () => {
+  assert.equal(BUILD_TAG, "rc71-playtest26");
+  assert.ok(read("README.md").includes("Build tag: `rc71-playtest26`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc71-playtest26`/);
+  assert.match(read("docs/RELEASE_NOTES.md"), /## rc71-playtest26/);
   assert.match(read("docs/RELEASE_NOTES.md"), /## rc69-playtest24/);
 });
 

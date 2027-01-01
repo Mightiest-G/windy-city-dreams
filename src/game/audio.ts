@@ -284,6 +284,7 @@ const fadeTimers = new WeakMap<HTMLAudioElement, ReturnType<typeof setInterval>>
 const fadeDone = new WeakMap<HTMLAudioElement, () => void>();
 let eventTimer = 18;
 let hidden = false; // task 89: tab hidden -> music/ambience/dream/steps paused
+let contextLost = false; // playtest-26: one-shots held blind like hidden
 const pausedByHide = new Set<HTMLAudioElement>();
 let sceneNow: SceneId = "bronzeville";
 let wardNow = "south";
@@ -389,7 +390,9 @@ export const activeSfxCount = () =>
 export function playSfx(id: SfxId, vol = 0.5, dur?: number) {
   if (!hasAudio()) return;
   // Bug455: no one-shots while the tab is hidden.
-  if (hidden || (typeof document !== "undefined" && document.hidden)) return;
+  // Playtest-26: nor while graphics are lost (city-event tick kept
+  // firing SFX blind behind the context banner).
+  if (hidden || contextLost || (typeof document !== "undefined" && document.hidden)) return;
   unlocked = true; // called from user-gesture handlers; also unlocks pending music
   if (musicId !== "off" && (!musicEl || musicEl.paused)) setMusic(musicId, true);
   let a = sfxEls.get(id);
@@ -438,9 +441,25 @@ export const _audioState = () => ({ musicId, ambId, sceneNow, wardNow, unlocked,
  * resume exactly what was playing on return. Elements created/switched while hidden
  * are not started until visible. Exported for tests; wired to visibilitychange below.
  */
+/** Playtest-26: one-shots kept playing into a hidden tab / lost
+ * context (only music/ambience/dream/steps paused). Pause them and
+ * drop their slice timers; they are never resumed — a stale hit
+ * sound on return would land out of sequence. */
+export function pauseOneShots() {
+  for (const [id, elx] of sfxEls) {
+    if (!elx.paused) elx.pause();
+    const t = sfxTimers.get(id);
+    if (t) { clearTimeout(t); sfxTimers.delete(id); }
+  }
+}
+export function handleContextLostAudio(lost: boolean) {
+  contextLost = lost;
+  if (lost) pauseOneShots();
+}
 export function handleVisibilityChange(isHidden: boolean) {
   if (isHidden === hidden) return;
   hidden = isHidden;
+  if (hidden) pauseOneShots();
   const els = [musicEl, ambEl, dreamEl, stepEl].filter((a): a is HTMLAudioElement => a !== null);
   if (hidden) {
     for (const a of els) if (!a.paused) { pausedByHide.add(a); a.pause(); }
@@ -460,6 +479,8 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
   const unlock = () => unlockAudio();
   window.addEventListener("pointerdown", unlock);
   window.addEventListener("keydown", unlock);
+  window.addEventListener("wcd-context-lost", () => handleContextLostAudio(true));
+  window.addEventListener("wcd-context-restored", () => handleContextLostAudio(false));
   if (typeof document !== "undefined" && typeof document.addEventListener === "function")
     document.addEventListener("visibilitychange", () => handleVisibilityChange(document.hidden));
 }

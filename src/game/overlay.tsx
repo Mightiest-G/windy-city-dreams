@@ -196,6 +196,10 @@ function Btn({
       aria-pressed={ariaPressed}
       disabled={disabled}
       onClick={onClick}
+      // Playtest-26: held Enter/Space auto-repeats click — dialogue
+      // Continue/choices and phase Skip fired line after line from
+      // one hold. Repeat keydowns never activate a Btn.
+      onKeyDown={(e) => { if (e.repeat && (e.code === "Enter" || e.code === "Space")) e.preventDefault(); }}
       className={`min-h-11 rounded-card px-3 py-2 text-left text-sm font-medium disabled:opacity-40 ${look}`}
     >
       {children}
@@ -666,6 +670,10 @@ function FlavorWheel({ scene, focus, setFocus }: { scene?: number; focus: Flavor
   const choose = (id: FlavorId) => (focus === id ? pick(id) : setFocus(id));
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Playtest-26: a held digit focused a tone, then auto-repeat
+      // committed it; held Enter/Space/E committed unseen. Arrows
+      // may repeat (focus travel only).
+      if (e.repeat && !e.code.startsWith("Arrow")) return;
       const n = Number(e.key);
       if (n >= 1 && n <= WHEEL.length) {
         const id = WHEEL[n - 1]!.id;
@@ -733,6 +741,9 @@ function AffinityPopup() {
   useEffect(() => {
     if (!popup?.ready) return;
     const onKey = (e: KeyboardEvent) => {
+      // Playtest-26: held Enter/digit armed Leave, then auto-repeat
+      // confirmed it — confirmLeave defeated by one hold.
+      if (e.repeat && e.code !== "ArrowDown" && e.code !== "ArrowUp") return;
       if (e.code === "Escape") { e.preventDefault(); e.stopPropagation(); dismiss(); }
       else if (e.code === "ArrowDown" || e.code === "ArrowUp") {
         e.preventDefault();
@@ -1032,6 +1043,7 @@ function PostWheelText({ text, textScale, onDone }: { text: string; textScale: n
   useEffect(() => {
     if (logOpen) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.repeat) return; // Playtest-26: held arrow paged through the text unseen
       if (e.code === "ArrowRight" || e.code === "PageDown") { e.preventDefault(); next(); }
       else if (e.code === "ArrowLeft" || e.code === "PageUp") { e.preventDefault(); prev(); }
     };
@@ -2129,8 +2141,9 @@ function DreamBar() {
   useEffect(() => {
     if (phaseDone) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.repeat) return; // Playtest-26: held Enter skipped phase after phase
       if (e.code === "ShiftLeft" || e.code === "ShiftRight") setPhaseFast(true);
-      if (e.code === "Enter") { setPhaseShown(pressLines.length); setPhaseInputLocked(false); }
+      if (e.code === "Enter" && !isContextLost() && !document.hidden) { setPhaseShown(pressLines.length); setPhaseInputLocked(false); }
     };
     const offKey = (e: KeyboardEvent) => { if (e.code.startsWith("Shift")) setPhaseFast(false); };
     window.addEventListener("keydown", onKey); window.addEventListener("keyup", offKey);
@@ -2263,7 +2276,10 @@ function DreamBar() {
           .slice(0, 3).map((e) => <p key={`off-${e.id}`} className="mt-1 text-sm text-mute-strong">{offScreenChip(bookFor(e.enemyId ?? "").name, whereFrom(run, run.positions?.[e.id] ?? e))}</p>)}
       </div>
       <div data-region="log" aria-label="Combat log" className={`${card} text-sm text-mute-strong`}>
-        {(run.pressLog ? shownPressLog(run) : run.log.slice(-3)).map((line, i) => (
+        {/* Playtest-26: the log showed every paced enemy line at
+            once while the summary revealed them in sequence — the
+            pacing (and its held-blind hold) was defeated here. */}
+        {(run.pressLog ? shownPressLog(run).slice(0, phaseDone ? undefined : Math.max(1, phaseShown)) : run.log.slice(-3)).map((line, i) => (
           <p key={`${run.log.length}-${i}`}>{line}</p>
         ))}
         {run.log.length === 0 && <p>Pick an action.</p>}
