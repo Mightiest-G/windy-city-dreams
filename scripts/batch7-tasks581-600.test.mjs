@@ -393,9 +393,9 @@ test("595-596 pending decisions undecided, PARKS/WCD-2780 held, gifts approved r
 
 // ---------- 597-600: tag, docs, gate composition ----------
 test("597-600 BUILD_TAG/README/release notes agree rc38; gold-master gate composition", () => {
-  assert.equal(BUILD_TAG, "rc69-playtest24");
-  assert.match(read("README.md"), /Build tag: `rc69-playtest24`/);
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc69-playtest24`/);
+  assert.equal(BUILD_TAG, "rc70-playtest25");
+  assert.match(read("README.md"), /Build tag: `rc70-playtest25`/);
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc70-playtest25`/);
   assert.match(read("docs/RELEASE_NOTES.md"), /581-600/);
   assert.match(read("docs/batch2-release-notes.md"), /tasks 581–600 \(rc37-tasks581-600\)/);
   const names = RC.RELEASE_STEPS.map((s) => s.name);

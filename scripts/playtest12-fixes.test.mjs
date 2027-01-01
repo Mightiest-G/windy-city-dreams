@@ -71,7 +71,7 @@ test("context loss: canvas guard + banner with reload/text exits", () => {
   assert.match(app, /useContextLost\(\)/); // playtest-21 shared flag, was wcd-context-lost listener
   assert.match(app, /3D view reset/);
   assert.match(app, /Continue in text mode/);
-  assert.match(app, /Save untouched/);
+  assert.match(app, /Any save in this browser is untouched/);
 });
 
 test("JS lazy load: GameApp split after title shell, canvas still lazy", () => {
@@ -103,7 +103,7 @@ test("CI rendered pass job exists (SwiftShader, screenshots artifact)", () => {
 
 test("approvals/Bronzeville/2780/parks unchanged", () => {
   const all = read("src/game/content.ts") + read("src/game/logic.ts");
-  assert.match(read("src/game/build.ts"), /rc69-playtest24/);
+  assert.match(read("src/game/build.ts"), /rc70-playtest25/);
   // Held items stay held: parks sample off, 2780 not wired as a model.
   const src = read("src/game/city.ts") + read("src/game/assets.ts") + all;
   assert.doesNotMatch(src, /PARKS_SAMPLE_ON\s*=\s*true/);

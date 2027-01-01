@@ -8,7 +8,7 @@
 // clock restart. Arrival banner held behind Conversation Log,
 // named dismiss; toast held hidden. Records synced (bots update
 // sent Dec 31, Assets zip exported, holds stand). Tag
-// rc69-playtest24. Holds/bungalow untouched.
+// rc70-playtest25. Holds/bungalow untouched.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -16,11 +16,11 @@ const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const { BUILD_TAG } = await import("../src/game/build.ts");
 const { isBrowserReloadKey } = await import("../src/game/context-loss.ts");
 
-test("build tag rc69-playtest24 everywhere current", () => {
-  assert.equal(BUILD_TAG, "rc69-playtest24");
-  assert.ok(read("README.md").includes("Build tag: `rc69-playtest24`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc69-playtest24`/);
-  assert.match(read("docs/RELEASE_NOTES.md"), /## rc69-playtest24/);
+test("build tag rc70-playtest25 everywhere current", () => {
+  assert.equal(BUILD_TAG, "rc70-playtest25");
+  assert.ok(read("README.md").includes("Build tag: `rc70-playtest25`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc70-playtest25`/);
+  assert.match(read("docs/RELEASE_NOTES.md"), /## rc70-playtest25/);
   assert.match(read("docs/RELEASE_NOTES.md"), /## rc68-playtest23/);
 });
 
@@ -49,7 +49,7 @@ test("stall wording/timing, arrival banner + toast held", () => {
   assert.match(overlay, /nothing new has arrived for \$\{Math\.round\(LOAD_ERROR_GRACE_MS \/ 1000\)\} seconds/);
   assert.match(overlay, /Retry reloads the page and restarts from your last save\./);
   assert.match(overlay, /visibilitychange", onVis/);
-  assert.match(overlay, /if \(!banner \|\| bannerContextLost \|\| logOpen \|\| mode !== "play"\) return;/);
+  assert.match(overlay, /if \(!banner \|\| bannerContextLost \|\| bannerHidden \|\| logOpen \|\| mode !== "play"\) return;/);
   assert.match(overlay, /data-arrival-banner/);
   assert.match(overlay, /aria-label=\{`\$\{banner\} Dismiss\.`\}/);
   assert.match(overlay, /contextLost \|\| hidden\) return;/);

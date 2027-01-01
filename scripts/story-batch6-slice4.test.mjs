@@ -482,13 +482,13 @@ test("578 touch and ARIA: dialogue choices, Log, post-wheel Prev/Next and gift b
   assert.match(overlay, /className=\{`min-h-11 rounded-card px-3 py-2/, "Btn min touch height 44pt");
   // Dialogue choices render through Btn with the choice label.
   assert.match(overlay, /choices\.map\(\(c\) => \{[\s\S]{0,400}<Btn key=\{c\.label\}/, "choices are labelled buttons");
-  assert.match(overlay, /<p aria-live="polite"[\s\S]{0,200}sr-only">\{line\.speaker\}: /, "dialogue line announced with speaker");
+  assert.match(overlay, /aria-live="polite" className="mt-1 leading-relaxed text-paper"[\s\S]{0,200}sr-only">\{line\.speaker\}: /, "dialogue line announced with speaker");
   // Log button + dialog.
   assert.match(overlay, /aria-label="Open conversation log"[\s\S]{0,160}min-h-11 min-w-11/, "log button label + 44pt");
   assert.match(overlay, /role="dialog"[\s\S]{0,120}aria-label="Conversation log"/, "log dialog labelled");
   // Post-wheel Prev/Next through Btn, page announced.
   assert.match(overlay, /aria-label=\{`Story text, page \$\{state\.page \+ 1\} of \$\{state\.pages\}`\}/, "post-wheel page label");
-  assert.match(overlay, /<Btn disabled=\{state\.isFirst\} onClick=\{prev\}>← Prev<\/Btn>/, "Prev button");
+  assert.match(overlay, /<Btn disabled=\{state\.isFirst\} aria-label=\{state\.isFirst \? \"Prev, already on the first page\"/, "Prev button");
   assert.match(overlay, /\{state\.isLast \? "Continue" : "Next →"\}/, "Next/Continue button");
   // Gift buttons: explicit aria-label with gift, woman, price and refusal reason.
   assert.match(overlay, /aria-label=\{`Give \$\{g\.name\} to \$\{c\.name\} for \$\$\{g\.price\}/, "gift button label");
@@ -538,9 +538,9 @@ test("580 slice 4 record: surface checks, approvals/holds, rc44 tag/docs agree",
   assert.ok(G.GIFTS.every((g) => g.price >= 25 && g.price <= 150), "gifts $25-150");
   assert.equal(ED.TRUE_RULE.minAffinityAll, 320, "TRUE >= +320");
   assert.deepEqual({ ...ED.BANDS }, { good: 290, bad: -150 }, "Good >= +290 / Bad <= -150");
-  assert.equal(BUILD_TAG, "rc69-playtest24");
-  assert.ok(read("README.md").includes("rc69-playtest24"), "README tag");
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc69-playtest24`/);
+  assert.equal(BUILD_TAG, "rc70-playtest25");
+  assert.ok(read("README.md").includes("rc70-playtest25"), "README tag");
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc70-playtest25`/);
   const audit = read("docs/story-batch6-slice4-audit.md");
   for (const n of [561, 565, 570, 575, 580]) assert.ok(audit.includes(String(n)), `audit records task ${n}`);
   console.log("580 surfaces: log/journal/phone/bonds/gifts/map/doors/pointer/panels/a11y/ending checked; bug fixed=565");

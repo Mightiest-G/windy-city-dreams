@@ -8,7 +8,7 @@
 // fallback landmark, banner Tab trap over its exits.
 // Record: live-tag-check crawls ALL chunks and collects every
 // tag — the early stop could pass a half-stale deploy (new entry,
-// old lazy GameApp). Tag rc69-playtest24 (code changed).
+// old lazy GameApp). Tag rc70-playtest25 (code changed).
 // Holds: Bronzeville guarded, WCD-2780 held, parks off, date
 // outfits off, bungalow/greystone undecided — all untouched.
 import { test } from "node:test";
@@ -17,10 +17,10 @@ import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const { BUILD_TAG } = await import("../src/game/build.ts");
 
-test("build tag rc69-playtest24 everywhere current", () => {
-  assert.equal(BUILD_TAG, "rc69-playtest24");
-  assert.ok(read("README.md").includes("Build tag: `rc69-playtest24`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc69-playtest24`/);
+test("build tag rc70-playtest25 everywhere current", () => {
+  assert.equal(BUILD_TAG, "rc70-playtest25");
+  assert.ok(read("README.md").includes("Build tag: `rc70-playtest25`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc70-playtest25`/);
 });
 
 test("banner: stall record, truthful Reload, Export exit, Tab trap", () => {

@@ -240,8 +240,8 @@ export function GameApp() {
           >
             <p id="wcd-context-reason" className="mx-auto max-w-2xl">
               {contextStalled
-                ? "3D view reset and has not come back. Controls are held — reload, or continue in text mode. Save untouched in this browser; reloading restarts from your last save."
-                : "3D view reset. Trying to restore it — controls are held until it returns. Save untouched in this browser; reloading restarts from your last save."}
+                ? "3D view reset and has not come back. Controls are held — reload, or continue in text mode. Any save in this browser is untouched; reloading restarts from your last save, if you have one."
+                : "3D view reset. Trying to restore it — controls are held until it returns. Any save in this browser is untouched; reloading restarts from your last save, if you have one."}
             </p>
             <div className="mt-2 flex flex-wrap justify-center gap-2">
               <button

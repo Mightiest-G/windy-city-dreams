@@ -7,7 +7,7 @@
 // overlay inert, banner truthful ("controls are held"), focus to
 // Reload on loss and back on restore, latched holds/presses/sticks
 // cleared so nothing replays. Round-20 audit: live-tag/screenshot
-// contract kept, tag bumped rc69-playtest24 (gameplay change).
+// contract kept, tag bumped rc70-playtest25 (gameplay change).
 // Holds: Bronzeville guarded, WCD-2780 held, parks off,
 // bungalow/greystone undecided — all untouched.
 import { test } from "node:test";
@@ -16,9 +16,9 @@ import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const { BUILD_TAG } = await import("../src/game/build.ts");
 
-test("build tag rc69-playtest24", () => {
-  assert.equal(BUILD_TAG, "rc69-playtest24");
-  assert.ok(read("README.md").includes("rc69-playtest24"));
+test("build tag rc70-playtest25", () => {
+  assert.equal(BUILD_TAG, "rc70-playtest25");
+  assert.ok(read("README.md").includes("rc70-playtest25"));
 });
 
 test("shared flag + capture key gate, banner exits live", () => {
@@ -45,8 +45,8 @@ test("input/world/overlay gates; latched state cleared", () => {
   assert.match(world, /cityLoading\(\) \|\| isContextLost\(\)/);
   assert.match(world, /orbitFree\(st\.mode\) && !isContextLost\(\)/);
   const overlay = read("src/game/overlay.tsx");
-  assert.match(overlay, /if \(isContextLost\(\)\) \{\s+prev = pad\.buttons/);
-  assert.match(overlay, /contextLost\) return;/); // toast/phase timers
+  assert.match(overlay, /if \(isContextLost\(\) \|\| document\.hidden\) \{/);
+  assert.match(overlay, /contextLost \|\| tabHidden\) return;/); // toast/phase timers
   const canvas = read("src/game/world-canvas.tsx");
   assert.match(canvas, /setContextLost\(true\)/);
   assert.match(canvas, /setContextLost\(false\)/);

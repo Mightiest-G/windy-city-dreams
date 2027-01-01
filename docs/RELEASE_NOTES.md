@@ -1,8 +1,35 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc69-playtest24`. Full per-batch history,
+Current build tag: `rc70-playtest25`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
+
+## rc70-playtest25 (playtest-25 hidden cue / phase / reasons, six-games loop round 25)
+
+- Hidden-tab cues held: enemy-phase line pacing, arrival-banner
+  countdown (remainder kept, not just expiry-instant check),
+  gamepad nav and the prompt/collector interval all hold while
+  the tab is hidden, like context loss already did. Toast
+  countdown also holds while toasts are switched off instead of
+  expiring unseen.
+- Announcers re-speak on return: toast, arrival banner, dialogue
+  line and post-wheel page remount their live region when the
+  tab/context returns, so a cue landing hidden/inert is spoken
+  then instead of never.
+- Phase-truthful wording: dream confirm bar says actions are
+  held during the enemy phase instead of "Pick an action";
+  context banner no longer promises a last save exists; load
+  stall note names the context hold and banner exits.
+- Spoken disabled reasons: Continue (no save), Say it (pick a
+  tone), Prev (first page), travel (fare vs money), stat Plus
+  (no points), Focus/Weave/Stone (DE/stones), hall Closed,
+  dream menu/weave/item/Pack/Chart/Equip (enemy phase), Load
+  (empty/damaged slot).
+- Holds unchanged: Bronzeville guarded, WCD-2780 held, parks
+  off, date outfits off, bungalow-vs-greystone still Gabriel's
+  call, Tripo-29 assets not swapped live. Rendered WebGL/CI
+  verdict still unconfirmed — not claimed.
+- Suite scripts/playtest25-fixes.test.mjs.
 
 ## rc69-playtest24 (playtest-24 polish + notes, six-games loop round 24)
 

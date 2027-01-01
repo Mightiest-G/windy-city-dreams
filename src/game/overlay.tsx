@@ -154,6 +154,17 @@ function shownChoices(line: Line, save: Save): Choice[] {
   });
 }
 
+// Playtest-25: one hidden-tab signal for cue pacing/announcers.
+function useTabHidden(): boolean {
+  const [hidden, setHidden] = useState(() => typeof document !== "undefined" && document.hidden);
+  useEffect(() => {
+    const onVis = () => setHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+  return hidden;
+}
+
 function Btn({
   children,
   onClick,
@@ -490,8 +501,8 @@ function Title({ started }: { started: boolean }) {
         )}
         {view === "menu" && (
           <div className="mt-5 flex flex-col gap-2">
-            <Btn tone="solid" disabled={!continueSummary} onClick={() => { unlockAudio(); continueGame(); }}>
-              Continue{continueSummary ? <span className="block text-sm font-normal opacity-80">{continueSummary}</span> : null}
+            <Btn tone="solid" disabled={!continueSummary} aria-label={continueSummary ? undefined : "Continue, no save to continue yet"} onClick={() => { unlockAudio(); continueGame(); }}>
+              Continue{continueSummary ? <span className="block text-sm font-normal opacity-80">{continueSummary}</span> : <span className="block text-sm font-normal opacity-80">No save yet</span>}
             </Btn>
             <Btn onClick={() => (hasSaves ? setView("new") : newGame())}>New game</Btn>
             <Btn disabled={!hasSaves} onClick={() => setView("load")}>
@@ -632,6 +643,7 @@ function LoadingScreen({ place }: { place: string }) {
                 ? `Part of the city failed to load, and nothing new has arrived for ${Math.round(LOAD_ERROR_GRACE_MS / 1000)} seconds.`
                 : `Nothing new has loaded for ${Math.round(LOAD_STALL_MS / 1000)} seconds.`}
               {" "}Retry reloads the page and restarts from your last save.
+              {contextLost ? " Held while the 3D view recovers — the banner above has the exits." : ""}
             </p>
             <div className="mt-3 flex gap-2">
               <Btn tone="solid" aria-label="Retry by reloading the page. Reloading restarts from your last save." onClick={() => window.location.reload()}>
@@ -699,7 +711,7 @@ function FlavorWheel({ scene, focus, setFocus }: { scene?: number; focus: Flavor
           {focused ? (parts?.wheel[focused.id] ?? focused.hint) : "Pick a tone"}
         </p>
       </div>
-      <button type="button" disabled={!focus} onClick={() => focus && pick(focus)}
+      <button type="button" disabled={!focus} aria-label={focused ? undefined : "Say it, pick a tone first"} onClick={() => focus && pick(focus)}
         className="say-it min-h-14 rounded-card bg-amber px-4 py-2 text-sm font-medium text-ink disabled:opacity-40">
         {focused ? `Say it · ${focused.label}` : "Say it"}
       </button>
@@ -797,7 +809,7 @@ function ToastView() {
   useEffect(() => {
     // Conversation Log open pauses dialogue (L1): the toast (and the pop-up it gates) waits.
     // Hover/focus pauses the countdown too (dialogue-wheel §8); remaining time is kept.
-    if (!toast || logOpen || paused || contextLost || hidden) return;
+    if (!toast || !showToasts || logOpen || paused || contextLost || hidden) return; // playtest-25: toasts-off must not expire unseen
     const startedAt = performance.now();
     // Playtest-24: expiry fired unseen in a hidden tab (timer
     // throttling only delays it). Hold the full remainder.
@@ -809,13 +821,16 @@ function ToastView() {
       window.clearTimeout(t);
       remaining.current = Math.max(0, remaining.current - (performance.now() - startedAt));
     };
-  }, [toast, clear, logOpen, paused, contextLost, hidden]);
+  }, [toast, clear, logOpen, paused, contextLost, hidden, showToasts]);
   if (!toast || !showToasts) return null;
   const rim = toast.tone === "up" ? "border-good" : toast.tone === "down" ? "border-dashed border-brick-hi" : "border-line-strong";
   const Icon = toast.tone === "up" ? TrendingUp : toast.tone === "down" ? TrendingDown : Minus;
   return (
     <div className="safe-x absolute inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-40 flex justify-center">
-      <button type="button" role="status" onClick={clear}
+      {/* Playtest-25: announcer remounts on return so a toast
+          landing hidden/context-lost speaks then, once. */}
+      {!hidden && !contextLost && <p key={`${toast.text}-${toast.sub}-announce`} role="status" aria-live="polite" className="sr-only">{toast.text} {toast.sub}</p>}
+      <button type="button" onClick={clear}
         onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
         className={`pointer-events-auto rounded-card border-2 bg-ink px-4 py-2 text-left ${rim}`}>
@@ -1005,6 +1020,8 @@ function ConversationLog() {
  * (central pad nav, dialogue scope). Speaker stays in the card header.
  */
 function PostWheelText({ text, textScale, onDone }: { text: string; textScale: number; onDone: () => void }) {
+  const tabHidden = useTabHidden(); // playtest-25
+  const contextLost = useContextLost();
   const pages = paginatePostWheel(text);
   const [page, setPage] = useState(0);
   const logOpen = useGame((s) => s.logOpen);
@@ -1024,6 +1041,7 @@ function PostWheelText({ text, textScale, onDone }: { text: string; textScale: n
   return (
     <div>
       <p
+        key={`${state.page}-${tabHidden}-${contextLost}`}
         aria-live="polite"
         aria-label={`Story text, page ${state.page + 1} of ${state.pages}`}
         className="mt-1 leading-relaxed text-paper"
@@ -1032,7 +1050,7 @@ function PostWheelText({ text, textScale, onDone }: { text: string; textScale: n
         {pages[state.page]}
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Btn disabled={state.isFirst} onClick={prev}>← Prev</Btn>
+        <Btn disabled={state.isFirst} aria-label={state.isFirst ? "Prev, already on the first page" : undefined} onClick={prev}>← Prev</Btn>
         <span className="text-sm text-mute-strong" aria-hidden>{state.page + 1} / {state.pages}</span>
         <Btn tone="solid" autoFocus onClick={next}>{state.isLast ? "Continue" : "Next →"}</Btn>
       </div>
@@ -1041,6 +1059,8 @@ function PostWheelText({ text, textScale, onDone }: { text: string; textScale: n
 }
 
 function Dialogue() {
+  const tabHidden = useTabHidden(); // playtest-25: line re-announces on return
+  const contextLost = useContextLost();
   const textScale = useGame((s) => s.settings.textScale);
   const reduceMotion = useGame((s) => s.settings.reduceMotion);
   const node = useGame((s) => s.node);
@@ -1084,7 +1104,7 @@ function Dialogue() {
             <p className="font-display text-lg text-amber">{line.speaker}</p>
             <LogButton />
           </div>
-          <p aria-live="polite" className="mt-1 leading-relaxed text-paper" style={{ fontSize: `${scaledPt(12, textScale)}pt` }}><span className="sr-only">{line.speaker}: </span>{line.text}</p>
+          <p key={`${node}-${tabHidden}-${contextLost}`} aria-live="polite" className="mt-1 leading-relaxed text-paper" style={{ fontSize: `${scaledPt(12, textScale)}pt` }}><span className="sr-only">{line.speaker}: </span>{line.text}</p>
           {line.wheel && !preWheelPending && (
             <p className="wheel-preview mt-2 text-sm text-mute-strong" aria-live="polite">
               {focusedFlavor ? (parts?.wheel[focusedFlavor.id] ?? PRE81_WHEEL_LINES[node]?.[focusedFlavor.id as keyof typeof PRE81_WHEEL_LINES[string]] ?? focusedFlavor.hint) : "Pick a tone"}
@@ -1298,6 +1318,7 @@ function MapPanel() {
                       <Btn
                         tone={locked ? "ghost" : "solid"}
                         disabled={Boolean(locked)}
+                        aria-label={locked ? `${HALL_NAME[id]} closed. ${locked}` : undefined}
                         onClick={() => openTalk(`dream_pad_${id}`)}
                       >
                         {locked ? "Closed" : "Enter"}
@@ -1320,7 +1341,8 @@ function MapPanel() {
     <div className="mt-2 flex flex-wrap gap-2">
       {travelOptions(save, h, origin).map((o) => (
         <Btn key={o.label} tone={o.how === "ride" ? "solid" : "ghost"} disabled={o.disabled}
-          onClick={() => setConfirm({ hood: h, how: o.how, label: o.label, cost: o.cost })}>{o.label}</Btn>
+          aria-label={o.disabled ? `${o.label}, needs $${o.cost}, you have $${save.money}` : undefined}
+          onClick={() => setConfirm({ hood: h, how: o.how, label: o.label, cost: o.cost })}>{o.label}{o.disabled ? ` · need $${o.cost}` : ""}</Btn>
       ))}
     </div>
   );
@@ -1652,8 +1674,8 @@ function JournalPanel() {
                   </p>
                   <p className="text-sm text-mute">{stat.hint}</p>
                 </div>
-                <Btn disabled={stats.points <= 0} tone="solid" onClick={() => spend(stat.id)}>
-                  Plus
+                <Btn disabled={stats.points <= 0} tone="solid" aria-label={stats.points <= 0 ? `Plus ${stat.name}, no points to spend` : `Plus ${stat.name}`} onClick={() => spend(stat.id)}>
+                  Plus{stats.points <= 0 ? " · no points" : ""}
                 </Btn>
               </div>
             ))}
@@ -1881,15 +1903,15 @@ function CombatPanel() {
         ) : (
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
             <Btn onClick={() => fight("strike")}>Strike · {strike}%</Btn>
-            <Btn disabled={combat.pde < 4} onClick={() => fight("focus")}>
-              Focus · {focus}%
+            <Btn disabled={combat.pde < 4} aria-label={combat.pde < 4 ? `Focus, needs 4 DE, you have ${combat.pde}` : undefined} onClick={() => fight("focus")}>
+              Focus · {focus}%{combat.pde < 4 ? " · need 4 DE" : ""}
             </Btn>
             <Btn onClick={() => fight("guard")}>Guard</Btn>
-            <Btn disabled={combat.pde < stats.weaveCost} onClick={() => fight("weave")}>
-              Weave · {stats.weaveCost}
+            <Btn disabled={combat.pde < stats.weaveCost} aria-label={combat.pde < stats.weaveCost ? `Weave, needs ${stats.weaveCost} DE, you have ${combat.pde}` : undefined} onClick={() => fight("weave")}>
+              Weave · {stats.weaveCost}{combat.pde < stats.weaveCost ? " DE needed" : ""}
             </Btn>
-            <Btn disabled={packCounts(save).stones <= 0} onClick={() => fight("stone")}>
-              Stone · {packCounts(save).stones}
+            <Btn disabled={packCounts(save).stones <= 0} aria-label={packCounts(save).stones <= 0 ? "Stone, no waking stones left" : undefined} onClick={() => fight("stone")}>
+              Stone · {packCounts(save).stones}{packCounts(save).stones <= 0 ? " · none left" : ""}
             </Btn>
             {dreamFight && (
               <Btn
@@ -2096,13 +2118,14 @@ function DreamBar() {
   useEffect(() => { if (phaseSpeed === "instant") setPhaseInputLocked(false); }, [phaseSpeed, setPhaseInputLocked]);
   useEffect(() => () => setPhaseInputLocked(false), [setPhaseInputLocked]);
   const contextLost = useContextLost(); // playtest-21: enemy-phase pacing held blind
+  const tabHidden = useTabHidden(); // playtest-25: pacing held hidden too
   useEffect(() => {
     if (!phaseDone && pressLines.length >= 2 && phaseShown >= pressLines.length) setPhaseInputLocked(false);
-    if (phaseDone || phaseShown >= pressLines.length || contextLost) return;
+    if (phaseDone || phaseShown >= pressLines.length || contextLost || tabHidden) return;
     const id = window.setTimeout(() => setPhaseShown((n) => n + 1), phaseStepMs(phaseSpeed, phaseFast, reduceMotion));
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phaseShown, phaseDone, phaseFast, phaseSpeed, reduceMotion, pressNo, contextLost]);
+  }, [phaseShown, phaseDone, phaseFast, phaseSpeed, reduceMotion, pressNo, contextLost, tabHidden]);
   useEffect(() => {
     if (phaseDone) return;
     const onKey = (e: KeyboardEvent) => {
@@ -2170,6 +2193,7 @@ function DreamBar() {
     index: Math.min(cards.length - 1, Math.max(0, phaseShown - 1)), total: Math.max(1, cards.length), sealed }) : null;
   const menuBtn = (row: (typeof menu)[number]) => (
     <button key={row.id} type="button" disabled={row.disabled || phaseLocked} title={phaseLocked ? "Enemy phase…" : row.reason}
+      aria-label={phaseLocked ? `${row.label}, held during the enemy phase` : undefined}
       onClick={() => {
         if (row.id === "weave-menu") setSub(sub === "weave" ? null : "weave");
         else if (row.id === "item-menu") setSub(sub === "item" ? null : "item");
@@ -2178,7 +2202,7 @@ function DreamBar() {
       }}
       className="min-h-14 rounded-card border-2 border-line-strong bg-panel px-3 py-2 text-left text-sm font-medium text-paper disabled:opacity-50">
       <span aria-hidden>{row.key} </span>{row.label}{row.sub ? ` · ${row.sub}` : ""}
-      {row.reason && <span className="block text-sm font-normal text-mute-strong">{row.reason}</span>}
+      {(phaseLocked || row.reason) && <span className="block text-sm font-normal text-mute-strong">{phaseLocked ? "Enemy phase…" : row.reason}</span>}
     </button>
   );
   const card = "pointer-events-auto min-w-0 rounded-card border border-line bg-ink/95 p-2 sm:p-3";
@@ -2246,7 +2270,7 @@ function DreamBar() {
       </div>
       <div data-region="confirm-bar" className={`${card} flex items-center justify-between gap-2 text-sm text-mute-strong`} aria-live="polite">
         <span>
-          {sub === "weave" ? "Weave — pick a weave, or Back." : sub === "item" ? "Item — pick an item, or Back." : ahead ? `Attack ${ahead}?` : "Pick an action. Move with the stick or WASD."}
+          {phaseLocked ? "Enemy phase — actions held until it finishes, or Skip/Close the summary." : sub === "weave" ? "Weave — pick a weave, or Back." : sub === "item" ? "Item — pick an item, or Back." : ahead ? `Attack ${ahead}?` : "Pick an action. Move with the stick or WASD."}
           {ahead && strikePreview && <span className="block" data-testid="damage-preview">Attack{star === "strike" ? " ★ best net" : ""}: {strikePreview.line} · {strikePreview.sub}{strikePreview.lethalReflect ? " · ⚠ Reflect could drop you" : ""}</span>}
           {ahead && weavePreview && <span className="block">Weave{star === "weave" ? " ★ best net" : ""}: {weavePreview.line} · {weavePreview.sub}{weavePreview.lethalReflect ? " · ⚠ Reflect could drop you" : ""}</span>}
           {!phaseDone && <span className="block" data-testid="phase-summary">{summary.title}: {summary.lines.slice(0, phaseShown).join(" ")}</span>}
@@ -2274,7 +2298,7 @@ function DreamBar() {
               return (
                 <li key={slot} className="flex items-center justify-between gap-2 text-sm">
                   <span className="text-mute-strong">{slot} · {piece?.name ?? "empty"}</span>
-                  {worn && <Btn disabled={phaseLocked} onClick={() => equip(worn)}>Put away</Btn>}
+                  {worn && <Btn disabled={phaseLocked} aria-label={phaseLocked ? "Put away, held during the enemy phase" : undefined} onClick={() => equip(worn)}>Put away{phaseLocked ? " · enemy phase" : ""}</Btn>}
                 </li>
               );
             })}
@@ -2283,7 +2307,7 @@ function DreamBar() {
               return (
                 <li key={row.id} className="flex items-center justify-between gap-2 text-sm">
                   <span>{bagName(row.id)} · {row.qty}</span>
-                  {piece && <Btn disabled={phaseLocked} onClick={() => equip(row.id)}>Equip</Btn>}
+                  {piece && <Btn disabled={phaseLocked} aria-label={phaseLocked ? `Equip ${piece.name}, held during the enemy phase` : undefined} onClick={() => equip(row.id)}>Equip{phaseLocked ? " · enemy phase" : ""}</Btn>}
                 </li>
               );
             })}
@@ -2314,7 +2338,7 @@ function DreamBar() {
               <li key={row.id}>
                 <button type="button" disabled={row.disabled || phaseLocked} onClick={() => act(row.id as GridAct)}
                   className="min-h-14 w-full rounded-card border border-line-strong bg-panel px-3 py-2 text-left text-sm disabled:opacity-50">
-                  {row.label} · {row.cost} DE · {row.reach}{row.reason ? ` · ${row.reason}` : ""}
+                  {row.label} · {row.cost} DE · {row.reach}{phaseLocked ? " · enemy phase" : row.reason ? ` · ${row.reason}` : ""}
                 </button>
               </li>
             ))}
@@ -2327,15 +2351,15 @@ function DreamBar() {
                 <button type="button" disabled={row.disabled || phaseLocked}
                   onClick={() => (itemActionId(row.id) === "exit" ? leaveHall() : act(itemActionId(row.id) as GridAct))}
                   className="min-h-14 w-full rounded-card border border-line-strong bg-panel px-3 py-2 text-left text-sm disabled:opacity-50">
-                  {row.label} · {row.effect}{row.reason ? ` · ${row.reason}` : ""}
+                  {row.label} · {row.effect}{phaseLocked ? " · enemy phase" : row.reason ? ` · ${row.reason}` : ""}
                 </button>
               </li>
             ))}
           </ul>
         )}
         <div className="flex gap-2">
-          <Btn disabled={phaseLocked} tone={pack ? "solid" : "ghost"} onClick={() => setDrawer(pack ? null : "pack")}>Pack</Btn>
-          <Btn disabled={phaseLocked} tone={chart ? "solid" : "ghost"} onClick={() => setDrawer(chart ? null : "chart")}>Chart</Btn>
+          <Btn disabled={phaseLocked} tone={pack ? "solid" : "ghost"} aria-label={phaseLocked ? "Pack, held during the enemy phase" : undefined} onClick={() => setDrawer(pack ? null : "pack")}>Pack{phaseLocked ? " · enemy phase" : ""}</Btn>
+          <Btn disabled={phaseLocked} tone={chart ? "solid" : "ghost"} aria-label={phaseLocked ? "Chart, held during the enemy phase" : undefined} onClick={() => setDrawer(chart ? null : "chart")}>Chart{phaseLocked ? " · enemy phase" : ""}</Btn>
         </div>
       </nav>
     </div>
@@ -2453,7 +2477,7 @@ function SaveLoadPanel({ kind, back }: { kind: "save" | "load"; back: () => void
               <Btn tone="solid" onClick={() => act(slot)}>{slot.state === "used" ? "Overwrite" : "Save here"}</Btn>
             )}
             {kind === "load" && (
-              <Btn tone="solid" disabled={slot.state !== "used"} onClick={() => act(slot)}>Load</Btn>
+              <Btn tone="solid" disabled={slot.state !== "used"} aria-label={slot.state === "used" ? undefined : `Load ${saveSlotLabel(slot.id)}, ${slot.state === "damaged" ? "damaged save, cannot be loaded" : "empty, nothing to load"}`} onClick={() => act(slot)}>Load{slot.state !== "used" ? ` · ${slot.state}` : ""}</Btn>
             )}
             {slotActions(slot, kind).canDelete && (
               <Btn tone="danger" onClick={() => setConfirm({ action: "delete", id: slot.id })}>Delete</Btn>
@@ -2823,7 +2847,7 @@ export function Overlay() {
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      if (isContextLost()) return; // playtest-21: no prompt/collector updates blind
+      if (isContextLost() || document.hidden) return; // playtest-21/25: no prompt/collector updates blind/hidden
       const st = useGame.getState();
       const next =
         st.mode === "play" ? (nearest(st.save.scene, st.save, sim.x, sim.z)?.label ?? null) : null;
@@ -2918,7 +2942,9 @@ export function Overlay() {
       // Playtest-21: pad nav held while graphics lost; keep prev
       // current so a button held through the loss does not edge-fire
       // as a fresh press on restore.
-      if (isContextLost()) {
+      if (isContextLost() || document.hidden) {
+        // Playtest-25: pad presses in a hidden tab must not advance
+        // dialogue/panels unseen; keep prev current like context loss.
         prev = pad.buttons.map((b) => b.pressed);
         return;
       }
@@ -2987,22 +3013,25 @@ export function Overlay() {
   }, []);
 
   const bannerContextLost = useContextLost();
+  const bannerHidden = useTabHidden(); // playtest-25
+  const bannerRemaining = useRef(5000);
+  useEffect(() => { bannerRemaining.current = 5000; }, [banner]);
   useEffect(() => {
-    // Playtest-23: the arrival banner expired unseen behind the
-    // context banner, a hidden tab, or a panel/dialogue (toast
-    // already held; this did not). Hold until it can be seen in
-    // play, then give it its full 5s.
-    if (!banner || bannerContextLost || logOpen || mode !== "play") return;
-    let id = 0;
-    const arm = () => {
-      id = window.setTimeout(() => {
-        if (document.hidden) { arm(); return; }
-        if (useGame.getState().banner === banner) clearBanner();
-      }, 5000);
+    // Playtest-23/25: the arrival banner expired unseen behind the
+    // context banner, a panel/dialogue, or a tab hidden mid-count
+    // (only expiry-instant hidden was checked). Hold the remainder
+    // like the toast, then give it its full visible time.
+    if (!banner || bannerContextLost || bannerHidden || logOpen || mode !== "play") return;
+    const startedAt = performance.now();
+    const id = window.setTimeout(() => {
+      if (document.hidden) return;
+      if (useGame.getState().banner === banner) clearBanner();
+    }, bannerRemaining.current);
+    return () => {
+      window.clearTimeout(id);
+      bannerRemaining.current = Math.max(0, bannerRemaining.current - (performance.now() - startedAt));
     };
-    arm();
-    return () => window.clearTimeout(id);
-  }, [banner, clearBanner, bannerContextLost, logOpen, mode]);
+  }, [banner, clearBanner, bannerContextLost, bannerHidden, logOpen, mode]);
 
   const story = narration(save, here);
   // The arrival banner already names the place; don't repeat it above the action bar.
@@ -3085,6 +3114,9 @@ export function Overlay() {
             {save.scene === "dungeon" && <><DungeonMinimap /><LandscapeMinimapInset /></>}
             </div>
           </div>
+          {banner && !bannerHidden && !bannerContextLost && (
+            <p key={`${banner}-announce`} role="status" aria-live="polite" className="sr-only">{banner}</p>
+          )}
           {banner && (
             <div className="absolute inset-x-0 top-24 flex justify-center px-3 sm:top-28">
               <button
