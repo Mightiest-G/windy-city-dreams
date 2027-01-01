@@ -161,6 +161,7 @@ function Btn({
   tone = "ghost",
   autoFocus,
   "aria-label": ariaLabel,
+  "aria-pressed": ariaPressed,
 }: {
   children: ReactNode;
   onClick?: () => void;
@@ -168,6 +169,7 @@ function Btn({
   tone?: "ghost" | "solid" | "danger";
   autoFocus?: boolean;
   "aria-label"?: string;
+  "aria-pressed"?: boolean;
 }) {
   const look =
     tone === "solid"
@@ -180,6 +182,7 @@ function Btn({
       type="button"
       autoFocus={autoFocus}
       aria-label={ariaLabel}
+      aria-pressed={ariaPressed}
       disabled={disabled}
       onClick={onClick}
       className={`min-h-11 rounded-card px-3 py-2 text-left text-sm font-medium disabled:opacity-40 ${look}`}
@@ -567,7 +570,12 @@ function LoadingScreen({ place }: { place: string }) {
   // The clock restarts whenever a piece arrives; after LOAD_STALL_MS with nothing, offer Retry and Title.
   const [since, setSince] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
-  useEffect(() => setSince(Date.now()), [loaded, total]);
+  const contextLost = useContextLost();
+  // Playtest-23: the stall clock ran behind the context banner,
+  // so Retry/Title (inert, unreachable) were already offered the
+  // moment graphics returned, claiming a load stall that was
+  // really the context loss. Restart the clock on loss/restore.
+  useEffect(() => setSince(Date.now()), [loaded, total, contextLost]);
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
@@ -602,7 +610,7 @@ function LoadingScreen({ place }: { place: string }) {
                 : `Nothing new has loaded for ${Math.round(LOAD_STALL_MS / 1000)} seconds.`}
             </p>
             <div className="mt-3 flex gap-2">
-              <Btn tone="solid" onClick={() => window.location.reload()}>
+              <Btn tone="solid" aria-label="Retry by reloading the page. Reloading restarts from your last save." onClick={() => window.location.reload()}>
                 Retry
               </Btn>
               <Btn onClick={toTitle}>Title</Btn>
@@ -1537,19 +1545,19 @@ function JournalPanel() {
       headerRight={badge ? <span className="rounded-full bg-amber px-2 py-1 text-sm font-medium text-ink">{badge} to spend</span> : undefined}>
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-2">
-          <Btn tone={tab === "notes" ? "solid" : "ghost"} onClick={() => setTab("notes")}>
+          <Btn tone={tab === "notes" ? "solid" : "ghost"} aria-pressed={tab === "notes"} onClick={() => setTab("notes")}>
             Notes
           </Btn>
-          <Btn tone={tab === "stats" ? "solid" : "ghost"} onClick={() => setTab("stats")}>
+          <Btn tone={tab === "stats" ? "solid" : "ghost"} aria-pressed={tab === "stats"} onClick={() => setTab("stats")}>
             Stats{badge ? ` · ${badge}` : ""}
           </Btn>
-          <Btn tone={tab === "book" ? "solid" : "ghost"} onClick={() => setTab("book")}>
+          <Btn tone={tab === "book" ? "solid" : "ghost"} aria-pressed={tab === "book"} onClick={() => setTab("book")}>
             Enemy book
           </Btn>
-          <Btn tone={tab === "endings" ? "solid" : "ghost"} onClick={() => setTab("endings")}>
+          <Btn tone={tab === "endings" ? "solid" : "ghost"} aria-pressed={tab === "endings"} onClick={() => setTab("endings")}>
             Endings
           </Btn>
-          <Btn tone={tab === "dream" ? "solid" : "ghost"} onClick={() => setTab("dream")}>
+          <Btn tone={tab === "dream" ? "solid" : "ghost"} aria-pressed={tab === "dream"} onClick={() => setTab("dream")}>
             Dream log
           </Btn>
         </div>
@@ -2490,7 +2498,7 @@ function SettingsPanel({ back }: { back: () => void }) {
   const toggle = (label: string, on: boolean, flip: () => void) => (
     <div className="flex items-center justify-between gap-3" key={label}>
       <p className="text-sm text-paper">{label}</p>
-      <Btn tone={on ? "solid" : "ghost"} onClick={flip}>{on ? "On" : "Off"}</Btn>
+      <Btn tone={on ? "solid" : "ghost"} aria-pressed={on} aria-label={`${label}: ${on ? "on" : "off"}`} onClick={flip}>{on ? "On" : "Off"}</Btn>
     </div>
   );
   const bindName: Record<BindAction, string> = {
@@ -2501,7 +2509,7 @@ function SettingsPanel({ back }: { back: () => void }) {
       <h2 className="font-display text-2xl">Settings</h2>
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Settings tabs">
         {(["accessibility", "gameplay", "controls", "audio"] as const).map((t) => (
-          <Btn key={t} tone={tab === t ? "solid" : "ghost"} onClick={() => setTab(t)}>
+          <Btn key={t} tone={tab === t ? "solid" : "ghost"} aria-pressed={tab === t} onClick={() => setTab(t)}>
             {t[0]!.toUpperCase() + t.slice(1)}
           </Btn>
         ))}
@@ -2943,13 +2951,23 @@ export function Overlay() {
     return () => window.clearTimeout(id);
   }, []);
 
+  const bannerContextLost = useContextLost();
   useEffect(() => {
-    if (!banner) return;
-    const id = window.setTimeout(() => {
-      if (useGame.getState().banner === banner) clearBanner();
-    }, 5000);
+    // Playtest-23: the arrival banner expired unseen behind the
+    // context banner, a hidden tab, or a panel/dialogue (toast
+    // already held; this did not). Hold until it can be seen in
+    // play, then give it its full 5s.
+    if (!banner || bannerContextLost || mode !== "play") return;
+    let id = 0;
+    const arm = () => {
+      id = window.setTimeout(() => {
+        if (document.hidden) { arm(); return; }
+        if (useGame.getState().banner === banner) clearBanner();
+      }, 5000);
+    };
+    arm();
     return () => window.clearTimeout(id);
-  }, [banner, clearBanner]);
+  }, [banner, clearBanner, bannerContextLost, mode]);
 
   const story = narration(save, here);
   // The arrival banner already names the place; don't repeat it above the action bar.

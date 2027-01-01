@@ -211,10 +211,10 @@ test("text mode: banner in flow above HUD, joysticks hidden without 3D", () => {
   assert.match(overlay, /useTouchSticks\(\) && webglSupported\(\) \? <LookPad \/>/);
 });
 
-test("build tag rc67-playtest22; approvals / Bronzeville guard / 2780 / parks unchanged", async () => {
-  assert.match(read("src/game/build.ts"), /rc67-playtest22/);
-  assert.ok(read("README.md").includes("Build tag: `rc67-playtest22`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc67-playtest22`/);
+test("build tag rc68-playtest23; approvals / Bronzeville guard / 2780 / parks unchanged", async () => {
+  assert.match(read("src/game/build.ts"), /rc68-playtest23/);
+  assert.ok(read("README.md").includes("Build tag: `rc68-playtest23`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc68-playtest23`/);
   assert.match(read("docs/RELEASE_NOTES.md"), /Approvals 1-13\+15 unchanged, WCD-2780 held, PARKS_SAMPLE_ON=false/);
   const assets = await import("../src/game/storefront-assets.ts");
   assert.equal(assets.PARKS_SAMPLE_ON, false);

@@ -509,9 +509,9 @@ test("560 slice 3 record: 293-row reachability summary, holds unchanged, rc43 ta
   assert.ok(G.GIFTS.every((g) => g.price >= 25 && g.price <= 150), "gifts $25-150");
   assert.equal(G.GIFT_AFFINITY, 5, "gift +5");
   assert.equal(G.GIFT_COOLDOWN_DAYS, 5, "gift 1 per woman per 5 days");
-  assert.equal(BUILD_TAG, "rc67-playtest22");
-  assert.ok(read("README.md").includes("rc67-playtest22"), "README tag");
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc67-playtest22`/);
+  assert.equal(BUILD_TAG, "rc68-playtest23");
+  assert.ok(read("README.md").includes("rc68-playtest23"), "README tag");
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc68-playtest23`/);
   const audit = read("docs/story-batch6-slice3-audit.md");
   for (const n of [541, 545, 550, 555, 560]) assert.ok(audit.includes(String(n)), `audit records task ${n}`);
   assert.match(audit, /293/, "audit reachability rows");

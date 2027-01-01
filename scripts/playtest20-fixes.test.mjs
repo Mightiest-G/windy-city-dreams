@@ -1,5 +1,5 @@
 // Playtest-20 (Gabriel loop twentieth round): live rendered tag +
-// screenshots. rc67-playtest22 tag kept (no gameplay change);
+// screenshots. rc68-playtest23 tag kept (no gameplay change);
 // live-tag-check proves the live bundle tag without a browser,
 // and the screenshot manifest is a committed contract so a
 // renamed/missing rendered shot fails here instead of passing
@@ -11,8 +11,8 @@ const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const { BUILD_TAG } = await import("../src/game/build.ts");
 const { tagsIn, chunkRefs, lazyRefs } = await import("./live-tag-check.mjs");
 
-test("build tag still rc67-playtest22", () => {
-  assert.equal(BUILD_TAG, "rc67-playtest22");
+test("build tag still rc68-playtest23", () => {
+  assert.equal(BUILD_TAG, "rc68-playtest23");
 });
 
 test("live-tag parser finds tag in lazy chunk refs, not entry", () => {
@@ -21,7 +21,7 @@ test("live-tag parser finds tag in lazy chunk refs, not entry", () => {
   assert.deepEqual(tagsIn(html), []);
   const routes = 'import("./GameApp-DhXkgSsc.js");import("./asset-url-w7MX_aN9.js")';
   assert.ok(lazyRefs(routes).includes("GameApp-DhXkgSsc.js"));
-  assert.deepEqual(tagsIn('build "rc67-playtest22" and rc67-playtest22'), ["rc67-playtest22"]);
+  assert.deepEqual(tagsIn('build "rc68-playtest23" and rc68-playtest23'), ["rc68-playtest23"]);
   assert.deepEqual(tagsIn("no tag here"), []);
 });
 

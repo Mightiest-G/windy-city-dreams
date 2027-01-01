@@ -112,4 +112,4 @@ test("bug421 gift met: legacy date/room flags + Scene78 count; fresh refused",()
  const fresh=mk({},500); fresh.tally={...fresh.tally,firstMet:[]};
  for(const w of W) assert.equal(G.canGiveGift(fresh,w,G.giftsFor(w)[0].id).ok,false,`${w} fresh refused`);
 });
-test("440 build tag rc29",()=>{ assert.match(read("src/game/build.ts"),/rc67-playtest22/); });
+test("440 build tag rc29",()=>{ assert.match(read("src/game/build.ts"),/rc68-playtest23/); });

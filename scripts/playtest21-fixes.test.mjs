@@ -7,7 +7,7 @@
 // overlay inert, banner truthful ("controls are held"), focus to
 // Reload on loss and back on restore, latched holds/presses/sticks
 // cleared so nothing replays. Round-20 audit: live-tag/screenshot
-// contract kept, tag bumped rc67-playtest22 (gameplay change).
+// contract kept, tag bumped rc68-playtest23 (gameplay change).
 // Holds: Bronzeville guarded, WCD-2780 held, parks off,
 // bungalow/greystone undecided — all untouched.
 import { test } from "node:test";
@@ -16,9 +16,9 @@ import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const { BUILD_TAG } = await import("../src/game/build.ts");
 
-test("build tag rc67-playtest22", () => {
-  assert.equal(BUILD_TAG, "rc67-playtest22");
-  assert.ok(read("README.md").includes("rc67-playtest22"));
+test("build tag rc68-playtest23", () => {
+  assert.equal(BUILD_TAG, "rc68-playtest23");
+  assert.ok(read("README.md").includes("rc68-playtest23"));
 });
 
 test("shared flag + capture key gate, banner exits live", () => {

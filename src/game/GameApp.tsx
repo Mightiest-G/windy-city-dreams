@@ -304,10 +304,21 @@ export function GameApp() {
             <button
               type="button"
               className="mt-2 min-h-11 rounded-pill border border-line px-5 text-paper"
-              onClick={() => downloadSaveExport()}
+              onClick={() =>
+                setExportNote(
+                  downloadSaveExport()
+                    ? "Save file downloaded. Keep it somewhere safe."
+                    : "No saves found to export.",
+                )
+              }
             >
               Export saves
             </button>
+            {exportNote && (
+              <p className="mt-2 text-sm text-mute" role="status">
+                {exportNote}
+              </p>
+            )}
           </div>
         )}
         {webgl ? (

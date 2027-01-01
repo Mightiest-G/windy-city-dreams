@@ -41,23 +41,36 @@ export default function WorldCanvas() {
           // so looking it up inside the lost handler meant restore
           // was never requested and the banner never cleared.
           const loseExt = gl.getContext().getExtension("WEBGL_lose_context");
+          // Playtest-23: timers belong to one loss generation. A
+          // restore + second loss inside 8s let the FIRST loss's
+          // stall timer mark the second loss stalled ~1s in, while
+          // its restore attempts were still pending — the banner
+          // claimed it had given up when it had not. Clear on
+          // restore/new loss and generation-check every callback.
+          let generation = 0;
+          let timers: number[] = [];
+          const clearTimers = () => { timers.forEach((t) => window.clearTimeout(t)); timers = []; };
           canvas.addEventListener("webglcontextlost", (e) => {
             e.preventDefault();
+            clearTimers();
+            const gen = ++generation;
             setContextLost(true); // playtest-21: shared gate flag (+ event for listeners)
             const tryRestore = () => {
-              if (!gl.getContext().isContextLost()) return;
+              if (gen !== generation || !gl.getContext().isContextLost()) return;
               try { loseExt?.restoreContext(); } catch { /* retry below */ }
               try { gl.forceContextRestore(); } catch { /* banner offers reload */ }
             };
-            window.setTimeout(tryRestore, 800);
-            window.setTimeout(tryRestore, 2500);
+            timers.push(window.setTimeout(tryRestore, 800));
+            timers.push(window.setTimeout(tryRestore, 2500));
             // Playtest-22: after the last attempt, record the stall
             // so the banner stops claiming it is still trying.
-            window.setTimeout(() => {
-              if (gl.getContext().isContextLost()) setContextLost(true, true);
-            }, 8000);
+            timers.push(window.setTimeout(() => {
+              if (gen === generation && gl.getContext().isContextLost()) setContextLost(true, true);
+            }, 8000));
           });
           canvas.addEventListener("webglcontextrestored", () => {
+            generation += 1;
+            clearTimers();
             setContextLost(false);
           });
         }

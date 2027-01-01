@@ -8,7 +8,7 @@
 // fallback landmark, banner Tab trap over its exits.
 // Record: live-tag-check crawls ALL chunks and collects every
 // tag — the early stop could pass a half-stale deploy (new entry,
-// old lazy GameApp). Tag rc67-playtest22 (code changed).
+// old lazy GameApp). Tag rc68-playtest23 (code changed).
 // Holds: Bronzeville guarded, WCD-2780 held, parks off, date
 // outfits off, bungalow/greystone undecided — all untouched.
 import { test } from "node:test";
@@ -17,10 +17,10 @@ import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const { BUILD_TAG } = await import("../src/game/build.ts");
 
-test("build tag rc67-playtest22 everywhere current", () => {
-  assert.equal(BUILD_TAG, "rc67-playtest22");
-  assert.ok(read("README.md").includes("Build tag: `rc67-playtest22`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc67-playtest22`/);
+test("build tag rc68-playtest23 everywhere current", () => {
+  assert.equal(BUILD_TAG, "rc68-playtest23");
+  assert.ok(read("README.md").includes("Build tag: `rc68-playtest23`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc68-playtest23`/);
 });
 
 test("banner: stall record, truthful Reload, Export exit, Tab trap", () => {
@@ -29,7 +29,7 @@ test("banner: stall record, truthful Reload, Export exit, Tab trap", () => {
   assert.match(cl, /export function useContextStalled/);
   const canvas = read("src/game/world-canvas.tsx");
   assert.match(canvas, /setContextLost\(true, true\)/);
-  assert.match(canvas, /\}, 8000\);/);
+  assert.match(canvas, /\}, 8000\)\);/);
   const app = read("src/game/GameApp.tsx");
   assert.match(app, /has not come back\. Controls are held/);
   assert.match(app, /reloading restarts from your last save/);

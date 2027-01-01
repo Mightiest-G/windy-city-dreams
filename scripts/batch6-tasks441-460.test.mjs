@@ -415,4 +415,4 @@ test("bug460 migrateAct1V42b in normalizeSave, zero affinity change", () => {
   assert.deepEqual(again.affinity, save.affinity, "idempotent");
   assert.match(read("src/game/logic.ts"), /migrateStoryPacks\(migrateAct1V42b\(drafted\)\)/);
 });
-test("460 build tag rc30", () => { assert.match(read("src/game/build.ts"), /rc67-playtest22/); });
+test("460 build tag rc30", () => { assert.match(read("src/game/build.ts"), /rc68-playtest23/); });
