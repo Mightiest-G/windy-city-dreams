@@ -64,10 +64,10 @@ test("date outfits still pending canon rebuild; flags kept, alt disabled", () =>
   assert.ok(read("src/game/store.ts").includes("flags.outfit_riley = true"));
 });
 
-test("build tag rc68-playtest23; approvals / Bronzeville guard / 2780 / parks unchanged", () => {
-  assert.match(read("src/game/build.ts"), /rc68-playtest23/);
-  assert.ok(read("README.md").includes("Build tag: `rc68-playtest23`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc68-playtest23`/);
+test("build tag rc69-playtest24; approvals / Bronzeville guard / 2780 / parks unchanged", () => {
+  assert.match(read("src/game/build.ts"), /rc69-playtest24/);
+  assert.ok(read("README.md").includes("Build tag: `rc69-playtest24`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc69-playtest24`/);
   assert.ok(read("src/game/storefront-assets.ts").includes("PARKS_SAMPLE_ON = false"));
   assert.ok(rendered.includes("no 2780"));
   assert.ok(rendered.includes("no Bronzeville GLB"));

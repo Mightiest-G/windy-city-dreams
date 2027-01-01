@@ -58,6 +58,18 @@ export function useContextStalled(): boolean {
   return useSyncExternalStore(subscribeContextLost, isContextStalled, () => false);
 }
 
+/** Playtest-24: browser reload keys must never be swallowed by
+ * the gate — F5 / Ctrl+R / Cmd+R (incl. Shift hard-reload) are
+ * the player's own exit when restore stalls, and preventDefault
+ * on them left the banner's Reload button as the only way out. */
+export function isBrowserReloadKey(e: {
+  code?: string; key?: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean;
+}): boolean {
+  if (e.code === "F5" || e.key === "F5") return true;
+  const r = e.code === "KeyR" || (e.key ?? "").toLowerCase() === "r";
+  return r && !!(e.ctrlKey || e.metaKey) && !e.altKey;
+}
+
 // Capture gate: registered on first import of this module (GameApp
 // imports it before the overlay mounts), so it runs ahead of every
 // component-registered window keydown handler. While lost, only Tab
@@ -73,7 +85,7 @@ if (
     "keydown",
     (e) => {
       if (!lost) return;
-      if (e.code === "Tab") return;
+      if (e.code === "Tab" || isBrowserReloadKey(e)) return;
       const t = e.target as HTMLElement | null;
       if (t && typeof t.closest === "function" && t.closest("[data-context-banner]")) return;
       e.preventDefault();

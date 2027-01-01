@@ -79,7 +79,7 @@ import { gridMenu, weaveRows, itemRows, itemActionId, GRID_REGIONS, alexStatusPi
 import type { GridAct } from "./dungeon";
 import { BIND_ACTIONS, DEFAULT_BINDS, TEXT_SCALES, applySettings, bindLabel, isBindableCode, panelKeyAction, rebind, scaledPt, type BindAction } from "./settings";
 import { journalBadge, levelUpLines } from "./results";
-import { LOAD_STALL_MS, cityLoading, loadPercent, loadStalled, useCityLoading, useLoadProgress } from "./loading";
+import { LOAD_ERROR_GRACE_MS, LOAD_STALL_MS, cityLoading, loadPercent, loadStalled, useCityLoading, useLoadProgress } from "./loading";
 import { PRELOAD_ART, escapeKey, interactNearest, trainStopName } from "./interact";
 import { SLEEP_HINT, atBed, sleepHour } from "./sleep";
 import type { CharacterId, Choice, DungeonId, Line, Save } from "./types";
@@ -210,7 +210,21 @@ function PanelShell({
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     titleRef.current?.focus();
-    return () => prev?.focus?.();
+    return () => {
+      // Playtest-24 focus fallback: prev may have unmounted,
+      // disabled or inerted while the panel was open — focusing
+      // it was a no-op stranding focus on <body>. Fall back to
+      // the first live visible control outside the panel.
+      const usable = (n: HTMLElement | null | undefined): n is HTMLElement =>
+        !!n && n !== document.body && document.contains(n) && !n.closest("[inert]") &&
+        !(n as HTMLButtonElement).disabled && n.getClientRects().length > 0 &&
+        getComputedStyle(n).visibility !== "hidden";
+      if (usable(prev)) prev.focus();
+      else if (document.activeElement === document.body || !document.contains(document.activeElement)) {
+        [...document.querySelectorAll<HTMLElement>("button:not([disabled]), a[href]")]
+          .find((n) => usable(n) && !n.closest("[data-panel-shell]"))?.focus();
+      }
+    };
   }, []);
   useEffect(() => {
     if (!tab) return;
@@ -576,6 +590,15 @@ function LoadingScreen({ place }: { place: string }) {
   // moment graphics returned, claiming a load stall that was
   // really the context loss. Restart the clock on loss/restore.
   useEffect(() => setSince(Date.now()), [loaded, total, contextLost]);
+  // Playtest-24 stall timing: a hidden tab throttles timers and
+  // loading, so returning to the tab instantly claimed a 25s
+  // stall that was really the tab being away. Restart the clock
+  // when the tab becomes visible again.
+  useEffect(() => {
+    const onVis = () => { if (!document.hidden) { setSince(Date.now()); setNow(Date.now()); } };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
@@ -606,8 +629,9 @@ function LoadingScreen({ place }: { place: string }) {
           <div className="mt-5" role="alert">
             <p className="text-sm text-mute">
               {errors > 0
-                ? "Part of the city failed to load."
+                ? `Part of the city failed to load, and nothing new has arrived for ${Math.round(LOAD_ERROR_GRACE_MS / 1000)} seconds.`
                 : `Nothing new has loaded for ${Math.round(LOAD_STALL_MS / 1000)} seconds.`}
+              {" "}Retry reloads the page and restarts from your last save.
             </p>
             <div className="mt-3 flex gap-2">
               <Btn tone="solid" aria-label="Retry by reloading the page. Reloading restarts from your last save." onClick={() => window.location.reload()}>
@@ -762,19 +786,30 @@ function ToastView() {
   const logOpen = useGame((s) => s.logOpen);
   const contextLost = useContextLost(); // playtest-21: countdown held blind
   const [paused, setPaused] = useState(false);
+  const [hidden, setHidden] = useState(() => typeof document !== "undefined" && document.hidden);
+  useEffect(() => {
+    const onVis = () => setHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
   const remaining = useRef(TOAST_MS);
   useEffect(() => { remaining.current = TOAST_MS; setPaused(false); }, [toast]);
   useEffect(() => {
     // Conversation Log open pauses dialogue (L1): the toast (and the pop-up it gates) waits.
     // Hover/focus pauses the countdown too (dialogue-wheel §8); remaining time is kept.
-    if (!toast || logOpen || paused || contextLost) return;
+    if (!toast || logOpen || paused || contextLost || hidden) return;
     const startedAt = performance.now();
-    const t = window.setTimeout(clear, remaining.current);
+    // Playtest-24: expiry fired unseen in a hidden tab (timer
+    // throttling only delays it). Hold the full remainder.
+    const t = window.setTimeout(() => {
+      if (document.hidden) { remaining.current = TOAST_MS; return; }
+      clear();
+    }, remaining.current);
     return () => {
       window.clearTimeout(t);
       remaining.current = Math.max(0, remaining.current - (performance.now() - startedAt));
     };
-  }, [toast, clear, logOpen, paused, contextLost]);
+  }, [toast, clear, logOpen, paused, contextLost, hidden]);
   if (!toast || !showToasts) return null;
   const rim = toast.tone === "up" ? "border-good" : toast.tone === "down" ? "border-dashed border-brick-hi" : "border-line-strong";
   const Icon = toast.tone === "up" ? TrendingUp : toast.tone === "down" ? TrendingDown : Minus;
@@ -2957,7 +2992,7 @@ export function Overlay() {
     // context banner, a hidden tab, or a panel/dialogue (toast
     // already held; this did not). Hold until it can be seen in
     // play, then give it its full 5s.
-    if (!banner || bannerContextLost || mode !== "play") return;
+    if (!banner || bannerContextLost || logOpen || mode !== "play") return;
     let id = 0;
     const arm = () => {
       id = window.setTimeout(() => {
@@ -2967,7 +3002,7 @@ export function Overlay() {
     };
     arm();
     return () => window.clearTimeout(id);
-  }, [banner, clearBanner, bannerContextLost, mode]);
+  }, [banner, clearBanner, bannerContextLost, logOpen, mode]);
 
   const story = narration(save, here);
   // The arrival banner already names the place; don't repeat it above the action bar.
@@ -3054,8 +3089,10 @@ export function Overlay() {
             <div className="absolute inset-x-0 top-24 flex justify-center px-3 sm:top-28">
               <button
                 type="button"
+                data-arrival-banner
+                aria-label={`${banner} Dismiss.`}
                 onClick={clearBanner}
-                className="pointer-events-auto max-w-md rounded-card bg-amber px-3 py-2 text-sm text-ink"
+                className="pointer-events-auto max-h-[40dvh] min-h-11 max-w-md overflow-y-auto rounded-card bg-amber px-3 py-2 text-sm text-ink"
               >
                 {banner}
               </button>

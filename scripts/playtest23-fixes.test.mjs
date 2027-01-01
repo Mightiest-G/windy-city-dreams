@@ -6,17 +6,17 @@
 // context lost/hidden/behind panels. Notes: journal/settings
 // tab + toggle selection was colour-only — aria-pressed + named
 // toggles. Text-mode Export gets the same spoken note as banner.
-// Tag rc68-playtest23. Holds/bungalow untouched.
+// Tag rc69-playtest24. Holds/bungalow untouched.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const { BUILD_TAG } = await import("../src/game/build.ts");
 
-test("build tag rc68-playtest23 everywhere current", () => {
-  assert.equal(BUILD_TAG, "rc68-playtest23");
-  assert.ok(read("README.md").includes("Build tag: `rc68-playtest23`"));
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc68-playtest23`/);
+test("build tag rc69-playtest24 everywhere current", () => {
+  assert.equal(BUILD_TAG, "rc69-playtest24");
+  assert.ok(read("README.md").includes("Build tag: `rc69-playtest24`"));
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc69-playtest24`/);
 });
 
 test("stall: generation-guarded timers cleared on restore", () => {
@@ -30,9 +30,9 @@ test("stall: generation-guarded timers cleared on restore", () => {
 
 test("banner + loading stall held blind, retry warns last save", () => {
   const overlay = read("src/game/overlay.tsx");
-  assert.match(overlay, /if \(!banner \|\| bannerContextLost \|\| mode !== "play"\) return;/);
+  assert.match(overlay, /if \(!banner \|\| bannerContextLost \|\| logOpen \|\| mode !== "play"\) return;/);
   assert.match(overlay, /if \(document\.hidden\) \{ arm\(\); return; \}/);
-  assert.match(overlay, /\[banner, clearBanner, bannerContextLost, mode\]/);
+  assert.match(overlay, /\[banner, clearBanner, bannerContextLost, logOpen, mode\]/);
   assert.match(overlay, /useEffect\(\(\) => setSince\(Date\.now\(\)\), \[loaded, total, contextLost\]\)/);
   assert.match(overlay, /Retry by reloading the page\. Reloading restarts from your last save\./);
 });

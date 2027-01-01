@@ -290,9 +290,9 @@ test("518 turn-away banner sweep: every gate banner approved or empty/system, ne
 });
 
 test("519/520 holds + docs accuracy: thresholds, parks, WCD-2780, 89/90, pending untouched, build tag", () => {
-  assert.equal(BUILD_TAG, "rc68-playtest23");
-  assert.ok(read("README.md").includes("rc68-playtest23"), "README tag");
-  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc68-playtest23`/);
+  assert.equal(BUILD_TAG, "rc69-playtest24");
+  assert.ok(read("README.md").includes("rc69-playtest24"), "README tag");
+  assert.match(read("docs/RELEASE_NOTES.md"), /Current build tag: `rc69-playtest24`/);
   assert.equal(PACKS.PARKS_SAMPLE_ON, false, "PARKS_SAMPLE_ON=false");
   const endingsData = read("src/game/endings.data.ts");
   assert.match(endingsData, /minAffinityAll: 320/, "TRUE >= +320 unchanged");

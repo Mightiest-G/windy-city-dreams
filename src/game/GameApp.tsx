@@ -172,7 +172,12 @@ export function GameApp() {
       focusBeforeLoss.current = null;
       const usable = (n: HTMLElement | null | undefined): n is HTMLElement =>
         !!n && document.contains(n) && !n.closest("[inert]") &&
-        !(n as HTMLButtonElement).disabled && n.getClientRects().length > 0;
+        !n.closest('[aria-hidden="true"]') &&
+        !(n as HTMLButtonElement).disabled && n.getClientRects().length > 0 &&
+        // Playtest-24 focus fallback: rects alone matched
+        // visibility:hidden / opacity-0 controls (e.g. stacked
+        // Sleep/Next-phase slot) — focus landed invisible.
+        getComputedStyle(n).visibility !== "hidden";
       if (usable(prev)) prev.focus();
       else if (document.activeElement === document.body || !document.contains(document.activeElement)) {
         const fallback = [...document.querySelectorAll<HTMLElement>("button:not([disabled]), a[href]")]
@@ -216,7 +221,7 @@ export function GameApp() {
       <div className={`game-root relative h-dvh w-full overflow-hidden bg-ink font-sans text-paper ${webgl ? "" : "flex flex-col"}`}>
         {contextLost && (
           <div
-            className="absolute inset-x-0 top-0 z-50 bg-ink-2 px-4 py-3 text-center text-sm text-paper"
+            className="absolute inset-x-0 top-0 z-50 max-h-[calc(100dvh-1rem)] overflow-y-auto bg-ink-2 px-4 py-3 text-center text-sm text-paper"
             role="alert"
             data-context-banner=""
             onKeyDown={(e) => {
@@ -233,10 +238,10 @@ export function GameApp() {
               list[e.shiftKey ? (i <= 0 ? list.length - 1 : i - 1) : i === list.length - 1 || i < 0 ? 0 : i + 1].focus();
             }}
           >
-            <p id="wcd-context-reason">
+            <p id="wcd-context-reason" className="mx-auto max-w-2xl">
               {contextStalled
-                ? "The 3D view reset (graphics context lost) and has not come back. Controls are held — reload the page or continue in text mode. Your save is kept in this browser and was not touched; reloading restarts from your last save."
-                : "The 3D view reset (graphics context lost). Trying to restore it — controls are held until it returns, and your save is kept in this browser and was not touched. Reloading restarts from your last save."}
+                ? "3D view reset and has not come back. Controls are held — reload, or continue in text mode. Save untouched in this browser; reloading restarts from your last save."
+                : "3D view reset. Trying to restore it — controls are held until it returns. Save untouched in this browser; reloading restarts from your last save."}
             </p>
             <div className="mt-2 flex flex-wrap justify-center gap-2">
               <button

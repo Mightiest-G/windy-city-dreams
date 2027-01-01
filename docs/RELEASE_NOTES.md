@@ -1,10 +1,49 @@
 # Windy City Dreams — Release Notes
 
-Current build tag: `rc68-playtest23`. Full per-batch history,
+Current build tag: `rc69-playtest24`. Full per-batch history,
 measured counts, and caveats live in `docs/batch2-release-notes.md`;
 this file is the headline summary.
 
-## rc68-playtest23 (playtest-18 load/tag/dialogue-evidence)
+## rc69-playtest24 (playtest-24 polish + notes, six-games loop round 24)
+
+- F5 / Ctrl+R / Cmd+R (incl. Shift hard-reload) are no longer
+  swallowed by the context-loss key gate — browser reload is the
+  player's own exit while graphics are lost.
+- Context banner wording shortened and height-capped/scrollable
+  (crowding on short screens); save-untouched + last-save truth
+  kept.
+- Focus fallback: panel-close and context-restore check the
+  previous control is still live/visible (not inert, disabled,
+  aria-hidden or visibility:hidden) and otherwise land on the
+  first live visible control instead of <body> or an invisible
+  stacked slot button.
+- Load-stall wording/timing: error stall now says nothing new
+  arrived for 8 seconds (25s without errors, unchanged), Retry's
+  last-save warning is visible text not only aria, and the stall
+  clock restarts when a hidden tab becomes visible again.
+- Arrival banner expiry also holds behind the Conversation Log;
+  banner is a named dismiss control, height-capped/scrollable.
+  Toast expiry holds in a hidden tab and re-arms on return.
+- Records synced: Grok bots update was sent Dec 31 to Game
+  Master / Bug Triage / Story Editor / Assets Dev (not "not
+  sent", not rc65); Assets Dev exported the WCD-2780 +
+  Bronzeville zip — holds stand, nothing swapped live.
+- Holds unchanged: Bronzeville guarded (GLBs missing from R2,
+  truthful staging copy), WCD-2780 held, parks off, date outfits
+  off, bungalow-vs-greystone still Gabriel's call, approvals
+  locked, Tripo-29 assets not swapped live. Rendered WebGL/CI
+  verdict still unconfirmed — not claimed.
+- Suite scripts/playtest24-fixes.test.mjs.
+
+## rc68-playtest23 (playtest-23 focus/stall/notes)
+
+Generation-guarded stall timers, arrival banner + load-stall
+clock held while context lost/hidden/behind panels,
+journal/settings aria-pressed + named toggles, text-mode Export
+spoken note. Holds/bungalow unchanged.
+Suite scripts/playtest23-fixes.test.mjs.
+
+## rc65-playtest18 (playtest-18 load/tag/dialogue-evidence)
 
 Load errors were cumulative for the whole session: one failed
 GLB made every later city load instantly show "Part of the city
